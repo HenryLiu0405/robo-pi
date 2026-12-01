@@ -419,6 +419,7 @@ jobs:
         run: aws --version
 
       - name: Announce verified release on pi.dev
+        if: ${{ vars.PI_ARTIFACTS_R2_ENDPOINT != '' }}
         run: |
           node scripts/publish-release-announcement.mjs \
             --version "${RELEASE_TAG#v}" \

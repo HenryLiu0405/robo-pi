@@ -3,11 +3,11 @@
 		"model": "gpt-6-astra",
 		"api": "openai-responses",
 		"auth": "azure",
-		"url": "https://primary.example.invalid/openai/v1",
+		"url_env": "AZURE_OPENAI_BASE_URL",
 		"key_env": "AZURE_OPENAI_API_KEY",
 		"fallbacks": [
 			{
-				"url": "https://secondary.example.invalid/openai/v1",
+				"url_env": "AZURE_BASE_URL_1",
 				"key_env": "AZURE_API_KEY_1"
 			}
 		],
@@ -20,11 +20,11 @@
 		"model": "gpt-6.1-sol",
 		"api": "openai-responses",
 		"auth": "azure",
-		"url": "https://secondary.example.invalid/openai/v1",
+		"url_env": "AZURE_BASE_URL_1",
 		"key_env": "AZURE_API_KEY_1",
 		"fallbacks": [
 			{
-				"url": "https://tertiary.example.invalid/openai/v1",
+				"url_env": "AZURE_BASE_URL_2",
 				"key_env": "AZURE_API_KEY_2"
 			}
 		],
@@ -37,7 +37,7 @@
 		"model": "gpt-6.1-terra",
 		"api": "openai-responses",
 		"auth": "azure",
-		"url": "https://tertiary.example.invalid/openai/v1",
+		"url_env": "AZURE_BASE_URL_2",
 		"key_env": "AZURE_API_KEY_2",
 		"context_window": 1050000,
 		"max_input_tokens": 1033616,

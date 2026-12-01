@@ -14,6 +14,13 @@ from pi_embodied.tools import Tools
 from pi_embodied.wire import Deadline
 
 
+@pytest.fixture(autouse=True)
+def example_deployments(monkeypatch):
+    monkeypatch.setenv("AZURE_OPENAI_BASE_URL", "https://primary.example.invalid/openai/v1")
+    monkeypatch.setenv("AZURE_BASE_URL_1", "https://secondary.example.invalid/openai/v1")
+    monkeypatch.setenv("AZURE_BASE_URL_2", "https://tertiary.example.invalid/openai/v1")
+
+
 def frame(meta, arrays):
     """Independent RCB1 fixture writer."""
     parts, blobs = [], []

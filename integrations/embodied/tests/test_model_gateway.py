@@ -24,6 +24,21 @@ from pi_embodied.wire import Deadline
 PROFILE_FILE = ROOT / "integrations/embodied/models.json"
 
 
+def test_azure_profile_uses_configured_routes(monkeypatch):
+    monkeypatch.setenv("AZURE_OPENAI_BASE_URL", "https://primary.example.invalid/openai/v1/")
+    monkeypatch.delenv("AZURE_BASE_URL_1")
+    profile = load_profile(PROFILE_FILE, "astra")
+    assert profile["url"] == "https://primary.example.invalid/openai/v1"
+    assert profile["fallbacks"] == []
+    monkeypatch.setenv("AZURE_BASE_URL_1", "https://fallback.example.invalid/openai/v1")
+    assert load_profile(PROFILE_FILE, "astra")["fallbacks"] == [
+        {"url": "https://fallback.example.invalid/openai/v1", "key_env": "AZURE_API_KEY_1"}
+    ]
+    monkeypatch.delenv("AZURE_OPENAI_BASE_URL")
+    with pytest.raises(ValueError, match="Set AZURE_OPENAI_BASE_URL"):
+        load_profile(PROFILE_FILE, "astra")
+
+
 def google_image(filename):
     return {"fileData": {"mimeType": "image/png", "fileUri": f"gs://fixture/{filename}.png"}}
 

@@ -95,7 +95,7 @@ python -m pi_embodied image-context --tag "$AGENT_IMAGE" --output "$RUN_ROOT/ima
 docker build --tag "$AGENT_IMAGE" --file "$RUN_ROOT/image/Containerfile" "$RUN_ROOT/image"
 ```
 
-Prepare and run the task. The `astra` profile reads `AZURE_OPENAI_API_KEY`. Set a site-specific deployment with `--profiles /path/to/models.json --profile NAME` when needed.
+Before preparing the task, set `AZURE_OPENAI_BASE_URL` to your Azure deployment's full base URL ending in `/openai/v1`, and export its credential as `AZURE_OPENAI_API_KEY`. Use `--profiles /path/to/models.json --profile NAME` for another deployment.
 
 ```sh
 python -m pi_embodied prepare --environment docker \
@@ -275,12 +275,14 @@ Harbor preparation defaults to `--trial-kind evaluation`. It starts Pi in an emp
 
 ## Model profiles
 
-| Profile | Deployment | Images per request | Credential environment variable |
-| --- | --- | ---: | --- |
-| `astra` | Azure Responses, `gpt-6-astra` | 20 | `AZURE_OPENAI_API_KEY` |
-| `sol` | Azure Responses, `gpt-6.1-sol` | 50 | `AZURE_API_KEY_1` |
-| `terra` | Azure Responses, `gpt-6.1-terra` | 50 | `AZURE_API_KEY_2` |
-| `gemini` | Gemini API, `gemini-4-argon` | 20 | `GEMINI_API_KEY` |
+| Profile | Deployment | Images per request | Base URL | Credential environment variable |
+| --- | --- | ---: | --- | --- |
+| `astra` | Azure Responses, `gpt-6-astra` | 20 | `AZURE_OPENAI_BASE_URL` | `AZURE_OPENAI_API_KEY` |
+| `sol` | Azure Responses, `gpt-6.1-sol` | 50 | `AZURE_BASE_URL_1` | `AZURE_API_KEY_1` |
+| `terra` | Azure Responses, `gpt-6.1-terra` | 50 | `AZURE_BASE_URL_2` | `AZURE_API_KEY_2` |
+| `gemini` | Gemini API, `gemini-4-argon` | 20 | Public Gemini endpoint | `GEMINI_API_KEY` |
+
+Custom profiles accept a literal `url` or the name of an environment variable in `url_env`. Preparation adds an optional fallback when its URL is configured.
 
 The profile file defines each deployment and optional Azure routes for the same model ID. The local relay counts serialized images on every model request, including attachments, retained images from earlier turns and tool results. It keeps the latest explicit user attachments and then the newest remaining images up to the profile limit. Pi's session and the stored EFE artifacts retain the full images. The simulator's per-call frame budget applies independently. [Profile definitions](integrations/embodied/models.json)
 

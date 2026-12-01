@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import math
+import os
 from urllib.parse import urlsplit
 
 from .resources import encode
@@ -19,12 +20,28 @@ def address(value):
     return value.rstrip("/")
 
 
+def route_address(route, *, optional=False):
+    if ("url" in route) == ("url_env" in route):
+        raise ValueError("Set exactly one of url or url_env for a model route")
+    if "url" in route:
+        return address(route["url"])
+    name = route["url_env"]
+    if not isinstance(name, str) or not name.isidentifier():
+        raise ValueError("url_env must name an environment variable")
+    value = os.environ.get(name)
+    if value:
+        return address(value)
+    if optional:
+        return None
+    raise ValueError(f"Set {name} to your deployment base URL before preparing a trial")
+
+
 def load_profile(path: Path, name):
     profiles = json.loads(path.read_bytes())
     if name not in profiles:
         raise ValueError(f"Unknown profile {name!r}. Available: {', '.join(profiles)}")
     data = profiles[name]
-    fields = {"model", "api", "auth", "url", "key_env", "context_window", "max_output_tokens", "max_images",
+    fields = {"model", "api", "auth", "url", "url_env", "key_env", "context_window", "max_output_tokens", "max_images",
               "max_input_tokens", "fallbacks", "request_timeout_seconds", "thinking"}
     if not isinstance(data, dict) or set(data) - fields:
         raise ValueError("Use the profile fields and environment variable names for credentials")
@@ -39,8 +56,9 @@ def load_profile(path: Path, name):
         raise ValueError("Choose a Responses or native Google API with matching authentication")
     if not isinstance(data.get("model"), str) or not data["model"].strip():
         raise ValueError("Set the deployed model ID")
-    profile = {**data, "url": address(data["url"]), "request_timeout_seconds": data.get("request_timeout_seconds", 600),
+    profile = {**data, "url": route_address(data), "request_timeout_seconds": data.get("request_timeout_seconds", 600),
                "thinking": data.get("thinking", "medium"), "effort": {level: level for level in effort}}
+    profile.pop("url_env", None)
     if profile["thinking"] not in effort:
         raise ValueError("Choose a thinking level supported by this profile")
     for field in ("context_window", "max_output_tokens", "max_images"):
@@ -53,12 +71,14 @@ def load_profile(path: Path, name):
     timeout = profile["request_timeout_seconds"]
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("Model request timeout must be positive and finite")
+    profile["fallbacks"] = []
     for route in data.get("fallbacks", []):
-        if set(route) != {"url", "key_env"}:
+        if not isinstance(route, dict) or set(route) not in ({"url", "key_env"}, {"url_env", "key_env"}):
             raise ValueError("Fallbacks need a URL and credential environment variable")
-    profile["fallbacks"] = [{"url": address(route["url"]), "key_env": route["key_env"]}
-                            for route in data.get("fallbacks", [])]
-    for route in [profile, *profile["fallbacks"]]:
+        url = route_address(route, optional=True)
+        if url is not None:
+            profile["fallbacks"].append({"url": url, "key_env": route["key_env"]})
+    for route in [profile, *data.get("fallbacks", [])]:
         if not isinstance(route.get("key_env"), str) or not route["key_env"].isidentifier():
             raise ValueError("Credential must be the name of an environment variable")
     return profile
