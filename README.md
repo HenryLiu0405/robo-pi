@@ -4,7 +4,12 @@ Robo-Pi runs a Pi agent on Embodied First Exam (EFE) tasks. Harbor gives Pi the 
 
 A **Skill** describes when to use a method and which feedback to check. A **Tool** exposes a Python function or an inference service through `robot.call(name, arguments)`. A VLA can propose an action, a WAM can score candidates, a VLN model can suggest a waypoint and an RL policy can supply a control row. You can test any of them with recorded observations or let Pi choose among them during an EFE task.
 
-Run the examples from the root of the `pi-embodied-extensions` branch.
+Clone Robo-Pi and run the examples from its root.
+
+```sh
+git clone https://github.com/HenryLiu0405/robo-pi.git
+cd robo-pi
+```
 
 - [Quickstart on a recorded observation](#run-a-custom-tool-on-a-recorded-observation) or [Quickstart on a live EFE task](#run-an-external-skill-and-tool-on-an-efe-task)
 - [Select Skills and Tools](#select-skills-and-tools) and [help Robo-Pi use your Tool](#helping-robo-pi-use-your-tool)
@@ -297,8 +302,8 @@ The integration tests run stock Pi against local provider and EFE fixtures. They
 
 ## Contributing
 
-First-time contributors can open a PR against `pi-embodied-extensions` to add, update or remove a Skill or Tool. Include a minimal REPL example and how you checked it. For a Tool that moves the robot, include a measured receipt. [Contribution guide](CONTRIBUTING.md) · [Instructions for coding agents](AGENTS.md)
+First-time contributors can open a PR against `main` to add, update or remove a Skill or Tool. Include a minimal REPL example and how you checked it. For a Tool that moves the robot, include a measured receipt. [Contribution guide](CONTRIBUTING.md) · [Instructions for coding agents](AGENTS.md)
 
 ## Reproducing v0.5
 
-The paper evaluation uses runtime `f4d8fcb8a` and its original image. The handoff lists the pinned EFE checkout and commands for that evaluation. [v0.5 handoff](integrations/embodied/HANDOFF_V0.5.md) · [Reporting v0.5 metrics](integrations/embodied/handoff/v0.5/PERFORMANCE.md)
+The paper evaluation uses runtime `f4d8fcb8a` from the research repository and its original image. Run the reproduction commands from a checkout containing that commit. The handoff lists the pinned EFE checkout and commands for that evaluation. [v0.5 handoff](integrations/embodied/HANDOFF_V0.5.md) · [Reporting v0.5 metrics](integrations/embodied/handoff/v0.5/PERFORMANCE.md)

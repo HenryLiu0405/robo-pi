@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Questions
-    url: https://discord.com/invite/3cU7Bz4UPx
-    about: Ask questions on Discord instead of opening an issue
+  - name: Robo-Pi developer guide
+    url: https://github.com/HenryLiu0405/robo-pi#readme
+    about: Run the quickstarts or learn how to connect a Skill or Tool
+  - name: Report a package listed on pi.dev
+    url: https://github.com/earendil-works/pi/issues/new?template=package-report.yml
+    about: Send package registry reports to the upstream Pi project

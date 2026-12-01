@@ -77,7 +77,7 @@ If rebase conflicts occur:
 
 ## Issues and PRs
 
-See the [contribution guide](CONTRIBUTING.md) for extension PRs and the contributor gate for Pi core changes.
+Open Robo-Pi PRs against `main`. Follow the [contribution guide](CONTRIBUTING.md) for REPL examples and verification.
 
 When reviewing PRs:
 
