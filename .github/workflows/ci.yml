@@ -1,10 +1,27 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
     branches: [main]
+    # The full suite exercises the shared Pi packages and their build and test tools.
+    paths:
+      - 'packages/**'
+      - 'apps/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+      - 'biome.json'
+      - 'tsconfig*.json'
+      - 'vitest.base.ts'
+      - 'nix/model-catalog.json'
+      - 'test.sh'
+      - 'pi-test.*'
+      - '.github/workflows/ci.yml'
+      - '!**/README.md'
+      - '!**/CHANGELOG.md'
+      - '!packages/*/docs/**'
 
 concurrency:
   group: ci-${{ github.ref }}
