@@ -53,18 +53,32 @@ function modelTypeGroups(root, bytes) {
 	return groups;
 }
 
-/** Return why the catalog cannot hydrate this checkout, or undefined if it can. */
-function hydrationProblem(root, bytes) {
+function hydrateBytes(root, bytes, validateOnly) {
 	const directory = mkdtempSync(join(tmpdir(), "pi-model-catalog-pin-"));
 	try {
 		const catalogPath = join(directory, "models.all.json");
 		writeFileSync(catalogPath, bytes);
-		hydrateModelCatalog(join(root, "packages/ai"), catalogPath, { validateOnly: true });
+		hydrateModelCatalog(join(root, "packages/ai"), catalogPath, { validateOnly });
+	} finally {
+		rmSync(directory, { recursive: true, force: true });
+	}
+}
+
+/** Hydrate normal builds from the same immutable catalog as the Nix build. */
+export async function hydratePinnedModelCatalog(root) {
+	const { revision } = JSON.parse(readFileSync(join(root, "nix/model-catalog.json"), "utf8"));
+	if (typeof revision !== "string" || !REVISION_RE.test(revision)) throw new Error("Invalid model catalog pin");
+	hydrateBytes(root, await fetchRevision(revision), false);
+	return revision;
+}
+
+/** Return why the catalog cannot hydrate this checkout, or undefined if it can. */
+function hydrationProblem(root, bytes) {
+	try {
+		hydrateBytes(root, bytes, true);
 		return undefined;
 	} catch (error) {
 		return error instanceof Error ? error.message : String(error);
-	} finally {
-		rmSync(directory, { recursive: true, force: true });
 	}
 }
 
@@ -106,10 +120,14 @@ export async function updateModelCatalogPin(root, { ifStale = false } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
 	const args = process.argv.slice(2);
-	if (args.length > 1 || (args.length === 1 && args[0] !== "--if-stale")) {
-		throw new Error("Usage: node scripts/update-model-catalog-pin.mjs [--if-stale]");
+	if (args.length > 1 || (args.length === 1 && !["--if-stale", "--hydrate"].includes(args[0]))) {
+		throw new Error("Usage: node scripts/update-model-catalog-pin.mjs [--if-stale | --hydrate]");
 	}
 	const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-	const { revision, updated } = await updateModelCatalogPin(root, { ifStale: args[0] === "--if-stale" });
-	console.log(`${updated ? "Pinned" : "Kept"} model catalog ${revision}`);
+	if (args[0] === "--hydrate") {
+		console.log(`Hydrated model catalog ${await hydratePinnedModelCatalog(root)}`);
+	} else {
+		const { revision, updated } = await updateModelCatalogPin(root, { ifStale: args[0] === "--if-stale" });
+		console.log(`${updated ? "Pinned" : "Kept"} model catalog ${revision}`);
+	}
 }

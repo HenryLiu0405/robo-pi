@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, mock, test } from "node:test";
-import { updateModelCatalogPin } from "./update-model-catalog-pin.mjs";
+import { hydratePinnedModelCatalog, updateModelCatalogPin } from "./update-model-catalog-pin.mjs";
 
 const model = {
 	type: "chat",
@@ -83,6 +83,15 @@ function mockPiDev({ live = liveRevision, failure } = {}) {
 	});
 	return requests;
 }
+
+test("hydrates build data from the verified pin even when the live model list differs", async () => {
+	const requests = mockPiDev();
+	assert.equal(await hydratePinnedModelCatalog(root), currentRevision);
+	assert.deepEqual(requests, [`https://pi.dev/api/models/revisions/${currentRevision}?${typed}`]);
+	const data = JSON.parse(readFileSync(join(root, "packages/ai/src/providers/data/test-provider.json"), "utf8"));
+	assert.deepEqual(Object.values(data["openai-completions"]).map((entry) => entry.id), ["model-a"]);
+	assert.equal(readPin(), pinFile(currentRevision));
+});
 
 test("pins the live typed catalog after verifying its immutable URL", async () => {
 	const requests = mockPiDev();
