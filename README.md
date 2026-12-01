@@ -1,8 +1,24 @@
 # Robo-Pi
 
-Robo-Pi runs a Pi agent on Embodied First Exam (EFE) tasks. Harbor gives Pi the task instruction. Pi observes the environment, calls Tools and checks the results of its actions in a persistent Python REPL. The model provider sees one Tool, `python(code)`. Pi uses its native system prompt, model profiles and session history, including compaction.
+**Test your robotics model inside a Pi agent.** Register a Python function or inference service as a **Tool**, then give Pi a task in the Embodied First Exam (EFE) simulators. A VLA can propose a grasp, a world action model (WAM) can score candidate moves, a VLN model can suggest a waypoint, and an RL policy can supply a control command. The trial records which Tools Pi chose, what the robot did and how EFE scored the outcome.
 
-A **Skill** describes when to use a method and which feedback to check. A **Tool** exposes a Python function or an inference service through `robot.call(name, arguments)`. A VLA can propose an action, a WAM can score candidates, a VLN model can suggest a waypoint and an RL policy can supply a control row. You can test any of them with recorded observations or let Pi choose among them during an EFE task.
+**[Research blog](https://sleek-shrine-z3v7.here.now/)** · [Why Robo-Pi](https://sleek-shrine-z3v7.here.now/dev/#why) · [Try a recorded observation](#run-a-custom-tool-on-a-recorded-observation) · [Run a live EFE task](#run-an-external-skill-and-tool-on-an-efe-task)
+
+## Why Robo-Pi?
+
+In a RoboCasa365 kitchen, Gemini 4 Argon was asked to move a fish from the fridge to a cutting board. The blog follows two trials with the same model and reasoning effort. These are the final camera frames from each trial.
+
+| Claude Code · 0 robot actions | Robo-Pi · EFE verifier passed |
+| :---: | :---: |
+| ![The robot faces the open fridge. The fish is still on its plate.](https://sleek-shrine-z3v7.here.now/img/c3_3a_cc_end_f0.jpg) | ![The robot faces the kitchen island. The fish rests on the cutting board.](https://sleek-shrine-z3v7.here.now/img/c3_3a_v05_end_f0.jpg) |
+
+- **State carries across turns.** The model sees one Tool, `python(code)`. A camera observation saved in one cell and a grasp function written in another are both available when Pi is ready to act.
+- **Skills guide Tool use.** Pi discovers the robot’s cameras and supported actions through the environment’s public `/spec`. By default, it reads one relevant Skill before moving. The 35 bundled Skills describe when a method applies and what feedback to check. A Skill can also teach Pi when to call your model with `robot.call(name, arguments)`.
+- **Control continues between model replies.** A background controller can adjust joint targets as new sensor readings arrive. Each action receipt records the submission status and any feedback the simulator returned.
+
+On 79 matched EFE tasks, Gemini used **43–68% as many input tokens per attempt** with Robo-Pi as with the three coding harnesses in the study. Across three reasoning efforts, Robo-Pi recorded 67 successes in 237 attempts and Codex recorded 66 in 237. [Study design and results](https://sleek-shrine-z3v7.here.now/#s3)
+
+## Get started
 
 Clone Robo-Pi and run the examples from its root.
 
@@ -11,7 +27,6 @@ git clone https://github.com/HenryLiu0405/robo-pi.git
 cd robo-pi
 ```
 
-- [Quickstart on a recorded observation](#run-a-custom-tool-on-a-recorded-observation) or [Quickstart on a live EFE task](#run-an-external-skill-and-tool-on-an-efe-task)
 - [Select Skills and Tools](#select-skills-and-tools) and [help Robo-Pi use your Tool](#helping-robo-pi-use-your-tool)
 - [Robot tools](#robot-tools), [Python cells and controllers](#python-cells-and-controller-regression) and [model profiles](#model-profiles)
 - [Run the local checks](#local-verification), [contribute an extension](#contributing) or [reproduce v0.5](#reproducing-v05)
@@ -253,6 +268,8 @@ On HumanCLAW Nav Chair, pass these arguments to `submit_actions` to turn left 30
 Pi's tool result shows the executed skills, the change in `pelvis_rise_m` in centimeters, the action budget change and the current `ego` image. A turn of at least 90 degrees, the first interaction after that turn, or a repeated interaction can attach a reference view and the executed skills and body readings between the two frames. Mark a target with `recall_ego` using `{"label":"target seat","role":"target"}` to reuse its view in the comparison. Use `{"reference":"target seat","images":"both"}` to retrieve a pair on demand, including from `RobotTools().call("recall_ego", ...)`. The commanded distances and angles come from the executed rows. The contact state is unknown in the HumanCLAW public feedback. Missing readings are `null`.
 
 ## Python cells and controller regression
+
+Harbor gives Pi the task instruction. Pi uses its native system prompt, model profiles and session history, including compaction.
 
 Single-task `prepare` and multi-task `batch` both use the Python REPL. Cells share a working directory, imports, functions, arrays and the preloaded `robot` and `show`. Call an existing Tool directly when available. Use `robot.brief()` for cameras, actions, methods and units, `robot.help("pixel_to_world")` for one Tool's parameters and `robot.capabilities()["spec"]` for the full protocol. The public client's `r.ik(...)` and `r.fk(...)` also reuse the environment's geometry routines.
 
