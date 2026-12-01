@@ -1,0 +1,58 @@
+{
+	"astra": {
+		"model": "gpt-6-astra",
+		"api": "openai-responses",
+		"auth": "azure",
+		"url": "https://primary.example.invalid/openai/v1",
+		"key_env": "AZURE_OPENAI_API_KEY",
+		"fallbacks": [
+			{
+				"url": "https://secondary.example.invalid/openai/v1",
+				"key_env": "AZURE_API_KEY_1"
+			}
+		],
+		"context_window": 131072,
+		"max_input_tokens": 110000,
+		"max_output_tokens": 16384,
+		"max_images": 20
+	},
+	"sol": {
+		"model": "gpt-6.1-sol",
+		"api": "openai-responses",
+		"auth": "azure",
+		"url": "https://secondary.example.invalid/openai/v1",
+		"key_env": "AZURE_API_KEY_1",
+		"fallbacks": [
+			{
+				"url": "https://tertiary.example.invalid/openai/v1",
+				"key_env": "AZURE_API_KEY_2"
+			}
+		],
+		"context_window": 1050000,
+		"max_input_tokens": 1033616,
+		"max_output_tokens": 16384,
+		"max_images": 50
+	},
+	"terra": {
+		"model": "gpt-6.1-terra",
+		"api": "openai-responses",
+		"auth": "azure",
+		"url": "https://tertiary.example.invalid/openai/v1",
+		"key_env": "AZURE_API_KEY_2",
+		"context_window": 1050000,
+		"max_input_tokens": 1033616,
+		"max_output_tokens": 16384,
+		"max_images": 50
+	},
+	"gemini": {
+		"model": "gemini-4-argon",
+		"api": "google-generative-ai",
+		"auth": "google",
+		"url": "https://generativelanguage.googleapis.com/v1beta",
+		"key_env": "GEMINI_API_KEY",
+		"context_window": 1048576,
+		"max_input_tokens": 110000,
+		"max_output_tokens": 32768,
+		"max_images": 20
+	}
+}

@@ -1,0 +1,204 @@
+{
+  "hash_algorithm": "SHA-256 over sorted relative POSIX path (UTF-8), NUL, and the raw SHA-256 digest of each file, concatenated. SNAPSHOT.json is excluded.",
+  "entries": 8,
+  "methods": 35,
+  "relative_links": 69,
+  "source": {
+    "repository": "HumanCLAW",
+    "working_tree_commit": "7f7bc5ec879feac2c24572de546fc0987be4446a",
+    "path": "harnesses/pi-adaptive/skills/general",
+    "markdown_sha256": "d848126a2039bcfc61b922e529169e2233b3328b7d83e971236a09db1899db6d",
+    "with_restored_attribution_sha256": "bfc2f912d560dcc7a0714c654c5dae8c4699288f773e23a8d6479a96bbdfd2eb",
+    "comparison_archive": "outputs/general-skills-sol-20261119/source.tar.gz",
+    "comparison_archive_sha256": "2335480e1f625cb5ec2bf9d264b341a9a393c99933c9269b706737b757bd3da1",
+    "comparison_archive_source_sha256": "656b80a05eb43253fba9622fdd3021e687eb89ccb360ab08ded8dcea91531502",
+    "archived_skills_sha256": "bfc2f912d560dcc7a0714c654c5dae8c4699288f773e23a8d6479a96bbdfd2eb",
+    "working_tree_markdown_differences_from_archive": [],
+    "attribution_record": "docs/general-skills/sources.md"
+  },
+  "migrated_sha256": "1780ceee5382ad89f6629fdb7f89302f10de1297ae5ddab39a25919ba6b68ec9",
+  "pi_embodied_adaptations": {
+    "navigation-support/28-approach-and-detour.md": "Mark observations and note tried routes, obstacles and approach sides at route decisions.",
+    "navigation-support/29-seat-and-settle.md": "Compare the marked seat view with Sit requests and pelvis readings before deciding how to continue.",
+    "perception-localization/01-search-and-reacquire.md": "Use visual candidates from saved landmark views to choose an untested route.",
+    "perception-localization/03-measure-a-feature.md": "Choose depth or synchronized stereo and reuse capture-time calibration through the tool or Python.",
+    "whole-body-realtime/31-adjust-the-step.md": "Decode the native result locally and switch from double support when a foot lifts.",
+    "whole-body-realtime/33-lift-with-support.md": "Reuse the planted support loop while moving the arms and preserving the grasp.",
+    "whole-body-realtime/35-correct-in-hand-orientation.md": "Use stereo evidence to choose wrist or grasp adjustments and record image-backed comparisons.",
+    "whole-body-realtime/SKILL.md": "Advertise supported arm and object motion in Standard and Realtime."
+  },
+  "files": {
+    "alignment-placement/10-target-the-held-feature.md": {
+      "source_sha256": "8db4e75ee27cbea998352ad07b0ed9391dacf573a63f7aaf782416bc168094f3",
+      "migrated_sha256": "ff8ded73ffd52d92b778f2ce47ef3c99fcff630ff71c6e3a0b8ffb55fa5067c9"
+    },
+    "alignment-placement/11-seat-and-unjam.md": {
+      "source_sha256": "081c25ddc98b85b4e8b9707c65d002625c1e9bdb07ab369f45d4eda4c6ef459d",
+      "migrated_sha256": "42f63f53912ccd6e20ac1d76004c2ba8dc201f026353285c09026b57a3269dd6"
+    },
+    "alignment-placement/12-turn-about-an-axis.md": {
+      "source_sha256": "32f6cf32b21fa04e148d3f58d5c78910fbbdb56f87be61e36664494e27bb10d1",
+      "migrated_sha256": "38197a17769555ac0c957b323d83321e8a4029e0e7b63afaae693725df6a57e2"
+    },
+    "alignment-placement/13-transfer-to-support.md": {
+      "source_sha256": "fcd46bb8687a23543e4d6f184c0599242f1d1cc090b561b248e780b6b70093c9",
+      "migrated_sha256": "40299874b281ba08f77bded05f9de5c0bb0a07fe108e52efad699352ffc74cbd"
+    },
+    "alignment-placement/14-pack-and-nest.md": {
+      "source_sha256": "af2445311635eb5f382e3b1b3136ad42030d2a9a25c2a9dd4c11500e3f7da2f1",
+      "migrated_sha256": "1dd55e5f93145d4919f645ae97b16d17bfffaee0aa3747f15110431af4d7e5ed"
+    },
+    "alignment-placement/15-push-and-exchange.md": {
+      "source_sha256": "51edf05765e854c84541345a99551b8e7e2ec52c90bb1077c3144657ca7af3bb",
+      "migrated_sha256": "14d7951a48a2500ebc0f4ad7e15a84a5c65cb587a78cca618ff944c0f4c82e4f"
+    },
+    "alignment-placement/SKILL.md": {
+      "source_sha256": "b8627b69190cd6740a7325884d85962f0dc5180edc7afe3f4824d5099f8de397",
+      "migrated_sha256": "072d2e807cac4d6bd9c26b44440048b1691bcbee8291824653e0fbb52d86a008"
+    },
+    "articulated-controls/16-latch-hinge-and-clear.md": {
+      "source_sha256": "975e24b3285197d86aac5f5e01b97c8d6323a568a463aa4869f4668d5f7274c5",
+      "migrated_sha256": "f51b19c4fd3be6fb0487ceacd03e1da18dee74657a21ec4f93077d4a3a651a4b"
+    },
+    "articulated-controls/17-slide-on-a-rail.md": {
+      "source_sha256": "3a0f32c5a364d495d9d069a27e1eb9b45655d62a5dabc03dccfebf0f5a4bc074",
+      "migrated_sha256": "cf8953f347c785647a6ff05fa08c0e400b811c0eb40eb854bec1adb2bfcb23c8"
+    },
+    "articulated-controls/18-press-release-and-count.md": {
+      "source_sha256": "71d4e2b78a674cd32724934ef86a5c024fe3b48664dce36bde029453f2ad2a64",
+      "migrated_sha256": "d637a8403f9b916163fa02ee7d67c707c086c44519f001271b4f284ad3a6a87c"
+    },
+    "articulated-controls/19-verify-a-setting.md": {
+      "source_sha256": "727715babdc0688e2b31c8e4c2232b160e432d21608c4e7872db88c052daf706",
+      "migrated_sha256": "d01a09cdb413d3954cb690830f1dfe4ab19e2042fd5e03d81dbd9f5943caeab3"
+    },
+    "articulated-controls/SKILL.md": {
+      "source_sha256": "f27720ab26bd27ecc0381ec9752f63b83f7c116a010999279cb3a806ebf68942",
+      "migrated_sha256": "2e732fa7c6244812098163a8d6bb9a639262114c3a88190892026246db731988"
+    },
+    "dynamic-sequences/25-intercept-in-time.md": {
+      "source_sha256": "ff8620b06c9b652bf6a42f4ebdf6ccaa2b45691d0600cc95e00b670b540bc699",
+      "migrated_sha256": "bc2770ce5893ea7ae4cc2755a18a333b88bbb55f768352998b2317d92b6b11a5"
+    },
+    "dynamic-sequences/26-fold-and-relocate.md": {
+      "source_sha256": "65eb36fd2ed2e4ba2e725f30f430b2c20b6233c1cf3ce2cb1b44954d912c5da0",
+      "migrated_sha256": "1e6949232317efb6bded695e2f14cea03b4b9fccb363bf6f0a79d3c5fc2b79f7"
+    },
+    "dynamic-sequences/27-follow-an-event-sequence.md": {
+      "source_sha256": "62a868e77d8db876ca2c542e5043f74c3a52091356771f3e665a556eb262bc00",
+      "migrated_sha256": "ff80e4f64d5cd59b82f1545fb0769e9dbb319e2df658f71ec45d7b7e000fd5c5"
+    },
+    "dynamic-sequences/SKILL.md": {
+      "source_sha256": "c6cce41ef1436be213a2de7fa9d3b18c1a807a90a67b13d1ffea1f353bb1a8af",
+      "migrated_sha256": "6a990f66f6d9ee0ee2b06f0ffddcfea443cd91c71e02d233c276038ab00d7869"
+    },
+    "grasp-transport/05-choose-a-useful-grasp.md": {
+      "source_sha256": "1fa6f67f09f7656bda008a229b24647ff0e0cc449630420bf5e97ec0cea1aaeb",
+      "migrated_sha256": "02a10b2fd5514415e48e68a233041a8beb1e322d3208f41342fc6a1261869b36"
+    },
+    "grasp-transport/06-verify-the-lift.md": {
+      "source_sha256": "bd89dc17b7385ecd919b54499d815bf7e21e32bab4ee43e7199aec7e7376199c",
+      "migrated_sha256": "59b2bb84b8ce4344ba597856b50bdf764f8d547d07faa839a99282021bd8c295"
+    },
+    "grasp-transport/07-handover.md": {
+      "source_sha256": "c7f08da3cd283719a8f6ca0ed975b3e78402693d70a2edd8bff86735a0a540e2",
+      "migrated_sha256": "3024f2962b04177f325ef082add847463ad073f49bb2e18cf88ad659ae6bee95"
+    },
+    "grasp-transport/08-share-the-load.md": {
+      "source_sha256": "3f3e4807dab6fb727ef369fcec00b6e46947a5725f897db40fd1d120ed1b6ab6",
+      "migrated_sha256": "c311537f0c442ada08467e8b55142eaf33abf9022003c6912f7f539b978ee8a2"
+    },
+    "grasp-transport/09-carry-through-clearance.md": {
+      "source_sha256": "d131c60ac8e168baedf054d868aa92947d72b8567820034478bc1b8c8aa392dd",
+      "migrated_sha256": "447bf365e22562e60688cbf2d8489ed07e4bfce6d0f0df7fd99d2bf03c0cbe85"
+    },
+    "grasp-transport/SKILL.md": {
+      "source_sha256": "054012121f42db315314a8dc04f05d8680d405bb66475bd3a65f53540d02c3fc",
+      "migrated_sha256": "054012121f42db315314a8dc04f05d8680d405bb66475bd3a65f53540d02c3fc"
+    },
+    "navigation-support/28-approach-and-detour.md": {
+      "source_sha256": "2b9c6b05ad017d822a857958d9b2f174565fe3074ad90d554a0a2f821c809a11",
+      "migrated_sha256": "79f5376fdc6fc3a86d4040f80578bf2713d347fe9f1a143224d3594e5dba5ac2"
+    },
+    "navigation-support/29-seat-and-settle.md": {
+      "source_sha256": "2f9c591f50f24113690d033f533584815e75a83ce232b0b666d7153aae0527ef",
+      "migrated_sha256": "cad067c5a91c5fc47672ec2e6ebb26fac264e4069899ed929910c4bf10159998"
+    },
+    "navigation-support/30-recover-standing-support.md": {
+      "source_sha256": "8eb21ca9e990cd543abda4c10022276cf634bd358600b1bed577de9253b5e82f",
+      "migrated_sha256": "5d5747c3d165634cf20c583a0cf9082eafee111a3bf7674a2128fc11ca881c0d"
+    },
+    "navigation-support/SKILL.md": {
+      "source_sha256": "05ccd8ed63146ad29a006b7cc26ee1f114d94ea32ee59ccd859613ee81a3058d",
+      "migrated_sha256": "a3e93f0954c42c30e4803071449d6bb23f2aac325877be97df286d5aa7ee17ae"
+    },
+    "perception-localization/01-search-and-reacquire.md": {
+      "source_sha256": "6f95f18397784a95e1c477b44b979610c6de586756554affa4b3dade7115ddc2",
+      "migrated_sha256": "ae14f8dac14fffc1284bbe185eef32f2a871989be2a523ebdae81a1ebf578c01"
+    },
+    "perception-localization/02-instance-assignment.md": {
+      "source_sha256": "9ac6ab5f48906788762abeae80721f11c63fe591c658e12ed071d0367d291e44",
+      "migrated_sha256": "c4853a821c5a63dda139e7a47705983fac642630059478252f3a9474e3ff11ef"
+    },
+    "perception-localization/03-measure-a-feature.md": {
+      "source_sha256": "2917b4e33d1302f8df13d8ef13411ee0a3f879e173f20ec68fce159669a02aed",
+      "migrated_sha256": "78e29951a719678527a5063fac53e9912ede4cbda33c5f3f346e4f4f58992ead"
+    },
+    "perception-localization/04-update-the-frame.md": {
+      "source_sha256": "72684f98fdd45bcf5296b2616004c24c4966958bf04eaabf6098b668e3b0d5c1",
+      "migrated_sha256": "9befcd83e34c4685c8f90a3c68da7b5dad983f21d47ecf3c2bf9b8f6685cf9d5"
+    },
+    "perception-localization/SKILL.md": {
+      "source_sha256": "53c8e93011dc495add4dc0b70a58938163a6eea5384521ecc42afd33537037b4",
+      "migrated_sha256": "b685b28d82d6d2bb002838c6b1af760e52c047dba2e916733d71c64da1ce77fa"
+    },
+    "tool-material-use/20-pivot-about-the-outlet.md": {
+      "source_sha256": "86ef3188fea804f130ac475e05231c03071ae3893af5793a96bb3b4e6ee6bf87",
+      "migrated_sha256": "1624364614d04562e19de77fbc20df7357c5e71ee7d6cc5485d42912c223bf4a"
+    },
+    "tool-material-use/21-track-a-working-end.md": {
+      "source_sha256": "c5082bd5e66c1d9ce03467d726c92e7c94a1088d646bb56ddd99f245aa67fe49",
+      "migrated_sha256": "47f839d884db495fa2965a8727c502bfce9dad5f70c46ee4024e1b35e1e22fab"
+    },
+    "tool-material-use/22-sweep-wipe-or-brush.md": {
+      "source_sha256": "87eae67ee90ffa8c5ba2c09540271379ff6fa90bcab5a4586d9f4b9c56bb33b0",
+      "migrated_sha256": "71e2fb7c54b97f85f6c2161c5849c3756149dc5280167693ec7251cd90c0dc9a"
+    },
+    "tool-material-use/23-stir-inside-a-vessel.md": {
+      "source_sha256": "772369c9f4cd1b8f8e73fa897dc6e4cf78820037957ec0363ed81b5f69df8870",
+      "migrated_sha256": "67bcba5443361d62f76055a4e9c71f89c044fd18abf295c7bc5b8a426b033667"
+    },
+    "tool-material-use/24-sequence-an-appliance.md": {
+      "source_sha256": "5701b38ea8beb5ccb6d00eae64e70499a826ac776a7f51d875179c19e2a85314",
+      "migrated_sha256": "0a830ef7a4cdeb247378c270f2c3aea9757d063ff0e5a50776f51ba599466fae"
+    },
+    "tool-material-use/SKILL.md": {
+      "source_sha256": "ede4aefc1c1eb29110c384229a7727f920f45bcd211c22e94214eee20849fb7a",
+      "migrated_sha256": "60bb2978d170d5b32d4092fd08f9f614003b60cd281c5122021533514644eced"
+    },
+    "whole-body-realtime/31-adjust-the-step.md": {
+      "source_sha256": "a0cc852dd2240d7e9d0e07ef5f0cc4b1e0bd55fe36a89b0e549ffffff44f8625",
+      "migrated_sha256": "dae06f2ec54e135458c5afbd20bc59d70c5f95ed93872a385b95ca7024dfba3d"
+    },
+    "whole-body-realtime/32-clear-and-land.md": {
+      "source_sha256": "0ee1c0e76389c537528f39dc601929112be473aad84bfd540cd2e2deb107824e",
+      "migrated_sha256": "9057dd82363d272fac23d403591f344dba7ed9723b05ff13eeaf1ec08f08d206"
+    },
+    "whole-body-realtime/33-lift-with-support.md": {
+      "source_sha256": "420aa86cbf9120b2c8f244fa6df0f1e3b388a66ac1a1f199675a9d930bb6ab2c",
+      "migrated_sha256": "e4c579f78cdc032e293413724ff63af7c1264eb7e41cdc01acb1e2c6e87b9c9b"
+    },
+    "whole-body-realtime/34-repair-a-late-plan.md": {
+      "source_sha256": "6ccda76cc17f045d162878e3f9f751ac8dfa704875cd8a4c9f89c24b2d2cfe46",
+      "migrated_sha256": "eb7af30762451d0922a31b232675a62bc02bba5f5debb3df8b6fd0e36d026d31"
+    },
+    "whole-body-realtime/35-correct-in-hand-orientation.md": {
+      "source_sha256": "0a00649dd3ad05a71c60ce44e26af859a2dcf88458f0b48968df6fde44d933f3",
+      "migrated_sha256": "c703bb3e8883204fd5a444141300bd3de278f51bd5878988ee75ef522d0fe049"
+    },
+    "whole-body-realtime/SKILL.md": {
+      "source_sha256": "1158a43bf1ebc8383c0db5305aa4ce83656abc9f56a357d9eb6976c091b2961d",
+      "migrated_sha256": "940ec1424612f02114f2857c51b4ae2c78d62821c52919b2c0f76c591be061ec"
+    }
+  }
+}
