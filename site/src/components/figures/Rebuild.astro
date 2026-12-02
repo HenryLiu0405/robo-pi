@@ -1,0 +1,162 @@
+---
+import post from "../../data/post.json";
+
+const H = [
+	["robo-pi", "Robo-Pi"],
+	["codex", "Codex"],
+	["claude-code", "Claude Code"],
+	["pi", "Generic Pi"],
+] as const;
+const p = post.profile;
+const m = post.matched;
+const rows = [
+	{ label: "Reads the robot client's source to learn the interface", key: "readClientSrc" as const },
+	{ label: "Writes its own control script", key: "writesScript" as const },
+];
+const maxTok = Math.max(...H.map(([h]) => m[h].pooled.inputM));
+const ratios = H.slice(1).map(([h]) => m["robo-pi"].pooled.inputM / m[h].pooled.inputM).sort((a, b) => a - b);
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+---
+
+<div class="rb" data-reveal>
+	<section class="rb-panel" aria-label="What gets rebuilt">
+		<h4>What the model builds for itself, share of attempts</h4>
+		{
+			rows.map((r) => (
+				<div class="rb-group">
+					<p class="rb-q">{r.label}</p>
+					{H.map(([h, label], i) => (
+						<div class="rb-row" data-h={h} style={`--d: ${i * 90}ms`}>
+							<span class="rb-name">{label}</span>
+							<span class="rb-track">
+								<span class="rb-fill grow" style={`width: ${Math.max(p[h][r.key] * 100, 0.6)}%; transition-delay: var(--d)`} />
+							</span>
+							<span class="rb-val">{pct(p[h][r.key])}</span>
+						</div>
+					))}
+				</div>
+			))
+		}
+	</section>
+	<section class="rb-panel" aria-label="Success and cost">
+		<h4>Same success, fewer tokens</h4>
+		<p class="rb-q">Tasks solved of 237, and input tokens per attempt</p>
+		{
+			H.map(([h, label], i) => (
+				<div class="rb-row tok" data-h={h} style={`--d: ${i * 90}ms`}>
+					<span class="rb-name">{label}</span>
+					<span class="rb-track">
+						<span class="rb-fill grow" style={`width: ${(m[h].pooled.inputM / maxTok) * 100}%; transition-delay: var(--d)`} />
+					</span>
+					<span class="rb-val">{m[h].pooled.inputM.toFixed(1)} M</span>
+					<span class="rb-solved">{m[h].pooled.successes}</span>
+				</div>
+			))
+		}
+		<p class="rb-note">Success is level within the rerun noise; Robo-Pi uses {Math.round(ratios[0] * 100)}–{Math.round(ratios[ratios.length - 1] * 100)}% of the coding harnesses' input tokens.</p>
+	</section>
+	<p class="src rb-src">source: {post.sources.profile}; {post.sources.matched}. Gemini 4 Argon, 79 tasks × 3 reasoning efforts per harness.</p>
+</div>
+
+<style>
+	.rb {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		gap: 1.5rem 2.5rem;
+		font-family: var(--font-sans);
+	}
+
+	.rb-src {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+
+	h4 {
+		margin: 0 0 0.9rem;
+		font-size: var(--text-sm);
+		font-weight: 750;
+	}
+
+	.rb-group + .rb-group {
+		margin-top: 1.1rem;
+	}
+
+	.rb-q {
+		margin: 0 0 0.45rem;
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+
+	.rb-row {
+		--tone: var(--other);
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3.2rem;
+		align-items: center;
+		gap: 0.6rem;
+		height: 1.6rem;
+	}
+
+	.rb-row.tok {
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3.6rem 2rem;
+	}
+
+	.rb-row[data-h="robo-pi"] {
+		--tone: var(--accent);
+	}
+
+	.rb-name {
+		font-size: 13px;
+		font-weight: 650;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+
+	.rb-row[data-h="robo-pi"] .rb-name {
+		color: var(--accent-ink);
+	}
+
+	.rb-track {
+		height: 0.7rem;
+		border-radius: 999px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	.rb-fill {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--tone);
+	}
+
+	.rb-val,
+	.rb-solved {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+		color: var(--ink);
+	}
+
+	.rb-solved {
+		color: var(--ink-3);
+	}
+
+	.rb-solved::before {
+		content: "✓";
+		margin-right: 2px;
+	}
+
+	.rb-note {
+		margin: 0.9rem 0 0;
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 52rem) {
+		.rb {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

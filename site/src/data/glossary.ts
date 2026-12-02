@@ -23,6 +23,10 @@ export const glossary: Record<string, { term: string; def: string }> = {
 		term: "Receipt",
 		def: "A record Robo-Pi returns for every robot action: what was requested, whether it executed, and what the environment reported back. The model can check the world through receipts instead of trusting its own memory.",
 	},
+	efe: {
+		term: "Embodied First Exam (EFE)",
+		def: "A benchmark of simulated robot tasks graded by a verifier that reads the final state of the world. Its tasks span arms, dexterous hands, humanoids and musculoskeletal bodies.",
+	},
 	repl: {
 		term: "Persistent REPL",
 		def: "A Python session that stays alive across calls. Variables, functions and the robot connection defined in one cell are still there in the next.",

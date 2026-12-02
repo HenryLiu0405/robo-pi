@@ -1,0 +1,384 @@
+---
+import post from "../../data/post.json";
+
+const lat = post.latency.map((b) => ({ ...b, rate: b.successes / b.n }));
+const maxRate = Math.max(...lat.map((b) => b.rate));
+const MODELS = [
+	["gemini", "Gemini"],
+	["opus", "Opus"],
+	["sol", "Sol"],
+] as const;
+const HN = { "claude-code": "Claude Code", codex: "Codex", pi: "Pi" } as Record<string, string>;
+const b = post.budget;
+const histMax = Math.max(...b.histFail, ...b.histSuccess);
+const ackRange = (m: string) => {
+	const xs = post.ack.filter((a) => a.model === m).map((a) => a.notAcknowledged);
+	return [Math.min(...xs), Math.max(...xs)].map((x) => Math.round(x * 100));
+};
+---
+
+<div class="as" data-reveal>
+	<article class="as-card">
+		<header>
+			<span class="as-n">1</span>
+			<div>
+				<p class="as-old">Coding assumes: the environment waits</p>
+				<h4>The world runs on its own clock</h4>
+			</div>
+		</header>
+		<svg class="as-anim wait" viewBox="0 0 240 92" aria-hidden="true">
+			<line class="ln" x1="16" y1="70" x2="150" y2="70" />
+			<line class="ln faint" x1="150" y1="70" x2="150" y2="88" />
+			<g class="ball"><circle cx="0" cy="0" r="7" /></g>
+			<g transform="translate(200 40)">
+				<circle class="ring" r="15" />
+				<circle class="spin" r="15" pathLength="100" />
+				<text class="lbl" y="34" text-anchor="middle">thinking</text>
+			</g>
+		</svg>
+		<div class="as-data">
+			<p class="as-q">Success by the attempt's median request latency</p>
+			<div class="bars">
+				{
+					lat.map((x, i) => (
+						<div class="bar-col">
+							<span class="bar-v">{Math.round(x.rate * 100)}%</span>
+							<span class="bar" style={`--h: ${(x.rate / maxRate) * 100}%; --d: ${i * 80}ms`} />
+							<span class="bar-l">{x.label}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+		<p class="src">source: {post.sources.latency} ({lat.reduce((a, x) => a + x.n, 0).toLocaleString("en-US")} Robo-Pi attempts)</p>
+	</article>
+
+	<article class="as-card">
+		<header>
+			<span class="as-n">2</span>
+			<div>
+				<p class="as-old">Coding assumes: mistakes can be undone</p>
+				<h4>What is done stays done</h4>
+			</div>
+		</header>
+		<svg class="as-anim undo" viewBox="0 0 240 92" aria-hidden="true">
+			<rect class="box" x="28" y="14" width="60" height="64" rx="4" />
+			<g class="door"><rect x="88" y="14" width="44" height="64" rx="3" /></g>
+			<g class="rewind" transform="translate(190 46)">
+				<path d="M-14 0 L0 -10 L0 10 Z M0 0 L14 -10 L14 10 Z" />
+				<line x1="-18" y1="14" x2="18" y2="-14" />
+			</g>
+		</svg>
+		<div class="pair">
+			<figure class="hd-pending"><img src="/img/cases/e17_fridge_start.jpg" alt="The fridge door stands open." loading="lazy" /><figcaption>Before: door open</figcaption></figure>
+			<figure class="hd-pending"><img src="/img/cases/e17_fridge_end.jpg" alt="The robot arm has pushed the fridge door shut." loading="lazy" /><figcaption>After: the arm pushed it shut</figcaption></figure>
+		</div>
+		<blockquote class="as-quote">“Fridge (my mistake): while moving the base back toward the fridge with the arm stretched out, the arm hit the fridge door and pushed it shut.”<cite>Claude Opus 5.5</cite></blockquote>
+	</article>
+
+	<article class="as-card">
+		<header>
+			<span class="as-n">3</span>
+			<div>
+				<p class="as-old">Coding assumes: when the model says done, someone checks</p>
+				<h4>Nobody checks, and the model's account drifts</h4>
+			</div>
+		</header>
+		<svg class="as-anim claim" viewBox="0 0 240 92" aria-hidden="true">
+			<g class="bubble">
+				<rect x="14" y="18" width="92" height="36" rx="10" />
+				<path d="M34 54 L30 66 L46 54 Z" />
+				<text x="60" y="41" text-anchor="middle">Done</text>
+			</g>
+			<g class="cam">
+				<rect x="134" y="14" width="92" height="64" rx="6" />
+				<circle cx="180" cy="46" r="13" />
+				<path d="M173 39 L187 53 M187 39 L173 53" />
+			</g>
+		</svg>
+		<div class="as-data">
+			<p class="as-q">After the environment reported failure, share of final messages that do not admit it</p>
+			<div class="dots">
+				{
+					MODELS.map(([m, label]) => (
+						<div class="dot-row">
+							<span class="dot-l">{label}</span>
+							<span class="dot-axis">
+								{post.ack
+									.filter((a) => a.model === m)
+									.map((a) => (
+										<span class="dot" data-m={m} style={`left: ${a.notAcknowledged * 100}%`} title={`${label} in ${HN[a.harness]}: ${Math.round(a.notAcknowledged * 100)}% of ${a.n}`} />
+									))}
+							</span>
+							<span class="dot-v">{ackRange(m).join("–")}%</span>
+						</div>
+					))
+				}
+				<div class="dot-row ticks"><span /><span class="dot-axis"><i style="left:0">0</i><i style="left:50%">50%</i><i style="left:100%">100%</i></span><span /></div>
+			</div>
+		</div>
+		<p class="src">source: {post.sources.ack}. Dots: Claude Code, Codex, generic Pi.</p>
+	</article>
+
+	<article class="as-card">
+		<header>
+			<span class="as-n">4</span>
+			<div>
+				<p class="as-old">Coding assumes: retrying is cheap</p>
+				<h4>Every retry spends a finite budget</h4>
+			</div>
+		</header>
+		<svg class="as-anim budget" viewBox="0 0 240 92" aria-hidden="true">
+			<rect class="track" x="16" y="38" width="208" height="16" rx="8" />
+			<rect class="left" x="16" y="38" width="208" height="16" rx="8" />
+			<text class="lbl" x="16" y="28">actions left</text>
+			<text class="lbl end" x="224" y="72" text-anchor="end">0 of 100</text>
+		</svg>
+		<div class="as-data">
+			<p class="as-q">HumanCLAW sitting tasks: actions used out of {b.limit}, succeeded vs failed</p>
+			<div class="hist">
+				{
+					b.histFail.map((f, i) => (
+						<div class="h-col">
+							<span class="h-bar fail" style={`--h: ${(f / histMax) * 100}%`} />
+							<span class="h-bar ok" style={`--h: ${(b.histSuccess[i] / histMax) * 100}%`} />
+						</div>
+					))
+				}
+			</div>
+			<div class="h-axis"><span>0</span><span>50</span><span>100</span></div>
+			<p class="h-key"><span class="k ok" />succeeded, median {b.medianSuccess} <span class="k fail" />failed, median {b.medianFail}</p>
+		</div>
+		<p class="src">source: {post.sources.budget} ({b.nSuccess + b.nFail} attempts)</p>
+	</article>
+</div>
+
+<style>
+	.as {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+		font-family: var(--font-sans);
+	}
+
+	.as-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+		padding: 1.1rem 1.2rem 1rem;
+		border-radius: 14px;
+		background: var(--surface);
+		box-shadow: 0 0 0 1px var(--rule);
+	}
+
+	header {
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-start;
+	}
+
+	.as-n {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 7px;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--accent-ink);
+		background: var(--accent-wash);
+	}
+
+	.as-old {
+		margin: 0;
+		font-size: 12.5px;
+		color: var(--ink-3);
+		text-decoration: line-through;
+		text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent);
+	}
+
+	h4 {
+		margin: 0.15rem 0 0;
+		font-size: 1.08rem;
+		font-weight: 800;
+		letter-spacing: -0.015em;
+		line-height: 1.2;
+	}
+
+	.as-anim {
+		width: 100%;
+		height: auto;
+		max-height: 92px;
+		border-radius: 10px;
+		background: var(--sunk);
+	}
+
+	.as-anim .ln { stroke: var(--ink-3); stroke-width: 1.5; }
+	.as-anim .faint { stroke-dasharray: 2 3; }
+	.as-anim .ball circle { fill: var(--warn); }
+	.as-anim .ring { fill: none; stroke: var(--rule-strong); stroke-width: 3; }
+	.as-anim .spin { fill: none; stroke: var(--model); stroke-width: 3; stroke-dasharray: 22 78; stroke-linecap: round; transform-origin: 0 0; }
+	.as-anim .lbl { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-3); }
+
+	.as-anim .box { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.5; }
+	.as-anim .door rect { fill: color-mix(in srgb, var(--ink) 10%, var(--surface)); stroke: var(--ink-2); stroke-width: 1.5; }
+	.as-anim .door { transform-origin: 88px 46px; }
+	.as-anim .rewind path { fill: var(--ink-3); }
+	.as-anim .rewind line { stroke: var(--danger); stroke-width: 2.5; stroke-linecap: round; }
+
+	.as-anim .bubble rect, .as-anim .bubble path { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.5; }
+	.as-anim .bubble path { stroke: none; }
+	.as-anim .bubble text { font-family: var(--font-sans); font-weight: 800; font-size: 14px; fill: var(--ink); }
+	.as-anim .cam rect { fill: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
+	.as-anim .cam circle { fill: none; stroke: var(--danger); stroke-width: 2.5; }
+	.as-anim .cam path { stroke: var(--danger); stroke-width: 2.5; stroke-linecap: round; }
+
+	.as-anim .track { fill: var(--surface); stroke: var(--rule-strong); }
+	.as-anim .left { fill: var(--accent); transform-origin: 16px 46px; }
+	.as-anim .lbl.end { fill: var(--danger); }
+
+	.as.in .ball { animation: roll 5.5s var(--ease-in-out) infinite; }
+	.as.in .spin { animation: spin 1.6s linear infinite; }
+	.as.in .door { animation: shut 5.5s var(--ease-in-out) infinite; }
+	.as.in .cam { animation: reveal 5.5s var(--ease-in-out) infinite; }
+	.as.in .left { animation: drain 6s var(--ease-in-out) infinite; }
+	.as .ball { transform: translate(30px, 63px); }
+
+	@keyframes roll {
+		0%, 10% { transform: translate(30px, 63px); }
+		55% { transform: translate(146px, 63px); }
+		70%, 100% { transform: translate(166px, 92px); opacity: 0; }
+	}
+	@keyframes spin { to { transform: rotate(360deg); } }
+	@keyframes shut {
+		0%, 15% { transform: perspective(200px) rotateY(-62deg); }
+		45%, 100% { transform: perspective(200px) rotateY(0deg); }
+	}
+	@keyframes reveal {
+		0%, 30% { opacity: 0.25; }
+		45%, 100% { opacity: 1; }
+	}
+	@keyframes drain {
+		0% { transform: scaleX(1); }
+		18% { transform: scaleX(0.82); }
+		36% { transform: scaleX(0.55); }
+		54% { transform: scaleX(0.3); }
+		72%, 92% { transform: scaleX(0.02); }
+		100% { transform: scaleX(1); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.as.in .ball, .as.in .spin, .as.in .door, .as.in .cam, .as.in .left { animation: none; }
+		.as .ball { transform: translate(140px, 63px); }
+		.as .left { transform: scaleX(0.05); }
+	}
+
+	.as-data {
+		flex: 1;
+	}
+
+	.as-q {
+		margin: 0 0 0.6rem;
+		font-size: 12.5px;
+		line-height: 1.35;
+		color: var(--ink-2);
+	}
+
+	.bars {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 8px;
+		height: 112px;
+	}
+
+	.bar-col {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		align-items: end;
+		justify-items: center;
+		gap: 4px;
+	}
+
+	.bar {
+		width: 100%;
+		height: var(--h);
+		min-height: 2px;
+		border-radius: 4px 4px 0 0;
+		background: var(--accent);
+		transform-origin: bottom;
+		transform: scaleY(0);
+		transition: transform 900ms var(--ease-out) var(--d);
+	}
+
+	.as.in .bar { transform: none; }
+
+	.bar-v, .bar-l, .dot-v, .h-axis, .h-key, .dot-axis i {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink-2);
+	}
+
+	.bar-l { color: var(--ink-3); white-space: nowrap; }
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+
+	.pair figure { margin: 0; }
+	.pair img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule-strong); }
+	.pair figcaption { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+
+	.as-quote {
+		margin: 0;
+		padding-left: 0.75rem;
+		border-left: 2px solid var(--rule-strong);
+		font-size: 13px;
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.as-quote cite {
+		display: block;
+		margin-top: 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-style: normal;
+		color: var(--ink-3);
+	}
+
+	.dots { display: grid; gap: 10px; }
+	.dot-row { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.6rem; }
+	.dot-l { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+	.dot-axis { position: relative; height: 12px; border-bottom: 1px solid var(--rule-strong); }
+	.dot { position: absolute; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--other); box-shadow: 0 0 0 2px var(--surface); }
+	.dot[data-m="gemini"] { background: var(--danger); }
+	.dot-v { text-align: right; color: var(--ink); }
+	.ticks .dot-axis { border: 0; height: 14px; }
+	.dot-axis i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; color: var(--ink-3); font-size: 10px; }
+	.dot-axis i:first-child { transform: none; }
+	.dot-axis i:last-child { transform: translateX(-100%); }
+
+	.hist { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; height: 96px; align-items: end; }
+	.h-col { position: relative; height: 100%; display: flex; align-items: flex-end; gap: 1px; }
+	.h-bar { flex: 1; height: var(--h); min-height: 1px; border-radius: 3px 3px 0 0; transform-origin: bottom; transform: scaleY(0); transition: transform 900ms var(--ease-out); }
+	.as.in .h-bar { transform: none; }
+	.h-bar.ok { background: var(--accent); }
+	.h-bar.fail { background: color-mix(in srgb, var(--danger) 75%, var(--surface)); }
+	.h-axis { display: flex; justify-content: space-between; margin-top: 4px; color: var(--ink-3); }
+	.h-key { margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+	.k { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-left: 4px; }
+	.k.ok { background: var(--accent); margin-left: 0; }
+	.k.fail { background: color-mix(in srgb, var(--danger) 75%, var(--surface)); }
+
+	@media (prefers-reduced-motion: reduce) {
+		.bar, .h-bar { transform: none; transition: none; }
+	}
+
+	@media (max-width: 52rem) {
+		.as { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

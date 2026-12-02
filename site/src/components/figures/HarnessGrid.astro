@@ -1,0 +1,230 @@
+---
+import post from "../../data/post.json";
+
+const MODELS = [
+	["opus", "Claude Opus 5.5"],
+	["sol", "GPT-6.1 Sol"],
+	["gemini", "Gemini 4 Argon"],
+];
+const HARNESSES = [
+	["codex", "Codex"],
+	["claude-code", "Claude Code"],
+	["pi", "Generic Pi"],
+];
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
+const cells = post.grid;
+const maxS = Math.max(...cells.map((c) => c.successes));
+const maxT = Math.max(...cells.map((c) => c.tokensM));
+const find = (m: string, h: string, e: string) => cells.find((c) => c.model === m && c.harness === h && c.effort === e);
+const totals = Object.fromEntries(HARNESSES.map(([h]) => [h, cells.filter((c) => c.harness === h).reduce((a, c) => a + c.successes, 0)]));
+---
+
+<harness-grid class="hg" data-metric="successes">
+	<div class="hg-bar">
+		<div class="hg-seg" role="group" aria-label="Measure">
+			<button type="button" data-metric="successes" aria-pressed="true">Tasks solved</button>
+			<button type="button" data-metric="tokens" aria-pressed="false">Input tokens</button>
+		</div>
+		<p class="hg-read" aria-live="polite">Hover or focus a cell. Each cell is one run of the same 79 tasks.</p>
+	</div>
+	<div class="hg-panels">
+		{
+			MODELS.map(([m, label]) => {
+				const efforts = EFFORTS.filter((e) => find(m, "codex", e));
+				return (
+					<section class="hg-panel" aria-label={label}>
+						<h4>{label}</h4>
+						<div class="hg-table" style={`--cols: ${efforts.length}`}>
+							<span />
+							{efforts.map((e) => <span class="hg-col">{e}</span>)}
+							{HARNESSES.map(([h, hl]) => (
+								<>
+									<span class="hg-row">{hl}</span>
+									{efforts.map((e) => {
+										const c = find(m, h, e)!;
+										return (
+											<button
+												type="button"
+												class="hg-cell"
+												style={`--s: ${Math.round((c.successes / maxS) * 100)}%; --t: ${Math.round((c.tokensM / maxT) * 100)}%`}
+												data-read={`${label} in ${hl}, ${e} effort: ${c.successes} of ${c.n} solved, ${c.tokensM} M input tokens per attempt, ${c.requests} requests, ${c.timeouts} timeouts, ${c.noAction} runs with no action.`}
+											>
+												<span class="v-s">{c.successes}</span>
+												<span class="v-t">{c.tokensM.toFixed(1)}</span>
+											</button>
+										);
+									})}
+								</>
+							))}
+						</div>
+					</section>
+				);
+			})
+		}
+	</div>
+	<p class="hg-foot">
+		Summed over every cell: Codex {totals.codex}, Claude Code {totals["claude-code"]}, generic Pi {totals.pi}. Variance in success: task {post.anova.task.pct}%, harness {post.anova.harness.pct}%, model {post.anova.model.pct}%.
+	</p>
+	<p class="src">source: {post.sources.grid}; {post.sources.anova}</p>
+</harness-grid>
+
+<script>
+	class HarnessGrid extends HTMLElement {
+		connectedCallback() {
+			const read = this.querySelector<HTMLElement>(".hg-read")!;
+			const idle = read.textContent;
+			for (const b of this.querySelectorAll<HTMLButtonElement>(".hg-seg button")) {
+				b.addEventListener("click", () => {
+					this.dataset.metric = b.dataset.metric;
+					for (const o of this.querySelectorAll<HTMLButtonElement>(".hg-seg button")) o.setAttribute("aria-pressed", String(o === b));
+				});
+			}
+			for (const c of this.querySelectorAll<HTMLButtonElement>(".hg-cell")) {
+				const show = () => (read.textContent = c.dataset.read!);
+				c.addEventListener("pointerenter", show);
+				c.addEventListener("focus", show);
+				c.addEventListener("click", show);
+			}
+			this.querySelector(".hg-panels")!.addEventListener("pointerleave", () => (read.textContent = idle));
+		}
+	}
+	customElements.define("harness-grid", HarnessGrid);
+</script>
+
+<style>
+	.hg {
+		display: block;
+		font-family: var(--font-sans);
+	}
+
+	.hg-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.hg-seg {
+		display: inline-flex;
+		padding: 3px;
+		border-radius: 999px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+	}
+
+	.hg-seg button {
+		border: 0;
+		background: transparent;
+		color: var(--ink-2);
+		font: inherit;
+		font-size: var(--text-sm);
+		font-weight: 650;
+		padding: 0.35rem 0.85rem;
+		border-radius: 999px;
+		cursor: pointer;
+	}
+
+	.hg-seg button[aria-pressed="true"] {
+		background: var(--surface);
+		color: var(--ink);
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--rule);
+	}
+
+	.hg-read {
+		flex: 1 1 18rem;
+		margin: 0;
+		min-height: 2.6em;
+		font-size: var(--text-sm);
+		line-height: 1.35;
+		color: var(--ink-2);
+	}
+
+	.hg-panels {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+
+	.hg-panel h4 {
+		margin: 0 0 0.6rem;
+		font-size: var(--text-sm);
+		font-weight: 750;
+	}
+
+	.hg-table {
+		display: grid;
+		grid-template-columns: 6.2rem repeat(var(--cols), minmax(0, 3.4rem));
+		gap: 3px;
+		align-items: center;
+	}
+
+	.hg-col {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		color: var(--ink-3);
+		text-align: center;
+		padding-bottom: 2px;
+	}
+
+	.hg-row {
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+
+	.hg-cell {
+		--fill: var(--s);
+		--hue: var(--accent);
+		aspect-ratio: 1.25;
+		border: 0;
+		border-radius: 5px;
+		padding: 0;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
+		background: color-mix(in srgb, var(--hue) var(--fill), var(--surface));
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+		cursor: default;
+		transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+	}
+
+	.hg-cell:hover,
+	.hg-cell:focus-visible {
+		transform: scale(1.06);
+		box-shadow: 0 0 0 2px var(--ink);
+	}
+
+	.hg[data-metric="tokens"] .hg-cell {
+		--fill: var(--t);
+		--hue: var(--warn);
+	}
+
+	.hg-cell .v-t,
+	.hg[data-metric="tokens"] .hg-cell .v-s {
+		display: none;
+	}
+
+	.hg[data-metric="tokens"] .hg-cell .v-t {
+		display: inline;
+	}
+
+	:root[data-theme="light"] .hg-cell {
+		background: color-mix(in srgb, var(--hue) calc(var(--fill) * 0.7), var(--surface));
+	}
+
+	.hg-foot {
+		margin: 1rem 0 0;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+
+	@media (max-width: 52rem) {
+		.hg-panels {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

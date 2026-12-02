@@ -1,0 +1,23 @@
+---
+interface Props {
+	cols?: 2 | 3;
+}
+
+const { cols = 2 } = Astro.props;
+---
+
+<div class="shots" style={`--cols: ${cols}`}><slot /></div>
+
+<style>
+	.shots {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+		gap: var(--space-4);
+	}
+
+	@media (max-width: 34rem) {
+		.shots {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

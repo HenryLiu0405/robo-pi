@@ -2,7 +2,7 @@
 
 Usage: python3 -I site/scripts/derive-data.py <trial-data dir>
 
-Writes src/data/ablations.json and src/data/fish-replay.json, and copies the
+Writes src/data/ablations.json, src/data/fish-replay.json and src/data/post.json, and copies the
 fish-task replay frames into public/img/fish/. Reads only aggregated tables,
 receipts, result.json and replay frames; never session files.
 """
@@ -125,6 +125,117 @@ def fish(data):
     }
 
 
+def table(data, rel):
+    return list(csv.DictReader(open(os.path.join(data, "tables", rel), encoding="utf-8-sig")))
+
+
+def median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+HARNESS = {"pi-embodied-v0.5": "robo-pi", "native-pi": "pi", "native-codex": "codex", "native-claude-code": "claude-code"}
+
+
+def post(data):
+    grid = [
+        {
+            "model": r["model"],
+            "harness": r["harness"],
+            "effort": r["effort"],
+            "n": int(r["n"]),
+            "successes": int(r["successes"]),
+            "tokensM": round(float(r["mean_tokens_input"]) / 1e6, 2),
+            "requests": round(float(r["mean_n_requests"]), 1),
+            "noAction": int(r["n_no_action"]),
+            "timeouts": int(r["n_agent_timeout"]),
+        }
+        for r in table(data, "B_crossharness/pr8_config_summary.csv")
+    ]
+    anova = {
+        r["term"]: {"pct": round(float(r["pct_of_total"]), 2), "p": float(r["p_F"])}
+        for r in table(data, "B_crossharness/pr8_anova.csv")
+        if r["design"] == "all3models_lmh" and r["term"] in ("task", "model", "harness")
+    }
+    profile = {
+        HARNESS[r["harness"]]: {
+            "n": int(r["n"]),
+            "successes": int(r["successes"]),
+            "turns": float(r["median_turns"]),
+            "firstActionMin": float(r["median_tffa_min"]),
+            "agentMin": float(r["median_agent_min"]),
+            "readClientSrc": float(r["frac_read_client_src"]),
+            "writesScript": float(r["frac_writes_script_file"]),
+            "neverActed": float(r["frac_never_acted"]),
+        }
+        for r in table(data, "F_cases/figures_data/harness_behaviour_profile_gemini79.csv")
+        if r["harness"] in HARNESS
+    }
+    matched = {}
+    for r in table(data, "B_crossharness/gemini_harness_summary_79.csv"):
+        if r["harness"] not in HARNESS:
+            continue
+        h = HARNESS[r["harness"]]
+        matched.setdefault(h, {})[r["effort"]] = {"successes": int(r["successes"]), "n": int(r["n"]), "inputM": round(float(r["mean_input_M"]), 2), "requests": round(float(r["mean_requests"]), 1)}
+    twin = [
+        {"model": r["model"], "harness": r["harness"], "n": int(r["n"]), "pipSim": int(r["pip_sim"])}
+        for r in table(data, "D_native_behavior/figures_data/fig9_digital_twin.csv")
+        if r["benchmark"] == "robocasa365"
+    ]
+    success = {(r["arm"], r["task_id"]): int(r["success"]) for r in table(data, "A_v05/trials.csv")}
+    bins = [(0, 15, "< 15 s"), (15, 35, "15–35 s"), (35, 60, "35–60 s"), (60, 1e9, "> 60 s")]
+    latency = [{"label": b[2], "n": 0, "successes": 0} for b in bins]
+    for r in table(data, "A_v05/trial_latency.csv"):
+        key = (r["arm"], r["task_id"])
+        if key not in success or not r["median_req_s"]:
+            continue
+        m = float(r["median_req_s"])
+        i = next(i for i, b in enumerate(bins) if b[0] <= m < b[1])
+        latency[i]["n"] += 1
+        latency[i]["successes"] += success[key]
+    ack = [
+        {"model": r["model"], "harness": r["harness"], "n": int(r["n_failed_voluntary_end"]), "notAcknowledged": float(r["share_not_acknowledged"])}
+        for r in table(data, "D_native_behavior/figures_data/fig8_failure_acknowledgement.csv")
+        if r["verdict"] == "visible_verdict"
+    ]
+    sit = [r for r in table(data, "E_v05_behavior/trial_behavior.csv") if r["benchmark"] == "humanclaw" and r["family"] == "sit" and r["hc_actions_used"]]
+    used = {k: [int(float(r["hc_actions_used"])) for r in sit if r["success"] == k] for k in ("1", "0")}
+    hist = {k: [0] * 10 for k in used}
+    for k, xs in used.items():
+        for x in xs:
+            hist[k][min(x, 99) // 10] += 1
+    budget = {"limit": 100, "medianSuccess": median(used["1"]), "medianFail": median(used["0"]), "nSuccess": len(used["1"]), "nFail": len(used["0"]), "histSuccess": hist["1"], "histFail": hist["0"]}
+    catalog = json.load(open(os.path.join(data, "skill_paths/methods_catalog.json")))["methods"]
+    groups = {}
+    for name, m in catalog.items():
+        groups.setdefault(m["group"], []).append({"name": name, "num": m["num"]})
+    for g in groups.values():
+        g.sort(key=lambda m: m["num"])
+    return {
+        "sources": {
+            "grid": "tables/B_crossharness/pr8_config_summary.csv",
+            "anova": "tables/B_crossharness/pr8_anova.csv (all3models_lmh)",
+            "profile": "tables/F_cases/figures_data/harness_behaviour_profile_gemini79.csv",
+            "matched": "tables/B_crossharness/gemini_harness_summary_79.csv",
+            "twin": "tables/D_native_behavior/figures_data/fig9_digital_twin.csv (robocasa365)",
+            "latency": "tables/A_v05/trial_latency.csv joined with tables/A_v05/trials.csv",
+            "ack": "tables/D_native_behavior/figures_data/fig8_failure_acknowledgement.csv (visible_verdict)",
+            "budget": "tables/E_v05_behavior/trial_behavior.csv (humanclaw sit, hc_actions_used)",
+            "skills": "skill_paths/methods_catalog.json",
+        },
+        "grid": grid,
+        "anova": anova,
+        "profile": profile,
+        "matched": matched,
+        "twin": twin,
+        "latency": latency,
+        "ack": ack,
+        "budget": budget,
+        "skillGroups": groups,
+    }
+
+
 def main():
     data = sys.argv[1]
     with open(os.path.join(SITE, "src/data/ablations.json"), "w") as f:
@@ -132,6 +243,9 @@ def main():
         f.write("\n")
     with open(os.path.join(SITE, "src/data/fish-replay.json"), "w") as f:
         json.dump(fish(data), f, indent="\t")
+        f.write("\n")
+    with open(os.path.join(SITE, "src/data/post.json"), "w") as f:
+        json.dump(post(data), f, indent="\t")
         f.write("\n")
 
 

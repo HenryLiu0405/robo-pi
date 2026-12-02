@@ -1,0 +1,45 @@
+---
+interface Props {
+	src: string;
+	alt: string;
+	label?: string;
+	hd?: "pending" | "ready";
+}
+
+const { src, alt, label, hd = "pending" } = Astro.props;
+---
+
+<figure class="shot">
+	<div class:list={["shot-frame", { "hd-pending": hd === "pending" }]}>
+		<img src={src} alt={alt} loading="lazy" decoding="async" />
+	</div>
+	{label && <figcaption>{label}</figcaption>}
+</figure>
+
+<style>
+	.shot {
+		margin: 0;
+		min-width: 0;
+	}
+
+	.shot-frame {
+		overflow: hidden;
+		border-radius: 8px;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		background: var(--sunk);
+		aspect-ratio: 4 / 3;
+	}
+
+	.shot-frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	figcaption {
+		margin-top: 0.55rem;
+		font-size: var(--text-sm);
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+</style>

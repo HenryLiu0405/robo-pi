@@ -1,0 +1,158 @@
+---
+import post from "../../data/post.json";
+
+const GROUPS: [string, string, string][] = [
+	["perception-localization", "Can't find or tell things apart", "Perception and localisation"],
+	["grasp-transport", "Has to pick it up and carry it", "Grasp and transport"],
+	["alignment-placement", "Has to place it exactly or fit it in", "Alignment and placement"],
+	["articulated-controls", "Doors, buttons, drawers, rails", "Articulated objects and controls"],
+	["tool-material-use", "Wiping, stirring, pouring", "Tools and materials"],
+	["dynamic-sequences", "Things move, or order matters", "Dynamics and sequences"],
+	["navigation-support", "Walk over, sit down", "Navigation and body support"],
+	["whole-body-realtime", "Whole humanoid body, in real time", "Whole body and real time"],
+];
+const groups = post.skillGroups as Record<string, { name: string; num: number }[]>;
+const human = (s: string) => s.replace(/-/g, " ");
+---
+
+<div class="st">
+	<p class="st-root">What is the robot facing?</p>
+	<ul class="st-groups">
+		{
+			GROUPS.map(([key, situation, title]) => (
+				<li>
+					<details>
+						<summary>
+							<span class="st-sit">{situation}</span>
+							<span class="st-title">{title}</span>
+							<span class="st-range">
+								{String(groups[key][0].num).padStart(2, "0")}–{String(groups[key][groups[key].length - 1].num).padStart(2, "0")}
+							</span>
+						</summary>
+						<ol class="st-methods">
+							{groups[key].map((m) => (
+								<li>
+									<span class="st-num">{String(m.num).padStart(2, "0")}</span>
+									{human(m.name)}
+								</li>
+							))}
+						</ol>
+					</details>
+				</li>
+			))
+		}
+	</ul>
+	<a class="st-link" href="/skills/">Open the Skill Atlas: what each skill asks the model to check, and replays of real runs →</a>
+	<p class="src">source: {post.sources.skills}</p>
+</div>
+
+<style>
+	.st {
+		font-family: var(--font-sans);
+	}
+
+	.st-root {
+		margin: 0 0 0.75rem;
+		font-weight: 800;
+		font-size: 1.05rem;
+	}
+
+	.st-groups {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 0.9rem;
+		border-left: 2px solid var(--rule-strong);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px 14px;
+	}
+
+	.st-groups > li {
+		margin: 0;
+		padding: 0;
+	}
+
+	details {
+		border-radius: 10px;
+		background: var(--surface);
+		box-shadow: 0 0 0 1px var(--rule);
+	}
+
+	details[open] {
+		box-shadow: 0 0 0 1px var(--model);
+	}
+
+	summary {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0 0.5rem;
+		padding: 0.6rem 0.8rem;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.st-sit {
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--ink);
+	}
+
+	.st-title {
+		grid-row: 2;
+		font-size: 12.5px;
+		color: var(--model-ink);
+	}
+
+	.st-range {
+		grid-row: 1 / 3;
+		align-self: center;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--ink-3);
+	}
+
+	.st-methods {
+		list-style: none;
+		margin: 0;
+		padding: 0 0.8rem 0.7rem;
+		display: grid;
+		gap: 3px;
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+
+	.st-methods li {
+		margin: 0;
+		padding: 0;
+	}
+
+	.st-num {
+		display: inline-block;
+		width: 1.8rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--ink-3);
+	}
+
+	.st-link {
+		display: inline-block;
+		margin-top: 1rem;
+		font-weight: 700;
+		color: var(--accent-ink);
+		text-decoration: none;
+	}
+
+	.st-link:hover {
+		text-decoration: underline;
+	}
+
+	@media (max-width: 40rem) {
+		.st-groups {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>
