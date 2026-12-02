@@ -1,0 +1,74 @@
+ ◆ Robo-Pi — a Control OS for robots  │  library › skills                             selection applies to the next run
+
+  Skills 36    Tools 26    Models 4    Runs 3       / filter skills…
+
+╭─ Skills ───────────────────────╮ ╭─ 06-verify-the-lift.md  grasp-transport · 1–29 of 88… ╭───────────────────────────╮
+│ general skills on              │ │ 06 Distinguish an empty grasp from slip             │ │ WHEN TO READ              │
+│                                │ │                                                     │ │ The gripper closed and    │
+│  official                      │ │ Keep comparable measurements before and after a     │ │ attachment is still       │
+│  ▸ perception-localization 4   │ │ short lift. Track the gripper and at least one      │ │ unclear.                  │
+│  ▾ grasp-transport 5           │ │ landmark on the payload in a common frame. For a    │ │                           │
+│    ● 05 choose a useful grasp  │ │ long board track both ends. Choose a lift large     │ │ IN THE NEXT RUN           │
+│ ▌  ● 06 verify the lift        │ │ enough to see above measurement noise and small     │ │ ✓ readable                │
+│    ● 07 handover               │ │ enough that an unheld end can be put back on its    │ │ reading required before   │
+│    ● 08 share the load         │ │ support.                                            │ │ the first action          │
+│    ● 09 carry through clearan… │ │                                                     │ │                           │
+│  ▸ alignment-placement 6       │ │ ```python                                           │ │ TOOLS IT CALLS            │
+│  ▸ articulated-controls 4      │ │   import numpy as np                                │ │ read_proprioception       │
+│  ▸ tool-material-use 5         │ │                                                     │ │                           │
+│  ▸ dynamic-sequences 3         │ │   def follow_residuals(points_before, points_after, │ │ GROUP                     │
+│  ▸ navigation-support 3        │ │ hand_displacement):                                 │ │ Choose or change a grasp  │
+│  ▸ whole-body-realtime 5       │ │       # Short translation with the hand orientation │ │ when a payload slips,     │
+│                                │ │ held constant.                                      │ │ needs a second hand, or   │
+│  project bundles               │ │       return np.linalg.norm((points_after -         │ │ must pass through a tight │
+│  ● reach-feedback --skill      │ │ points_before) - hand_displacement, axis=1)         │ │ space.                    │
+│                                │ │ ```                                                 │ │                           │
+│                                │ │                                                     │ │ SOURCE                    │
+│                                │ │ If the hand rose and the payload stayed, open near  │ │ HumanCLAW @ 7f7bc5e       │
+│                                │ │ support and change the grasp point or approach      │ │                           │
+│                                │ │ direction. If the body initially followed and the   │ │ FILE                      │
+│                                │ │ hand-to-object offset then drifted, re-seat the     │ │ integrations/embodied/ski │
+│                                │ │ load and improve the contact pair. If one end       │ │ lls/general/grasp-transpo │
+│                                │ │ follows while the other stays down, lower and       │ │ rt/06-verify-the-lift.md  │
+│                                │ │ adjust the load distribution before transporting.   │ │                           │
+│                                │ │ Separate an occluded landmark from a stationary one │ │ FLAGS FOR THE NEXT RUN    │
+╰────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯ ╰───────────────────────────╯
+ tab next tab  ·  ↑↓ move  ·  space include/exclude  ·  enter read  ·  / filter  ·  q back     36 readable · 0 excluded
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}library{faint surface} › {text surface}skills{- surface}                             {dim surface}selection applies to the next run{- surface} 
+{- -}                                                                                                                        
+{- -} {text selection bold} Skills {accent selection}36 {- -}  {muted -} Tools 26 {- -}  {muted -} Models 4 {- -}  {muted -} Runs 3 {- -}      {dim -}/ filter skills…{- -}                                                    
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}Skills{- -} {accent -}───────────────────────╮{- -} {faint -}╭─{- -} {muted -}06-verify-the-lift.md{- -}  {dim -}grasp-transport{faint -} · {dim -}1–29 of 88{- -}… {faint -}╭───────────────────────────╮
+{accent -}│{- -} {dim -}general skills {ok -}on{- -}              {accent -}│{- -} {faint -}│{- -} {skill - bold}06 Distinguish an empty grasp from slip{- -}             {faint -}│{- -} {faint -}│{- -} {dim -}WHEN TO READ{- -}              {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -}                                                     {faint -}│{- -} {faint -}│{- -} {text -}The gripper closed and    {faint -}│
+{accent -}│{- -}  {dim -}official{- -}                      {accent -}│{- -} {faint -}│{- -} Keep comparable measurements before and after a     {faint -}│{- -} {faint -}│{- -} {text -}attachment is still       {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}perception-localization{- -} {dim -}4{- -}   {accent -}│{- -} {faint -}│{- -} short lift. Track the gripper and at least one      {faint -}│{- -} {faint -}│{- -} {text -}unclear.{- -}                  {faint -}│
+{accent -}│{- -}  {dim -}▾ {text -}grasp-transport{- -} {dim -}5{- -}           {accent -}│{- -} {faint -}│{- -} landmark on the payload in a common frame. For a    {faint -}│{- -} {faint -}│{- -}                           {faint -}│
+{accent -}│{- -}    {ok -}●{- -} {dim -}05{- -} {text -}choose a useful grasp{- -}  {accent -}│{- -} {faint -}│{- -} long board track both ends. Choose a lift large     {faint -}│{- -} {faint -}│{- -} {dim -}IN THE NEXT RUN{- -}           {faint -}│
+{accent -}│{- -} {accent selection}▌{- selection}  {ok selection}●{- selection} {dim selection}06{- selection} {text selection}verify the lift{- selection}       {- -} {accent -}│{- -} {faint -}│{- -} enough to see above measurement noise and small     {faint -}│{- -} {faint -}│{- -} {ok -}✓ readable{- -}                {faint -}│
+{accent -}│{- -}    {ok -}●{- -} {dim -}07{- -} {text -}handover{- -}               {accent -}│{- -} {faint -}│{- -} enough that an unheld end can be put back on its    {faint -}│{- -} {faint -}│{- -} {dim -}reading required before   {faint -}│
+{accent -}│{- -}    {ok -}●{- -} {dim -}08{- -} {text -}share the load{- -}         {accent -}│{- -} {faint -}│{- -} support.                                            {faint -}│{- -} {faint -}│{- -} {dim -}the first action{- -}          {faint -}│
+{accent -}│{- -}    {ok -}●{- -} {dim -}09{- -} {text -}carry through clearan{- -}… {accent -}│{- -} {faint -}│{- -}                                                     {faint -}│{- -} {faint -}│{- -}                           {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}alignment-placement{- -} {dim -}6{- -}       {accent -}│{- -} {faint -}│{- -} {faint -}```python{- -}                                           {faint -}│{- -} {faint -}│{- -} {dim -}TOOLS IT CALLS{- -}            {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}articulated-controls{- -} {dim -}4{- -}      {accent -}│{- -} {faint -}│{- -}   {cell -}import numpy as np{- -}                                {faint -}│{- -} {faint -}│{- -} {call -}read_proprioception{- -}       {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}tool-material-use{- -} {dim -}5{- -}         {accent -}│{- -} {faint -}│{- -}                                                     {faint -}│{- -} {faint -}│{- -}                           {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}dynamic-sequences{- -} {dim -}3{- -}         {accent -}│{- -} {faint -}│{- -}   {cell -}def follow_residuals(points_before, points_after, {faint -}│{- -} {faint -}│{- -} {dim -}GROUP{- -}                     {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}navigation-support{- -} {dim -}3{- -}        {accent -}│{- -} {faint -}│{- -} {cell -}hand_displacement):{- -}                                 {faint -}│{- -} {faint -}│{- -} {muted -}Choose or change a grasp  {faint -}│
+{accent -}│{- -}  {dim -}▸ {text -}whole-body-realtime{- -} {dim -}5{- -}       {accent -}│{- -} {faint -}│{- -}   {cell -}    # Short translation with the hand orientation {faint -}│{- -} {faint -}│{- -} {muted -}when a payload slips,     {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} {cell -}held constant.{- -}                                      {faint -}│{- -} {faint -}│{- -} {muted -}needs a second hand, or   {faint -}│
+{accent -}│{- -}  {dim -}project bundles{- -}               {accent -}│{- -} {faint -}│{- -}   {cell -}    return np.linalg.norm((points_after -         {faint -}│{- -} {faint -}│{- -} {muted -}must pass through a tight {faint -}│
+{accent -}│{- -}  {ok -}●{- -} {text -}reach-feedback{- -} {call -}--skill{- -}      {accent -}│{- -} {faint -}│{- -} {cell -}points_before) - hand_displacement, axis=1){- -}         {faint -}│{- -} {faint -}│{- -} {muted -}space.{- -}                    {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} {faint -}```{- -}                                                 {faint -}│{- -} {faint -}│{- -}                           {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -}                                                     {faint -}│{- -} {faint -}│{- -} {dim -}SOURCE{- -}                    {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} If the hand rose and the payload stayed, open near  {faint -}│{- -} {faint -}│{- -} {text -}HumanCLAW @ 7f7bc5e{- -}       {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} support and change the grasp point or approach      {faint -}│{- -} {faint -}│{- -}                           {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} direction. If the body initially followed and the   {faint -}│{- -} {faint -}│{- -} {dim -}FILE{- -}                      {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} hand-to-object offset then drifted, re-seat the     {faint -}│{- -} {faint -}│{- -} {dim -}integrations/embodied/ski {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} load and improve the contact pair. If one end       {faint -}│{- -} {faint -}│{- -} {dim -}lls/general/grasp-transpo {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} follows while the other stays down, lower and       {faint -}│{- -} {faint -}│{- -} {dim -}rt/06-verify-the-lift.md{- -}  {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} adjust the load distribution before transporting.   {faint -}│{- -} {faint -}│{- -}                           {faint -}│
+{accent -}│{- -}                                {accent -}│{- -} {faint -}│{- -} Separate an occluded landmark from a stationary one {faint -}│{- -} {faint -}│{- -} {dim -}FLAGS FOR THE NEXT RUN{- -}    {faint -}│
+{accent -}╰────────────────────────────────╯{- -} {faint -}╰─────────────────────────────────────────────────────╯{- -} {faint -}╰───────────────────────────╯
+{- surface} {text surface bold}tab{- surface} {dim surface}next tab{faint surface}  ·  {text surface bold}↑↓{- surface} {dim surface}move{faint surface}  ·  {text surface bold}space{- surface} {dim surface}include/exclude{faint surface}  ·  {text surface bold}enter{- surface} {dim surface}read{faint surface}  ·  {text surface bold}/{- surface} {dim surface}filter{faint surface}  ·  {text surface bold}q{- surface} {dim surface}back{- surface}     {dim surface}36 readable · 0 excluded{- surface} 

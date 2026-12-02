@@ -187,7 +187,7 @@ function resourcePath(evidence: string, saved: unknown): string | undefined {
 	return existsSync(local) ? local : undefined;
 }
 
-function readReward(verifier: string): number | null {
+export function readReward(verifier: string): number | null {
 	const text = join(verifier, "reward.txt");
 	if (existsSync(text)) {
 		const value = Number.parseFloat(readFileSync(text, "utf8").trim());

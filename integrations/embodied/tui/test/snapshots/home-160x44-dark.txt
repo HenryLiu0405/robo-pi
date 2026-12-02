@@ -1,0 +1,90 @@
+ ◆ Robo-Pi — a Control OS for robots  │  home                                                                                                         ~/robo-pi
+
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ ◆ Robo-Pi — a Control OS for robots                                                                                                                        │
+ │   Plug your model in: wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.                                             │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+  START HERE                                                                     Replay the bundled real trial
+                                                                                 gemini-4-argon works the robocasa365-retrieve-meat-i00-standard task in a
+ ▌ 1  Replay the bundled real trial  30 s · no install                           simulated kitchen: 66 Python cells, and the verifier passed it. Step through
+   2  Run your Tool on a recording   2 min · Python 3.12                         what it thought, the Python it ran, the Tools it called and what the simulator
+   3  Check this machine (doctor)    10 s · Python 3.12                          measured after each action.
+   4  Run a live EFE task            4 blockers · CLI only
+                                                                                 ◇ think → ▸ python → ⚙ robot.call → ⇢ act → ✓ receipt
+  BROWSE
+                                                                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   s  Skills    35 methods in 8 groups · 1 bundle                                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   t  Tools     22 official · 4 from bundles                                        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   m  Models    4 profiles · 0 ready                                                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   r  Runs      3 runs · …/tui/fixtures/trials                                      ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                                                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  RECENT                                                                            ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                                                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   ✓ c3_3a-retrieve-meat       bundled demo · 66 cells                              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   ○ local-demo-rl             local · 1 cell                                       ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+   ✓ synthetic-proposal-chain  trial · 8 cells · 2025-11-20                         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                                                                    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                                                                 start · first frame                     end · verifier passed ✓
+
+                                                                                 Same as  bin/robo-pi replay
+                                                                                          integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat
+
+
+
+
+
+
+
+
+
+
+
+
+ ↑↓ move  ·  enter replay  ·  d doctor  ·  ? keys  ·  q quit                                                            python ✓  node ✓  docker ✗  model key ✗
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {text surface}home{- surface}                                                                                                         {dim surface}~/robo-pi{- surface} 
+{- -}                                                                                                                                                                
+{- -} {faint -}╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮{- -} 
+{- -} {faint -}│{- -} {accent -}◆{- -} {text - bold}Robo-Pi{muted -} — a Control OS for robots{- -}                                                                                                                        {faint -}│{- -} 
+{- -} {faint -}│{- -}   {accent - bold}Plug your model in{muted -}: wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.{- -}                                             {faint -}│{- -} 
+{- -} {faint -}╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯{- -} 
+{- -}                                                                                                                                                                
+{- -}  {dim -}START HERE{- -}                                                                     {text - bold}Replay the bundled real trial{- -}                                                  
+{- -}                                                                                 {muted -}gemini-4-argon works the robocasa365-retrieve-meat-i00-standard task in a      
+{- -} {accent selection}▌{dim selection} 1  {text selection}Replay the bundled real trial{- selection}  {text selection}30 s{dim selection} · no install{- selection}                       {- -}    {muted -}simulated kitchen: 66 Python cells, and the verifier passed it. Step through   
+{- -}  {dim -} 2  {text -}Run your Tool on a recording{- -}   {text -}2 min{dim -} · Python 3.12{- -}                         {muted -}what it thought, the Python it ran, the Tools it called and what the simulator 
+{- -}  {dim -} 3  {text -}Check this machine{dim -} (doctor){- -}    {text -}10 s{dim -} · Python 3.12{- -}                          {muted -}measured after each action.{- -}                                                    
+{- -}  {dim -} 4  Run a live EFE task{- -}            {skill -}4 blockers{dim -} · CLI only{- -}                                                                                                      
+{- -}                                                                                 {accent -}◇ think{faint -} → {cell -}▸ python{faint -} → {call -}⚙ robot.call{faint -} → {action -}⇢ act{faint -} → {ok -}✓ receipt{- -}                          
+{- -}  {dim -}BROWSE{- -}                                                                                                                                                        
+{- -}                                                                                    {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {text - bold}s{- -}  {text -}Skills{- -}    {text -}35{dim -} methods in {text -}8{dim -} groups · 1 bundle{- -}                                   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {text - bold}t{- -}  {text -}Tools{- -}     {text -}22{dim -} official · {text -}4{dim -} from bundles{- -}                                        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {text - bold}m{- -}  {text -}Models{- -}    {text -}4{dim -} profiles · {skill -}0 ready{- -}                                                {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {text - bold}r{- -}  {text -}Runs{- -}      {text -}3{dim -} runs · …/tui/fixtures/trials{- -}                                      {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}                                                                                    {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}  {dim -}RECENT{- -}                                                                            {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}                                                                                    {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {ok -}✓{- -} {text -}c3_3a-retrieve-meat{- -}       {dim -}bundled demo · 66 cells{- -}                              {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {dim -}○{- -} {text -}local-demo-rl{- -}             {dim -}local · 1 cell{- -}                                       {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}   {ok -}✓{- -} {text -}synthetic-proposal-chain{- -}  {dim -}trial · 8 cells · 2025-11-20{- -}                         {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}                                                                                    {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
+{- -}                                                                                 {dim -}start · first frame{- -}                     {dim -}end · verifier passed ✓{- -}                
+{- -}                                                                                                                                                                
+{- -}                                                                                 {dim -}Same as  {text -}bin/robo-pi replay                                                    
+{- -}                                                                                          {text -}integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat{- -}         
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- -}                                                                                                                                                                
+{- surface} {text surface bold}↑↓{- surface} {dim surface}move{faint surface}  ·  {text surface bold}enter{- surface} {dim surface}replay{faint surface}  ·  {text surface bold}d{- surface} {dim surface}doctor{faint surface}  ·  {text surface bold}?{- surface} {dim surface}keys{faint surface}  ·  {text surface bold}q{- surface} {dim surface}quit{- surface}                                                            {dim surface}python{- surface} {ok surface}✓{- surface}  {dim surface}node{- surface} {ok surface}✓{- surface}  {dim surface}docker{- surface} {error surface}✗{- surface}  {dim surface}model key{- surface} {error surface}✗{- surface} 

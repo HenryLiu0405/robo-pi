@@ -47,9 +47,9 @@ export function pythonCandidates(env: NodeJS.ProcessEnv = process.env): string[]
 	return env.ROBO_PI_PYTHON ? [env.ROBO_PI_PYTHON] : ["python3.12", "python3", "python"];
 }
 
-function runOnce(python: string, cwd: string): Promise<DoctorReport> {
+function runOnce(python: string, args: readonly string[], cwd: string): Promise<string> {
 	return new Promise((resolvePromise, reject) => {
-		const child = spawn(python, ["-m", "pi_embodied", "doctor", "--json"], {
+		const child = spawn(python, ["-m", "pi_embodied", ...args], {
 			cwd,
 			stdio: ["ignore", "pipe", "pipe"],
 		});
@@ -65,7 +65,7 @@ function runOnce(python: string, cwd: string): Promise<DoctorReport> {
 		child.on("close", (code) => {
 			try {
 				if (code !== 0) throw new Error(stderr.trim().split("\n").at(-1) || `${python} exited with ${code}`);
-				resolvePromise(parseDoctorReport(stdout));
+				resolvePromise(stdout);
 			} catch (error) {
 				reject(error);
 			}
@@ -74,22 +74,30 @@ function runOnce(python: string, cwd: string): Promise<DoctorReport> {
 }
 
 /**
- * Run the Python doctor from integrations/embodied, so it works without installing pi_embodied.
- * Tries each candidate interpreter and reports the last failure.
+ * Run 'python -m pi_embodied ARGS' from integrations/embodied, so it works without installing pi_embodied, and
+ * return its stdout. Tries each candidate interpreter and reports the last failure.
  */
-export async function runDoctor(
+export async function runPiEmbodied(
+	args: readonly string[],
 	embodiedDirectory: string,
 	env: NodeJS.ProcessEnv = process.env,
-): Promise<DoctorReport> {
+): Promise<string> {
 	let failure: unknown;
 	for (const python of pythonCandidates(env)) {
 		try {
-			return await runOnce(python, embodiedDirectory);
+			return await runOnce(python, args, embodiedDirectory);
 		} catch (error) {
 			failure = error;
 		}
 	}
 	throw failure instanceof Error ? failure : new Error(String(failure));
+}
+
+export async function runDoctor(
+	embodiedDirectory: string,
+	env: NodeJS.ProcessEnv = process.env,
+): Promise<DoctorReport> {
+	return parseDoctorReport(await runPiEmbodied(["doctor", "--json"], embodiedDirectory, env));
 }
 
 /** The terminal group as pi-tui sees this terminal, which is more accurate than Python reading the environment. */
