@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "host": {
+    "name": "Leonardo的MacBook Pro",
+    "os": "macOS 27.2",
+    "arch": "arm64"
+  },
+  "elapsed_seconds": 0.05,
+  "groups": [
+    {
+      "id": "recorded",
+      "title": "Recorded",
+      "subtitle": "no simulator, no model",
+      "unlocks": "Replay a recorded trial and run your Tool on a recording.",
+      "checks": [
+        {
+          "id": "python",
+          "label": "Python 3.12+",
+          "status": "ok",
+          "detail": "3.12.8 · ~/.capy/work/robopi-tui/venv/bin/python"
+        },
+        {
+          "id": "pi_embodied",
+          "label": "pi_embodied",
+          "status": "ok",
+          "detail": "editable install · integrations/embodied"
+        },
+        {
+          "id": "example_tools",
+          "label": "Example Tool bundle",
+          "status": "ok",
+          "detail": "4 tools load · demo_rl demo_vla demo_vln demo_wam"
+        },
+        {
+          "id": "observation",
+          "label": "Recorded observation",
+          "status": "ok",
+          "detail": "metaworldplus-reach-i00 · 8×6 RGB · front"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live EFE trial",
+      "subtitle": "simulator in a container",
+      "unlocks": "Run an EFE task through Harbor.",
+      "checks": [
+        {
+          "id": "node",
+          "label": "Node 22.19+",
+          "status": "ok",
+          "detail": "v26.5.0"
+        },
+        {
+          "id": "container",
+          "label": "Docker or Podman",
+          "status": "fail",
+          "detail": "not found on PATH",
+          "cause": "Harbor runs each EFE task in a container. Install one, start it, then re-check.",
+          "fix": [
+            "brew install --cask docker",
+            "open -a Docker"
+          ],
+          "note": "Linux GPU worker? Use --environment podman and set EFE_PODMAN_GPUS."
+        },
+        {
+          "id": "harbor",
+          "label": "Harbor CLI",
+          "status": "fail",
+          "detail": "not installed · comes with the [efe] extra",
+          "cause": "Harbor stages and runs each EFE task.",
+          "fix": [
+            "python -m pip install -e './integrations/embodied[efe]'"
+          ]
+        },
+        {
+          "id": "efe_root",
+          "label": "EFE checkout",
+          "status": "fail",
+          "detail": "EFE_ROOT is unset",
+          "cause": "EFE_ROOT points at your Embodied First Exam checkout, which holds the tasks.",
+          "fix": [
+            "export EFE_ROOT=/absolute/path/to/embodied-first-exam"
+          ]
+        },
+        {
+          "id": "agent_image",
+          "label": "Agent image",
+          "status": "skip",
+          "detail": "pi-embodied:extensions · waits for Docker or Podman"
+        },
+        {
+          "id": "model_data",
+          "label": "Model catalogue",
+          "status": "fail",
+          "detail": "npm dependencies are not installed",
+          "cause": "The agent image freezes Pi's model catalogue from this checkout.",
+          "fix": [
+            "npm ci --ignore-scripts",
+            "npm run hydrate:model-data"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "title": "Model profiles",
+      "subtitle": "integrations/embodied/models.json",
+      "unlocks": "Let a model drive a live trial.",
+      "checks": [
+        {
+          "id": "profile:astra",
+          "label": "astra · gpt-6-astra",
+          "status": "fail",
+          "detail": "needs AZURE_OPENAI_BASE_URL + AZURE_OPENAI_API_KEY",
+          "cause": "Export AZURE_OPENAI_BASE_URL and AZURE_OPENAI_API_KEY in this shell. Doctor reads names, never values.",
+          "fix": [
+            "export AZURE_OPENAI_BASE_URL=...",
+            "export AZURE_OPENAI_API_KEY=..."
+          ]
+        },
+        {
+          "id": "profile:sol",
+          "label": "sol · gpt-6.1-sol",
+          "status": "fail",
+          "detail": "needs AZURE_BASE_URL_1 + AZURE_API_KEY_1",
+          "cause": "Export AZURE_BASE_URL_1 and AZURE_API_KEY_1 in this shell. Doctor reads names, never values.",
+          "fix": [
+            "export AZURE_BASE_URL_1=...",
+            "export AZURE_API_KEY_1=..."
+          ]
+        },
+        {
+          "id": "profile:terra",
+          "label": "terra · gpt-6.1-terra",
+          "status": "fail",
+          "detail": "needs AZURE_BASE_URL_2 + AZURE_API_KEY_2",
+          "cause": "Export AZURE_BASE_URL_2 and AZURE_API_KEY_2 in this shell. Doctor reads names, never values.",
+          "fix": [
+            "export AZURE_BASE_URL_2=...",
+            "export AZURE_API_KEY_2=..."
+          ]
+        },
+        {
+          "id": "profile:gemini",
+          "label": "gemini · gemini-4-argon",
+          "status": "fail",
+          "detail": "needs GEMINI_API_KEY",
+          "cause": "Export GEMINI_API_KEY in this shell. Doctor reads names, never values.",
+          "fix": [
+            "export GEMINI_API_KEY=..."
+          ],
+          "note": "public endpoint, easiest start"
+        }
+      ]
+    },
+    {
+      "id": "optional",
+      "title": "Optional",
+      "subtitle": "",
+      "unlocks": "Extra perception services.",
+      "checks": [
+        {
+          "id": "sam3",
+          "label": "SAM3 grounding",
+          "status": "skip",
+          "detail": "--sam3-url or --sam3-root; saved masks work without it"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "title": "Terminal",
+      "subtitle": "",
+      "unlocks": "Colors and camera frames in the TUI.",
+      "checks": [
+        {
+          "id": "truecolor",
+          "label": "Truecolor",
+          "status": "warn",
+          "detail": "256 colors · camera frames show as text",
+          "cause": "COLORTERM does not announce 24-bit color.",
+          "fix": [
+            "export COLORTERM=truecolor"
+          ]
+        },
+        {
+          "id": "images",
+          "label": "Image protocol",
+          "status": "skip",
+          "detail": "none · text placeholders",
+          "note": "Kitty, Ghostty, WezTerm and iTerm2 draw real frames."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "recorded_ready": true,
+    "live_blockers": [
+      "container",
+      "harbor",
+      "efe_root",
+      "model_data"
+    ],
+    "profiles_ready": []
+  }
+}

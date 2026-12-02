@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "host": {
+    "name": "example-workstation",
+    "os": "macOS 27.2",
+    "arch": "arm64"
+  },
+  "elapsed_seconds": 2.4,
+  "groups": [
+    {
+      "id": "recorded",
+      "title": "Recorded",
+      "subtitle": "no simulator, no model",
+      "unlocks": "Replay a recorded trial and run your Tool on a recording.",
+      "checks": [
+        {
+          "id": "python",
+          "label": "Python 3.12+",
+          "status": "ok",
+          "detail": "3.12.8 · ~/.venvs/robo-pi/bin/python"
+        },
+        {
+          "id": "pi_embodied",
+          "label": "pi_embodied",
+          "status": "ok",
+          "detail": "editable install · integrations/embodied"
+        },
+        {
+          "id": "example_tools",
+          "label": "Example Tool bundle",
+          "status": "ok",
+          "detail": "4 tools load · demo_rl demo_vla demo_vln demo_wam"
+        },
+        {
+          "id": "observation",
+          "label": "Recorded observation",
+          "status": "ok",
+          "detail": "metaworldplus-reach-i00 · 8×6 RGB · front"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live EFE trial",
+      "subtitle": "simulator in a container",
+      "unlocks": "Run an EFE task through Harbor.",
+      "checks": [
+        {
+          "id": "node",
+          "label": "Node 22.19+",
+          "status": "ok",
+          "detail": "v24.11.0"
+        },
+        {
+          "id": "container",
+          "label": "Docker or Podman",
+          "status": "ok",
+          "detail": "docker 28.5.1"
+        },
+        {
+          "id": "harbor",
+          "label": "Harbor CLI",
+          "status": "ok",
+          "detail": "0.23.0"
+        },
+        {
+          "id": "efe_root",
+          "label": "EFE checkout",
+          "status": "ok",
+          "detail": "~/src/embodied-first-exam · 06297bc"
+        },
+        {
+          "id": "agent_image",
+          "label": "Agent image",
+          "status": "ok",
+          "detail": "pi-embodied:extensions"
+        },
+        {
+          "id": "model_data",
+          "label": "Model catalogue",
+          "status": "ok",
+          "detail": "hydrated"
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "title": "Model profiles",
+      "subtitle": "integrations/embodied/models.json",
+      "unlocks": "Let a model drive a live trial.",
+      "checks": [
+        {
+          "id": "profile:astra",
+          "label": "astra · gpt-6-astra",
+          "status": "ok",
+          "detail": "ready · AZURE_OPENAI_BASE_URL + AZURE_OPENAI_API_KEY"
+        },
+        {
+          "id": "profile:sol",
+          "label": "sol · gpt-6.1-sol",
+          "status": "ok",
+          "detail": "ready · AZURE_BASE_URL_1 + AZURE_API_KEY_1"
+        },
+        {
+          "id": "profile:terra",
+          "label": "terra · gpt-6.1-terra",
+          "status": "ok",
+          "detail": "ready · AZURE_BASE_URL_2 + AZURE_API_KEY_2"
+        },
+        {
+          "id": "profile:gemini",
+          "label": "gemini · gemini-4-argon",
+          "status": "ok",
+          "detail": "ready · GEMINI_API_KEY"
+        }
+      ]
+    },
+    {
+      "id": "optional",
+      "title": "Optional",
+      "subtitle": "",
+      "unlocks": "Extra perception services.",
+      "checks": [
+        {
+          "id": "sam3",
+          "label": "SAM3 grounding",
+          "status": "ok",
+          "detail": "http://127.0.0.1:8100 · ready"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "title": "Terminal",
+      "subtitle": "",
+      "unlocks": "Colors and camera frames in the TUI.",
+      "checks": [
+        {
+          "id": "truecolor",
+          "label": "Truecolor",
+          "status": "ok",
+          "detail": "24-bit color"
+        },
+        {
+          "id": "images",
+          "label": "Image protocol",
+          "status": "ok",
+          "detail": "kitty · Robo-Pi draws real camera frames"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "recorded_ready": true,
+    "live_blockers": [],
+    "profiles_ready": [
+      "astra",
+      "sol",
+      "terra",
+      "gemini"
+    ]
+  }
+}

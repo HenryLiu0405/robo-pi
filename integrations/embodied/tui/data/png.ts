@@ -70,7 +70,15 @@ export function decodePng(data: Buffer): RgbImage | undefined {
 			const corner = x >= channels && y > 0 ? rows[(y - 1) * stride + x - channels]! : 0;
 			const value = raw[source + x]!;
 			const predicted =
-				filter === 1 ? left : filter === 2 ? up : filter === 3 ? (left + up) >> 1 : filter === 4 ? paeth(left, up, corner) : 0;
+				filter === 1
+					? left
+					: filter === 2
+						? up
+						: filter === 3
+							? (left + up) >> 1
+							: filter === 4
+								? paeth(left, up, corner)
+								: 0;
 			rows[y * stride + x] = (value + predicted) & 0xff;
 		}
 	}

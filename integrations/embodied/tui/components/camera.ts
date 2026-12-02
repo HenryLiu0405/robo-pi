@@ -66,9 +66,9 @@ function sample(image: RgbImage, columns: number, pixelRows: number): Uint8Array
 			for (let sy = y0; sy < y1; sy++) {
 				for (let sx = x0; sx < x1; sx++) {
 					const at = (sy * image.width + sx) * 3;
-					sum[0]! += image.pixels[at]!;
-					sum[1]! += image.pixels[at + 1]!;
-					sum[2]! += image.pixels[at + 2]!;
+					sum[0]! += image.pixels[at];
+					sum[1]! += image.pixels[at + 1];
+					sum[2]! += image.pixels[at + 2];
 				}
 			}
 			const count = (y1 - y0) * (x1 - x0);
@@ -86,15 +86,15 @@ export function halfBlocks(image: RgbImage, columns: number, rows: number): stri
 	const pixels = sample(image, columns, rows * 2);
 	const rgb = (x: number, y: number) => {
 		const at = (y * columns + x) * 3;
-		return pixels[at] + ";" + pixels[at + 1] + ";" + pixels[at + 2];
+		return `${pixels[at]};${pixels[at + 1]};${pixels[at + 2]}`;
 	};
 	const lines: string[] = [];
 	for (let row = 0; row < rows; row++) {
 		let line = "";
 		for (let x = 0; x < columns; x++) {
-			line += "\x1b[38;2;" + rgb(x, row * 2) + "m\x1b[48;2;" + rgb(x, row * 2 + 1) + "m▀";
+			line += `\x1b[38;2;${rgb(x, row * 2)}m\x1b[48;2;${rgb(x, row * 2 + 1)}m▀`;
 		}
-		lines.push(line + "\x1b[39m\x1b[49m");
+		lines.push(`${line}\x1b[39m\x1b[49m`);
 	}
 	return lines;
 }
@@ -122,14 +122,21 @@ export function camera(
 ): CameraBlock {
 	if (!frame) return { rows: placeholder(theme, emptyText, "", width, height) };
 	const image = imageOf(frame);
-	if (!image) return { rows: placeholder(theme, "frame · " + frame.camera, "image could not be decoded", width, height) };
+	if (!image)
+		return { rows: placeholder(theme, `frame · ${frame.camera}`, "image could not be decoded", width, height) };
 	const [columns, rows] = fitCells(image.width, image.height, width, height);
 	const left = Math.floor((width - columns) / 2);
 	const top = Math.floor((height - rows) / 2);
 	if (mode === "text") {
-		const size = image.width + "×" + image.height;
+		const size = `${image.width}×${image.height}`;
 		return {
-			rows: placeholder(theme, "frame · " + frame.camera + " · " + size, "real frames need Kitty, Ghostty or truecolor", width, height),
+			rows: placeholder(
+				theme,
+				`frame · ${frame.camera} · ${size}`,
+				"real frames need Kitty, Ghostty or truecolor",
+				width,
+				height,
+			),
 		};
 	}
 	const block: string[] = Array.from({ length: height }, () => " ".repeat(width));

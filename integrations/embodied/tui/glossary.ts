@@ -84,15 +84,18 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
 	},
 	{
 		term: "VLN",
-		definition: "Vision-language navigation: chooses where a mobile robot should drive next from images and an instruction.",
+		definition:
+			"Vision-language navigation: chooses where a mobile robot should drive next from images and an instruction.",
 	},
 	{
 		term: "WAM",
-		definition: "World action model: predicts what happens after each candidate action so the best one can be picked.",
+		definition:
+			"World action model: predicts what happens after each candidate action so the best one can be picked.",
 	},
 	{
 		term: "RL policy",
-		definition: "A controller trained by reinforcement learning that maps the current state straight to the next action.",
+		definition:
+			"A controller trained by reinforcement learning that maps the current state straight to the next action.",
 	},
 	{
 		term: "SAM3 / grounding",
@@ -115,6 +118,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
 	},
 	{
 		term: "Trial",
-		definition: "One attempt at one task: the model's transcript, every cell, call and receipt, and the verifier's score.",
+		definition:
+			"One attempt at one task: the model's transcript, every cell, call and receipt, and the verifier's score.",
 	},
 ];

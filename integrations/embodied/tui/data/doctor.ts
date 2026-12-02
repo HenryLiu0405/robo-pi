@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
+import type { TerminalCapabilities } from "@earendil-works/pi-tui";
+import type { ImageMode } from "../components/camera.ts";
 
 /** The JSON that 'python -m pi_embodied doctor --json' prints (integrations/embodied/pi_embodied/doctor.py). */
 export type CheckStatus = "ok" | "fail" | "warn" | "skip";
@@ -47,7 +49,10 @@ export function pythonCandidates(env: NodeJS.ProcessEnv = process.env): string[]
 
 function runOnce(python: string, cwd: string): Promise<DoctorReport> {
 	return new Promise((resolvePromise, reject) => {
-		const child = spawn(python, ["-m", "pi_embodied", "doctor", "--json"], { cwd, stdio: ["ignore", "pipe", "pipe"] });
+		const child = spawn(python, ["-m", "pi_embodied", "doctor", "--json"], {
+			cwd,
+			stdio: ["ignore", "pipe", "pipe"],
+		});
 		let stdout = "";
 		let stderr = "";
 		child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
@@ -59,7 +64,7 @@ function runOnce(python: string, cwd: string): Promise<DoctorReport> {
 		child.on("error", reject);
 		child.on("close", (code) => {
 			try {
-				if (code !== 0) throw new Error(stderr.trim().split("\n").at(-1) || python + " exited with " + code);
+				if (code !== 0) throw new Error(stderr.trim().split("\n").at(-1) || `${python} exited with ${code}`);
 				resolvePromise(parseDoctorReport(stdout));
 			} catch (error) {
 				reject(error);
@@ -72,7 +77,10 @@ function runOnce(python: string, cwd: string): Promise<DoctorReport> {
  * Run the Python doctor from integrations/embodied, so it works without installing pi_embodied.
  * Tries each candidate interpreter and reports the last failure.
  */
-export async function runDoctor(embodiedDirectory: string, env: NodeJS.ProcessEnv = process.env): Promise<DoctorReport> {
+export async function runDoctor(
+	embodiedDirectory: string,
+	env: NodeJS.ProcessEnv = process.env,
+): Promise<DoctorReport> {
 	let failure: unknown;
 	for (const python of pythonCandidates(env)) {
 		try {
@@ -82,4 +90,45 @@ export async function runDoctor(embodiedDirectory: string, env: NodeJS.ProcessEn
 		}
 	}
 	throw failure instanceof Error ? failure : new Error(String(failure));
+}
+
+/** The terminal group as pi-tui sees this terminal, which is more accurate than Python reading the environment. */
+export function withTerminalChecks(
+	report: DoctorReport,
+	capabilities: TerminalCapabilities,
+	images: ImageMode,
+): DoctorReport {
+	const color: DoctorCheck = capabilities.trueColor
+		? { id: "truecolor", label: "Truecolor", status: "ok", detail: "24-bit color" }
+		: {
+				id: "truecolor",
+				label: "Truecolor",
+				status: "warn",
+				detail: "256 colors · camera frames show as text",
+				cause: "The terminal does not announce 24-bit color.",
+				fix: ["export COLORTERM=truecolor"],
+			};
+	const drawn = { kitty: "real camera frames", halfblock: "half-block thumbnails", text: "text placeholders" }[images];
+	const protocol: DoctorCheck = capabilities.images
+		? {
+				id: "images",
+				label: "Image protocol",
+				status: "ok",
+				detail: `${capabilities.images} · Robo-Pi draws ${drawn}`,
+			}
+		: {
+				id: "images",
+				label: "Image protocol",
+				status: "skip",
+				detail: `none · ${drawn}`,
+				note: "Kitty, Ghostty and WezTerm draw real frames with --images kitty.",
+			};
+	const terminal: DoctorGroup = {
+		id: "terminal",
+		title: "Terminal",
+		subtitle: "",
+		unlocks: "Colors and camera frames in the TUI.",
+		checks: [color, protocol],
+	};
+	return { ...report, groups: [...report.groups.filter((group) => group.id !== "terminal"), terminal] };
 }

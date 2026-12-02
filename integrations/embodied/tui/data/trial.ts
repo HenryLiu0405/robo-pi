@@ -69,7 +69,7 @@ export interface Observation {
 	requestId: string | null;
 	capturedAt: number | null;
 	frames: Frame[];
-	/** Measured TCP position in metres, when the observation's proprioception names tcp_x, tcp_y and tcp_z. */
+	/** Measured TCP position in metres, from tcp_*, eef_* or eef_right_* in the observation's proprioception. */
 	tcp: number[] | null;
 }
 
@@ -113,6 +113,8 @@ export interface Trial {
 	/** The recording a local run mounted as workspace/observation.json. */
 	recordedFrame: Frame | null;
 	tools: string[];
+	/** False for trials written before resources/tool-calls.jsonl existed; Tool use then comes from cell counts. */
+	toolCallsRecorded: boolean;
 	/** Evidence files that were not found. Screens use this to explain empty panes. */
 	missing: string[];
 }
@@ -164,7 +166,7 @@ function isDirectory(path: string): boolean {
 /** Accept a Harbor trial directory, its agent/pi-embodied output, or a 'local --output' directory. */
 export function locateEvidence(directory: string): { evidence: string; verifier: string } {
 	const root = resolve(directory);
-	if (!isDirectory(root)) throw new Error("Not a directory: " + directory);
+	if (!isDirectory(root)) throw new Error(`Not a directory: ${directory}`);
 	const harbor = join(root, "agent", "pi-embodied");
 	if (isDirectory(harbor)) return { evidence: harbor, verifier: join(root, "verifier") };
 	const known = ["resources", "sessions", "harness-result.json", "rpc-events.jsonl", "tools.json"];
@@ -173,7 +175,7 @@ export function locateEvidence(directory: string): { evidence: string; verifier:
 		return { evidence: root, verifier: isDirectory(sibling) ? sibling : join(root, "..", "..", "verifier") };
 	}
 	throw new Error(
-		"No trial evidence in " + directory + ". Expected agent/pi-embodied/, resources/ or harness-result.json.",
+		`No trial evidence in ${directory}. Expected agent/pi-embodied/, resources/ or harness-result.json.`,
 	);
 }
 
@@ -196,12 +198,23 @@ function readReward(verifier: string): number | null {
 	return num(obj(json).reward);
 }
 
+/** Gripper tip readings go by tcp_x, eef_x or eef_right_x depending on the robot; the first complete set wins. */
+const TCP_PREFIXES = ["tcp_", "eef_", "eef_right_", "eef_left_"];
+
 function tcpFrom(observation: JsonObject): number[] | null {
-	const layout = obj(observation.spec).proprio_layout;
-	const now = obj(obj(observation.meta).proprio).now;
+	const proprio = obj(obj(observation.meta).proprio);
+	const declared = obj(observation.spec).proprio_layout;
+	const layout = Array.isArray(declared) ? declared : proprio.layout;
+	const now = proprio.now;
 	if (!Array.isArray(layout) || !Array.isArray(now)) return null;
-	const values = ["tcp_x", "tcp_y", "tcp_z"].map((name) => num(now[layout.indexOf(name)]));
-	return values.every((value) => value !== null) ? (values as number[]) : null;
+	for (const prefix of TCP_PREFIXES) {
+		const values = ["x", "y", "z"].map((axis) => {
+			const index = layout.indexOf(prefix + axis);
+			return index < 0 ? null : num(now[index]);
+		});
+		if (values.every((value) => value !== null)) return values as number[];
+	}
+	return null;
 }
 
 function parseAction(row: JsonObject): Action {
@@ -278,7 +291,7 @@ export function loadTrial(directory: string): Trial {
 	const session = readSession(evidence);
 	if (!session) missing.push("sessions/");
 	const cellRows = readJsonl(expect("resources/repl-cells.jsonl"));
-	const callRows = readJsonl(expect("resources/tool-calls.jsonl"));
+	const callRows = readJsonl(join(resourcesDirectory, "tool-calls.jsonl"));
 	const actionRows = readJsonl(join(resourcesDirectory, "repl-actions.jsonl"));
 	const receiptRows = readJsonl(expect("resources/receipts.jsonl"));
 	const observationRows = readJsonl(expect("resources/observations.jsonl"));
@@ -428,7 +441,10 @@ export function loadTrial(directory: string): Trial {
 		recordedFrame: Array.isArray(rgb)
 			? { camera: str(recording.camera) ?? "camera", observation: null, rgb: rgb as number[][][] }
 			: null,
-		tools: (Array.isArray(inventory) ? inventory : []).map((item) => str(obj(item).name)).filter((name) => name !== null),
+		tools: (Array.isArray(inventory) ? inventory : [])
+			.map((item) => str(obj(item).name))
+			.filter((name) => name !== null),
+		toolCallsRecorded: existsSync(join(resourcesDirectory, "tool-calls.jsonl")),
 		missing,
 	};
 }

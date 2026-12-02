@@ -285,7 +285,7 @@ def next_step(report):
     summary = report["summary"]
     lines = []
     if summary["recorded_ready"]:
-        lines.append("You can start now: npm run robo -- replay integrations/embodied/tui/fixtures/trials/kitchen-fish")
+        lines.append("You can start now: npm run robo -- replay integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat")
     blockers = [item for group in report["groups"] if group["id"] in {"recorded", "live"}
                 for item in group["checks"] if item["status"] == FAIL]
     if blockers:

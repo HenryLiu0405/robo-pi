@@ -1,4 +1,4 @@
-import { type KeybindingDefinitions, KeybindingsManager, type KeybindingsConfig } from "@earendil-works/pi-tui";
+import { type KeybindingDefinitions, type KeybindingsConfig, KeybindingsManager } from "@earendil-works/pi-tui";
 
 /** Every Robo-Pi key. Screens match these ids, never raw keys, so users can rebind them. */
 export const ROBO_KEYBINDINGS = {

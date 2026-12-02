@@ -12,7 +12,7 @@ export function parseThemeChoice(value: string | undefined): ThemeChoice | undef
 export function resolveThemeChoice(flag: string | undefined, env: NodeJS.ProcessEnv = process.env): ThemeChoice {
 	if (flag !== undefined) {
 		const choice = parseThemeChoice(flag);
-		if (!choice) throw new Error("--theme takes dark, light or auto, not " + JSON.stringify(flag));
+		if (!choice) throw new Error(`--theme takes dark, light or auto, not ${JSON.stringify(flag)}`);
 		return choice;
 	}
 	return parseThemeChoice(env.ROBO_PI_THEME) ?? "auto";

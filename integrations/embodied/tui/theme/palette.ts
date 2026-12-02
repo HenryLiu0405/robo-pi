@@ -118,11 +118,11 @@ export function createTheme(name: Appearance, mode: TerminalColorMode = "truecol
 	return {
 		name,
 		mode,
-		fg: (token, text) => fgCode(token) + text + "\x1b[39m",
+		fg: (token, text) => `${fgCode(token) + text}\x1b[39m`,
 		// Nested styles reset the background with SGR 49, so restore ours after each reset.
-		bg: (surface, text) => bgCode(surface) + text.replaceAll("\x1b[49m", bgCode(surface)) + "\x1b[49m",
-		bold: (text) => "\x1b[1m" + text + "\x1b[22m",
-		italic: (text) => "\x1b[3m" + text + "\x1b[23m",
+		bg: (surface, text) => `${bgCode(surface) + text.replaceAll("\x1b[49m", bgCode(surface))}\x1b[49m`,
+		bold: (text) => `\x1b[1m${text}\x1b[22m`,
+		italic: (text) => `\x1b[3m${text}\x1b[23m`,
 		rgb: (token) => colorToRgb(themeColor(name, token)),
 	};
 }

@@ -1,4 +1,4 @@
-import { cellOf, movingActions, stepSummary, toolCalls } from "../data/evidence.ts";
+import { cellOf, movingActions, stepSummary, toolUses } from "../data/evidence.ts";
 import type { Step, Trial } from "../data/trial.ts";
 import type { Theme } from "../theme/palette.ts";
 import { selectRow } from "./panel.ts";
@@ -28,7 +28,7 @@ function name(step: Step): string {
 		case "say":
 			return "reply";
 		case "cell":
-			return "cell " + step.cell;
+			return `cell ${step.cell}`;
 		case "verifier":
 			return "verifier";
 	}
@@ -46,14 +46,19 @@ function rows(theme: Theme, trial: Trial, selected: number): Row[] {
 					: step.kind === "verifier"
 						? theme.fg(step.passed ? "ok" : "error", fit(name(step), 9))
 						: theme.fg("muted", fit(name(step), 9));
-		out.push({ step: index, text: number + " " + glyph(theme, step) + " " + label + theme.fg("dim", stepSummary(trial, step)) });
+		out.push({
+			step: index,
+			text: `${number} ${glyph(theme, step)} ${label}${theme.fg("dim", stepSummary(trial, step))}`,
+		});
 		const cell = cellOf(trial, step);
 		if (!cell) return;
-		for (const method of cell.methods) out.push({ step: null, text: "     " + theme.fg("skill", "⌁") + theme.fg("dim", " " + method) });
-		const calls = new Map<string, number>();
-		for (const call of toolCalls(cell)) calls.set(call.tool, (calls.get(call.tool) ?? 0) + 1);
-		for (const [tool, count] of calls) {
-			out.push({ step: null, text: "     " + theme.fg("call", "⚙") + theme.fg("dim", " " + tool + (count > 1 ? " ×" + count : "")) });
+		for (const method of cell.methods)
+			out.push({ step: null, text: `     ${theme.fg("skill", "⌁")}${theme.fg("dim", ` ${method}`)}` });
+		for (const { tool, count } of toolUses(trial, cell)) {
+			out.push({
+				step: null,
+				text: `     ${theme.fg("call", "⚙")}${theme.fg("dim", ` ${tool}${count > 1 ? ` ×${count}` : ""}`)}`,
+			});
 		}
 		const actions = movingActions(cell);
 		if (actions.length) {
@@ -65,7 +70,7 @@ function rows(theme: Theme, trial: Trial, selected: number): Row[] {
 			const mark = settled ? theme.fg("ok", "✓") : theme.fg("error", "✗");
 			out.push({
 				step: null,
-				text: "     " + theme.fg("action", "⇢") + theme.fg("dim", " " + kinds + " ×" + actions.length + "  ") + mark,
+				text: `     ${theme.fg("action", "⇢")}${theme.fg("dim", ` ${kinds} ×${actions.length}  `)}${mark}`,
 			});
 		}
 	});
@@ -79,7 +84,7 @@ export function timeline(theme: Theme, trial: Trial, selected: number, width: nu
 			? theme.fg("dim", "○ no verifier score")
 			: trial.reward >= 1
 				? theme.fg("ok", "✓ verifier passed")
-				: theme.fg("error", "✗ verifier reward " + trial.reward.toFixed(2));
+				: theme.fg("error", `✗ verifier reward ${trial.reward.toFixed(2)}`);
 	const duration = trial.durationSeconds === null ? "" : theme.fg("dim", formatSeconds(trial.durationSeconds));
 	const head = [
 		spread(verdict, duration, width),
@@ -89,7 +94,10 @@ export function timeline(theme: Theme, trial: Trial, selected: number, width: nu
 	const body = rows(theme, trial, selected);
 	if (!body.length) return [...head, theme.fg("dim", "No steps were recorded.")];
 	const room = Math.max(1, height - head.length);
-	const at = Math.max(0, body.findIndex((row) => row.step === selected));
+	const at = Math.max(
+		0,
+		body.findIndex((row) => row.step === selected),
+	);
 	const start = Math.max(0, Math.min(at - Math.floor(room / 3), body.length - room));
 	return [
 		...head,

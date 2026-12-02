@@ -36,6 +36,40 @@ export function toolCalls(cell: Cell | undefined): ToolCall[] {
 	return (cell?.toolCalls ?? []).filter((call) => !call.requestId);
 }
 
+export interface ToolUse {
+	tool: string;
+	count: number;
+	/** The recorded calls, when the trial has tool-calls.jsonl. */
+	calls: ToolCall[];
+}
+
+/**
+ * Tools a cell used, without actions and observations. Trials with tool-calls.jsonl list each call; older
+ * trials only count calls per tool in repl-cells.jsonl, so those counts stand in.
+ */
+export function toolUses(trial: Trial, cell: Cell | undefined): ToolUse[] {
+	if (!cell) return [];
+	if (!trial.toolCallsRecorded) {
+		const actions = new Set(cell.actions.map((action) => action.operation));
+		return Object.entries(cell.tools)
+			.filter(([tool]) => !actions.has(tool))
+			.map(([tool, counts]) => ({ tool, count: counts.calls, calls: [] }));
+	}
+	const uses = new Map<string, ToolUse>();
+	for (const call of toolCalls(cell)) {
+		const use = uses.get(call.tool) ?? { tool: call.tool, count: 0, calls: [] };
+		use.count++;
+		use.calls.push(call);
+		uses.set(call.tool, use);
+	}
+	return [...uses.values()];
+}
+
+/** Model text without Markdown bold markers, since Gemini titles its thoughts with **Title**. */
+export function plain(text: string): string {
+	return text.replace(/\*\*(.+?)\*\*/g, "$1");
+}
+
 /** Plain words and a color for a receipt status, as the simulator reported it. */
 export function receiptWord(status: string): { text: string; token: "ok" | "skill" | "error" | "dim" } {
 	switch (status) {
@@ -61,8 +95,10 @@ export function receiptWord(status: string): { text: string; token: "ok" | "skil
 
 export function evidenceFor(trial: Trial, index: number): StepEvidence {
 	const cell = contextCell(trial, index);
-	const actions = movingActions(cell);
-	const action = actions.at(-1);
+	const action = trial.cells
+		.filter((each) => !cell || each.cell <= cell.cell)
+		.flatMap(movingActions)
+		.at(-1);
 	const receipt = action?.requestId ? trial.receipts[action.requestId] : undefined;
 	const proposal = action?.proposalId
 		? trial.cells.flatMap((each) => each.toolCalls).find((call) => call.callId === action.proposalId)
@@ -104,14 +140,16 @@ export function cellSummary(cell: Cell): string {
 export function stepSummary(trial: Trial, step: Step): string {
 	switch (step.kind) {
 		case "think":
-		case "say":
-			return step.text.split(/(?<=[.!?])\s/)[0] ?? step.text;
+		case "say": {
+			const text = plain(step.text).trim();
+			return text.split(/(?<=[.!?])\s|\n/)[0] ?? text;
+		}
 		case "cell": {
 			const cell = trial.cells.find((each) => each.cell === step.cell);
 			return cell ? cellSummary(cell) : "";
 		}
 		case "verifier":
-			return "reward " + step.reward.toFixed(1);
+			return `reward ${step.reward.toFixed(1)}`;
 	}
 }
 
@@ -125,10 +163,10 @@ export function stepPositions(trial: Trial): number[] {
 	);
 }
 
-/** The control step range an action ran over, from its receipt feedback. */
+/** The control step range an action ran over, from its receipt feedback. control_steps counts the whole episode. */
 export function controlSteps(feedback: Record<string, unknown>): [number, number] | undefined {
 	const end = feedback.control_steps;
-	const chunk = feedback.control_steps_chunk;
+	const chunk = feedback.control_steps_chunk ?? feedback.executed_rows;
 	if (typeof end !== "number") return undefined;
 	return [typeof chunk === "number" ? end - chunk : end, end];
 }

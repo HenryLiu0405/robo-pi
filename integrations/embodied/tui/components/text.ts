@@ -13,7 +13,7 @@ export function fit(text: string, width: number): string {
 export function spread(left: string, right: string, width: number): string {
 	const room = width - visibleWidth(right) - 1;
 	if (room < 1) return fit(right, width);
-	return fit(fit(left, room) + " " + right, width);
+	return fit(`${fit(left, room)} ${right}`, width);
 }
 
 /** Lay columns side by side. Every column is padded to its width so rows line up. */
@@ -61,20 +61,21 @@ export function overlay(base: string[], box: string[], row: number, col: number,
 export function shortId(value: string | null | undefined, head = 4, tail = 4): string {
 	if (!value) return "—";
 	const bare = value.replace(/^(resource|observation):/, "");
-	return bare.length <= head + tail + 1 ? bare : bare.slice(0, head) + "…" + bare.slice(-tail);
+	return bare.length <= head + tail + 1 ? bare : `${bare.slice(0, head)}…${bare.slice(-tail)}`;
 }
 
 export function formatSeconds(seconds: number): string {
 	if (!Number.isFinite(seconds) || seconds < 0) return "—";
-	if (seconds < 10) return seconds.toFixed(1) + " s";
+	if (seconds < 0.1) return "<0.1 s";
+	if (seconds < 10) return `${seconds.toFixed(1)} s`;
 	const whole = Math.round(seconds);
 	const minutes = Math.floor(whole / 60);
-	return minutes ? minutes + ":" + String(whole % 60).padStart(2, "0") : whole + " s";
+	return minutes ? `${minutes}:${String(whole % 60).padStart(2, "0")}` : `${whole} s`;
 }
 
 export function formatClock(seconds: number): string {
 	const whole = Math.max(0, Math.round(seconds));
-	return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+	return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 export function formatNumber(value: number, digits = 3): string {
@@ -82,9 +83,11 @@ export function formatNumber(value: number, digits = 3): string {
 }
 
 export function formatVector(values: readonly number[], digits = 3): string {
-	return values.map((value) => (value < 0 ? "−" + formatNumber(-value, digits) : formatNumber(value, digits))).join(" ");
+	return values
+		.map((value) => (value < 0 ? `−${formatNumber(-value, digits)}` : formatNumber(value, digits)))
+		.join(" ");
 }
 
 export function formatTokens(count: number): string {
-	return count >= 1000 ? (count / 1000).toFixed(1) + "k" : String(count);
+	return count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
 }
