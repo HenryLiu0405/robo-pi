@@ -1,0 +1,29 @@
+---
+interface Props {
+	note?: string;
+}
+
+const { note } = Astro.props;
+---
+
+<p class="source"><span class="source-k">source:</span> <slot />{note && <span class="source-note"> · {note}</span>}</p>
+
+<style>
+	.source {
+		margin: var(--space-3) 0 var(--space-6);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		line-height: 1.5;
+		color: var(--ink-3);
+		overflow-wrap: anywhere;
+	}
+
+	:global(.fig-body) .source {
+		margin: var(--space-4) 0 0;
+	}
+
+	.source-k {
+		color: var(--ink-2);
+		font-weight: 600;
+	}
+</style>

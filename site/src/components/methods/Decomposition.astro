@@ -1,0 +1,158 @@
+---
+import data from "../../data/methods.json";
+
+const by = Object.fromEntries(data.anova.map((r) => [r.term, r]));
+const big = [
+	{ key: "task", label: "Task identity", tone: "ink" },
+	{ key: "residual", label: "Run noise and higher interactions", tone: "faint" },
+];
+const small = [
+	{ key: "harness", label: "Harness", tone: "other" },
+	{ key: "effort", label: "Reasoning effort", tone: "ink" },
+	{ key: "model", label: "Model", tone: "model" },
+	{ key: "model x harness", label: "Model × harness", tone: "faint" },
+];
+const fmtP = (p: number | null) => (p === null ? "" : p < 0.001 ? `p = ${p.toExponential(0).replace("e-0", "e-").replace("e-", "e−")}` : `p = ${p.toFixed(2)}`);
+const n = data.anova[0].n;
+---
+
+<div class="dc">
+	<p class="dc-scale"><span>Share of variance in success</span><span class="tabular">0–50%</span></p>
+	<ul class="dc-rows" role="list">
+		{
+			big.map((t) => (
+				<li class:list={["dc-row", t.tone]} style={`--v:${by[t.key].pct / 50}`}>
+					<span class="dc-label">{t.label}</span>
+					<span class="dc-track"><span class="dc-fill" /></span>
+					<span class="dc-val">{by[t.key].pct.toFixed(1)}%</span>
+				</li>
+			))
+		}
+	</ul>
+	<p class="dc-scale zoom"><span>Everything else, magnified 100×</span><span class="tabular">0–0.5%</span></p>
+	<ul class="dc-rows" role="list">
+		{
+			small.map((t) => (
+				<li class:list={["dc-row", t.tone]} style={`--v:${by[t.key].pct / 0.5}`}>
+					<span class="dc-label">{t.label}</span>
+					<span class="dc-track"><span class="dc-fill" /></span>
+					<span class="dc-val">
+						{by[t.key].pct.toFixed(2)}%<small>{fmtP(by[t.key].p)}</small>
+					</span>
+				</li>
+			))
+		}
+	</ul>
+	<p class="dc-note">Analysis of variance on {n.toLocaleString("en-US")} graded attempts: 3 models × 3 coding harnesses × 3 efforts × 79 tasks.</p>
+</div>
+
+<style>
+	.dc {
+		font-family: var(--font-sans);
+	}
+
+	.dc-scale {
+		display: flex;
+		justify-content: space-between;
+		margin: 0 0 0.6rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.dc-scale.zoom {
+		margin-top: var(--space-5);
+		padding-top: var(--space-4);
+		border-top: 1px dashed var(--rule-strong);
+	}
+
+	.dc-rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.55rem;
+	}
+
+	.dc-row {
+		--tone: var(--ink-2);
+		display: grid;
+		grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr) 7.5rem;
+		align-items: center;
+		gap: 0.85rem;
+		font-size: var(--text-sm);
+	}
+
+	.dc-row.other {
+		--tone: var(--other);
+	}
+
+	.dc-row.model {
+		--tone: var(--model);
+	}
+
+	.dc-row.faint {
+		--tone: var(--rule-strong);
+	}
+
+	.dc-label {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.dc-track {
+		height: 0.7rem;
+		border-radius: 999px;
+		background: var(--sunk);
+		overflow: hidden;
+	}
+
+	.dc-fill {
+		display: block;
+		height: 100%;
+		width: calc(var(--v) * 100%);
+		border-radius: inherit;
+		background: var(--tone);
+	}
+
+	.dc-val {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
+		text-align: right;
+		display: grid;
+	}
+
+	.dc-val small {
+		font-size: 0.68rem;
+		color: var(--ink-3);
+	}
+
+	.dc-note {
+		margin: var(--space-4) 0 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	@media (max-width: 36rem) {
+		.dc-row {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0.3rem 0.75rem;
+		}
+
+		.dc-track {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+
+		.dc-val {
+			display: flex;
+			gap: 0.5rem;
+			align-items: baseline;
+		}
+	}
+</style>

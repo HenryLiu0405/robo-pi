@@ -1,0 +1,63 @@
+---
+import data from "../../data/methods.json";
+
+const v = data.versions as Record<string, string>;
+const rows = [
+	{ name: "Claude Code", version: v["claude-code"], tools: ["Bash", "Read", "Write", "Edit"], robot: "Python it writes against the robot client", tone: "coding" },
+	{ name: "Codex", version: v.codex, tools: ["exec", "write_stdin", "view_image"], robot: "Python it writes against the robot client", tone: "coding" },
+	{ name: "Generic Pi", version: v.pi, tools: ["bash", "read", "write", "edit"], robot: "Python it writes against the robot client", tone: "coding" },
+	{ name: "Robo-Pi", version: "v0.5", tools: ["python(code)"], robot: "22 robot operations in a persistent REPL, execution helpers, 35 skills", tone: "core" },
+];
+---
+
+<table class="ts">
+	<caption>Tools each harness gives the model</caption>
+	<thead>
+		<tr>
+			<th scope="col">Harness</th>
+			<th scope="col">Version</th>
+			<th scope="col">Tools the model sees</th>
+			<th scope="col">How robot actions happen</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			rows.map((r) => (
+				<tr class={r.tone}>
+					<th scope="row">{r.name}</th>
+					<td class="num ver">{r.version}</td>
+					<td>
+						<span class="chips">
+							{r.tools.map((t) => (
+								<code>{t}</code>
+							))}
+						</span>
+					</td>
+					<td>{r.robot}</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+
+<style>
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+
+	.ts .ver {
+		text-align: left;
+		color: var(--ink-2);
+	}
+
+	.ts .core th {
+		color: var(--accent-ink);
+	}
+
+	.ts .core td,
+	.ts .core th {
+		background: color-mix(in srgb, var(--accent-wash) 60%, transparent);
+	}
+</style>

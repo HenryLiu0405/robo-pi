@@ -1,0 +1,48 @@
+---
+import data from "../../data/methods.json";
+
+const t = data.taskSets;
+const benches = [
+	{ key: "robodojo", name: "RoboDojo", what: "Two-arm table-top manipulation" },
+	{ key: "robocasa365", name: "RoboCasa365", what: "Mobile manipulation in kitchens" },
+	{ key: "humanclaw", name: "HumanCLAW", what: "Humanoid navigation and sitting" },
+	{ key: "humanoidbench", name: "HumanoidBench", what: "Humanoid whole-body control" },
+] as const;
+---
+
+<table>
+	<caption>Tasks per benchmark in each task set</caption>
+	<thead>
+		<tr>
+			<th scope="col">Benchmark</th>
+			<th scope="col" class="num">Ablation set</th>
+			<th scope="col" class="num">Matched set</th>
+			<th scope="col">What the robot does</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			benches.map((b) => (
+				<tr>
+					<th scope="row">{b.name}</th>
+					<td class="num">{t.ablation[b.key]}</td>
+					<td class="num">{t.matched[b.key]}</td>
+					<td>{b.what}</td>
+				</tr>
+			))
+		}
+		<tr class="total">
+			<th scope="row">Total</th>
+			<td class="num">{t.ablation.total}</td>
+			<td class="num">{t.matched.total}</td>
+			<td>{t.ablation.standard} Standard and {t.ablation.realtime} Realtime tasks in the ablation set</td>
+		</tr>
+	</tbody>
+</table>
+
+<style>
+	.total th,
+	.total td {
+		background: var(--sunk);
+	}
+</style>

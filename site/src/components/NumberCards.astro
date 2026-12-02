@@ -22,16 +22,26 @@ const { cards } = Astro.props;
 	{
 		cards.map((c) => (
 			<li class:list={["card", c.tone ?? "ink"]}>
-				<a href={c.href} class="card-link">
-					<span class="value tabular">
-						{c.value}
-						{c.unit && <span class="unit">{c.unit}</span>}
-					</span>
-					<span class="label">
-						{c.label}
-						{c.ev && <Ev k={c.ev} />}
-					</span>
-				</a>
+				{c.href ? (
+					<a href={c.href} class="card-link">
+						<span class="value tabular">
+							{c.value}
+							{c.unit && <span class="unit">{c.unit}</span>}
+						</span>
+						<span class="label">{c.label}</span>
+					</a>
+				) : (
+					<div class="card-link">
+						<span class="value tabular">
+							{c.value}
+							{c.unit && <span class="unit">{c.unit}</span>}
+						</span>
+						<span class="label">
+							{c.label}
+							{c.ev && <Ev k={c.ev} />}
+						</span>
+					</div>
+				)}
 			</li>
 		))
 	}
@@ -58,6 +68,8 @@ const { cards } = Astro.props;
 	}
 
 	.card {
+		margin: 0;
+		padding: 0;
 		background: var(--surface);
 	}
 

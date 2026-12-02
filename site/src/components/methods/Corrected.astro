@@ -1,0 +1,95 @@
+---
+interface Props {
+	label?: string;
+	id?: string;
+}
+
+const { label = "We were corrected", id } = Astro.props;
+---
+
+<aside class="corrected" id={id} aria-label={label}>
+	<p class="eyebrow c-label"><span class="c-mark" aria-hidden="true"></span>{label}</p>
+	<div class="c-row">
+		<p class="c-k">We first thought</p>
+		<div class="c-v"><slot name="thought" /></div>
+	</div>
+	<div class="c-row">
+		<p class="c-k">What the data said</p>
+		<div class="c-v"><slot /></div>
+	</div>
+</aside>
+
+<style>
+	.corrected {
+		margin: var(--space-5) 0;
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--rule);
+		border-left: 3px solid var(--warn);
+		border-radius: 0 var(--radius) var(--radius) 0;
+		background: var(--surface);
+		font-family: var(--font-sans);
+		scroll-margin-top: var(--space-7);
+	}
+
+	:global([data-theme="dark"]) .corrected {
+		background: color-mix(in srgb, var(--warn) 4%, var(--surface));
+	}
+
+	.c-label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 var(--space-3);
+		color: var(--ink-2);
+	}
+
+	.c-mark {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--warn);
+	}
+
+	.c-row {
+		display: grid;
+		grid-template-columns: 9.5rem minmax(0, 1fr);
+		gap: var(--space-4);
+		padding: var(--space-2) 0;
+	}
+
+	.c-row + .c-row {
+		border-top: 1px solid var(--rule);
+	}
+
+	.c-k {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+		padding-top: 0.2rem;
+	}
+
+	.c-v {
+		font-size: var(--text-ui);
+		line-height: 1.55;
+		color: var(--ink);
+	}
+
+	.c-v :global(p) {
+		margin: 0;
+	}
+
+	.c-row:first-of-type .c-v {
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 36rem) {
+		.c-row {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.2rem;
+		}
+	}
+</style>

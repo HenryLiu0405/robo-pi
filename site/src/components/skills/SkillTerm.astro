@@ -1,0 +1,37 @@
+---
+// Glossary terms local to the Skill Atlas. Uses the shared hovercard styles and script.
+const defs = {
+	skill: {
+		term: "Skill",
+		def: "A short instruction file the model can read before it acts. Robo-Pi ships 35 of them, here also called methods. Each covers one situation: how to act in it and what to check afterwards. The model chooses which one to read.",
+	},
+	"feedback-cell": {
+		term: "Feedback cell",
+		def: "The runnable core of a skill: a few lines of Python that act once, read one measurement back, and branch on it. The model fills in its own values before running it.",
+	},
+	gate: {
+		term: "First-action gate",
+		def: "Robo-Pi refuses every robot action until the model has chosen a method and received its full text in a new request. That is why almost every trial reads its method in the first cell.",
+	},
+	control: {
+		term: "Control run",
+		def: "The full Robo-Pi harness, run once on each of the 180 tasks. Every ablation is paired against it task by task.",
+	},
+	full9: {
+		term: "Full-harness runs",
+		def: "Nine configurations that keep all helpers and skills: the control run plus prompt, image-cap, reasoning-effort and add-on variants, 1,620 trials in all. Read counts on this page come from them.",
+	},
+} as const;
+
+interface Props {
+	k: keyof typeof defs;
+}
+
+const { k } = Astro.props;
+const entry = defs[k];
+const id = "sterm-" + k + "-" + Math.random().toString(36).slice(2, 7);
+---
+
+<span class="hc term" tabindex="0" aria-describedby={id}><slot /><span class="hc-card" role="tooltip" id={id}
+		><span class="hc-title">{entry.term}</span><span class="hc-body">{entry.def}</span></span
+	></span>

@@ -1,0 +1,88 @@
+---
+// Two end-of-run frames from the old site. Low resolution until the HD re-renders land, so each carries a visible "HD pending" label.
+---
+
+<div class="sofa">
+	<figure>
+		<div class="shot">
+			<img src="/img/skills/wrong-sofa-end.jpg" alt="End of the action-helpers-off run: the humanoid sits on a blue sofa in a bedroom." width="640" height="320" loading="lazy" decoding="async" />
+			<span class="hd">HD pending</span>
+		</div>
+		<figcaption><b class="bad">Followed the skill</b> Seated and settled, on a blue sofa in the bedroom.</figcaption>
+	</figure>
+	<figure>
+		<div class="shot">
+			<img src="/img/skills/right-sofa-control.jpg" alt="Near the end of the control run: the humanoid at the white corner sofa in the living room, the target." width="640" height="320" loading="lazy" decoding="async" />
+			<span class="hd">HD pending</span>
+		</div>
+		<figcaption><b class="good">Control run, same task</b> The white corner sofa in the living room, the one the task named.</figcaption>
+	</figure>
+</div>
+
+<style>
+	.sofa {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: clamp(0.75rem, 2vw, 1.25rem);
+	}
+
+	figure {
+		margin: 0;
+	}
+
+	.shot {
+		position: relative;
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+		outline: 1px dashed var(--rule-strong);
+		outline-offset: 3px;
+	}
+
+	img {
+		width: 100%;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+	}
+
+	.hd {
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		padding: 0.15rem 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #fff;
+		background: rgba(9, 9, 11, 0.72);
+		border-radius: 4px;
+	}
+
+	figcaption {
+		margin-top: 0.55rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	figcaption b {
+		display: block;
+		font-weight: 700;
+	}
+
+	.bad {
+		color: var(--danger);
+	}
+
+	.good {
+		color: var(--accent-ink);
+	}
+
+	@media (max-width: 34rem) {
+		.sofa {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,90 @@
+---
+import data from "../../data/methods.json";
+
+const c = data.voidedCase;
+const cited = data.cited.voidedCase;
+---
+
+<div class="vp">
+	<figure class="vp-side bad">
+		<div class="vp-img">
+			<img src="/img/methods/c3_4a_a1.jpg" alt="First attempt: the blocks have not been stacked; the arm stalled while the provider returned errors." width="640" height="480" loading="lazy" decoding="async" />
+			<span class="hd">HD pending</span>
+		</div>
+		<figcaption><span class="vp-tag">Attempt 1 · voided</span>{cited.firstAttempt503} of {cited.firstAttemptRequests} requests returned HTTP 503</figcaption>
+	</figure>
+	<figure class="vp-side good">
+		<div class="vp-img">
+			<img src="/img/methods/c3_4a_a2.jpg" alt="Rerun: the blocks are stacked in the order the instruction asked for." width="640" height="480" loading="lazy" decoding="async" />
+			<span class="hd">HD pending</span>
+		</div>
+		<figcaption><span class="vp-tag">Attempt {c.attempt} · kept</span>{c.requests} requests, {c.non200} errors, solved in {c.agentMin} min</figcaption>
+	</figure>
+</div>
+
+<style>
+	.vp {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-4);
+		font-family: var(--font-sans);
+	}
+
+	.vp-side {
+		margin: 0;
+	}
+
+	.vp-img {
+		position: relative;
+	}
+
+	.vp img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: var(--radius-sm);
+		box-shadow: 0 0 0 1px var(--rule-strong);
+	}
+
+	.hd {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		padding: 0.15rem 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #fafafa;
+		background: rgba(9, 9, 11, 0.62);
+		border: 1px dashed rgba(250, 250, 250, 0.55);
+		border-radius: 4px;
+	}
+
+	figcaption {
+		margin-top: 0.55rem;
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.vp-tag {
+		display: block;
+		margin-bottom: 0.15rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	.bad .vp-tag {
+		color: var(--danger);
+	}
+
+	.good .vp-tag {
+		color: var(--accent-ink);
+	}
+</style>

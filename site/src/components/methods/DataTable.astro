@@ -1,0 +1,101 @@
+---
+interface Props {
+	label: string;
+	wide?: boolean;
+	minWidth?: string;
+}
+
+const { label, wide = false, minWidth = "0" } = Astro.props;
+---
+
+<div class:list={["dt", { wide }]} role="region" aria-label={label} tabindex="0" style={`--min:${minWidth}`}>
+	<slot />
+</div>
+
+<style>
+	.dt {
+		margin: var(--space-5) 0 0;
+		overflow-x: auto;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		background: var(--surface);
+		font-family: var(--font-sans);
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.dt :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--text-sm);
+		line-height: 1.45;
+	}
+
+	.dt :global(table) {
+		min-width: var(--min);
+	}
+
+	.dt.wide :global(thead th) {
+		min-width: 4.5rem;
+	}
+
+	.dt :global(thead th.num) {
+		white-space: normal;
+		color: var(--ink-3);
+	}
+
+	.dt :global(caption) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.dt :global(th),
+	.dt :global(td) {
+		padding: 0.6rem 0.85rem;
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.dt :global(tbody tr:last-child th),
+	.dt :global(tbody tr:last-child td) {
+		border-bottom: 0;
+	}
+
+	.dt :global(thead th) {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+		background: var(--sunk);
+		vertical-align: bottom;
+	}
+
+	.dt :global(tbody th) {
+		font-weight: 700;
+		color: var(--ink);
+		white-space: nowrap;
+	}
+
+	.dt :global(td) {
+		color: var(--ink-2);
+	}
+
+	.dt :global(.num) {
+		text-align: right;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		color: var(--ink);
+	}
+
+	.dt :global(code) {
+		font-size: 0.8em;
+		white-space: nowrap;
+	}
+</style>

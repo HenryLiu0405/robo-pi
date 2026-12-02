@@ -1,0 +1,76 @@
+---
+import data from "../../data/methods.json";
+
+const rows = data.profile;
+const tone = (k: string) => (k === "pi-embodied-v0.5" ? "core" : "coding");
+---
+
+<div class="profile-scroll">
+<table class="profile">
+	<caption>Gemini 4 Argon on the matched 79 tasks, three reasoning efforts pooled, per harness</caption>
+	<thead>
+		<tr>
+			<th scope="col">Harness</th>
+			<th scope="col" class="num">Solved of 237</th>
+			<th scope="col" class="num">Input tokens per attempt</th>
+			<th scope="col" class="num">Robo-Pi ÷ this</th>
+			<th scope="col" class="num">Requests</th>
+			<th scope="col" class="num">Turns</th>
+			<th scope="col" class="num">First action</th>
+			<th scope="col" class="num">Submits per action turn</th>
+			<th scope="col" class="num">Writes own script</th>
+			<th scope="col" class="num">Reads client source</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			rows.map((h) => (
+				<tr class={tone(h.key)}>
+					<th scope="row">
+						<span class="sw" aria-hidden="true" />
+						{h.label}
+					</th>
+					<td class="num">{h.solved}</td>
+					<td class="num">{h.inputM.toFixed(2)}M</td>
+					<td class="num">{"tokenRatio" in h ? `${h.tokenRatio.toFixed(2)}×` : "—"}</td>
+					<td class="num">{h.requests.toFixed(0)}</td>
+					<td class="num">{h.turns}</td>
+					<td class="num">{h.firstActionMin.toFixed(1)} min</td>
+					<td class="num">{h.submitsPerActionTurn.toFixed(2)}</td>
+					<td class="num">{h.writesScript}%</td>
+					<td class="num">{h.readClientSrc}%</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+</div>
+
+<style>
+	.profile-scroll {
+		overflow-x: auto;
+	}
+
+	.profile .sw {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-right: 0.5rem;
+		border-radius: 2px;
+		vertical-align: 0.08em;
+		background: var(--other);
+	}
+
+	.profile .core .sw {
+		background: var(--accent);
+	}
+
+	.profile .core th,
+	.profile .core td {
+		background: color-mix(in srgb, var(--accent-wash) 60%, transparent);
+	}
+
+	.profile .core th {
+		color: var(--accent-ink);
+	}
+</style>

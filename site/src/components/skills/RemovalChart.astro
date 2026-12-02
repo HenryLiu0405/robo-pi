@@ -1,0 +1,137 @@
+---
+import data from "../../data/skills.json";
+
+const rows = data.methods
+	.filter((m) => m.removal && m.removal.gains + m.removal.losses > 0)
+	.map((m) => ({ slug: m.slug, ...m.removal! }))
+	.sort((a, b) => a.gains - a.losses - (b.gains - b.losses) || b.tasks - a.tasks);
+const { noSkills } = data;
+---
+
+<removal-chart class="rc" data-rows={JSON.stringify(rows)}>
+	<div class="rc-plot" aria-hidden="true"></div>
+	<div class="visually-hidden">
+	<table>
+		<caption>Paired control versus skills-removed results, grouped by the method the control run read first</caption>
+		<thead><tr><th>Method read first</th><th>Tasks</th><th>Gained without skills</th><th>Lost without skills</th></tr></thead>
+		<tbody>
+			{
+				rows.map((r) => (
+					<tr>
+						<td>{r.slug}</td>
+						<td>{r.tasks}</td>
+						<td>{r.gains}</td>
+						<td>{r.losses}</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+	</div>
+	<p class="rc-note tabular">
+		All {noSkills.pairs} pairs: +{noSkills.gains} / −{noSkills.losses}, net −{Math.abs(noSkills.net)}. Methods whose tasks did not change are left out.
+	</p>
+</removal-chart>
+
+<script>
+	import { inView } from "motion";
+	import { baseConfig, baseLayout, loadPlotly, onThemeChange, palette } from "../../lib/plotly-theme";
+
+	type Row = { slug: string; tasks: number; control: number; without: number; gains: number; losses: number };
+
+	class RemovalChart extends HTMLElement {
+		connectedCallback() {
+			const rows: Row[] = JSON.parse(this.dataset.rows!).reverse();
+			const el = this.querySelector<HTMLElement>(".rc-plot")!;
+			inView(el, () => {
+				this.mount(el, rows);
+			}, { margin: "0px 0px 300px 0px" });
+		}
+
+		async mount(el: HTMLElement, rows: Row[]) {
+			const Plotly = await loadPlotly();
+			const wide = el.clientWidth >= 520;
+			const labels = rows.map((r) => r.slug + (wide ? "  ·  " : " · ") + r.tasks);
+			const hover = rows.map(
+				(r) => "<b>" + r.slug + "</b><br>control opened with it on " + r.tasks + (r.tasks === 1 ? " task" : " tasks") + "<br>solved " + r.control + " with skills, " + r.without + " without<extra></extra>",
+			);
+			const build = () => {
+				const c = palette(el);
+				const css = getComputedStyle(el);
+				const model = css.getPropertyValue("--model").trim();
+				const narrow = !wide;
+				const base = baseLayout(c);
+				const data = [
+					{
+						type: "bar",
+						orientation: "h",
+						y: labels,
+						x: rows.map((r) => -r.losses),
+						marker: { color: model, line: { width: 0 } },
+						text: rows.map((r) => (r.losses ? "−" + r.losses : "")),
+						textposition: "outside",
+						textfont: { family: c.mono, size: 11, color: c.ink2 },
+						cliponaxis: false,
+						hovertemplate: hover,
+						width: 0.62,
+					},
+					{
+						type: "bar",
+						orientation: "h",
+						y: labels,
+						x: rows.map((r) => r.gains),
+						marker: { color: c.ink3, line: { width: 0 } },
+						text: rows.map((r) => (r.gains ? "+" + r.gains : "")),
+						textposition: "outside",
+						textfont: { family: c.mono, size: 11, color: c.ink2 },
+						cliponaxis: false,
+						hovertemplate: hover,
+						width: 0.62,
+					},
+				];
+				const layout = {
+					...base,
+					barmode: "relative",
+					height: 46 + rows.length * 30,
+					margin: { l: 8, r: 18, t: 8, b: 40 },
+					xaxis: {
+						...base.xaxis,
+						range: narrow ? [-10, 7.5] : [-8.6, 6],
+						tickvals: narrow ? [-8, -4, 0, 4] : [-8, -6, -4, -2, 0, 2, 4],
+						ticktext: narrow ? ["−8", "−4", "0", "+4"] : ["−8", "−6", "−4", "−2", "0", "+2", "+4"],
+						title: { text: narrow ? "lost · gained" : "Tasks lost (left) and gained (right) when skills are removed", font: { size: 11, color: c.ink3 }, standoff: 8 },
+					},
+					yaxis: { ...base.yaxis, tickfont: { family: c.mono, size: narrow ? 9.5 : 11, color: c.ink2 } },
+					shapes: [{ type: "line", xref: "x", yref: "paper", x0: 0, x1: 0, y0: 0, y1: 1, line: { color: c.ruleStrong, width: 1 }, layer: "below" }],
+				};
+				return { data, layout };
+			};
+			const first = build();
+			await Plotly.newPlot(el, first.data, first.layout, baseConfig);
+			onThemeChange(() => {
+				const next = build();
+				Plotly.react(el, next.data, next.layout, baseConfig);
+			});
+		}
+	}
+
+	customElements.define("removal-chart", RemovalChart);
+</script>
+
+<style>
+	.rc {
+		display: block;
+		font-family: var(--font-sans);
+	}
+
+	.rc-plot {
+		min-height: 300px;
+	}
+
+	.rc-note {
+		margin: 0.4rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--ink-3);
+	}
+</style>

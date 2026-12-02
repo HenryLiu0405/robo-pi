@@ -1,0 +1,88 @@
+---
+import { evidence } from "../../data/glossary";
+
+const examples = {
+	direct: "20 of 237 Claude Code runs with Gemini ended without a single robot action.",
+	correlation: "Without skills, sitting tasks called recall_ego in 2 of 43 attempts instead of 33.",
+	inference: "GPT-6.1 Sol would solve about 37% of all 481 tasks, not the 42.5% it reached on the tasks that ran.",
+} as const;
+const kinds = ["direct", "correlation", "inference"] as const;
+---
+
+<ul class="ev-levels" role="list">
+	{
+		kinds.map((k) => (
+			<li class:list={["lvl", k]}>
+				<span class="lvl-glyph" aria-hidden="true">{evidence[k].glyph}</span>
+				<div>
+					<p class="lvl-name">{evidence[k].label}</p>
+					<p class="lvl-def">{evidence[k].def}</p>
+					<p class="lvl-ex"><span class="lvl-ex-k">Example</span>{examples[k]}</p>
+				</div>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.ev-levels {
+		list-style: none;
+		margin: var(--space-5) 0;
+		padding: 0;
+		display: grid;
+		gap: 1px;
+		background: var(--rule);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		overflow: hidden;
+		font-family: var(--font-sans);
+	}
+
+	.lvl {
+		display: grid;
+		grid-template-columns: 2.25rem minmax(0, 1fr);
+		gap: var(--space-3);
+		padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+		margin: 0;
+		background: var(--surface);
+	}
+
+	.lvl-glyph {
+		font-size: 1.3rem;
+		line-height: 1.6rem;
+		text-align: center;
+		color: var(--accent);
+	}
+
+	.lvl p {
+		margin: 0;
+	}
+
+	.lvl-name {
+		font-weight: 750;
+		color: var(--ink);
+		font-size: var(--text-ui);
+	}
+
+	.lvl-def {
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+		line-height: 1.5;
+	}
+
+	.lvl-ex {
+		margin-top: 0.45rem !important;
+		font-size: var(--text-sm);
+		color: var(--ink);
+		line-height: 1.5;
+	}
+
+	.lvl-ex-k {
+		margin-right: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+</style>

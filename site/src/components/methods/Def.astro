@@ -1,0 +1,13 @@
+---
+interface Props {
+	term: string;
+	def: string;
+}
+
+const { term, def } = Astro.props;
+const id = `def-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<span class="hc term" tabindex="0" aria-describedby={id}><slot /><span class="hc-card" role="tooltip" id={id}
+		><span class="hc-title">{term}</span><span class="hc-body">{def}</span></span
+	></span>

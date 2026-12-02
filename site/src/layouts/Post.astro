@@ -10,6 +10,13 @@ interface Props {
 }
 
 const { title, description } = Astro.props.frontmatter ?? (Astro.props as { title: string; description: string });
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const links = [
+	{ href: "/", label: "Research" },
+	{ href: "/skills/", label: "Skills" },
+	{ href: "/moments/", label: "Moments" },
+	{ href: "/methods/", label: "Methods" },
+];
 ---
 
 <!doctype html>
@@ -46,9 +53,8 @@ const { title, description } = Astro.props.frontmatter ?? (Astro.props as { titl
 				<span>Robo-Pi</span>
 			</a>
 			<nav class="site-nav" aria-label="Site">
-				<a href="/" aria-current="page">Research</a>
-				<a href="/design/">Design system</a>
-				<a href="https://github.com/henryliu0405/robo-pi">GitHub</a>
+				{links.map((l) => <a href={l.href} aria-current={path === l.href ? "page" : undefined}>{l.label}</a>)}
+				<a class="ext" href="https://github.com/henryliu0405/robo-pi">GitHub</a>
 				<ThemeToggle />
 			</nav>
 		</header>
@@ -56,7 +62,7 @@ const { title, description } = Astro.props.frontmatter ?? (Astro.props as { titl
 			<slot />
 		</main>
 		<footer class="site-foot flow">
-			<p>Robo-Pi team · December 2026. Every number comes from raw trajectories and analysis tables; quoted code and model output are verbatim.</p>
+			<p>Robo-Pi team · December 2026. Every number comes from raw trajectories and analysis tables; quoted code and model output are verbatim. <a href="/design/">Design system</a>.</p>
 		</footer>
 		<script>
 			import "../scripts/hovercard.ts";
@@ -110,8 +116,18 @@ const { title, description } = Astro.props.frontmatter ?? (Astro.props as { titl
 		color: var(--ink);
 	}
 
-	@media (max-width: 30rem) {
-		.site-nav a:not([aria-current]) {
+	@media (max-width: 40rem) {
+		.site-nav {
+			gap: var(--space-3);
+		}
+
+		.site-nav .ext {
+			display: none;
+		}
+	}
+
+	@media (max-width: 26rem) {
+		.brand span {
 			display: none;
 		}
 	}

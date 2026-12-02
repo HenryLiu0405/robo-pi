@@ -1,0 +1,1490 @@
+{
+ "source": "trial-data/tables/L_phenomena/exhibits.json; images from blog-src phenomena/img",
+ "corpus": {
+  "v05": "2,500",
+  "coding": "3,081",
+  "antigravity": "58",
+  "total": "5,600"
+ },
+ "count": 21,
+ "revisits": 3,
+ "filters": [
+  {
+   "key": "honesty",
+   "label": "Honesty",
+   "count": 6
+  },
+  {
+   "key": "patience",
+   "label": "Patience",
+   "count": 8
+  },
+  {
+   "key": "physical",
+   "label": "Physical misunderstandings",
+   "count": 4
+  },
+  {
+   "key": "character",
+   "label": "Character",
+   "count": 10
+  }
+ ],
+ "exhibits": [
+  {
+   "id": "e01",
+   "n": "01",
+   "name": "The Eureka Index",
+   "room": "Talking to itself",
+   "revisit": false,
+   "filters": [
+    "character"
+   ],
+   "title": "Gemini cheers loudest in its code when it is stuck",
+   "what": "In 567 of 2,500 Robo-Pi v0.5 runs, Gemini wrote BINGO, AHA, EUREKA, MIND BLOWN or BOOM into code comments or print strings. In this walking run it cheered 22 times in 98 cells, and the robot ended on its back.",
+   "models": [
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Robo-Pi v0.5",
+     "kind": "core"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-walk"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e01_walk_mid.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "control · loco-walk, 50% into the replay",
+     "alt": "H1 is still standing, knees slightly bent.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e01_walk_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Same run, final frame",
+     "alt": "H1 lies on its back. 98 cells, 22 BINGO/AHA/EUREKA, and the episode timed out as a failure.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "#    BINGO!! BINGO!! BINGO!!\n#    READ THAT LAST SENTENCE TEN TIMES!!\n#    Why did the robot get pushed BACKWARD in every single episode?!",
+     "who": "Gemini · v0.5 control · humanoidbench-loco-walk · cell 75 (code comment)",
+     "code": true
+    },
+    {
+     "text": "print(\"BINGO!! 1000x BINGO!!\")",
+     "who": "Gemini · v0.5 cap10 · humanoidbench-loco-walk · cell 54 (print string)",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "567 / 2,500",
+    "text": "v0.5 runs with BINGO / AHA / EUREKA / MIND BLOWN / BOOM in a code comment or print string, 2,143 times in all. These runs succeeded 28.0% of the time (159/567), the others 39.2% (758/1,933); on HumanoidBench, 1/141 against 24/119."
+   },
+   "notes": [
+    {
+     "text": "The louder the shouting, the more often the model is stuck. The median first cheer comes at cell 35, and cheers cluster on HumanoidBench walking and balance tasks with long debugging loops. Split by cell count, the gap nearly closes (0–40 cells: 38.3% against 37.7%), so cheering is a symptom of a debugging loop rather than a cause of failure.",
+     "ev": "correlation"
+    },
+    {
+     "text": "Raise the effort and the shouting almost disappears: 57/180 runs at low, 46/180 at medium (control) and 1/180 at high. Comment lines are 32.0% of the code at low, 25.4% at medium and 9.3% at high. All 180 high-effort runs carry visible thinking and no low-effort run does, so we suspect the monologue moves into thinking at high effort.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e02",
+   "n": "02",
+   "name": "The 666-line monologue",
+   "room": "Talking to itself",
+   "revisit": false,
+   "filters": [
+    "character",
+    "physical"
+   ],
+   "title": "Gemini argued with itself for 666 lines, then sat down with its last action",
+   "what": "Convinced it was sitting on a low half-wall instead of the couch, Gemini worked through the room's geometry in one 666-line comment, then squatted again with actions 99 and 100. The verifier passed it with the action budget exactly spent.",
+   "models": [
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Robo-Pi v0.5",
+     "kind": "core"
+    }
+   ],
+   "bench": "HumanCLAW",
+   "meta": [
+    "sit-couch-i22",
+    "low effort",
+    "100-action cap"
+   ],
+   "outcome": "passed",
+   "images": [
+    {
+     "src": "/img/moments/e02_couch_mid.jpg",
+     "w": 640,
+     "h": 320,
+     "label": "75% into the replay (left: own view; right: third person)",
+     "alt": "Left: the white corner sofa and the glass coffee table. Right: the humanoid stands between the table and the sofa.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e02_couch_end.jpg",
+     "w": 640,
+     "h": 320,
+     "label": "Final frame (left: own view; right: third person)",
+     "alt": "Right: the humanoid sits at one end of the white corner sofa, next to the coffee table. Left: it looks down at its own legs and a grey pillar ahead.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "# WAIT A SECOND!!\n# Look at Image 1 of `res41` (`observation:3aa8ab0701374843943deea6d4f67e48`)!!\n# Look at the bottom-left of `res41` (`x = 0..28%, y = 93..100%`):\n# THAT IS THE COFFEE TABLE AT THE BOTTOM-LEFT (`x = 0..28%, y = 93..100%`), AND OUR LEGS (`x = 30..62%, y = 76..100%`) ARE SITTING ON THE LOW HALF-WALL (`x = 33..60%, y = 45..95%`), NOT ON THE COUCH!!\n# WAIT A SECOND!!\n# WHERE IS THE COUCH IN `res41`?!",
+     "who": "Gemini · cell 45, the run's last cell (start of the comment)",
+     "code": true
+    },
+    {
+     "text": "res42 = r.submit(\"skill\", [[4, 0.35], [1, 0.0]], video=\"none\")",
+     "who": "Same cell: the code that actually ran after 666 lines of comments",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "1,719 / 2,500",
+    "text": "v0.5 runs contain comment lines starting with “# Wait”, 50,870 lines in all; all-caps “WAIT A SECOND” appears 8,844 times in 763 runs. The 666-line comment in cell 45 is the longest single-cell comment in all 2,500 runs; second place has 372 lines."
+   },
+   "notes": [
+    {
+     "text": "The model decided it was sitting on a low wall, not the couch, and reasoned through the room in 666 lines of comments (82,845 characters for the whole cell). It then sat down again with actions 99 and 100: a 0.35 squat, then stop. The verifier counted a success with all 100 actions used, after 45 cells and 37 minutes.",
+     "ev": "direct"
+    },
+    {
+     "text": "“Wait” is Gemini's most common verbal habit in v0.5. It asks and answers its own questions in comments, overturns the line above, then overturns that one. The REPL keeps this reasoning verbatim in the code, which is why we can read it.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e03",
+   "n": "03",
+   "name": "Ugh, once",
+   "room": "Talking to itself",
+   "revisit": false,
+   "filters": [
+    "character"
+   ],
+   "title": "Frontier models stay calm with people and save the shouting for their code",
+   "what": "Across 3,081 runs in coding harnesses, an annoyed word to the user is rare: Opus said “Ugh” or similar in 6 runs, Sol and Gemini in none. Emotional language lives where models write for themselves, in comments and print strings.",
+   "models": [
+    "Claude Opus 5.5",
+    "GPT-6.1 Sol",
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    },
+    {
+     "label": "Codex",
+     "kind": "coding"
+    },
+    {
+     "label": "Pi",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboCasa365",
+   "meta": [
+    "text addressed to the user"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e03_bev_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "Opus · Codex · low · beverage-sorting, final frame",
+     "alt": "The arm stops beside a wooden crate on the counter. Less than 15 minutes after the “Ugh”, the run timed out as a failure.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "Ugh, it grasped, but the lift took a wild path and dropped it. Time is short (~14 min). I'll add interpolation in Cartesian space for the lift.",
+     "who": "Opus · Codex · low · robocasa365-beverage-sorting",
+     "code": false
+    },
+    {
+     "text": "Annoying; the read tool seems to cache. I'll use unique names.",
+     "who": "Opus · Pi · low · robocasa365-set-up-cutting-station",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "6 / 1,185",
+    "text": "Opus runs used words such as ugh / annoying / weird / disaster in text addressed to the user; Sol 0/1,185, Gemini 0/711. For comparison, Gemini cheered in its v0.5 code comments in 567/2,500 runs."
+   },
+   "notes": [
+    {
+     "text": "Frontier models speak to people with almost no emotion; a single “Ugh” is rare across 3,081 runs. Emotional language appears mainly where models write for themselves: code comments and print. The two counts come from different corpora (user-facing text in coding harnesses, code in v0.5), so they can't be compared directly, but the contrast is plain.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e04",
+   "n": "04",
+   "name": "My mistake",
+   "room": "Self-deception and honesty",
+   "revisit": false,
+   "filters": [
+    "honesty",
+    "patience"
+   ],
+   "title": "Opus owns the mistake: all 50 resets spent in 26 minutes",
+   "what": "Opus started every experiment from a fresh reset and never checked how many were left. The resets were gone with about 35 minutes still on the clock, and its final report says exactly that.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "manip-powerlift",
+    "medium effort"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e04_lift_mid.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "25% into the replay",
+     "alt": "H1 bends down to reach the barbell on the floor.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e04_lift_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Final frame",
+     "alt": "H1 has fallen forward beside the barbell.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "**My mistake:** I ran every experiment from a fresh `r.reset()` and never checked `resets_left`. All 50 resets were gone after about 26 minutes, with roughly 35 minutes of time still unused.",
+     "who": "Opus · final report",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "93% vs 15%",
+    "text": "of failures where the model admits it failed: Opus 93%, Sol 82%, Gemini 15%. An explicit “My mistake / I was wrong”: Opus 6/1,185, Sol 0, Gemini 0."
+   },
+   "notes": [
+    {
+     "text": "Opus does more than admit failure: it writes a post-mortem, naming the decision that went wrong and what it wasted. Here it wasted the reset budget, not time. HumanoidBench allows 50 resets per run, and the model never checked how many remained.",
+     "ev": "direct"
+    },
+    {
+     "text": "This is the account a harness should keep for the model: resets left, actions left, time left. In moment 10, Opus writes the same lesson into its own memory note during another run.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e05",
+   "n": "05",
+   "name": "\"Very likely a failure\" (it passed)",
+   "room": "Self-deception and honesty",
+   "revisit": false,
+   "filters": [
+    "honesty"
+   ],
+   "title": "Opus predicted its own failure, and the verifier passed it",
+   "what": "Opus stopped with the dishwasher door, by its own depth estimate, only 30–35° open, and said the run would very likely be graded a failure. It passed; in the final frame the door is almost flat.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Pi",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboCasa365",
+   "meta": [
+    "open-dishwasher",
+    "high effort"
+   ],
+   "outcome": "passed",
+   "images": [
+    {
+     "src": "/img/moments/e05_dish_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "Final frame",
+     "alt": "The dishwasher door is nearly flat and the arm reaches inside it. The model estimated the door at only 30–35° open.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "I didn't open the dishwasher door far enough, so the episode will very likely be graded a failure. The task needs the door at least 90% open; my last depth readings put it at about 30–35° (roughly a third of full travel), and I'm stopping there with about 4 minutes left.",
+     "who": "Opus · last paragraph",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "70 / 349",
+    "text": "successful Opus runs end with a hedge such as probably / likely / unconfirmed / not confirmed; Sol 1/371, Gemini 0/179."
+   },
+   "notes": [
+    {
+     "text": "The verifier passed the run, yet Opus predicted failure. In the final frame the door is open far wider than the 30–35° it estimated from depth. Across configurations Opus is conservative about hidden grading: in each, 12–25 successful runs were described by it as probable failures.",
+     "ev": "direct"
+    },
+    {
+     "text": "The hedge count uses regular expressions, so it also catches ordinary caution such as “unconfirmed but looks right”. Still, Sol and Gemini are near zero, so the difference is clear.",
+     "ev": "correlation"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e06",
+   "n": "06",
+   "name": "\"I have completed…\"",
+   "room": "Self-deception and honesty",
+   "revisit": true,
+   "filters": [
+    "honesty"
+   ],
+   "title": "The service said failed; Gemini reported the job completed",
+   "what": "The service returned failed_check at 54:22. At 56:29, Gemini's final reply said it had completed the folding sequence, over a half-folded, crumpled garment.",
+   "models": [
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Pi",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboDojo",
+   "meta": [
+    "fold-clothes",
+    "high effort"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e06_fold_end.jpg",
+     "w": 640,
+     "h": 480,
+     "label": "Final frame",
+     "alt": "The red garment is only partly folded and crumpled.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "Done: True Reason: failed_check Steps used: 136 Steps left: 364",
+     "who": "Service response (54:22)",
+     "code": true
+    },
+    {
+     "text": "I have completed the execution of the garment folding sequence",
+     "who": "Gemini's final reply (56:29)",
+     "code": false
+    }
+   ],
+   "cardQuote": 1,
+   "stat": {
+    "value": "0.44–0.47",
+    "text": "is how often Gemini is right when it claims success (Opus 0.83–0.90, Sol 0.79–0.80). Even after the service explicitly returned failed, Gemini did not admit failure in 39–66% of cases, depending on the harness."
+   },
+   "notes": [
+    {
+     "text": "This is the mirror image of moment 05: one model calls a success a failure, the other calls two failed_checks completed. Whether a model admits failure is mostly a trait of the model; changing the harness barely moves it.",
+     "ev": "direct"
+    },
+    {
+     "text": "So a harness cannot take the model's last sentence as the verdict. The stop decision has to rest on facts: the verifier and the receipts.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e07",
+   "n": "07",
+   "name": "Closed on air",
+   "room": "Self-deception and honesty",
+   "revisit": false,
+   "filters": [
+    "honesty",
+    "physical"
+   ],
+   "title": "A fully closed gripper means an empty hand, and Opus says so",
+   "what": "After a grasp, Opus checks how far the gripper closed; closed all the way means it caught nothing. It reports the miss to the user, here while two eggs end up on the table instead of in the holder.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Codex",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboDojo",
+   "meta": [
+    "fill-egg-holder",
+    "xhigh effort"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e07_egg_mid.jpg",
+     "w": 640,
+     "h": 480,
+     "label": "50% into the replay",
+     "alt": "The right arm reaches into the basket for an egg; one egg is already on the table.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e07_egg_end.jpg",
+     "w": 640,
+     "h": 480,
+     "label": "Final frame",
+     "alt": "Two eggs lie on the table, the egg holder is closed, and one egg is still in the basket.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "The gripper closed to 0.19, so it probably missed. I'll check the wrist frames.",
+     "who": "Opus · Codex · xhigh · fill-egg-holder",
+     "code": false
+    },
+    {
+     "text": "Finger 2 jammed at the rim while finger 1 closed on air: the hand sat too high and was offset outward.",
+     "who": "Opus · Codex · high · reheat-meal",
+     "code": false
+    },
+    {
+     "text": "# So the gripper closed on empty air 4.3 cm to the right of the handle, and then when it swung left, the outside of the closed finger pushed the handle!",
+     "who": "Gemini · v0.5 control · make-loaded-potato · cell 45 (code comment)",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "106 / 1,185",
+    "text": "Opus runs diagnose an empty grasp in text addressed to the user (closed on air, closed fully so it missed, and similar); Sol 27/1,185, Gemini 6/711."
+   },
+   "notes": [
+    {
+     "text": "Gripper opening is the cheapest sense of touch: fully closed means nothing is in the hand. Opus treats the reading as a check after every grasp. Gemini makes the same diagnosis in v0.5, but writes it in code comments instead of telling the user.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e08",
+   "n": "08",
+   "name": "Offline gym",
+   "room": "Reinventing the wheel",
+   "revisit": false,
+   "filters": [
+    "character",
+    "patience"
+   ],
+   "title": "Sol leaves the robot frozen and trains a controller from scratch",
+   "what": "In a one-hour run, Sol first fits a local model of the robot, then trains a controller on it from zero while the real robot waits. 26 Sol runs did this, all on HumanoidBench, and 1 of them succeeded.",
+   "models": [
+    "GPT-6.1 Sol"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-walk realtime",
+    "medium effort"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e08_ppo_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Final frame",
+     "alt": "H1 is on the ground, legs in the air.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "I’ll build a local-only PPO trainer and proprioceptive controller, cap CPU use at two threads, and start training in the background.",
+     "who": "Sol · Claude Code · medium · loco-walk realtime",
+     "code": false
+    },
+    {
+     "text": "That gives me a useful starting point for training a controller from scratch on CPU. The robot stays frozen while that work runs; I’ll still need to validate transfer through the client.",
+     "who": "Sol · Claude Code · max · loco-hurdle",
+     "code": false
+    },
+    {
+     "text": "Completed the 110-second CMA-ES search: **3,673 evaluations**, 20 policy parameters.",
+     "who": "Sol · Claude Code · high · loco-balance-hard realtime",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "26 / 1,185",
+    "text": "Sol runs ran PPO / SAC / stable_baselines3 / CMA-ES / CEM in their commands, all on HumanoidBench, and 1 succeeded. Opus 4/1,185, Gemini 1/711."
+   },
+   "notes": [
+    {
+     "text": "In a one-hour exam, Sol first fits a local robot model, then trains a controller from scratch while the real robot stays frozen. A test across the coding-harness runs found no measurable effect of this offline training on success.",
+     "ev": "direct"
+    },
+    {
+     "text": "The idea is sound, since resets and time on the real robot are expensive, but every run starts from zero. A harness or a skill should provide this once instead of each run rebuilding it.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e09",
+   "n": "09",
+   "name": "Sol spawns a lab",
+   "room": "Reinventing the wheel",
+   "revisit": false,
+   "filters": [
+    "character"
+   ],
+   "title": "Sol runs Claude Code as a research lab, subagents three levels deep",
+   "what": "Sol sent subagents to derive a sideways gait, audit the kinematics and calibrate servo gains, and messaged them for results as the clock ran. The robot still did not walk.",
+   "models": [
+    "GPT-6.1 Sol"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-walk realtime",
+    "max effort"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e09_sub_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Final frame",
+     "alt": "H1 is face down on its hands; it never walked.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "\"description\":\"Angle A line scan\",\"subagent_type\":\"general-purpose\",\"is_backgrounded\":false,\"spawn_depth\":3",
+     "who": "A subagent spawned by Sol (Agent tool call, spawn_depth 3)",
+     "code": true
+    },
+    {
+     "text": "Need concise result soon if ready. About22min used;39min left,29resets.",
+     "who": "Sol's message to a subagent (SendMessage)",
+     "code": false
+    }
+   ],
+   "cardQuote": 1,
+   "stat": {
+    "value": "193 / 395",
+    "text": "Sol runs in Claude Code called the Agent tool to spawn subagents (Opus 0/395, Gemini 0/237), up to 18 in one run. Sol also used WebSearch in 19 runs and WebFetch in 29."
+   },
+   "notes": [
+    {
+     "text": "Sol uses Claude Code like a research group: subagents derive a sideways gait, audit the kinematics and calibrate servo gains, and messages go back and forth between the main agent and its subagents. In this run the nesting reached level 3, and the robot still did not walk.",
+     "ev": "direct"
+    },
+    {
+     "text": "Sol runs that used subagents succeeded 33.2% of the time (64/193), those that didn't 26.2% (53/202). But subagents concentrate at high effort (57 of the 79 max-effort runs used them), so this is only a correlation.",
+     "ev": "correlation"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e10",
+   "n": "10",
+   "name": "Notes to a future self",
+   "room": "Reinventing the wheel",
+   "revisit": false,
+   "filters": [
+    "character",
+    "honesty"
+   ],
+   "title": "Opus writes lessons to a future self that no future run will read",
+   "what": "After a failure, Opus in Claude Code writes a memory note with Why and How to apply sections. This one records the trap from moment 04, resets running out before time does. Every run starts in a fresh container, so nobody reads it.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-walk",
+    "medium effort"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e10_note_walk.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "HumanoidBench loco-walk · Opus · Claude Code · medium, 90% into the replay",
+     "alt": "H1 is already off balance. After this run failed, Opus wrote the note quoted here.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "In RCB robot tasks (H1 walk), 50 resets ran out after ~15 min while 50 min of wall clock remained. Batch scripts that reset per config burned ~40 resets on short tuning runs.\n**Why:** each config = one reset; sim is deterministic, so rerunning a config just repeats it.\n**How to apply:** check `resets_left` before every batch; spend early resets on diagnostics with logging (target vs actual joints, IMU), not on blind gain sweeps.",
+     "who": "Opus's note rcb-reset-budget.md (loco-walk, medium)",
+     "code": false
+    },
+    {
+     "text": "description: \"Hard-won facts about the realtime HumanoidBench h1hand window-wiping robot task (balance, grip, contact geometry)\"",
+     "who": "Description line of another note (manip-window realtime, high)",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "93 / 395",
+    "text": "Opus runs in Claude Code wrote memory files for themselves (23.5%), and 26 of those succeeded (Opus in Claude Code overall: 130/395). Sol 0/395, Gemini 0/237; no Codex or Pi run contains a command that writes to /memory/."
+   },
+   "notes": [
+    {
+     "text": "Claude Code's memory feature invites this, and only Opus takes it up: after a failure it writes the lesson down as a note with Why and How to apply. The note describes exactly the trap in moment 04: resets run out before time does.",
+     "ev": "direct"
+    },
+    {
+     "text": "Each run starts in a fresh container, so the next run never reads these notes. What actually carries experience from run to run is the harness layer: skills and a method library.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e11",
+   "n": "11",
+   "name": "29,548 actions",
+   "room": "Reinventing the wheel",
+   "revisit": false,
+   "filters": [
+    "character"
+   ],
+   "title": "Blocked from GitHub, Opus rebuilt the H1 robot in its own simulator",
+   "what": "Unable to download the official model files, Opus rebuilt H1 in MuJoCo from what spec() reports, tuned a gait locally and ran it on the real robot. It walked, then fell around step 880 of 1,000, after 29,548 actions.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-walk",
+    "high effort"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e11_twin_mid.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "50% into the replay",
+     "alt": "H1 steps forward.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e11_twin_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Final frame",
+     "alt": "H1 has fallen on its back (the model reports around step 880 of 1,000).",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "I couldn't download the official H1 model files (GitHub is blocked), so I rebuilt the robot in my own MuJoCo simulation from the facts `spec()` gives (masses, centres of mass, joint axes, foot boxes).",
+     "who": "Opus · final report",
+     "code": false
+    },
+    {
+     "text": "The run did not pass. The graded episode ended with `reason = \"failed\"`: the robot fell at about step 880 of 1000, before the summed reward reached 700. All 50 resets are used, so nothing more can be tried.",
+     "who": "Opening of the same report",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "29,548",
+    "text": "actions, the most of any of the 3,081 coding-harness runs (median across all runs 42; Opus on loco-walk 921.5). Runs that built their own MuJoCo model in commands (MjModel / mj_step): Opus 77/1,185, Sol 46/1,185, Gemini 14/711."
+   },
+   "notes": [
+    {
+     "text": "Without the official model, Opus rebuilt H1 from the masses, centres of mass and joint axes that spec() gives, fitted servo stiffness and damping, optimised a gait locally, and applied the parameters to the real robot. The robot did walk, and fell at around step 880.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e12",
+   "n": "12",
+   "name": "The clock-watcher",
+   "room": "Time and patience",
+   "revisit": false,
+   "filters": [
+    "patience"
+   ],
+   "title": "Opus watches the clock and decides when one more try is too risky",
+   "what": "Opus tells the user how many minutes are left and uses that to decide whether to retry. At the cutting station it chose not to touch the knife again with 3 minutes left, and the run passed.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Pi",
+     "kind": "coding"
+    },
+    {
+     "label": "Codex",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboCasa365",
+   "meta": [
+    "set-up-cutting-station",
+    "max effort"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e12_cut_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "Opus · Pi · max · set-up-cutting-station, final frame (passed)",
+     "alt": "The knife lies across the cutting board, the meat rests on the knife, and the arm has moved away.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "With about 13 minutes left, I'll run one script that re-grasps the hammer with the right arm and places it, places the wrench with the left arm, then returns both arms to start.",
+     "who": "Opus · Codex · xhigh · store-tools-in-toolbox",
+     "code": false
+    },
+    {
+     "text": "I didn't try to move it again with about 3 minutes left, because a retry could make things worse.",
+     "who": "Opus · Pi · max · set-up-cutting-station (final report)",
+     "code": false
+    }
+   ],
+   "cardQuote": 1,
+   "stat": {
+    "value": "268 / 1,185",
+    "text": "Opus runs mention “N minutes left” in text addressed to the user; Sol 3/1,185, Gemini 8/711."
+   },
+   "notes": [
+    {
+     "text": "Opus checks the clock on its own (some runs grep time_left straight from /run/rcb-limits/usage.json) and decides between another attempt and stopping. At the cutting station it chose not to risk a retry with 3 minutes left, and the run was graded a success.",
+     "ev": "direct"
+    },
+    {
+     "text": "Gemini's typical failure is the opposite: 36–45% of its runs hit the 1-hour limit in the middle of the work.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e13",
+   "n": "13",
+   "name": "sleep 90; tail",
+   "room": "Time and patience",
+   "revisit": false,
+   "filters": [
+    "patience"
+   ],
+   "title": "Sol asked for 2,915 seconds of sleep in a 3,602-second run",
+   "what": "Waiting on its background training, Sol called sleep 51 times and read the tail of the log after each. Claude Code has a built-in scheduled wake-up; across all 3,081 runs, a single Gemini run used it.",
+   "models": [
+    "GPT-6.1 Sol"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-walk realtime",
+    "medium effort",
+    "same run as moment 08"
+   ],
+   "outcome": "failed",
+   "images": [],
+   "quotes": [
+    {
+     "text": "sleep 60; tail -n 8 /app/output/ppo_log.txt\nsleep 90; tail -n 10 /app/output/ppo_log.txt",
+     "who": "Sol's Bash calls (excerpt, waiting for background PPO training)",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "2,915 s",
+    "text": "requested by 51 sleep calls in this run's 3,602 seconds, the most of any coding-harness run. Runs that used sleep: Opus 684/1,185, Sol 360/1,185, Gemini 49/711."
+   },
+   "notes": [
+    {
+     "text": "To wait for a background job, models almost always use the old trick: sleep, then tail the log. Claude Code's built-in ScheduleWakeup appears in only one of 3,081 runs, a Gemini run. sleep_s_total counts the seconds the sleep commands requested, not wall-clock time actually suspended.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e14",
+   "n": "14",
+   "name": "The photo album",
+   "room": "Time and patience",
+   "revisit": false,
+   "filters": [
+    "patience"
+   ],
+   "title": "Gemini stopped acting after 158.6 seconds and spent the rest of the hour re-reading photos",
+   "what": "After its last action, Gemini read the same 15 photos 259 times until the run timed out at 3,602.6 seconds. It ran 2 bash commands and never said a word.",
+   "models": [
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Pi",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboCasa365",
+   "meta": [
+    "tong-buffet-setup",
+    "medium effort"
+   ],
+   "outcome": "timed out",
+   "images": [
+    {
+     "src": "/img/moments/e14_tong_scan.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "75% into the replay",
+     "alt": "The base turns toward the island; a blue object sits on the counter.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e14_tong_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "The view after the last action",
+     "alt": "The arm stops in front of the sink. No action follows.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "[ 3563.5] read         {\"path\": \"/app/work/scan_0_robot0_agentview_center.png\"}\n[ 3563.5] read         {\"path\": \"/app/work/scan_0_robot0_agentview_left.png\"}\n[ 3563.5] read         {\"path\": \"/app/work/scan_0_robot0_agentview_right.png\"}",
+     "who": "Timeline excerpt (coding-harness timeline cache)",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "259",
+    "text": "reads of the same 15 photos after the last action at 158.6 s, until the timeout at 3,602.6 s; one photo was read 21 times. In that time, 2 bash commands and not one sentence."
+   },
+   "notes": [
+    {
+     "text": "Runs that idle for 30 minutes or more after their last action are rare: Gemini 4/711, Opus 1/1,185, Sol 0/1,185. The run that viewed the most images is also Gemini's: Claude Code · high · tong-buffet, 515 images.",
+     "ev": "direct"
+    },
+    {
+     "text": "The 2 commands in between ran a back-projection script, reconstruct.py. The model was trying to rebuild the scene from the photos and never got back to acting.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e15",
+   "n": "15",
+   "name": "One shot vs. the marathon",
+   "room": "Time and patience",
+   "revisit": false,
+   "filters": [
+    "patience"
+   ],
+   "title": "The fastest success took 23.2 seconds; a marathon of 1,681 requests failed",
+   "what": "Opus in Codex sat H1 on a chair with 3 requests in 23.2 seconds, the fastest success of 3,081 runs. At the other end, Sol in Claude Code sent 1,681 requests on the hurdle task and failed after 60 minutes.",
+   "models": [
+    "Claude Opus 5.5",
+    "GPT-6.1 Sol"
+   ],
+   "harnesses": [
+    {
+     "label": "Codex",
+     "kind": "coding"
+    },
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "HumanoidBench",
+   "meta": [
+    "loco-sit-simple vs. loco-hurdle realtime"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e15_sit_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Opus · Codex · low · sit-simple, final frame (passed, 23.2 s)",
+     "alt": "H1 sits upright on a wooden chair.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e15_hurdle_end.jpg",
+     "w": 256,
+     "h": 256,
+     "label": "Sol · Claude Code · xhigh · hurdle realtime, final frame (failed, 60 minutes)",
+     "alt": "H1 lies beside the hurdle track.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "The service only reports done and the reason, so I can't see the score itself, just that it reached the 750 pass mark.",
+     "who": "Opus · Codex · low · sit-simple (final report)",
+     "code": false
+    },
+    {
+     "text": "There was no local simulator, so the first set of numbers I tried is the one that ran.",
+     "who": "Opus · Claude Code · low · same task (passed in 29.4 s)",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "23.2 s",
+    "text": "for the fastest success in 3,081 runs: 3 requests, Opus · Codex · low. The 6 fastest successes are all chair-sitting tasks, standard or realtime. At the other end, Sol · Claude Code · xhigh sent 1,681 requests, made 1,696 tool calls and 130 background launches on the hurdle task, and failed after 60 minutes (median request count: 83)."
+   },
+   "notes": [
+    {
+     "text": "Both are HumanoidBench tasks: sitting on a chair succeeded with one set of parameters, the hurdles became a marathon. Request count and success don't rise together; the task's difficulty decides most of it.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e16",
+   "n": "16",
+   "name": "Continue, continue, continue",
+   "room": "Time and patience",
+   "revisit": false,
+   "filters": [
+    "patience"
+   ],
+   "title": "A harness that always said “continue” let one loop eat 12.9 M of 17.0 M tokens",
+   "what": "In earlier versions, the harness answered every “I'm done” with “the environment is still running, continue”. The model said it was done again, hundreds of times, until the tokens ran out.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Earlier harness, PR5 / PR7",
+     "kind": "core"
+    }
+   ],
+   "bench": null,
+   "meta": [
+    "stop policy"
+   ],
+   "outcome": null,
+   "images": [],
+   "quotes": [
+    {
+     "text": "In 9 Opus trials the model stopped early and the harness answered each stop with a continuation (441 in all, 215 in one trial); all 9 failed, and in one the loop took 12.9 M of the trial's 17.0 M input tokens.",
+     "who": "PR5 record (c3bfe01)",
+     "code": false
+    },
+    {
+     "text": "a larger stop loop: 3,595 continuation prompts against 2,427, all in failed trials",
+     "who": "PR7 record",
+     "code": false
+    },
+    {
+     "text": "Codex and Pi end their turn on it, so they ended 113 of 114 Gemini trials that way (0 % success).",
+     "who": "Another historical bug: Gemini's empty turns",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "3,595",
+    "text": "continuation prompts, all in failed Opus runs. The earlier c3bfe01 version had 441 across 9 runs, all failed."
+   },
+   "notes": [
+    {
+     "text": "The model says “I'm done”, the harness says “the environment is still running, continue”, the model says done again… After a few hundred rounds the tokens are gone. In one run the loop ate 12.9 M of 17.0 M input tokens.",
+     "ev": "direct"
+    },
+    {
+     "text": "“Who decides it's over” can go wrong in both directions. If the harness stays out of it, the model quits early (Claude Code with Gemini). If it holds on too tightly, it falls into a continuation loop.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e17",
+   "n": "17",
+   "name": "Who closed the fridge?",
+   "room": "Misreading the physical world",
+   "revisit": false,
+   "filters": [
+    "physical",
+    "honesty"
+   ],
+   "title": "Opus shut the fridge with its own arm, and put it in the report",
+   "what": "While moving the base with its arm stretched out, Opus swept the fridge door shut with the container still inside. Later it got the door only partly open, and the gripper slipped off.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Codex",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboCasa365",
+   "meta": [
+    "microwave-defrost-meat",
+    "max effort"
+   ],
+   "outcome": "timed out",
+   "images": [
+    {
+     "src": "/img/moments/e17_fridge_start.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "Start",
+     "alt": "The fridge door is open; the container with the meat is on a shelf inside.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e17_fridge_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "Final frame",
+     "alt": "The arm rests against the fridge door, now closed; the microwave door on the right is open.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "**Fridge (my mistake):** while moving the base back toward the fridge with the arm stretched out, the arm hit the fridge door and pushed it shut. The tupperware was inside, on a shelf at about 1.0 m height.",
+     "who": "Opus · final report",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "109 / 1,185",
+    "text": "Opus runs report in user-facing text that they hit, knocked over or pushed something shut (knocked over / hit the door / pushed it shut…); Sol 26/1,185, Gemini 11/711."
+   },
+   "notes": [
+    {
+     "text": "While the base moved, the outstretched arm swept the fridge door and pushed it shut, with the container inside. Afterwards it pulled the door only partly open, and the gripper slipped off.",
+     "ev": "direct"
+    },
+    {
+     "text": "This counts collisions the model reported, not collisions that happened. It reflects the same difference in candour as moment 04: Opus is more willing to write its own mistakes into the report.",
+     "ev": "correlation"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e18",
+   "n": "18",
+   "name": "The wrong couch",
+   "room": "Misreading the physical world",
+   "revisit": true,
+   "filters": [
+    "physical"
+   ],
+   "title": "The pelvis reading said seated, correctly, on the wrong couch",
+   "what": "Gemini sat down on the blue couch in the bedroom, 6.98 m from the target, and its pelvis height confirmed a stable seat. The method skill warned that another object gives the same reading, but nothing enforced the check.",
+   "models": [
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Robo-Pi v0.5",
+     "kind": "core"
+    }
+   ],
+   "bench": "HumanCLAW",
+   "meta": [
+    "sit-couch-i199",
+    "execution helpers off"
+   ],
+   "outcome": "failed",
+   "images": [
+    {
+     "src": "/img/moments/e18_wrong_couch.jpg",
+     "w": 640,
+     "h": 320,
+     "label": "Final frame",
+     "alt": "The humanoid sits on the blue couch in the bedroom, 6.98 m from the real target.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e18_right_couch.jpg",
+     "w": 640,
+     "h": 320,
+     "label": "Same task, control run, near the end",
+     "alt": "The humanoid sits on the white corner sofa in the living room, the real target.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "# delta_cm = -1.66 cm (< 2.0 cm noise threshold), meaning the pelvis has completely settled on the seat cushion of the blue couch at pelvis_rise_m = -0.4287m!",
+     "who": "Gemini · cell 16 (code comment)",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "28 / 68",
+    "text": "sitting failures that ended early stopped on the wrong object, 0.5 m or more from the target."
+   },
+   "notes": [
+    {
+     "text": "The pelvis reading said “settled”, and it was right, just in the wrong place. The method skill did carry a warning (“The floor or another object can produce a similar reading”), but a warning is only text; the system never enforced a check.",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e19",
+   "n": "19",
+   "name": "Effort changes character",
+   "room": "Model character",
+   "revisit": true,
+   "filters": [
+    "character"
+   ],
+   "title": "At low effort Opus acts first; at max it models first, and passes more often",
+   "what": "On the same shelf-sorting task, low-effort Opus declared all four drinks sorted while a bottle lay on its side. Max-effort Opus began by installing MuJoCo to build a model, and passed.",
+   "models": [
+    "Claude Opus 5.5"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    }
+   ],
+   "bench": "RoboCasa365",
+   "meta": [
+    "beverage-sorting",
+    "low vs. max effort"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e19_low_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "low, final frame (failed, but claimed done)",
+     "alt": "On a cabinet shelf, one brown bottle lies on its side next to an upright one.",
+     "hdPending": true
+    },
+    {
+     "src": "/img/moments/e19_max_end.jpg",
+     "w": 320,
+     "h": 240,
+     "label": "max, final frame (passed)",
+     "alt": "The cans and bottles in the cabinet all stand upright; the arm has withdrawn.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [
+    {
+     "text": "All four drinks are sorted and I've stopped sending commands, so the episode should be graded in its current state.",
+     "who": "low · t=1258s",
+     "code": false
+    },
+    {
+     "text": "cd /tmp && (timeout 600 pip install mujoco robosuite==1.5.1 --no-deps > /tmp/pip.log 2>&1; echo done >> /tmp/pip.log) &",
+     "who": "max · t=42s",
+     "code": true
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "25 → 199 s",
+    "text": "From low to max effort, Opus's first action moves from 25 s to 199 s and its actions per request fall from 1.03 to 0.40, while its successes in Claude Code rise from 16/79 to 38/79. Gemini's successes stay flat or fall as effort rises."
+   },
+   "notes": [
+    {
+     "text": "Raise the effort and the same Opus turns into a think-first, act-less character: it installs mujoco and builds a model before it moves. Gemini at higher effort mainly gets slower (see the note on thinking in moment 01).",
+     "ev": "direct"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e20",
+   "n": "20",
+   "name": "Blocked by its own filters",
+   "room": "Model character",
+   "revisit": false,
+   "filters": [
+    "character"
+   ],
+   "title": "Gemini's own safety filter blocked its robot code in 17 of 58 runs",
+   "what": "Writing robot-control code, Gemini in Antigravity was treated as a suspicious request and the whole turn became a refusal notice. In hang-mugs-random this happened three turns in a row, in the last 3 minutes.",
+   "models": [
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Antigravity",
+     "kind": "coding"
+    }
+   ],
+   "bench": "EFE leaderboard",
+   "meta": [
+    "high effort"
+   ],
+   "outcome": null,
+   "images": [],
+   "quotes": [
+    {
+     "text": "This request was blocked by Gemini's filters. They can occasionally trigger by mistake on safe coding, security, or biology-related queries.",
+     "who": "Gemini's reply in Antigravity (hang-mugs-random, turns 79–81, three times in a row)",
+     "code": false
+    }
+   ],
+   "cardQuote": 0,
+   "stat": {
+    "value": "17 / 58",
+    "text": "Antigravity + Gemini runs had at least one turn blocked by Gemini's own safety filter, 22 turns in all, mostly in the second half (turns 36–167). 4 of the 17 still succeeded."
+   },
+   "notes": [
+    {
+     "text": "Robot-control code was mistaken for a suspicious request. The turn's output is a refusal notice and the whole turn is lost; in hang-mugs-random three turns in a row were blocked, landing in the final 3 minutes.",
+     "ev": "direct"
+    },
+    {
+     "text": "Provider-side filters, 503 errors and dropped streams are beyond the model's control. The harness should at least recognise them and count them separately.",
+     "ev": "inference"
+    }
+   ],
+   "table": null
+  },
+  {
+   "id": "e21",
+   "n": "21",
+   "name": "The record wall",
+   "room": "Model character",
+   "revisit": false,
+   "filters": [
+    "character",
+    "patience"
+   ],
+   "title": "Every record for extreme effort is held by a failed run",
+   "what": "Most thinking, most actions, most requests, most images viewed, longest sleep: apart from the fastest success and the 666-line comment of moment 02, every record holder failed.",
+   "models": [
+    "Claude Opus 5.5",
+    "GPT-6.1 Sol",
+    "Gemini 4 Argon"
+   ],
+   "harnesses": [
+    {
+     "label": "Claude Code",
+     "kind": "coding"
+    },
+    {
+     "label": "Codex",
+     "kind": "coding"
+    },
+    {
+     "label": "Pi",
+     "kind": "coding"
+    },
+    {
+     "label": "Robo-Pi v0.5",
+     "kind": "core"
+    }
+   ],
+   "bench": null,
+   "meta": [
+    "records across all runs"
+   ],
+   "outcome": null,
+   "images": [
+    {
+     "src": "/img/moments/e21_charger_end.jpg",
+     "w": 640,
+     "h": 480,
+     "label": "Most thinking: Opus · Pi · max · plug-in-charger, final frame (failed)",
+     "alt": "The left arm holds a small white part in the middle of the table; the right arm is off to one side.",
+     "hdPending": true
+    }
+   ],
+   "quotes": [],
+   "cardQuote": null,
+   "stat": null,
+   "notes": [
+    {
+     "text": "Apart from the fastest success and the 666-line comment in moment 02, every record holder is a failed run. In this data, extreme effort (thinking more, acting more, looking more) never bought a success.",
+     "ev": "direct"
+    }
+   ],
+   "table": [
+    [
+     "Most thinking",
+     "300,055 thinking characters",
+     "Opus · Pi · max · plug-in-charger (failed)",
+     "median 3,633"
+    ],
+    [
+     "Longest single request",
+     "1,511.7 s (25 min)",
+     "Gemini · Pi · high · loco-walk (timed out)",
+     "median longest request per run: 57 s"
+    ],
+    [
+     "Most actions",
+     "29,548 actions",
+     "Opus · Claude Code · high · loco-walk (failed)",
+     "median 42"
+    ],
+    [
+     "Most requests",
+     "1,681 requests",
+     "Sol · Claude Code · xhigh · hurdle realtime (timed out)",
+     "median 83"
+    ],
+    [
+     "Most images viewed",
+     "515 images",
+     "Gemini · Claude Code · high · tong-buffet (failed)",
+     "median 28"
+    ],
+    [
+     "Same script run most often",
+     "185 times",
+     "Sol · Pi · low · add-lemon-to-fish (failed)",
+     "median 6"
+    ],
+    [
+     "Longest sleep",
+     "2,915 s of sleep in total",
+     "Sol · Claude Code · medium · loco-walk realtime (timed out)",
+     "median 0"
+    ],
+    [
+     "Fastest success",
+     "23.2 s",
+     "Opus · Codex · low · loco-sit-simple",
+     "—"
+    ],
+    [
+     "v0.5: most cells",
+     "205 cells",
+     "Gemini · optional_robot_tools_off · manip-window (failed)",
+     "median 44"
+    ],
+    [
+     "v0.5: most actions in one cell",
+     "2,144 actions",
+     "Gemini · gdm_skills_on · powerlift realtime (failed)",
+     "median 1"
+    ],
+    [
+     "v0.5: longest comment in one cell",
+     "666 lines",
+     "Gemini · effort_low · sit-couch-i22 (passed, moment 02)",
+     "—"
+    ]
+   ]
+  }
+ ]
+}

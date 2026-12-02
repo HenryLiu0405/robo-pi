@@ -122,11 +122,13 @@ const uid = Math.random().toString(36).slice(2, 7);
 			<p class="chart-note">
 				Highlighted: the switches that belong to the selected cell. Toggle to drop pairs hit by the slow-provider window and see which losses survive.
 			</p>
-			<table class="visually-hidden">
-				<caption>Ablation results: net tasks gained or lost versus the full harness</caption>
-				<thead><tr><th>Switch</th><th>All pairs</th><th>Without slow window</th></tr></thead>
-				<tbody class="pm-table"></tbody>
-			</table>
+			<div class="visually-hidden">
+				<table>
+					<caption>Ablation results: net tasks gained or lost versus the full harness</caption>
+					<thead><tr><th>Switch</th><th>All pairs</th><th>Without slow window</th></tr></thead>
+					<tbody class="pm-table"></tbody>
+				</table>
+			</div>
 		</div>
 	</div>
 </placement-map>

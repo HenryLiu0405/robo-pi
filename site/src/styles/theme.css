@@ -238,3 +238,7 @@
 	}
 }
 
+
+main.prose {
+	overflow-x: clip;
+}
