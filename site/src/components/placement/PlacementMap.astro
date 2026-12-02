@@ -4,6 +4,7 @@ import { cells } from "../../data/placement";
 const order = ["fast-rev", "fast-irr", "slow-rev", "slow-irr"] as const;
 const grid = order.map((k) => cells.find((c) => c.key === k)!);
 const initial = "fast-irr";
+const uid = Math.random().toString(36).slice(2, 7);
 ---
 
 <placement-map class="pm" data-cell={initial}>
@@ -26,7 +27,7 @@ const initial = "fast-irr";
 						class:list={["cell", c.owner]}
 						data-key={c.key}
 						aria-pressed={c.key === initial ? "true" : "false"}
-						aria-controls="pm-detail"
+						aria-controls={`pm-detail-${uid}`}
 						style={`--i:${i}`}
 					>
 						<span class="owner">
@@ -55,7 +56,7 @@ const initial = "fast-irr";
 		</div>
 	</div>
 
-	<div class="detail" id="pm-detail" aria-live="polite">
+	<div class="detail" id={`pm-detail-${uid}`} aria-live="polite">
 		<div class="detail-text">
 			{
 				cells.map((c) => (
@@ -124,7 +125,7 @@ const initial = "fast-irr";
 			<table class="visually-hidden">
 				<caption>Ablation results: net tasks gained or lost versus the full harness</caption>
 				<thead><tr><th>Switch</th><th>All pairs</th><th>Without slow window</th></tr></thead>
-				<tbody id="pm-table"></tbody>
+				<tbody class="pm-table"></tbody>
 			</table>
 		</div>
 	</div>
@@ -143,7 +144,7 @@ const initial = "fast-irr";
 		filter: Filter = "all";
 
 		connectedCallback() {
-			const tbody = this.querySelector("#pm-table")!;
+			const tbody = this.querySelector(".pm-table")!;
 			tbody.innerHTML = ablations.map((a) => `<tr><td>${a.label}</td><td>${a.all.net}</td><td>${a.clean.net}</td></tr>`).join("");
 
 			for (const cell of this.querySelectorAll<HTMLButtonElement>(".cell")) {

@@ -105,11 +105,11 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 		return { data, layout };
 	};
 
-	const first = build(palette());
+	const first = build(palette(el));
 	await Plotly.newPlot(el, first.data, first.layout, baseConfig);
 
 	const render = () => {
-		const next = build(palette());
+		const next = build(palette(el));
 		return Plotly.react(el, next.data, next.layout, baseConfig);
 	};
 

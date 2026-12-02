@@ -15,8 +15,8 @@ export function loadPlotly(): Promise<PlotlyModule> {
 	return plotly;
 }
 
-export function palette() {
-	const css = getComputedStyle(document.documentElement);
+export function palette(scope: Element = document.documentElement) {
+	const css = getComputedStyle(scope);
 	const v = (name: string) => css.getPropertyValue(name).trim();
 	return {
 		ink: v("--ink"),
