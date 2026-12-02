@@ -123,7 +123,7 @@ Take each task's success rate across those four runs as its true rate, draw two 
 
 <Figure n="M1" width="wide" id="fig-noise" claim="Which switches clear the noise depends on how you count." caption="Each point is the net change in solved tasks when one feature is switched off or added, paired task by task against the full harness. Filled points pass the sign test under the selected count; the shaded band is the rerun noise. Choose a benchmark, then drop pairs hit by the slow-provider window, by cut-off model streams, or by either.">
 	<NoiseBand />
-	<Source note="band recomputed from task_heterogeneity.csv; the analysis log's shorter simulation gave −12 to +11, which the main post rounds to ±12">tables/A_v05/sensitivity.csv, tables/A_v05/task_heterogeneity.csv</Source>
+	<Source note="band recomputed from task_heterogeneity.csv with 20,000 draws; the older figure in A_v05/FINDINGS.md item 7, −12 to +11, came from a shorter simulation">tables/A_v05/sensitivity.csv, tables/A_v05/task_heterogeneity.csv</Source>
 </Figure>
 
 Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, and two remain: no action helpers ({signed(arm.action_helpers_off.slow.net)}) and no general skills ({signed(arm.no_skills.slow.net)}). Two additions, 19 external skills and SAM3 segmentation, sit at {signed(arm.gdm_skills_on.all.net)}, on the edge of the band, and neither passes the sign test.

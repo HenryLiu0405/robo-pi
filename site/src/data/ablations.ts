@@ -1,4 +1,5 @@
 import table from "./ablations.json";
+import methods from "./methods.json";
 
 export type CellKey = "fast-rev" | "fast-irr" | "slow-rev" | "slow-irr";
 
@@ -40,4 +41,4 @@ const arms: { key: ArmKey; label: string; cell: CellKey | null }[] = [
 
 export const ablations: Ablation[] = arms.map((a) => ({ ...a, ...table.arms[a.key] }));
 
-export const noiseBand = { lo: -12, hi: 11 };
+export const noiseBand = { lo: methods.noise.bands.all.lo, hi: methods.noise.bands.all.hi };
