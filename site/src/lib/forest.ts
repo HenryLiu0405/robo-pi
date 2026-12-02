@@ -15,8 +15,8 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 
 	const hover = (a: Ablation, f: Filter) =>
 		f === "all"
-			? `<b>${a.label}</b><br>${signed(a.all.net)} tasks, p = ${a.all.p}<br>all 180 pairs<extra></extra>`
-			: `<b>${a.label}</b><br>${signed(a.clean.net)} tasks, p = ${a.clean.p}<br>${a.clean.n} pairs outside the slow window<extra></extra>`;
+			? `<b>${a.label}</b><br>${signed(a.all.net)} tasks (+${a.all.gains} / −${a.all.losses}), p = ${a.all.p}<br>all ${a.all.pairs} pairs<extra></extra>`
+			: `<b>${a.label}</b><br>${signed(a.clean.net)} tasks (+${a.clean.gains} / −${a.clean.losses}), p = ${a.clean.p}<br>${a.clean.pairs} pairs outside the slow window<extra></extra>`;
 
 	const build = (c: Palette) => {
 		const on = (a: Ablation) => a.cell === state.cell;

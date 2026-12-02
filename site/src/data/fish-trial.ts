@@ -1,3 +1,5 @@
+import replay from "./fish-replay.json";
+
 export interface TrialFrame {
 	t: number;
 	src: string;
@@ -17,27 +19,27 @@ export interface TrialRun {
 	quoteNote: string;
 }
 
-const start: TrialFrame = {
-	t: 0,
-	src: "/img/fish-claude-code-end.jpg",
-	alt: "Robot camera view into an open fridge: the fish sits on a white plate on the middle shelf, and the arm is at its start pose.",
-};
+const startAlt =
+	"Robot camera view into an open fridge: the fish sits on a white plate on the middle shelf, and the arm is at its start pose.";
+const { claudeCode: cc, roboPi: rp } = replay;
+const last = rp.frames.length - 1;
 
+// Frames and timings are derived from the trial bundles by scripts/derive-data.py.
 export const fishTrial = {
 	suite: "RoboCasa365",
 	task: "Take the fish out of the fridge and put it on the cutting board on the kitchen island.",
 	model: "Gemini 4 Argon",
-	span: 1620,
+	span: Math.ceil(rp.end),
 	runs: [
 		{
 			key: "claude-code",
 			harness: "Claude Code",
 			tone: "other",
-			end: 202,
+			end: cc.end,
 			outcome: "stalled",
-			frames: [start],
+			frames: cc.frames.map((f) => ({ ...f, alt: startAlt })),
 			endLabel: "Ended",
-			endStats: "0 actions",
+			endStats: `${cc.actions} actions`,
 			quote: "Next Steps: Write an inverse kinematics solver and verify reachability",
 			quoteNote: "The model's turn ended, and Claude Code took that as the end of the task.",
 		},
@@ -45,18 +47,19 @@ export const fishTrial = {
 			key: "robo-pi",
 			harness: "Robo-Pi",
 			tone: "accent",
-			end: 1620,
+			end: rp.end,
 			outcome: "success",
-			frames: [
-				start,
-				{
-					t: 1620,
-					src: "/img/fish-robo-pi-end.jpg",
-					alt: "The robot has driven to the kitchen island; the fish lies on the cutting board next to the sink.",
-				},
-			],
+			frames: rp.frames.map((f, i) => ({
+				...f,
+				alt:
+					i === 0
+						? startAlt
+						: i === last
+							? "The robot has driven to the kitchen island; the fish lies on the cutting board next to the sink."
+							: "",
+			})),
 			endLabel: "Success",
-			endStats: "67 requests · 916 control steps",
+			endStats: `${rp.requests} requests · ${rp.controlSteps} control steps`,
 			quote: "lowered the fish onto the center of the cutting board, released the gripper, lifted clear…",
 			quoteNote: "The environment's verifier confirmed it.",
 		},
