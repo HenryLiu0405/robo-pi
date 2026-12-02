@@ -51,11 +51,11 @@ svg {
 .flow {
 	display: grid;
 	grid-template-columns:
-		[full-start] minmax(var(--space-4), 1fr)
+		[full-start] minmax(var(--gutter), 1fr)
 		[wide-start] minmax(0, calc((var(--wide) - var(--measure)) / 2))
-		[text-start] min(var(--measure), calc(100% - 2 * var(--space-4)))
+		[text-start] min(var(--measure), calc(100% - 2 * var(--gutter)))
 		[text-end] minmax(0, calc((var(--wide) - var(--measure)) / 2))
-		[wide-end] minmax(var(--space-4), 1fr)
+		[wide-end] minmax(var(--gutter), 1fr)
 		[full-end];
 }
 

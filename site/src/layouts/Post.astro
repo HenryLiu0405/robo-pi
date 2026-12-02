@@ -73,7 +73,7 @@ const { title, description } = Astro.props.frontmatter ?? (Astro.props as { titl
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-4);
-		padding: var(--space-2) clamp(var(--space-4), 3vw, var(--space-6));
+		padding: var(--space-2) var(--gutter);
 		font-family: var(--font-sans);
 		font-size: var(--text-sm);
 		background: color-mix(in srgb, var(--bg) 82%, transparent);
