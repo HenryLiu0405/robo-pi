@@ -1,15 +1,15 @@
-import { readFileSync } from "node:fs";
 import {
 	allocateImageId,
 	type Component,
+	encodeITerm2,
 	encodeKitty,
-	getPngDimensions,
 	type KeybindingsManager,
 } from "@earendil-works/pi-tui";
-import type { ImageMode } from "./components/camera.ts";
+import { type GraphicsMode, type ImageMode, isGraphics } from "./components/camera.ts";
 import { glossaryLength, glossaryOverlay, keysOverlay } from "./components/overlay.ts";
 import { overlay } from "./components/text.ts";
 import type { DoctorReport } from "./data/doctor.ts";
+import { pngBase64, readImageFile } from "./data/image.ts";
 import type { Trial } from "./data/trial.ts";
 import { allChecks, type DoctorState, initialDoctorState, renderDoctor } from "./screens/doctor.ts";
 import {
@@ -163,46 +163,36 @@ export function update(
 	return { model: { ...model, route: { ...route, state: { ...route.state, selected } } }, effect: "render" };
 }
 
-interface KittyImage {
-	id: number;
-	base64: string;
-}
-
-const kittyImages = new Map<string, KittyImage | null>();
-
-function kittyImage(path: string): KittyImage | null {
-	if (!kittyImages.has(path)) {
-		let image: KittyImage | null = null;
-		try {
-			const base64 = readFileSync(path).toString("base64");
-			if (getPngDimensions(base64)) image = { id: allocateImageId(), base64 };
-		} catch {
-			image = null;
-		}
-		kittyImages.set(path, image);
-	}
-	return kittyImages.get(path) ?? null;
-}
+const kittyIds = new Map<string, number>();
 
 /**
- * Append each real image to the row where it starts: move the cursor to its column, then place the PNG with the
- * Kitty graphics protocol without moving the cursor. The rows it covers are blank in the text frame.
+ * Append each real image to the text frame, whose rows under the image are blank. Kitty: on the image's first row,
+ * move to its column and place the PNG without moving the cursor. iTerm2 moves the cursor past the image and a
+ * row rewrite erases image cells, so like pi-tui's Image the file goes on the last covered row, drawn upwards.
  */
-export function placeImages(frame: ScreenFrame): string[] {
+export function placeImages(frame: ScreenFrame, mode: GraphicsMode): string[] {
 	const lines = [...frame.lines];
 	for (const placement of frame.images) {
-		const image = kittyImage(placement.path);
-		if (!image || lines[placement.row] === undefined) continue;
-		lines[placement.row] +=
-			"\x1b[" +
-			(placement.col + 1) +
-			"G" +
-			encodeKitty(image.base64, {
-				columns: placement.columns,
-				rows: placement.rows,
-				imageId: image.id,
-				moveCursor: false,
-			});
+		const column = `\x1b[${placement.col + 1}G`;
+		if (mode === "kitty") {
+			const png = pngBase64(placement.path);
+			if (!png || lines[placement.row] === undefined) continue;
+			if (!kittyIds.has(placement.path)) kittyIds.set(placement.path, allocateImageId());
+			lines[placement.row] +=
+				column +
+				encodeKitty(png, {
+					columns: placement.columns,
+					rows: placement.rows,
+					imageId: kittyIds.get(placement.path),
+					moveCursor: false,
+				});
+			continue;
+		}
+		const file = readImageFile(placement.path);
+		const last = placement.row + placement.rows - 1;
+		if (!file || lines[last] === undefined) continue;
+		const up = placement.rows > 1 ? `\x1b[${placement.rows - 1}A` : "";
+		lines[last] += column + up + encodeITerm2(file.base64, { width: placement.columns, height: placement.rows });
 	}
 	return lines;
 }
@@ -248,7 +238,7 @@ export class RoboApp implements Component {
 			height: Math.max(10, this.options.rows()),
 			images: this.options.images,
 		});
-		return this.options.images === "kitty" ? placeImages(this.lastFrame) : this.lastFrame.lines;
+		return isGraphics(this.options.images) ? placeImages(this.lastFrame, this.options.images) : this.lastFrame.lines;
 	}
 
 	handleInput(data: string): void {

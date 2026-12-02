@@ -18,7 +18,7 @@ export const USAGE = [
 	"",
 	"Options:",
 	"  --theme dark|light|auto       Colors (default: ROBO_PI_THEME, else the terminal background)",
-	"  --images auto|kitty|halfblock|text",
+	"  --images auto|kitty|iterm2|halfblock|text",
 	"                                How camera frames are drawn (default: auto)",
 	"  --print                       Write one frame of ANSI to stdout and exit",
 	"  --width N --height N          Frame size for --print (default: 120x36)",
@@ -68,7 +68,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		const value = () => inline ?? argv[++index];
 		if (flag === "--theme") theme = value() ?? "";
 		else if (flag === "--images")
-			images = choice("--images", value(), ["auto", "kitty", "halfblock", "text"] as const);
+			images = choice("--images", value(), ["auto", "kitty", "iterm2", "halfblock", "text"] as const);
 		else if (flag === "--print") print = true;
 		else if (flag === "--dev") dev = true;
 		else if (flag === "--width") width = count("--width", value());
@@ -94,10 +94,13 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 	};
 }
 
-/** Pick how camera frames are drawn. Auto uses half-block thumbnails on truecolor terminals and text otherwise. */
+/**
+ * Pick how camera frames are drawn. Auto sends the real image when pi-tui detected Kitty graphics (Kitty, Ghostty,
+ * WezTerm, Warp) or iTerm2 inline images, then half-block thumbnails on truecolor terminals, then text.
+ */
 export function resolveImageMode(flag: ImageMode | "auto", capabilities: TerminalCapabilities): ImageMode {
 	if (flag !== "auto") return flag;
-	return capabilities.trueColor ? "halfblock" : "text";
+	return capabilities.images ?? (capabilities.trueColor ? "halfblock" : "text");
 }
 
 export interface OpenScreen {

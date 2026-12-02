@@ -58,7 +58,7 @@ export interface Receipt {
 export interface Frame {
 	camera: string;
 	observation: string | null;
-	/** PNG file inside the trial directory. */
+	/** PNG or JPEG file inside the trial directory. */
 	path?: string;
 	/** Inline [row][column][r, g, b] pixels, as in a recorded observation.json. */
 	rgb?: number[][][];
