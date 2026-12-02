@@ -20,7 +20,7 @@ export interface TrialRun {
 }
 
 const startAlt =
-	"Robot camera view into an open fridge: the fish sits on a white plate on the middle shelf, and the arm is at its start pose.";
+	"The kitchen seen from above: the mobile robot stands at the open fridge with its arm at the start pose, and the cutting board on the island is empty.";
 const { claudeCode: cc, roboPi: rp } = replay;
 const last = rp.frames.length - 1;
 
@@ -55,7 +55,7 @@ export const fishTrial = {
 					i === 0
 						? startAlt
 						: i === last
-							? "The robot has driven to the kitchen island; the fish lies on the cutting board next to the sink."
+							? "The robot has driven to the kitchen island; the fish lies on the cutting board."
 							: "",
 			})),
 			endLabel: "Success",

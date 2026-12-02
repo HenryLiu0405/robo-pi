@@ -1,5 +1,5 @@
 {
-	"source": "bundles/c3_3a (result.json, receipts.jsonl, model-requests.jsonl, replay_frames)",
+	"source": "bundles/c3_3a (result.json, receipts.jsonl, model-requests.jsonl); hd/c3_3a (hero view frames)",
 	"claudeCode": {
 		"end": 202.0,
 		"actions": 0,
@@ -7,7 +7,7 @@
 		"frames": [
 			{
 				"t": 0,
-				"src": "/img/fish/cc-000.jpg"
+				"src": "/img/fish/cc-end.jpg"
 			}
 		]
 	},
@@ -22,315 +22,191 @@
 		"frames": [
 			{
 				"t": 0.0,
-				"src": "/img/fish/rp-000.jpg"
+				"src": "/img/fish/rp-0000.jpg"
 			},
 			{
-				"t": 536.9,
-				"src": "/img/fish/rp-002.jpg"
+				"t": 537.5,
+				"src": "/img/fish/rp-0020.jpg"
 			},
 			{
-				"t": 537.9,
-				"src": "/img/fish/rp-004.jpg"
-			},
-			{
-				"t": 538.9,
-				"src": "/img/fish/rp-006.jpg"
-			},
-			{
-				"t": 539.9,
-				"src": "/img/fish/rp-008.jpg"
+				"t": 539.2,
+				"src": "/img/fish/rp-0040.jpg"
 			},
 			{
 				"t": 540.9,
-				"src": "/img/fish/rp-010.jpg"
+				"src": "/img/fish/rp-0060.jpg"
 			},
 			{
-				"t": 650.3,
-				"src": "/img/fish/rp-012.jpg"
+				"t": 651.0,
+				"src": "/img/fish/rp-0080.jpg"
 			},
 			{
-				"t": 651.3,
-				"src": "/img/fish/rp-014.jpg"
-			},
-			{
-				"t": 652.2,
-				"src": "/img/fish/rp-016.jpg"
-			},
-			{
-				"t": 653.1,
-				"src": "/img/fish/rp-018.jpg"
+				"t": 652.5,
+				"src": "/img/fish/rp-0100.jpg"
 			},
 			{
 				"t": 654.1,
-				"src": "/img/fish/rp-020.jpg"
+				"src": "/img/fish/rp-0120.jpg"
 			},
 			{
-				"t": 655.0,
-				"src": "/img/fish/rp-022.jpg"
+				"t": 655.7,
+				"src": "/img/fish/rp-0140.jpg"
 			},
 			{
-				"t": 656.0,
-				"src": "/img/fish/rp-024.jpg"
-			},
-			{
-				"t": 656.9,
-				"src": "/img/fish/rp-026.jpg"
-			},
-			{
-				"t": 657.8,
-				"src": "/img/fish/rp-028.jpg"
+				"t": 657.2,
+				"src": "/img/fish/rp-0160.jpg"
 			},
 			{
 				"t": 658.8,
-				"src": "/img/fish/rp-030.jpg"
+				"src": "/img/fish/rp-0180.jpg"
 			},
 			{
-				"t": 845.9,
-				"src": "/img/fish/rp-032.jpg"
+				"t": 846.5,
+				"src": "/img/fish/rp-0200.jpg"
 			},
 			{
-				"t": 846.8,
-				"src": "/img/fish/rp-034.jpg"
-			},
-			{
-				"t": 847.7,
-				"src": "/img/fish/rp-036.jpg"
-			},
-			{
-				"t": 848.7,
-				"src": "/img/fish/rp-038.jpg"
+				"t": 848.1,
+				"src": "/img/fish/rp-0220.jpg"
 			},
 			{
 				"t": 849.6,
-				"src": "/img/fish/rp-040.jpg"
+				"src": "/img/fish/rp-0240.jpg"
 			},
 			{
-				"t": 850.5,
-				"src": "/img/fish/rp-042.jpg"
+				"t": 851.2,
+				"src": "/img/fish/rp-0260.jpg"
 			},
 			{
-				"t": 851.4,
-				"src": "/img/fish/rp-044.jpg"
+				"t": 852.7,
+				"src": "/img/fish/rp-0280.jpg"
 			},
 			{
-				"t": 852.4,
-				"src": "/img/fish/rp-046.jpg"
+				"t": 854.3,
+				"src": "/img/fish/rp-0300.jpg"
 			},
 			{
-				"t": 853.3,
-				"src": "/img/fish/rp-048.jpg"
+				"t": 855.8,
+				"src": "/img/fish/rp-0320.jpg"
 			},
 			{
-				"t": 854.2,
-				"src": "/img/fish/rp-050.jpg"
-			},
-			{
-				"t": 855.2,
-				"src": "/img/fish/rp-052.jpg"
-			},
-			{
-				"t": 856.1,
-				"src": "/img/fish/rp-054.jpg"
-			},
-			{
-				"t": 877.1,
-				"src": "/img/fish/rp-056.jpg"
-			},
-			{
-				"t": 878.1,
-				"src": "/img/fish/rp-058.jpg"
+				"t": 877.5,
+				"src": "/img/fish/rp-0340.jpg"
 			},
 			{
 				"t": 879.0,
-				"src": "/img/fish/rp-060.jpg"
+				"src": "/img/fish/rp-0360.jpg"
 			},
 			{
-				"t": 879.9,
-				"src": "/img/fish/rp-062.jpg"
+				"t": 880.6,
+				"src": "/img/fish/rp-0380.jpg"
 			},
 			{
-				"t": 880.8,
-				"src": "/img/fish/rp-064.jpg"
+				"t": 882.1,
+				"src": "/img/fish/rp-0400.jpg"
 			},
 			{
-				"t": 881.8,
-				"src": "/img/fish/rp-066.jpg"
+				"t": 1034.5,
+				"src": "/img/fish/rp-0420.jpg"
 			},
 			{
-				"t": 882.7,
-				"src": "/img/fish/rp-068.jpg"
+				"t": 1036.1,
+				"src": "/img/fish/rp-0440.jpg"
 			},
 			{
-				"t": 1034.4,
-				"src": "/img/fish/rp-070.jpg"
+				"t": 1037.7,
+				"src": "/img/fish/rp-0460.jpg"
 			},
 			{
-				"t": 1035.4,
-				"src": "/img/fish/rp-072.jpg"
+				"t": 1039.3,
+				"src": "/img/fish/rp-0480.jpg"
 			},
 			{
-				"t": 1036.3,
-				"src": "/img/fish/rp-074.jpg"
+				"t": 1072.2,
+				"src": "/img/fish/rp-0500.jpg"
 			},
 			{
-				"t": 1037.3,
-				"src": "/img/fish/rp-076.jpg"
+				"t": 1096.9,
+				"src": "/img/fish/rp-0520.jpg"
 			},
 			{
-				"t": 1038.2,
-				"src": "/img/fish/rp-078.jpg"
+				"t": 1099.8,
+				"src": "/img/fish/rp-0540.jpg"
 			},
 			{
-				"t": 1039.2,
-				"src": "/img/fish/rp-080.jpg"
+				"t": 1129.0,
+				"src": "/img/fish/rp-0560.jpg"
 			},
 			{
-				"t": 1040.1,
-				"src": "/img/fish/rp-082.jpg"
+				"t": 1149.0,
+				"src": "/img/fish/rp-0580.jpg"
 			},
 			{
-				"t": 1072.7,
-				"src": "/img/fish/rp-084.jpg"
+				"t": 1151.7,
+				"src": "/img/fish/rp-0600.jpg"
 			},
 			{
-				"t": 1074.8,
-				"src": "/img/fish/rp-086.jpg"
+				"t": 1154.4,
+				"src": "/img/fish/rp-0620.jpg"
 			},
 			{
-				"t": 1097.9,
-				"src": "/img/fish/rp-088.jpg"
+				"t": 1298.7,
+				"src": "/img/fish/rp-0640.jpg"
 			},
 			{
-				"t": 1099.6,
-				"src": "/img/fish/rp-090.jpg"
+				"t": 1324.3,
+				"src": "/img/fish/rp-0660.jpg"
 			},
 			{
-				"t": 1127.8,
-				"src": "/img/fish/rp-092.jpg"
+				"t": 1326.5,
+				"src": "/img/fish/rp-0680.jpg"
 			},
 			{
-				"t": 1129.4,
-				"src": "/img/fish/rp-094.jpg"
+				"t": 1358.1,
+				"src": "/img/fish/rp-0700.jpg"
 			},
 			{
-				"t": 1148.3,
-				"src": "/img/fish/rp-096.jpg"
+				"t": 1428.8,
+				"src": "/img/fish/rp-0720.jpg"
 			},
 			{
-				"t": 1149.9,
-				"src": "/img/fish/rp-098.jpg"
+				"t": 1430.7,
+				"src": "/img/fish/rp-0740.jpg"
 			},
 			{
-				"t": 1151.5,
-				"src": "/img/fish/rp-100.jpg"
+				"t": 1499.1,
+				"src": "/img/fish/rp-0760.jpg"
 			},
 			{
-				"t": 1153.1,
-				"src": "/img/fish/rp-102.jpg"
+				"t": 1501.8,
+				"src": "/img/fish/rp-0780.jpg"
 			},
 			{
-				"t": 1154.8,
-				"src": "/img/fish/rp-104.jpg"
+				"t": 1504.5,
+				"src": "/img/fish/rp-0800.jpg"
 			},
 			{
-				"t": 1298.1,
-				"src": "/img/fish/rp-106.jpg"
+				"t": 1507.3,
+				"src": "/img/fish/rp-0820.jpg"
 			},
 			{
-				"t": 1322.8,
-				"src": "/img/fish/rp-108.jpg"
+				"t": 1510.0,
+				"src": "/img/fish/rp-0840.jpg"
 			},
 			{
-				"t": 1324.1,
-				"src": "/img/fish/rp-110.jpg"
+				"t": 1512.7,
+				"src": "/img/fish/rp-0860.jpg"
 			},
 			{
-				"t": 1325.4,
-				"src": "/img/fish/rp-112.jpg"
+				"t": 1515.4,
+				"src": "/img/fish/rp-0880.jpg"
 			},
 			{
-				"t": 1326.7,
-				"src": "/img/fish/rp-114.jpg"
-			},
-			{
-				"t": 1357.0,
-				"src": "/img/fish/rp-116.jpg"
-			},
-			{
-				"t": 1359.3,
-				"src": "/img/fish/rp-118.jpg"
-			},
-			{
-				"t": 1428.6,
-				"src": "/img/fish/rp-120.jpg"
-			},
-			{
-				"t": 1429.8,
-				"src": "/img/fish/rp-122.jpg"
-			},
-			{
-				"t": 1430.9,
-				"src": "/img/fish/rp-124.jpg"
-			},
-			{
-				"t": 1432.1,
-				"src": "/img/fish/rp-126.jpg"
-			},
-			{
-				"t": 1499.9,
-				"src": "/img/fish/rp-128.jpg"
-			},
-			{
-				"t": 1501.6,
-				"src": "/img/fish/rp-130.jpg"
-			},
-			{
-				"t": 1503.2,
-				"src": "/img/fish/rp-132.jpg"
-			},
-			{
-				"t": 1504.8,
-				"src": "/img/fish/rp-134.jpg"
-			},
-			{
-				"t": 1506.5,
-				"src": "/img/fish/rp-136.jpg"
-			},
-			{
-				"t": 1508.1,
-				"src": "/img/fish/rp-138.jpg"
-			},
-			{
-				"t": 1509.7,
-				"src": "/img/fish/rp-140.jpg"
-			},
-			{
-				"t": 1511.4,
-				"src": "/img/fish/rp-142.jpg"
-			},
-			{
-				"t": 1513.0,
-				"src": "/img/fish/rp-144.jpg"
-			},
-			{
-				"t": 1514.6,
-				"src": "/img/fish/rp-146.jpg"
-			},
-			{
-				"t": 1516.2,
-				"src": "/img/fish/rp-148.jpg"
-			},
-			{
-				"t": 1536.8,
-				"src": "/img/fish/rp-150.jpg"
-			},
-			{
-				"t": 1538.7,
-				"src": "/img/fish/rp-152.jpg"
+				"t": 1537.1,
+				"src": "/img/fish/rp-0900.jpg"
 			},
 			{
 				"t": 1539.7,
-				"src": "/img/fish/rp-153.jpg"
+				"src": "/img/fish/rp-0916.jpg"
 			}
 		]
 	}

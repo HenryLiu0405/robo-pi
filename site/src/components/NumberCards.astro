@@ -54,11 +54,7 @@ const { cards } = Astro.props;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 1px;
-		background: var(--rule);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
+		gap: var(--space-5);
 	}
 
 	@media (max-width: 52rem) {
@@ -70,7 +66,7 @@ const { cards } = Astro.props;
 	.card {
 		margin: 0;
 		padding: 0;
-		background: var(--surface);
+		border-top: 1px solid var(--ink);
 	}
 
 	.card-link {
@@ -78,23 +74,24 @@ const { cards } = Astro.props;
 		flex-direction: column;
 		gap: var(--space-3);
 		height: 100%;
-		padding: var(--space-5) var(--space-5) var(--space-5);
+		padding: var(--space-4) 0 0;
 		color: inherit;
 		text-decoration: none;
-		transition: background-color var(--dur-1);
 	}
 
-	.card-link[href]:hover {
-		background: var(--sunk);
+	.card-link[href]:hover .value {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.12em;
 	}
 
 	.value {
-		font-family: var(--font-serif);
-		font-size: var(--text-numeral);
-		font-weight: 450;
-		line-height: 1;
-		letter-spacing: -0.025em;
-		font-variation-settings: "opsz" 72;
+		font-family: var(--font-sans);
+		font-size: clamp(1.9rem, 3.2vw, 2.4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
 	}
 
 	.accent .value {
@@ -111,6 +108,7 @@ const { cards } = Astro.props;
 
 	.unit {
 		font-size: 0.5em;
+		font-weight: 650;
 		letter-spacing: 0;
 		margin-left: 0.15em;
 		color: var(--ink-2);
@@ -119,7 +117,7 @@ const { cards } = Astro.props;
 	.label {
 		font-family: var(--font-sans);
 		font-size: var(--text-sm);
-		line-height: 1.45;
+		line-height: 1.5;
 		color: var(--ink-2);
 		text-wrap: pretty;
 	}

@@ -2,9 +2,9 @@
 
 Usage: python3 -I site/scripts/derive-data.py <trial-data dir>
 
-Writes src/data/ablations.json, src/data/fish-replay.json and src/data/post.json, and copies the
-fish-task replay frames into public/img/fish/. Reads only aggregated tables,
-receipts, result.json and replay frames; never session files.
+Writes src/data/ablations.json, src/data/fish-replay.json and src/data/post.json, and writes the
+fish-task HD replay frames (hd/c3_3a hero view) into public/img/fish/ with ffmpeg. Reads only
+aggregated tables, receipts, result.json and rendered frames; never session files.
 """
 
 import csv
@@ -12,7 +12,9 @@ import datetime
 import glob
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +33,14 @@ ARMS = [
     "effort_high",
 ]
 FRAME_STRIDE = 2
+FRAME_WIDTH = 960
+
+
+def jpeg(src, dest, width=FRAME_WIDTH):
+    subprocess.run(
+        [shutil.which("ffmpeg"), "-v", "error", "-y", "-i", src, "-vf", f"scale={width}:-2", "-q:v", "4", dest],
+        check=True,
+    )
 
 
 def ablations(data):
@@ -93,7 +103,11 @@ def fish(data):
                 return t0 + (step - s0) / (s1 - s0) * (t1 - t0)
         return 0.0 if step <= 0 else segments[-1][1]
 
-    frames = sorted(glob.glob(os.path.join(rp, "replay_frames/f*.jpg")))
+    hd = os.path.join(data, "hd/c3_3a")
+    hd_rp = glob.glob(os.path.join(hd, "v05_*"))[0]
+    hd_cc = glob.glob(os.path.join(hd, "claude_code_*"))[0]
+    assert json.load(open(os.path.join(hd_rp, "timeline.json")))["meta"]["control_steps"] == total_steps
+    frames = sorted(glob.glob(os.path.join(hd_rp, "png_2fps/hero/f*.png")))
     n = len(frames)
     dest = os.path.join(SITE, "public/img/fish")
     shutil.rmtree(dest, ignore_errors=True)
@@ -102,16 +116,19 @@ def fish(data):
     for i, f in enumerate(frames):
         if i % FRAME_STRIDE and i != n - 1:
             continue
-        step = i / (n - 1) * total_steps
-        name = f"rp-{i:03d}.jpg"
-        shutil.copy(f, os.path.join(dest, name))
+        step = min(int(re.search(r"f(\d+)\.png$", f).group(1)), total_steps)
+        name = f"rp-{step:04d}.jpg"
+        jpeg(f, os.path.join(dest, name))
         out_frames.append({"t": round(wall(step), 1), "src": f"/img/fish/{name}"})
-    shutil.copy(sorted(glob.glob(os.path.join(cc, "replay_frames/f*.jpg")))[0], os.path.join(dest, "cc-000.jpg"))
+    jpeg(os.path.join(hd_cc, "stills/end_hero.png"), os.path.join(dest, "cc-end.jpg"))
+    jpeg(os.path.join(hd_rp, "stills/end_hero.png"), os.path.join(dest, "rp-end.jpg"), 1280)
+    jpeg(os.path.join(hd_cc, "stills/end_hero.png"), os.path.join(dest, "cc-end-1280.jpg"), 1280)
+    shutil.copy(os.path.join(hd_rp, "hero_loop.mp4"), os.path.join(dest, "rp-loop.mp4"))
 
     requests = sum(1 for _ in open(os.path.join(rp, "trial/agent/pi-embodied/model-requests.jsonl")))
     return {
-        "source": "bundles/c3_3a (result.json, receipts.jsonl, model-requests.jsonl, replay_frames)",
-        "claudeCode": {"end": round(cc_end, 1), "actions": cc_rew["n_actions"], "success": cc_rew["success"], "frames": [{"t": 0, "src": "/img/fish/cc-000.jpg"}]},
+        "source": "bundles/c3_3a (result.json, receipts.jsonl, model-requests.jsonl); hd/c3_3a (hero view frames)",
+        "claudeCode": {"end": round(cc_end, 1), "actions": cc_rew["n_actions"], "success": cc_rew["success"], "frames": [{"t": 0, "src": "/img/fish/cc-end.jpg"}]},
         "roboPi": {
             "end": round(rp_end, 1),
             "firstAction": round(first_action, 1),

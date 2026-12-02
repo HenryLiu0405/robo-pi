@@ -52,16 +52,16 @@ const numbers = [
 	<div class="fish" role="group" aria-labelledby="fish-title">
 		<p class="fish-kicker" id="fish-title"><span>{fishTrial.model}</span>, same task, same effort. {fishTrial.task}</p>
 		<div class="fish-pair">
-			<figure class="fish-run hd-pending" data-tone="other">
-				<img src="/img/fish-claude-code-end.jpg" alt="Claude Code's last frame: the fish is still on its plate in the fridge." width="320" height="240" />
+			<figure class="fish-run" data-tone="other">
+				<div class="frame"><img src="/img/fish/cc-end-1280.jpg" alt="Claude Code's last frame: the robot never left the open fridge, and the cutting board on the island is empty." width="1280" height="960" /></div>
 				<figcaption>
 					<span class="who">{cc.harness}</span>
 					<span class="what">Stopped talking. The fish is still in the fridge.</span>
 					<span class="when">{cc.endStats} · {clock(cc.end)}</span>
 				</figcaption>
 			</figure>
-			<figure class="fish-run hd-pending" data-tone="accent">
-				<img src="/img/fish-robo-pi-end.jpg" alt="Robo-Pi's last frame: the fish lies on the cutting board on the kitchen island." width="320" height="240" />
+			<figure class="fish-run" data-tone="accent">
+				<div class="frame"><video class="fish-loop" src="/img/fish/rp-loop.mp4" poster="/img/fish/rp-end.jpg" muted loop playsinline preload="none" width="1280" height="960" aria-label="Robo-Pi's last seconds: the arm lowers the fish onto the cutting board on the kitchen island and lets go."></video></div>
 				<figcaption>
 					<span class="who">{rp.harness}</span>
 					<span class="what">The fish is on the cutting board. The verifier passed.</span>
@@ -104,6 +104,13 @@ const numbers = [
 		<ControlLoop fig="Fig 1" />
 	</section>
 </Post>
+
+<script>
+	const loop = document.querySelector<HTMLVideoElement>(".fish-loop");
+	if (loop && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		new IntersectionObserver(([e]) => (e.isIntersecting ? loop.play().catch(() => {}) : loop.pause())).observe(loop);
+	}
+</script>
 
 <style>
 	.home-hero {
@@ -224,13 +231,20 @@ const numbers = [
 		margin: 0;
 	}
 
-	.fish-run img {
+	.frame {
+		overflow: hidden;
+		border-radius: 12px;
+		aspect-ratio: 4 / 3;
+	}
+
+	.fish-run img,
+	.fish-run video {
 		display: block;
 		width: 100%;
-		height: auto;
-		aspect-ratio: 4 / 3;
+		height: 100%;
 		object-fit: cover;
-		border-radius: 12px;
+		transform: scale(1.3);
+		transform-origin: 45% 62%;
 	}
 
 	.fish-run[data-tone="other"] img {
