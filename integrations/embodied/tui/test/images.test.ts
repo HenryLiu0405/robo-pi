@@ -50,16 +50,23 @@ function autoMode(env: Record<string, string>): string {
 }
 
 const RESOURCES = join(FIXTURES, "trials/c3_3a-retrieve-meat/agent/pi-embodied/resources");
-const PNG_NAME = readFileSync(join(RESOURCES, "resources.jsonl"), "utf8").match(/resources\/(\w+\.png)/)?.[1] ?? "";
-const PNG_FRAME = join(RESOURCES, PNG_NAME);
+const JPEG_NAME = readFileSync(join(RESOURCES, "resources.jsonl"), "utf8").match(/resources\/(\w+\.jpg)/)?.[1] ?? "";
+const JPEG_FRAME = join(RESOURCES, JPEG_NAME);
 
-/** A one-observation trial whose frame is the bundled PNG re-encoded as JPEG, the format HD fixtures use. */
+/** The bundled JPEG frame written as PNG, the format pi_embodied records frames in. */
+function pngFrame(): string {
+	const path = join(mkdtempSync(join(tmpdir(), "robo-png-")), "frame.png");
+	const image = PhotonImage.new_from_byteslice(new Uint8Array(readFileSync(JPEG_FRAME)));
+	writeFileSync(path, image.get_bytes());
+	image.free();
+	return path;
+}
+
+/** A one-observation trial whose frame is the bundled JPEG. */
 function jpegTrial(): string {
 	const directory = mkdtempSync(join(tmpdir(), "robo-jpeg-"));
 	mkdirSync(join(directory, "resources"));
-	const image = PhotonImage.new_from_byteslice(new Uint8Array(readFileSync(PNG_FRAME)));
-	writeFileSync(join(directory, "resources", "frame.jpg"), image.get_bytes_jpeg(90));
-	image.free();
+	writeFileSync(join(directory, "resources", "frame.jpg"), readFileSync(JPEG_FRAME));
 	const images = [{ camera: "front", path: "/logs/agent/pi-embodied/resources/frame.jpg" }];
 	writeFileSync(join(directory, "resources", "observations.jsonl"), `${JSON.stringify({ id: "o1", images })}\n`);
 	writeFileSync(join(directory, "harness-result.json"), "{}");
@@ -104,19 +111,19 @@ describe("graphics placement", () => {
 	it("leaves the cells blank and places the real file", () => {
 		const block = camera(
 			createTheme("dark"),
-			{ camera: "front", observation: null, path: PNG_FRAME },
+			{ camera: "front", observation: null, path: JPEG_FRAME },
 			48,
 			14,
 			"kitty",
 			"",
 		);
-		assert.deepEqual(block.image, { row: 4, col: 15, columns: 17, rows: 6, path: PNG_FRAME });
+		assert.deepEqual(block.image, { row: 0, col: 5, columns: 37, rows: 14, path: JPEG_FRAME });
 		assert.ok(block.rows.every((row) => row.trim() === ""));
 	});
 
 	it("emits Kitty graphics on the first row, converting JPEG to PNG", () => {
 		const jpeg = join(jpegTrial(), "resources", "frame.jpg");
-		for (const path of [PNG_FRAME, jpeg]) {
+		for (const path of [pngFrame(), jpeg]) {
 			const lines = placeImages(
 				{ lines: ["a", "b", "c", "d"], images: [{ row: 1, col: 4, columns: 17, rows: 2, path }] },
 				"kitty",
@@ -152,8 +159,8 @@ describe("frame files", () => {
 		const path = frame?.path ?? "";
 		assert.ok(path.endsWith("frame.jpg"));
 		const file = readImageFile(path);
-		assert.deepEqual([file?.mime, file?.width, file?.height], ["image/jpeg", 160, 120]);
-		assert.equal(decodeImageFile(path)?.pixels.length, 160 * 120 * 3);
+		assert.deepEqual([file?.mime, file?.width, file?.height], ["image/jpeg", 640, 480]);
+		assert.equal(decodeImageFile(path)?.pixels.length, 640 * 480 * 3);
 		const block = camera(createTheme("dark"), frame, 40, 10, "halfblock", "");
 		assert.ok(block.rows.some((row) => row.includes("▀")));
 		assert.equal(block.image, undefined);

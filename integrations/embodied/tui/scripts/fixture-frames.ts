@@ -1,7 +1,8 @@
 /**
  * Rebuild a fixture trial's camera frames from a source trial as JPEG files within a byte budget.
  *
- *   node integrations/embodied/tui/scripts/fixture-frames.ts SOURCE FIXTURE [--budget BYTES] [--max-width PX]
+ *   node integrations/embodied/tui/scripts/fixture-frames.ts SOURCE FIXTURE [--stills DIR] [--budget BYTES]
+ *     [--max-width PX]
  *
  * SOURCE is a Harbor trial (or its agent/pi-embodied folder) holding the full-size frames, for example the
  * c3_3a bundle or an HD re-render of it. FIXTURE is the bundled trial whose frames are replaced. Each image the
@@ -9,6 +10,12 @@
  * --max-width with Lanczos3 if wider, and encoded as JPEG. Quality steps down from 90, then the width shrinks by a
  * quarter, until all frames together fit --budget (default 400000). Files are named by their SHA-256; every
  * reference in observations.jsonl, receipts.jsonl and resources.jsonl is rewritten in place and old files removed.
+ *
+ * --stills DIR takes a camera's frames from a re-render instead: DIR/timeline.json plus DIR/stills/ holding
+ * start_CAMERA.png (control step 0), key_callNN_stepSSSS_CAMERA.png and end_CAMERA.png (the last control step).
+ * A fixture frame of that camera uses the still at its observation's control_steps. The still's call must end at
+ * that step in timeline.json, and the cell that submitted the observation's request must be the call's cell, or the
+ * script stops. Cameras without stills still come from SOURCE.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -31,7 +38,7 @@ function text(value: unknown): string {
 
 const [sourceArg, fixtureArg, ...flags] = process.argv.slice(2);
 if (!sourceArg || !fixtureArg) {
-	process.stderr.write("usage: fixture-frames.ts SOURCE FIXTURE [--budget BYTES] [--max-width PX]\n");
+	process.stderr.write("usage: fixture-frames.ts SOURCE FIXTURE [--stills DIR] [--budget BYTES] [--max-width PX]\n");
 	process.exit(2);
 }
 const flag = (name: string, fallback: number) => {
@@ -57,6 +64,45 @@ for (const row of rows(join(source, "observations.jsonl"))) {
 	}
 }
 
+const stills = new Map<string, string>();
+const stepOf = new Map<string, number>();
+const stillsArg = flags.includes("--stills") ? flags[flags.indexOf("--stills") + 1] : undefined;
+if (stillsArg) {
+	const timeline = JSON.parse(readFileSync(join(stillsArg, "timeline.json"), "utf8")) as Row;
+	const calls = (Array.isArray(timeline.calls) ? (timeline.calls as Row[]) : []).map((call) => ({
+		call: Number(call.call),
+		step: Number(call.rows_total),
+		cell: Number(call.cell),
+	}));
+	const lastStep = Number((timeline.meta as Row).control_steps);
+	for (const name of readdirSync(join(stillsArg, "stills"))) {
+		const match = /^(?:start|end|key_call(\d+)_step(\d+))_(.+)\.png$/.exec(name);
+		if (!match) continue;
+		const step = name.startsWith("start_") ? 0 : name.startsWith("end_") ? lastStep : Number(match[2]);
+		if (match[1] && calls.find((call) => call.call === Number(match[1]))?.step !== step) {
+			throw new Error(`${name}: timeline.json does not end call ${match[1]} at step ${step}`);
+		}
+		stills.set(`${match[3]}|${step}`, join(stillsArg, "stills", name));
+	}
+	const cellOfRequest = new Map<string, number>();
+	for (const cell of rows(join(fixture, "repl-cells.jsonl"))) {
+		for (const action of Array.isArray(cell.actions) ? (cell.actions as Row[]) : []) {
+			cellOfRequest.set(text(action.request_id), Number(cell.cell));
+		}
+	}
+	for (const observation of rows(join(fixture, "observations.jsonl"))) {
+		const step = Number((observation.meta as Row | undefined)?.control_steps);
+		const call = calls.find((entry) => entry.step === step);
+		const cell = cellOfRequest.get(text(observation.request_id));
+		if (call && cell !== undefined && cell !== call.cell) {
+			throw new Error(
+				`${text(observation.id)}: step ${step} ends call ${call.call} in cell ${call.cell}, not cell ${cell}`,
+			);
+		}
+		stepOf.set(text(observation.id), step);
+	}
+}
+
 interface Frame {
 	old: string;
 	source: string;
@@ -64,7 +110,10 @@ interface Frame {
 const frames: Frame[] = [];
 for (const row of rows(join(fixture, "resources.jsonl"))) {
 	if (!row.camera) continue;
-	const found = sourceFiles.get(text(row.id)) ?? sourceFiles.get(`${text(row.observation)}|${text(row.camera)}`);
+	const found =
+		stills.get(`${text(row.camera)}|${stepOf.get(text(row.observation))}`) ??
+		sourceFiles.get(text(row.id)) ??
+		sourceFiles.get(`${text(row.observation)}|${text(row.camera)}`);
 	if (!found) throw new Error(`no source frame for ${text(row.id)} (${text(row.camera)})`);
 	frames.push({ old: basename(text(row.path)), source: found });
 }
@@ -133,4 +182,5 @@ const kept = new Set([...renamed.values()].map((next) => next.name));
 for (const name of readdirSync(fixture)) {
 	if (/\.(png|jpe?g)$/.test(name) && !kept.has(name)) rmSync(join(fixture, name));
 }
-process.stdout.write(`${chosen}\n`);
+const fromStills = frames.filter((frame) => [...stills.values()].includes(frame.source)).length;
+process.stdout.write(`${chosen}; ${fromStills} from --stills, ${frames.length - fromStills} from SOURCE\n`);
