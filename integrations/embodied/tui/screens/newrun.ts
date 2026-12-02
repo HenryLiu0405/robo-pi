@@ -563,7 +563,7 @@ function runSide(theme: Theme, state: NewRunState, width: number): string[] {
 		});
 	});
 	const output = form.kind === "local" ? form.localOutput : form.output;
-	lines.push("", label(theme, "Output folder"), ...wrap(theme.fg("text", output), width));
+	lines.push("", label(theme, "Output folder"), ...hang(output, width, "").map((row) => theme.fg("text", row)));
 	const harbor = form.kind !== "local" && !run.prepareOnly;
 	if (run.confirmStop) {
 		lines.push(
@@ -583,15 +583,15 @@ function runSide(theme: Theme, state: NewRunState, width: number): string[] {
 					: `${form.output.replace(/\/+$/, "")}/${form.tasks[0] ?? "TASK"}/job.json`;
 			lines.push(
 				...wrap(theme.fg("muted", "Staged. Inspect job.json, then run it:"), width),
-				...wrap(theme.fg("text", `harbor run --yes --config ${job}`), width, "  "),
+				...hang(`harbor run --yes --config ${job}`, width, "  ").map((row) => theme.fg("text", row)),
 			);
 		} else lines.push(...wrap(theme.fg("muted", "enter replays the trial"), width));
 	}
-	if (harbor && !run.confirmStop && (!run.exit || run.exit.code === 0)) {
+	if (harbor && !run.confirmStop && !run.exit) {
 		lines.push(
 			"",
 			label(theme, "Watch it live"),
-			...wrap(theme.fg("text", `bin/robo-pi watch ${watchTarget(form)}`), width, "  "),
+			...hang(`bin/robo-pi watch ${watchTarget(form)}`, width, "  ").map((row) => theme.fg("text", row)),
 			...wrap(theme.fg("dim", "in another terminal, while Harbor runs"), width),
 		);
 	}

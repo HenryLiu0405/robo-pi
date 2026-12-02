@@ -5,8 +5,8 @@
 │    Kind           ○ single task  ○ batch  ◉ recorded cell  │ │        --tool integrations/embodied/examples/policies │
 │    Observation    integrations/embodied/examples/observat… │ │            \                                          │
 │ ▌  Code           a Python cell · e edits it               │ │        --observation                                  │
-│      print(robot.call("demo_rl", {"position": [0, 0.6,     │ │            integrations/embodied/examples/observation │
-│        0.15], "goal": [0.1, 0.9, 0.05]})["value"])         │ │            .json \                                    │
+│      print(robot.call("demo_rl", {"position": [0, 0.6,     │ │            integrations/embodied/examples/            │
+│        0.15], "goal": [0.1, 0.9, 0.05]})["value"])         │ │            observation.json \                         │
 │                                                            │ │        --code 'print(robot.call("demo_rl",            │
 │  TOOLS                                                     │ │            {"position": [0, 0.6, 0.15], "goal": [0.1, │
 │    Tool bundles   integrations/embodied/examples/policies… │ │            0.9, 0.05]})["value"])' \                  │
@@ -43,8 +43,8 @@
 {accent -}│{- -}    {muted -}Kind           {dim -}○{- -} {dim -}single task{- -}  {dim -}○{- -} {dim -}batch{- -}  {accent -}◉{- -} {text -}recorded cell{- -}  {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--tool{text surface} integrations/embodied/examples/policies{- -} {faint -}│
 {accent -}│{- -}    {muted -}Observation    {text -}integrations/embodied/examples/observat{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        \{- surface}                                         {- -} {faint -}│
 {accent -}│{- -} {accent selection}▌{- selection}  {muted selection}Code           {dim selection}a Python cell · e edits it{- selection}              {- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--observation{- surface}                                 {- -} {faint -}│
-{accent -}│{- -}     {- surface} {cell surface}print(robot.call("demo_rl", {"position": [0, 0.6,    {cell -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/observation{- -} {faint -}│
-{accent -}│{- -}     {- surface}   {cell surface}0.15], "goal": [0.1, 0.9, 0.05]})["value"]){- surface}        {- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        .json \{- surface}                                   {- -} {faint -}│
+{accent -}│{- -}     {- surface} {cell surface}print(robot.call("demo_rl", {"position": [0, 0.6,    {cell -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/{- surface}           {- -} {faint -}│
+{accent -}│{- -}     {- surface}   {cell surface}0.15], "goal": [0.1, 0.9, 0.05]})["value"]){- surface}        {- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        observation.json \{- surface}                        {- -} {faint -}│
 {accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--code{text surface} 'print(robot.call("demo_rl",{- surface}           {- -} {faint -}│
 {accent -}│{- -}  {dim -}TOOLS{- -}                                                     {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        {"position": [0, 0.6, 0.15], "goal": [0.1,{- -} {faint -}│
 {accent -}│{- -}    {muted -}Tool bundles   {text -}integrations/embodied/examples/policies{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        0.9, 0.05]})["value"])' \{- surface}                 {- -} {faint -}│

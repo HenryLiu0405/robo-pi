@@ -4,23 +4,23 @@
 │ STEPS                                      │ │ {'action_type': 'ee_delta', 'actions': [[0.8, 1.0,                    │
 │ ⠼ python -m pi_embodied local              │ │ -0.7999999999999999, 0.0]]}                                           │
 │       --tool                               │ │                                                                       │
-│         integrations/embodied/examples/pol │ │                                                                       │
-│         icies                              │ │                                                                       │
+│         integrations/embodied/examples/    │ │                                                                       │
+│         policies                           │ │                                                                       │
 │       --observation                        │ │                                                                       │
-│         integrations/embodied/examples/obs │ │                                                                       │
-│         ervation.json                      │ │                                                                       │
+│         integrations/embodied/examples/    │ │                                                                       │
+│         observation.json                   │ │                                                                       │
 │       --code 'print(robot.call("demo_rl",  │ │                                                                       │
 │         {"position": [0, 0.6, 0.15],       │ │                                                                       │
 │         "goal": [0.1, 0.9,                 │ │                                                                       │
 │         0.05]})["value"])'                 │ │                                                                       │
 │       --output                             │ │                                                                       │
-│         integrations/embodied/tui/fixtures │ │                                                                       │
-│         /trials/local-2026-12-03-101500    │ │                                                                       │
+│         integrations/embodied/tui/         │ │                                                                       │
+│         fixtures/trials/                   │ │                                                                       │
+│         local-2026-12-03-101500            │ │                                                                       │
 │                                            │ │                                                                       │
 │ OUTPUT FOLDER                              │ │                                                                       │
 │ integrations/embodied/tui/fixtures/trials/ │ │                                                                       │
 │ local-2026-12-03-101500                    │ │                                                                       │
-│                                            │ │                                                                       │
 │                                            │ │                                                                       │
 │                                            │ │                                                                       │
 │                                            │ │                                                                       │
@@ -42,23 +42,23 @@
 {faint -}│{- -} {dim -}STEPS{- -}                                      {faint -}│{- -} {accent -}│{- -} {muted -}{'action_type': 'ee_delta', 'actions': [[0.8, 1.0,                    {accent -}│
 {faint -}│{- -} {skill -}⠼{- -} {text -}python -m pi_embodied local{- -}              {faint -}│{- -} {accent -}│{- -} {muted -}-0.7999999999999999, 0.0]]}{- -}                                           {accent -}│
 {faint -}│{- -}   {dim -}    --tool{- -}                               {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}   {dim -}      integrations/embodied/examples/pol{- -} {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}   {dim -}      icies{- -}                              {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      integrations/embodied/examples/{- -}    {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      policies{- -}                           {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}   {dim -}    --observation{- -}                        {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}   {dim -}      integrations/embodied/examples/obs{- -} {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}   {dim -}      ervation.json{- -}                      {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      integrations/embodied/examples/{- -}    {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      observation.json{- -}                   {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}   {dim -}    --code 'print(robot.call("demo_rl",{- -}  {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}   {dim -}      {"position": [0, 0.6, 0.15],{- -}       {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}   {dim -}      "goal": [0.1, 0.9,{- -}                 {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}   {dim -}      0.05]})["value"])'{- -}                 {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}   {dim -}    --output{- -}                             {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}   {dim -}      integrations/embodied/tui/fixtures{- -} {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}   {dim -}      /trials/local-2026-12-03-101500{- -}    {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      integrations/embodied/tui/{- -}         {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      fixtures/trials/{- -}                   {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -}   {dim -}      local-2026-12-03-101500{- -}            {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -} {dim -}OUTPUT FOLDER{- -}                              {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -} {text -}integrations/embodied/tui/fixtures/trials/ {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
+{faint -}│{- -} {text -}integrations/embodied/tui/fixtures/trials/{- -} {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -} {text -}local-2026-12-03-101500{- -}                    {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
-{faint -}│{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│
 {faint -}│{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                       {accent -}│

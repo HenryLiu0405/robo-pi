@@ -9,8 +9,8 @@
 │                                                            │ │            integrations/embodied/tui/fixtures/trials/ │
 │  MODEL                                                     │ │            run-2026-12-03-101500 \                    │
 │    Profile        ‹ none ›                                 │ │        --skill                                        │
-│                   ← → picks one; Library → Models compare… │ │            integrations/embodied/examples/reach-feedb │
-│    Advanced       ▸ profiles models.json                   │ │            ack                                        │
+│                   ← → picks one; Library → Models compare… │ │            integrations/embodied/examples/            │
+│    Advanced       ▸ profiles models.json                   │ │            reach-feedback                             │
 │                                                            │ │  $ harbor run --yes \                                 │
 │  SKILLS                                                    │ │        --config                                       │
 │    General skills ◉ on  ○ off   35 methods                 │ │            integrations/embodied/tui/fixtures/trials/ │
@@ -47,8 +47,8 @@
 {accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/{- -} {faint -}│
 {accent -}│{- -}  {dim -}MODEL{- -}                                                     {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        run-2026-12-03-101500 \{- surface}                   {- -} {faint -}│
 {accent -}│{- -}    {muted -}Profile        {dim -}‹ none ›{- -}                                 {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--skill{- surface}                                       {- -} {faint -}│
-{accent -}│{- -}                   {dim -}← → picks one; Library → Models compare{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/reach-feedb{- -} {faint -}│
-{accent -}│{- -}    {muted -}Advanced       {dim -}▸ profiles models.json{- -}                   {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        ack{- surface}                                       {- -} {faint -}│
+{accent -}│{- -}                   {dim -}← → picks one; Library → Models compare{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/{- surface}           {- -} {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ profiles models.json{- -}                   {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        reach-feedback{- surface}                            {- -} {faint -}│
 {accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}harbor run --yes \{- surface}                                {- -} {faint -}│
 {accent -}│{- -}  {dim -}SKILLS{- -}                                                    {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--config{- surface}                                      {- -} {faint -}│
 {accent -}│{- -}    {muted -}General skills {accent -}◉{- -} {text -}on{- -}  {dim -}○{- -} {dim -}off   35 methods{- -}                 {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/{- -} {faint -}│

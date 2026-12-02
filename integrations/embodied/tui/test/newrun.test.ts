@@ -4,7 +4,8 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { newRunModel, update } from "../app.ts";
+import { newRunModel, renderApp, update } from "../app.ts";
+import { hang } from "../components/text.ts";
 import { pythonCandidates } from "../data/doctor.ts";
 import {
 	checkForm,
@@ -25,7 +26,8 @@ import type { Workspace } from "../data/workspace.ts";
 import { createKeybindings } from "../keybindings.ts";
 import { EMBODIED_DIRECTORY, REPOSITORY_ROOT } from "../launch.ts";
 import { initialNewRunState, type NewRunState, startProgress, updateNewRun } from "../screens/newrun.ts";
-import { fixtureWorkspace } from "./helpers.ts";
+import { createTheme } from "../theme/palette.ts";
+import { fixtureWorkspace, visible } from "./helpers.ts";
 
 const keys = createKeybindings();
 const KEY = { up: "\x1b[A", down: "\x1b[B", right: "\x1b[C", enter: "\r", escape: "\x1b", tab: "\t", erase: "\x7f" };
@@ -335,6 +337,35 @@ describe("new run output", () => {
 		lines = appendOutput(lines, "o\nprogress 10%\rprogress 90%");
 		lines = appendOutput(lines, "\x1b[31mred\x1b[0m\n");
 		assert.deepEqual(lines, ["one", "two", "progress 90%red", ""]);
+	});
+});
+
+describe("new run steps pane", () => {
+	it("breaks a long path after a slash, never inside a folder name", () => {
+		const rows = hang("--skill integrations/embodied/examples/reach-feedback", 40, "      ");
+		assert.deepEqual(rows, ["--skill", "      integrations/embodied/examples/", "      reach-feedback"]);
+	});
+
+	/** The Steps side pane of a Harbor run, as text. */
+	function harborRun(exit: RunExit | null): string {
+		const model = newRunModel(workspace(), "prepare", NOW);
+		if (model.route.screen !== "newrun") throw new Error("not the new run screen");
+		model.route.state.form.tasks = ["metaworldplus-reach-i00-standard"];
+		model.route.state.run = { ...startProgress(model.route.state.form, false), exit };
+		const frame = renderApp(model, {
+			theme: createTheme("dark"),
+			keys,
+			width: 140,
+			height: 44,
+			images: "text",
+			probe,
+		});
+		return frame.lines.map(visible).join("\n");
+	}
+
+	it("offers Watch it live only while Harbor runs", () => {
+		assert.match(harborRun(null), /WATCH IT LIVE[\s\S]*bin\/robo-pi watch/);
+		assert.doesNotMatch(harborRun({ code: 0, signal: null, error: null }), /WATCH IT LIVE|robo-pi watch/);
 	});
 });
 

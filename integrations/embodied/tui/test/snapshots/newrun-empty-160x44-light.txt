@@ -10,8 +10,8 @@
 │  MODEL                                                                   │ │        --skill integrations/embodied/examples/reach-feedback                    │
 │    Profile        ‹ none ›                                               │ │  $ harbor run --yes \                                                           │
 │                   ← → picks one; Library → Models compares them          │ │        --config                                                                 │
-│    Advanced       ▸ profiles models.json                                 │ │            integrations/embodied/tui/fixtures/trials/run-2026-12-03-101500/job. │
-│                                                                          │ │            json                                                                 │
+│    Advanced       ▸ profiles models.json                                 │ │            integrations/embodied/tui/fixtures/trials/run-2026-12-03-101500/     │
+│                                                                          │ │            job.json                                                             │
 │  SKILLS                                                                  │ │ p prepare only runs the first command                                           │
 │    General skills ◉ on  ○ off   35 methods                               │ │                                                                                 │
 │    Project skills integrations/embodied/examples/reach-feedback  ×       │ │ CHECKS                                                                          │
@@ -56,8 +56,8 @@
 {accent -}│{- -}  {dim -}MODEL{- -}                                                                   {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--skill{text surface} integrations/embodied/examples/reach-feedback{- surface}                   {- -} {faint -}│
 {accent -}│{- -}    {muted -}Profile        {dim -}‹ none ›{- -}                                               {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}harbor run --yes \{- surface}                                                          {- -} {faint -}│
 {accent -}│{- -}                   {dim -}← → picks one; Library → Models compares them{- -}          {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--config{- surface}                                                                {- -} {faint -}│
-{accent -}│{- -}    {muted -}Advanced       {dim -}▸ profiles models.json{- -}                                 {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/run-2026-12-03-101500/job.{- -} {faint -}│
-{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        json{- surface}                                                                {- -} {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ profiles models.json{- -}                                 {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/run-2026-12-03-101500/{- surface}    {- -} {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        job.json{- surface}                                                            {- -} {faint -}│
 {accent -}│{- -}  {dim -}SKILLS{- -}                                                                  {accent -}│{- -} {faint -}│{- -} {dim -}p prepare only runs the first command{- -}                                           {faint -}│
 {accent -}│{- -}    {muted -}General skills {accent -}◉{- -} {text -}on{- -}  {dim -}○{- -} {dim -}off   35 methods{- -}                               {accent -}│{- -} {faint -}│{- -}                                                                                 {faint -}│
 {accent -}│{- -}    {muted -}Project skills {text -}integrations/embodied/examples/reach-feedback{faint -}  ×{- -}       {accent -}│{- -} {faint -}│{- -} {dim -}CHECKS{- -}                                                                          {faint -}│

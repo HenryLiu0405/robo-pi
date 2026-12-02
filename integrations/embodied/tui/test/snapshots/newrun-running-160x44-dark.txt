@@ -10,12 +10,12 @@
 │         [0, 0.6, 0.15], "goal": [0.1, 0.9,               │ │                                                                                                 │
 │         0.05]})["value"])'                               │ │                                                                                                 │
 │       --output                                           │ │                                                                                                 │
-│         integrations/embodied/tui/fixtures/trials/local- │ │                                                                                                 │
-│         2026-12-03-101500                                │ │                                                                                                 │
+│         integrations/embodied/tui/fixtures/trials/       │ │                                                                                                 │
+│         local-2026-12-03-101500                          │ │                                                                                                 │
 │                                                          │ │                                                                                                 │
 │ OUTPUT FOLDER                                            │ │                                                                                                 │
-│ integrations/embodied/tui/fixtures/trials/local-2026-12- │ │                                                                                                 │
-│ 03-101500                                                │ │                                                                                                 │
+│ integrations/embodied/tui/fixtures/trials/               │ │                                                                                                 │
+│ local-2026-12-03-101500                                  │ │                                                                                                 │
 │                                                          │ │                                                                                                 │
 │                                                          │ │                                                                                                 │
 │                                                          │ │                                                                                                 │
@@ -56,12 +56,12 @@
 {faint -}│{- -}   {dim -}      [0, 0.6, 0.15], "goal": [0.1, 0.9,{- -}               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}      0.05]})["value"])'{- -}                               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}    --output{- -}                                           {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}   {dim -}      integrations/embodied/tui/fixtures/trials/local-{- -} {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}   {dim -}      2026-12-03-101500{- -}                                {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}      integrations/embodied/tui/fixtures/trials/{- -}       {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}      local-2026-12-03-101500{- -}                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -} {dim -}OUTPUT FOLDER{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -} {text -}integrations/embodied/tui/fixtures/trials/local-2026-12- {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -} {text -}03-101500{- -}                                                {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -} {text -}integrations/embodied/tui/fixtures/trials/{- -}               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -} {text -}local-2026-12-03-101500{- -}                                  {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│

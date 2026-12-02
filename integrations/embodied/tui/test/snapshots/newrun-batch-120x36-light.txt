@@ -10,8 +10,8 @@
 │    Advanced       ▸ execution mode auto                    │ │        --output runs/2026-12-03-reach \               │
 │                                                            │ │        --profile gemini \                             │
 │  MODEL                                                     │ │        --skill                                        │
-│ ▌  Profile        ‹ gemini ›  gemini-4-argon · 20 images/… │ │            integrations/embodied/examples/reach-feedb │
-│                   ✗ GEMINI_API_KEY unset · thinking medium │ │            ack \                                      │
+│ ▌  Profile        ‹ gemini ›  gemini-4-argon · 20 images/… │ │            integrations/embodied/examples/            │
+│                   ✗ GEMINI_API_KEY unset · thinking medium │ │            reach-feedback \                           │
 │    Advanced       ▸ profiles models.json                   │ │        --tool integrations/embodied/examples/policies │
 │                                                            │ │ p prepare only adds --prepare-only                    │
 │  SKILLS                                                    │ │                                                       │
@@ -48,8 +48,8 @@
 {accent -}│{- -}    {muted -}Advanced       {dim -}▸ execution mode auto{- -}                    {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--output{text surface} runs/2026-12-03-reach \{- surface}              {- -} {faint -}│
 {accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--profile{text surface} gemini \{- surface}                            {- -} {faint -}│
 {accent -}│{- -}  {dim -}MODEL{- -}                                                     {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--skill{- surface}                                       {- -} {faint -}│
-{accent -}│{- -} {accent selection}▌{- selection}  {muted selection}Profile        {dim selection}‹ {text selection}gemini{dim selection} ›  gemini-4-argon · 20 images/{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/reach-feedb{- -} {faint -}│
-{accent -}│{- -}                   {error -}✗ GEMINI_API_KEY unset{dim -} · thinking medium{- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        ack \{- surface}                                     {- -} {faint -}│
+{accent -}│{- -} {accent selection}▌{- selection}  {muted selection}Profile        {dim selection}‹ {text selection}gemini{dim selection} ›  gemini-4-argon · 20 images/{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/{- surface}           {- -} {faint -}│
+{accent -}│{- -}                   {error -}✗ GEMINI_API_KEY unset{dim -} · thinking medium{- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        reach-feedback \{- surface}                          {- -} {faint -}│
 {accent -}│{- -}    {muted -}Advanced       {dim -}▸ profiles models.json{- -}                   {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--tool{text surface} integrations/embodied/examples/policies{- -} {faint -}│
 {accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {dim -}p prepare only adds --prepare-only{- -}                    {faint -}│
 {accent -}│{- -}  {dim -}SKILLS{- -}                                                    {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│

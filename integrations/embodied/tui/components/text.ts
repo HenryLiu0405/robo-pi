@@ -41,7 +41,8 @@ export function wrap(text: string, width: number, indent = ""): string[] {
 
 /**
  * Wrap plain text to width with a hanging indent: the first row keeps the full width and later rows start with
- * indent. Style the rows afterwards; the text must not contain escape codes.
+ * indent. A word longer than a row, like a path, breaks after a "/" so no folder name is split. Style the rows
+ * afterwards; the text must not contain escape codes.
  */
 export function hang(text: string, width: number, indent: string): string[] {
 	const lines: string[] = [];
@@ -50,8 +51,15 @@ export function hang(text: string, width: number, indent: string): string[] {
 		const room = Math.max(1, lines.length ? width - visibleWidth(indent) : width);
 		const [line = ""] = wrapTextWithAnsi(rest, room);
 		if (!line) break;
-		lines.push(lines.length ? indent + line : line);
-		rest = rest.slice(line.length).replace(/^ +/, "");
+		let take = line.length;
+		const next = rest[take];
+		if (next !== undefined && next !== " " && !line.endsWith(" ")) {
+			const cut = Math.max(line.lastIndexOf("/"), line.lastIndexOf(" ")) + 1;
+			if (cut > 1) take = cut;
+		}
+		const row = rest.slice(0, take).trimEnd();
+		lines.push(lines.length ? indent + row : row);
+		rest = rest.slice(take).replace(/^ +/, "");
 	}
 	return lines.length ? lines : [""];
 }
