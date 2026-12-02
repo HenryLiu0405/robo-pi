@@ -63,8 +63,13 @@ temporary directory is removed on exit. Budgets come only from recorded fields (
 the observation spec, and the profile in config.json, job.json or manifest.json); a field the trial lacks reads
 "unknown".
 
-`--print` writes one frame of ANSI to stdout and exits. `--images text` replaces camera frames with a caption,
-and `--images kitty` uses the Kitty graphics protocol.
+`--print` writes one frame of ANSI to stdout and exits.
+
+Camera frames are PNG or JPEG files and follow `--images`. `auto`, the default, sends the real file when pi-tui
+detects Kitty graphics (Kitty, Ghostty, WezTerm, Warp, `TERM=xterm-kitty`) or iTerm2 inline images
+(`--images kitty`, `--images iterm2`). The image gets at most as many cells as its own pixels fill, so the
+terminal only ever scales it down. Other truecolor terminals get a half-block thumbnail (`--images halfblock`),
+area-averaged in linear light, and `--images text` replaces frames with a caption.
 
 ## Theme rules
 

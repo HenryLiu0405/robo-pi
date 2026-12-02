@@ -108,7 +108,12 @@ export function withTerminalChecks(
 				cause: "The terminal does not announce 24-bit color.",
 				fix: ["export COLORTERM=truecolor"],
 			};
-	const drawn = { kitty: "real camera frames", halfblock: "half-block thumbnails", text: "text placeholders" }[images];
+	const drawn = {
+		kitty: "real camera frames",
+		iterm2: "real camera frames",
+		halfblock: "half-block thumbnails",
+		text: "text placeholders",
+	}[images];
 	const protocol: DoctorCheck = capabilities.images
 		? {
 				id: "images",
@@ -121,7 +126,7 @@ export function withTerminalChecks(
 				label: "Image protocol",
 				status: "skip",
 				detail: `none · ${drawn}`,
-				note: "Kitty, Ghostty and WezTerm draw real frames with --images kitty.",
+				note: "Kitty, Ghostty, WezTerm and iTerm2 draw real camera frames.",
 			};
 	const terminal: DoctorGroup = {
 		id: "terminal",
