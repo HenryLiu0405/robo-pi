@@ -10,6 +10,7 @@ import type { ImageMode } from "./components/camera.ts";
 import { glossaryLength, glossaryOverlay, keysOverlay } from "./components/overlay.ts";
 import { overlay } from "./components/text.ts";
 import type { DoctorReport } from "./data/doctor.ts";
+import type { LiveFeed, LiveView } from "./data/live.ts";
 import type { Trial } from "./data/trial.ts";
 import { allChecks, type DoctorState, initialDoctorState, renderDoctor } from "./screens/doctor.ts";
 import {
@@ -20,11 +21,13 @@ import {
 	type ScreenContext,
 	type ScreenFrame,
 } from "./screens/replay.ts";
+import { followView, initialWatchState, renderWatch, type WatchState } from "./screens/watch.ts";
 import type { Theme } from "./theme/palette.ts";
 
 export type Route =
 	| { screen: "replay"; trial: Trial; state: ReplayState }
-	| { screen: "doctor"; report: DoctorReport | null; state: DoctorState };
+	| { screen: "doctor"; report: DoctorReport | null; state: DoctorState }
+	| { screen: "watch"; view: LiveView | null; error: string | null; state: WatchState };
 
 export type Overlay = { kind: "keys" } | { kind: "glossary"; scroll: number };
 
@@ -42,13 +45,19 @@ export function doctorModel(report: DoctorReport | null, error: string | null = 
 	return { route: { screen: "doctor", report, state: { ...initialDoctorState(report), error } }, overlay: null };
 }
 
+export function watchModel(view: LiveView | null, error: string | null, now: number): AppModel {
+	return { route: { screen: "watch", view, error, state: initialWatchState(view, now) }, overlay: null };
+}
+
 /** Render the current screen and draw an open overlay on top of it. Real images are hidden under an overlay. */
 export function renderApp(model: AppModel, context: ScreenContext): ScreenFrame {
 	const { route } = model;
 	const frame =
 		route.screen === "replay"
 			? renderReplay(route.trial, route.state, context)
-			: renderDoctor(route.report, route.state, context);
+			: route.screen === "watch"
+				? renderWatch(route.view, route.error, route.state, context)
+				: renderDoctor(route.report, route.state, context);
 	if (!model.overlay) return frame;
 	const box =
 		model.overlay.kind === "keys"
@@ -114,6 +123,41 @@ function updateReplay(
 }
 
 /**
+ * Keys on a live trial: replay's step keys, f to follow the newest step, and o to open a finished trial in replay.
+ * Moving off the newest step stops following; moving back onto it follows again.
+ */
+function updateWatch(
+	model: AppModel,
+	route: Extract<Route, { screen: "watch" }>,
+	data: string,
+	keys: KeybindingsManager,
+	frame: ScreenFrame | undefined,
+): { model: AppModel; effect: Effect } {
+	const unchanged = { model, effect: "none" as const };
+	if (keys.matches(data, "robo.detach")) return { model, effect: "exit" };
+	const trial = route.view?.trial;
+	if (!trial) return unchanged;
+	if (keys.matches(data, "robo.openReplay")) {
+		if (!route.view?.finished) return unchanged;
+		const state = { ...initialReplayState(), step: route.state.step };
+		return { model: { ...model, route: { screen: "replay", trial, state } }, effect: "render" };
+	}
+	const last = Math.max(0, trial.steps.length - 1);
+	let state: WatchState | undefined;
+	if (keys.matches(data, "robo.follow")) {
+		const follow = !route.state.follow;
+		state = follow ? { ...route.state, ...moveStep(route.state, last), follow } : { ...route.state, follow };
+	} else if (!keys.matches(data, "robo.play")) {
+		const next = updateReplay(trial, route.state, data, keys, frame);
+		if (next) {
+			const moved = next.step !== route.state.step;
+			state = { ...route.state, ...next, follow: moved ? next.step === last : route.state.follow };
+		}
+	}
+	return state ? { model: { ...model, route: { ...route, state } }, effect: "render" } : unchanged;
+}
+
+/**
  * Apply one key to the model. The previous frame bounds scrolling. Returns the next model and what the host
  * must do; keys that mean nothing here leave the model as it is.
  */
@@ -148,6 +192,7 @@ export function update(
 	if (keys.matches(data, "robo.keys")) return { model: { ...model, overlay: { kind: "keys" } }, effect: "render" };
 	if (keys.matches(data, "robo.glossary"))
 		return { model: { ...model, overlay: { kind: "glossary", scroll: 0 } }, effect: "render" };
+	if (route.screen === "watch") return updateWatch(model, route, data, keys, frame);
 	if (route.screen === "replay") {
 		const state = updateReplay(route.trial, route.state, data, keys, frame);
 		return state ? { model: { ...model, route: { ...route, state } }, effect: "render" } : { model, effect: "none" };
@@ -220,7 +265,14 @@ export interface RoboAppOptions {
 	recheck?: () => Promise<DoctorReport>;
 	/** Milliseconds per step while playing. */
 	playInterval?: number;
+	/** The growing trial a live screen reads. */
+	feed?: LiveFeed;
 }
+
+/** A live screen redraws at most this often, which also caps how often it reads the trial's files. */
+const WATCH_FRAME_MS = 250;
+/** Without a file change event, the files are read again after this long, for file systems that send none. */
+const WATCH_POLL_MS = 1000;
 
 /** The interactive host for the screens: keys, the play timer, re-checks and real images. */
 export class RoboApp implements Component {
@@ -229,10 +281,17 @@ export class RoboApp implements Component {
 	private lastFrame: ScreenFrame | undefined;
 	private lastWidth = 120;
 	private timer: NodeJS.Timeout | undefined;
+	private watchTimer: NodeJS.Timeout | undefined;
+	private changed = false;
+	private polledAt = 0;
 
 	constructor(options: RoboAppOptions) {
 		this.options = options;
 		this.model = options.model;
+		options.feed?.watch(() => {
+			this.changed = true;
+		});
+		this.syncTimer();
 	}
 
 	get state(): AppModel {
@@ -269,6 +328,9 @@ export class RoboApp implements Component {
 	dispose(): void {
 		clearInterval(this.timer);
 		this.timer = undefined;
+		clearInterval(this.watchTimer);
+		this.watchTimer = undefined;
+		this.options.feed?.dispose();
 	}
 
 	private syncTimer(): void {
@@ -277,8 +339,38 @@ export class RoboApp implements Component {
 		if (playing && !this.timer) {
 			this.timer = setInterval(() => this.tick(), this.options.playInterval ?? 1000);
 		} else if (!playing && this.timer) {
-			this.dispose();
+			clearInterval(this.timer);
+			this.timer = undefined;
 		}
+		const watching = route.screen === "watch" && this.options.feed !== undefined;
+		if (watching && !this.watchTimer) {
+			this.watchTimer = setInterval(() => this.watchTick(), WATCH_FRAME_MS);
+		} else if (!watching && this.watchTimer) {
+			clearInterval(this.watchTimer);
+			this.watchTimer = undefined;
+		}
+	}
+
+	/** Advance the spinner and clock, and read the trial's files when they changed or the poll interval passed. */
+	private watchTick(): void {
+		const { feed } = this.options;
+		const route = this.model.route;
+		if (!feed || route.screen !== "watch") return;
+		let { view, error } = route;
+		const clock = Date.now();
+		if (this.changed || clock - this.polledAt >= WATCH_POLL_MS) {
+			this.changed = false;
+			this.polledAt = clock;
+			try {
+				const next = feed.refresh();
+				if (next) [view, error] = [next, null];
+			} catch (failure) {
+				error = failure instanceof Error ? failure.message : String(failure);
+			}
+		}
+		const state = followView({ ...route.state, tick: route.state.tick + 1, now: feed.now() }, view);
+		this.model = { ...this.model, route: { ...route, view, error, state } };
+		this.options.requestRender();
 	}
 
 	private tick(): void {

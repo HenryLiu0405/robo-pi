@@ -68,7 +68,21 @@ function useRows(theme: Theme, uses: readonly ToolUse[], width: number): string[
 	return rows;
 }
 
-function cellRows(theme: Theme, trial: Trial, cell: Cell, width: number, expanded: boolean): string[] {
+/** A cell that has started and not finished: its spinner and time replace the cell's totals. */
+export interface RunningCell {
+	cell: number;
+	label: string;
+}
+
+function cellRows(
+	theme: Theme,
+	trial: Trial,
+	cell: Cell,
+	width: number,
+	expanded: boolean,
+	running: RunningCell | undefined,
+): string[] {
+	const live = running?.cell === cell.cell;
 	const uses = toolUses(trial, cell);
 	const toolCount = uses.reduce((sum, use) => sum + use.count, 0);
 	const actions = movingActions(cell);
@@ -80,7 +94,7 @@ function cellRows(theme: Theme, trial: Trial, cell: Cell, width: number, expande
 	const out = [
 		spread(
 			theme.fg("cell", "▸ ") + theme.bold(theme.fg("text", "python")) + theme.fg("dim", `  cell ${cell.cell}`),
-			theme.fg("dim", facts.join(" · ")),
+			live ? theme.fg("skill", running!.label) : theme.fg("dim", facts.join(" · ")),
 			width,
 		),
 	];
@@ -103,6 +117,10 @@ function cellRows(theme: Theme, trial: Trial, cell: Cell, width: number, expande
 		out.push(theme.bg("surface", fit("", width)));
 	}
 	out.push("");
+	if (live) {
+		out.push(`  ${theme.fg("dim", "Running in the trial's Python kernel · output shows here when the cell ends.")}`);
+		return out;
+	}
 	out.push(...useRows(theme, uses, width - 4));
 	for (const action of cell.actions) out.push(...actionRows(theme, trial, action));
 	if (uses.length || cell.actions.length) out.push("");
@@ -122,7 +140,14 @@ function cellRows(theme: Theme, trial: Trial, cell: Cell, width: number, expande
 	return out;
 }
 
-function stepRows(theme: Theme, trial: Trial, step: Step, width: number, expanded: boolean): string[] {
+function stepRows(
+	theme: Theme,
+	trial: Trial,
+	step: Step,
+	width: number,
+	expanded: boolean,
+	running: RunningCell | undefined,
+): string[] {
 	switch (step.kind) {
 		case "think":
 		case "say": {
@@ -134,7 +159,7 @@ function stepRows(theme: Theme, trial: Trial, step: Step, width: number, expande
 		}
 		case "cell": {
 			const cell = trial.cells.find((each) => each.cell === step.cell);
-			return cell ? cellRows(theme, trial, cell, width, expanded) : [];
+			return cell ? cellRows(theme, trial, cell, width, expanded, running) : [];
 		}
 		case "verifier":
 			return [
@@ -159,6 +184,7 @@ export function transcript(
 	scroll: number,
 	width: number,
 	height: number,
+	running?: RunningCell,
 ): { rows: string[]; maxScroll: number } {
 	if (!trial.steps.length)
 		return { rows: [theme.fg("dim", "Nothing to show: this trial recorded no steps.")], maxScroll: 0 };
@@ -170,7 +196,7 @@ export function transcript(
 	const lines: string[] = [];
 	for (let index = first; index < trial.steps.length && lines.length <= room + scroll; index++) {
 		if (index > first) lines.push("");
-		lines.push(...stepRows(theme, trial, trial.steps[index]!, width, expanded && index === selected));
+		lines.push(...stepRows(theme, trial, trial.steps[index]!, width, expanded && index === selected, running));
 	}
 	const offset = Math.max(0, Math.min(scroll, lines.length - room));
 	const body = lines.slice(offset, offset + room);

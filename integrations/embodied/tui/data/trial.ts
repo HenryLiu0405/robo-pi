@@ -113,29 +113,31 @@ export interface Trial {
 	/** The recording a local run mounted as workspace/observation.json. */
 	recordedFrame: Frame | null;
 	tools: string[];
+	/** Unix seconds of the first session entry, when the trial has a session. */
+	startedAt: number | null;
 	/** False for trials written before resources/tool-calls.jsonl existed; Tool use then comes from cell counts. */
 	toolCallsRecorded: boolean;
 	/** Evidence files that were not found. Screens use this to explain empty panes. */
 	missing: string[];
 }
 
-function isObject(value: unknown): value is JsonObject {
+export function isObject(value: unknown): value is JsonObject {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function str(value: unknown): string | null {
+export function str(value: unknown): string | null {
 	return typeof value === "string" ? value : null;
 }
 
-function num(value: unknown): number | null {
+export function num(value: unknown): number | null {
 	return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-function obj(value: unknown): JsonObject {
+export function obj(value: unknown): JsonObject {
 	return isObject(value) ? value : {};
 }
 
-function readJson(path: string): unknown {
+export function readJson(path: string): unknown {
 	try {
 		return JSON.parse(readFileSync(path, "utf8"));
 	} catch {
@@ -187,7 +189,7 @@ function resourcePath(evidence: string, saved: unknown): string | undefined {
 	return existsSync(local) ? local : undefined;
 }
 
-function readReward(verifier: string): number | null {
+export function readReward(verifier: string): number | null {
 	const text = join(verifier, "reward.txt");
 	if (existsSync(text)) {
 		const value = Number.parseFloat(readFileSync(text, "utf8").trim());
@@ -242,18 +244,22 @@ interface SessionStep {
 	end: number | null;
 }
 
-function readSession(evidence: string): SessionStep | null {
+/** Pi's session file: the first .jsonl in sessions/, since a trial runs one session. */
+export function sessionFile(evidence: string): string | null {
 	const directory = join(evidence, "sessions");
 	if (!isDirectory(directory)) return null;
 	const file = readdirSync(directory)
 		.filter((name) => name.endsWith(".jsonl"))
 		.sort()[0];
-	if (!file) return null;
+	return file ? join(directory, file) : null;
+}
+
+function parseSession(entries: readonly JsonObject[]): SessionStep {
 	const steps: Step[] = [];
 	const code: string[] = [];
 	let start: number | null = null;
 	let end: number | null = null;
-	for (const entry of readJsonl(join(directory, file))) {
+	for (const entry of entries) {
 		const stamp = typeof entry.timestamp === "string" ? Date.parse(entry.timestamp) / 1000 : Number.NaN;
 		if (Number.isFinite(stamp)) {
 			start ??= stamp;
@@ -277,6 +283,21 @@ function readSession(evidence: string): SessionStep | null {
 	return { steps, code, start, end };
 }
 
+/** The parsed rows of every evidence file. A live view fills them as the files grow. */
+export interface TrialRows {
+	harness: JsonObject;
+	/** Session entries, or null when the trial has no session file. */
+	session: JsonObject[] | null;
+	cells: JsonObject[];
+	calls: JsonObject[];
+	actions: JsonObject[];
+	receipts: JsonObject[];
+	observations: JsonObject[];
+	resources: JsonObject[];
+	requests: JsonObject[];
+	reward: number | null;
+}
+
 export function loadTrial(directory: string): Trial {
 	const { evidence, verifier } = locateEvidence(directory);
 	const resourcesDirectory = join(evidence, "resources");
@@ -286,19 +307,49 @@ export function loadTrial(directory: string): Trial {
 		if (!existsSync(path)) missing.push(relative);
 		return path;
 	};
-
 	const harness = obj(readJson(expect("harness-result.json")));
-	const session = readSession(evidence);
-	if (!session) missing.push("sessions/");
-	const cellRows = readJsonl(expect("resources/repl-cells.jsonl"));
-	const callRows = readJsonl(join(resourcesDirectory, "tool-calls.jsonl"));
-	const actionRows = readJsonl(join(resourcesDirectory, "repl-actions.jsonl"));
-	const receiptRows = readJsonl(expect("resources/receipts.jsonl"));
-	const observationRows = readJsonl(expect("resources/observations.jsonl"));
-	const resourceRows = readJsonl(join(resourcesDirectory, "resources.jsonl"));
-	const requests = readJsonl(join(evidence, "model-requests.jsonl"));
-	const reward = readReward(verifier);
-	if (reward === null) missing.push("verifier/reward.txt");
+	const file = sessionFile(evidence);
+	if (!file) missing.push("sessions/");
+	const rows: TrialRows = {
+		harness,
+		session: file ? readJsonl(file) : null,
+		cells: readJsonl(expect("resources/repl-cells.jsonl")),
+		calls: readJsonl(join(resourcesDirectory, "tool-calls.jsonl")),
+		actions: readJsonl(join(resourcesDirectory, "repl-actions.jsonl")),
+		receipts: readJsonl(expect("resources/receipts.jsonl")),
+		observations: readJsonl(expect("resources/observations.jsonl")),
+		resources: readJsonl(join(resourcesDirectory, "resources.jsonl")),
+		requests: readJsonl(join(evidence, "model-requests.jsonl")),
+		reward: readReward(verifier),
+	};
+	if (rows.reward === null) missing.push("verifier/reward.txt");
+	return buildTrial(directory, evidence, rows, missing);
+}
+
+/**
+ * Turn parsed evidence rows into a Trial. With pending, a Python cell the session started but repl-cells.jsonl has
+ * not recorded yet stays in the steps as a cell with status "running", which is what a live trial shows.
+ */
+export function buildTrial(
+	directory: string,
+	evidence: string,
+	rows: TrialRows,
+	missing: string[],
+	options: { pending?: boolean } = {},
+): Trial {
+	const resourcesDirectory = join(evidence, "resources");
+	const {
+		harness,
+		cells: cellRows,
+		calls: callRows,
+		actions: actionRows,
+		receipts: receiptRows,
+		observations: observationRows,
+		resources: resourceRows,
+		requests,
+		reward,
+	} = rows;
+	const session = rows.session ? parseSession(rows.session) : null;
 
 	const resourcePaths = new Map<string, string>();
 	for (const row of resourceRows) {
@@ -396,6 +447,24 @@ export function loadTrial(directory: string): Trial {
 		};
 	});
 
+	if (options.pending && session) {
+		for (const step of session.steps) {
+			if (step.kind !== "cell" || cells.some((cell) => cell.cell === step.cell)) continue;
+			cells.push({
+				cell: step.cell,
+				code: session.code[step.cell - 1] ?? null,
+				status: "running",
+				stdout: "",
+				stderr: "",
+				error: null,
+				elapsedSeconds: null,
+				tools: {},
+				methods: [],
+				actions: [],
+				toolCalls: [],
+			});
+		}
+	}
 	const steps: Step[] = session?.steps.length
 		? session.steps.filter((step) => step.kind !== "cell" || cells.some((cell) => cell.cell === step.cell))
 		: cells.map((cell) => ({ kind: "cell" as const, cell: cell.cell, at: null }));
@@ -434,6 +503,7 @@ export function loadTrial(directory: string): Trial {
 		reward,
 		durationSeconds,
 		inputTokens,
+		startedAt: session?.start ?? null,
 		steps,
 		cells,
 		receipts,

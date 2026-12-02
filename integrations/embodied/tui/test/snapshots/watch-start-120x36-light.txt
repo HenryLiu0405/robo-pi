@@ -1,0 +1,74 @@
+ ◆ Robo-Pi — a Control OS for robots  │  watch › c3_3a-retrieve-meat     gemini-4-argon   2 cells · 0 actions   ● LIVE
+
+╭─ Trial ───────────────────╮ ╭─ Transcript ─────────────────── ⠋ cell 2 running ─╮ ╭─ Evidence ───────────────────────╮
+│ ⠋ cell 2 running     0:26 │ │ ▸ python  cell 2                 ⠋ running <0.1 s │ │ camera                           │
+│ task unknown              │ │                                                   │ │                                  │
+│                           │ │   robot.brief()                                   │ │                                  │
+│   1 ◇ think    Inspectin… │ │   obs = robot.observe_rgbd()                      │ │                                  │
+│   2 ▸ cell 1   read_meth… │ │   prop = robot.read_proprioception()              │ │                                  │
+│       ⌁ transfer-to-supp… │ │   print("obs keys/fields:", dir(obs))             │ │ no frame yet · the first observ… │
+│       ⚙ robot_spec ×2     │ │   print("obs images:", obs.images if hasattr(obs… │ │                                  │
+│ ▌ 3 ⠋ cell 2   robot.bri… │ │   print("prop:", prop)                            │ │                                  │
+│                           │ │   for img in (obs.images or []):                  │ │                                  │
+│                           │ │       show(img)                                   │ │                                  │
+│                           │ │                                                   │ │                                  │
+│                           │ │                                                   │ │ BUDGETS                          │
+│                           │ │   Running in the trial's Python kernel · output … │ │ control steps ───── unknown      │
+│                           │ │                                                   │ │ images / req  ───── unknown/20   │
+│                           │ │                                                   │ │ input tokens  ───── 4.6k/unknown │
+│                           │ │                                                   │ │ wall clock    ───── 0:26/unknown │
+│                           │ │                                                   │ │ resets        ───── unknown      │
+│                           │ │                                                   │ │                                  │
+│                           │ │                                                   │ │ RECEIPT                          │
+│                           │ │                                                   │ │   what the simulator measured a… │
+│                           │ │                                                   │ │   No action yet. A receipt       │
+│                           │ │                                                   │ │   appears after robot.submit.    │
+│                           │ │                                                   │ │                                  │
+│                           │ │                                                   │ │ SKILL  ⌁ transfer-to-support · … │
+│                           │ │                                                   │ │                                  │
+│                           │ │ ↑ 2 earlier steps                                 │ │                                  │
+│                           │ │                                                   │ │                                  │
+│                           │ │  › Read-only: steering a running evaluation woul… │ │                                  │
+╰───────────────────────────╯ ╰───────────────────────────────────────────────────╯ ╰──────────────────────────────────╯
+
+ trial dir runs/c3_3a-retrieve-meat/agent/pi-embodied   recording as it runs · replay any time with robo-pi replay DIR
+
+ f following  ·  ↑↓ cell  ·  tab pane  ·  g glossary  ·  ? keys  ·  esc/ctrl+c stop watching                  read-only
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}     {dim surface}gemini-4-argon   2 cells · 0 actions{- surface}  {error errorBg} ● LIVE {- surface} 
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}Trial{- -} {accent -}───────────────────╮{- -} {faint -}╭─{- -} {muted -}Transcript{- -} {faint -}───────────────────{- -} {skill -}⠋ cell 2 running{- -} {faint -}─╮{- -} {faint -}╭─{- -} {muted -}Evidence{- -} {faint -}───────────────────────╮
+{accent -}│{- -} {skill -}⠋ cell 2 running{- -}     {dim -}0:26{- -} {accent -}│{- -} {faint -}│{- -} {cell -}▸ {text - bold}python{dim -}  cell 2{- -}                 {skill -}⠋ running <0.1 s{- -} {faint -}│{- -} {faint -}│{- -} {muted -}camera{- -}                           {faint -}│
+{accent -}│{- -} {dim -}task unknown             {- -} {accent -}│{- -} {faint -}│{- -} {- surface}                                                 {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}robot.brief(){- surface}                                  {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}  {dim -} 1{- -} {accent -}◇{- -} {muted -}think    {dim -}Inspectin{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}obs = robot.observe_rgbd(){- surface}                     {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}  {dim -} 2{- -} {cell -}▸{- -} {text -}cell 1   {dim -}read_meth{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}prop = robot.read_proprioception(){- surface}             {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}       {skill -}⌁{dim -} transfer-to-supp{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}print("obs keys/fields:", dir(obs)){- surface}            {- -} {faint -}│{- -} {faint -}│{- -} {muted surface}no frame yet · the first observ{- -}… {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} robot_spec ×2{- -}     {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}print("obs images:", obs.images if hasattr(obs{- -}… {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -} {accent selection}▌{dim selection} 3{- selection} {skill selection}⠋{- selection} {text selection bold}cell 2   {dim selection}robot.bri{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}print("prop:", prop){- surface}                           {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}for img in (obs.images or []):{- surface}                 {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -} {- surface}  {text surface}    show(img){- surface}                                  {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -} {- surface}                                                 {- -} {faint -}│{- -} {faint -}│{- -} {- surface}                                {- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}BUDGETS{- -}                          {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}   {dim -}Running in the trial's Python kernel · output {- -}… {faint -}│{- -} {faint -}│{- -} {dim -}control steps {faint -}─────{- -} {dim -}unknown{- -}      {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}images / req  {faint -}─────{- -} {dim -}unknown/{text -}20{- -}   {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}input tokens  {faint -}─────{- -} {text -}4.6k{dim -}/unknown{- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}wall clock    {faint -}─────{- -} {text -}0:26{dim -}/unknown{- -} {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}resets        {faint -}─────{- -} {dim -}unknown{- -}      {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}RECEIPT{- -}                          {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}what the simulator measured a{- -}… {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {muted -}No action yet. A receipt       {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {muted -}appears after robot.submit.{- -}    {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}SKILL{- -}  {skill -}⌁ transfer-to-support{dim -} · {- -}… {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -} {dim -}↑ 2 earlier steps{- -}                                 {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -} {- surface} {faint surface}›{- surface} {dim surface}Read-only: steering a running evaluation woul{- -}… {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}╰───────────────────────────╯{- -} {faint -}╰───────────────────────────────────────────────────╯{- -} {faint -}╰──────────────────────────────────╯
+{- -}                                                                                                                        
+{- -} {dim -}trial dir{- -} {text -}runs/c3_3a-retrieve-meat/agent/pi-embodied{- -}   {dim -}recording as it runs · replay any time with {text -}robo-pi replay DIR{- -}  
+{- -}                                                                                                                        
+{- surface} {text surface bold}f{- surface} {dim surface}following{faint surface}  ·  {text surface bold}↑↓{- surface} {dim surface}cell{faint surface}  ·  {text surface bold}tab{- surface} {dim surface}pane{faint surface}  ·  {text surface bold}g{- surface} {dim surface}glossary{faint surface}  ·  {text surface bold}?{- surface} {dim surface}keys{faint surface}  ·  {text surface bold}esc/ctrl+c{- surface} {dim surface}stop watching{- surface}                  {dim surface}read-only{- surface} 

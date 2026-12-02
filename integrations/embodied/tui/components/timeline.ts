@@ -34,9 +34,10 @@ function name(step: Step): string {
 	}
 }
 
-function rows(theme: Theme, trial: Trial, selected: number): Row[] {
+function rows(theme: Theme, trial: Trial, selected: number, live: TimelineLive | undefined): Row[] {
 	const out: Row[] = [];
 	trial.steps.forEach((step, index) => {
+		const running = step.kind === "cell" && step.cell === live?.running;
 		const number = theme.fg("dim", String(index + 1).padStart(2));
 		const label =
 			index === selected
@@ -48,7 +49,7 @@ function rows(theme: Theme, trial: Trial, selected: number): Row[] {
 						: theme.fg("muted", fit(name(step), 9));
 		out.push({
 			step: index,
-			text: `${number} ${glyph(theme, step)} ${label}${theme.fg("dim", stepSummary(trial, step))}`,
+			text: `${number} ${running ? theme.fg("skill", live!.spinner) : glyph(theme, step)} ${label}${theme.fg("dim", stepSummary(trial, step))}`,
 		});
 		const cell = cellOf(trial, step);
 		if (!cell) return;
@@ -77,8 +78,23 @@ function rows(theme: Theme, trial: Trial, selected: number): Row[] {
 	return out;
 }
 
+/** A trial that is still running: its status line replaces the verdict, and the running cell gets a spinner. */
+export interface TimelineLive {
+	status: string;
+	clock: string;
+	running: number | null;
+	spinner: string;
+}
+
 /** The trial as a list of steps: thoughts, Python cells with what they called and submitted, and the verifier. */
-export function timeline(theme: Theme, trial: Trial, selected: number, width: number, height: number): string[] {
+export function timeline(
+	theme: Theme,
+	trial: Trial,
+	selected: number,
+	width: number,
+	height: number,
+	live?: TimelineLive,
+): string[] {
 	const verdict =
 		trial.reward === null
 			? theme.fg("dim", "○ no verifier score")
@@ -87,12 +103,15 @@ export function timeline(theme: Theme, trial: Trial, selected: number, width: nu
 				: theme.fg("error", `✗ verifier reward ${trial.reward.toFixed(2)}`);
 	const duration = trial.durationSeconds === null ? "" : theme.fg("dim", formatSeconds(trial.durationSeconds));
 	const head = [
-		spread(verdict, duration, width),
+		live ? spread(live.status, live.clock, width) : spread(verdict, duration, width),
 		theme.fg("dim", fit(trial.task ?? (trial.kind === "local" ? "recorded cell · no model" : "task unknown"), width)),
 		"",
 	];
-	const body = rows(theme, trial, selected);
-	if (!body.length) return [...head, theme.fg("dim", "No steps were recorded.")];
+	const body = rows(theme, trial, selected, live);
+	if (!body.length) {
+		const empty = live ? "No steps yet · the model's first message shows here." : "No steps were recorded.";
+		return [...head, theme.fg("dim", empty)];
+	}
 	const room = Math.max(1, height - head.length);
 	const at = Math.max(
 		0,
