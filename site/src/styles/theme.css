@@ -106,19 +106,8 @@
 }
 
 .fig-body {
-	padding: clamp(14px, 3vw, 28px);
-	border: 1px solid var(--rule);
-	border-radius: var(--d-radius);
-	background:
-		radial-gradient(circle at 1px 1px, var(--rule-strong) 1px, transparent 1.2px) 0 0 / 16px 16px,
-		var(--surface);
-}
-
-:root[data-theme="dark"] .fig-body {
-	border-color: transparent;
-	border-radius: 20px;
-	background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--model) 7%, var(--surface)), var(--surface) 60%);
-	box-shadow: 0 0 0 1px var(--rule);
+	padding: 0;
+	background: none;
 }
 
 .hero-head h1 {

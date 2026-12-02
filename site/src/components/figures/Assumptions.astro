@@ -157,7 +157,7 @@ const ackRange = (m: string) => {
 	.as {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
+		gap: 0.25rem 2.25rem;
 		font-family: var(--font-sans);
 	}
 
@@ -165,10 +165,8 @@ const ackRange = (m: string) => {
 		display: flex;
 		flex-direction: column;
 		gap: 0.9rem;
-		padding: 1.1rem 1.2rem 1rem;
-		border-radius: 14px;
-		background: var(--surface);
-		box-shadow: 0 0 0 1px var(--rule);
+		padding: 1.1rem 0 1rem;
+		border-top: 1px solid var(--rule);
 	}
 
 	header {
@@ -211,7 +209,7 @@ const ackRange = (m: string) => {
 		height: auto;
 		max-height: 92px;
 		border-radius: 10px;
-		background: var(--sunk);
+		background: none;
 	}
 
 	.as-anim .ln { stroke: var(--ink-3); stroke-width: 1.5; }

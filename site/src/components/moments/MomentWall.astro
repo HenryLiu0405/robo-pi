@@ -483,14 +483,7 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 		aspect-ratio: 2 / 1;
 		overflow: hidden;
 		padding: 0.85rem;
-		background:
-			radial-gradient(circle at 1px 1px, var(--rule-strong) 1px, transparent 1.2px) 0 0 / 14px 14px,
-			var(--sunk);
 		border-bottom: 1px solid var(--rule);
-	}
-
-	:global(:root[data-theme="dark"]) .m-plate {
-		background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--model) 8%, var(--surface)), var(--sunk) 70%);
 	}
 
 	.m-plate.solo {
