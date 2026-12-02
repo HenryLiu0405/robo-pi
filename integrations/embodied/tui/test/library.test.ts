@@ -16,6 +16,7 @@ import {
 	toggleTool,
 	toolSelected,
 } from "../data/selection.ts";
+import { workspaceLabel } from "../data/workspace.ts";
 import { createKeybindings } from "../keybindings.ts";
 import { homeItems } from "../screens/home.ts";
 import { currentRow, libraryRows } from "../screens/library.ts";
@@ -253,5 +254,19 @@ describe("explicit loading, empty and error states", () => {
 	it("says when a filter matches nothing", () => {
 		const model = press(libraryModel(fixtureWorkspace(), "models"), "/", "z", "z").model;
 		assert.match(text(model), /No match for "zz"/);
+	});
+});
+
+describe("workspace label", () => {
+	const root = "/Users/leo/.capy/worktrees/jam_01M8W16YMWR93375R9P4KDM8CM/robo-pi";
+
+	it("names the repository instead of the checkout path", () => {
+		assert.equal(workspaceLabel(root, root), "robo-pi");
+		assert.equal(workspaceLabel(join(root, "integrations/embodied"), root), "robo-pi/integrations/embodied");
+		assert.equal(workspaceLabel("/Users/leo/.capy/worktrees/jam_01M8W16YMWR93375R9P4KDM8CM", root), "robo-pi");
+	});
+
+	it("writes other folders from the home folder", () => {
+		assert.equal(workspaceLabel("/Users/leo/trials", root), "~/trials");
 	});
 });

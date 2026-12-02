@@ -352,6 +352,12 @@ describe("detectCapabilities", () => {
 		});
 	});
 
+	it("enables Kitty images from TERM=xterm-kitty, as over kitten ssh without KITTY_WINDOW_ID", () => {
+		withEnv({ TERM: "xterm-kitty" }, () => {
+			assert.strictEqual(detectCapabilities().images, "kitty");
+		});
+	});
+
 	it("enables hyperlinks for WezTerm", () => {
 		withEnv({ WEZTERM_PANE: "0" }, () => {
 			const caps = detectCapabilities();

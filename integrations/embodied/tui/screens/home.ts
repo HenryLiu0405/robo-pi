@@ -7,7 +7,7 @@ import { columns, fit, frameRows, spread, visibleWidth, wrap } from "../componen
 import type { CheckStatus, DoctorReport } from "../data/doctor.ts";
 import { type Inventory, methodCount } from "../data/inventory.ts";
 import type { RunList, RunSummary } from "../data/runs.ts";
-import type { Workspace } from "../data/workspace.ts";
+import { type Workspace, workspaceLabel } from "../data/workspace.ts";
 import type { RoboKeybinding } from "../keybindings.ts";
 import type { Theme, Token } from "../theme/palette.ts";
 import type { LibraryTab } from "./library.ts";
@@ -630,7 +630,8 @@ export function renderHome(workspace: Workspace, state: HomeState, context: Scre
 	const items = homeItems(workspace);
 	const selected = Math.max(0, Math.min(state.selected, items.length - 1));
 	const item = items[selected];
-	const lines = [header(theme, ["home"], theme.fg("dim", shortPath(workspace.location, 40)), width), ""];
+	const where = shortPath(workspaceLabel(workspace.location, workspace.root), 40);
+	const lines = [header(theme, ["home"], theme.fg("dim", where), width), ""];
 	lines.push(...card(theme, width - 2).map((line) => ` ${line}`), "");
 	const bodyTop = lines.length;
 	const bodyHeight = Math.max(6, height - bodyTop - 1);

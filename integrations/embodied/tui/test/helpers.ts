@@ -26,7 +26,7 @@ export function fixtureWorkspace(): Workspace {
 		started: run.kind === "local" ? null : run.started,
 	}));
 	return {
-		location: "~/robo-pi",
+		location: "/home/user/robo-pi",
 		root: REPOSITORY_ROOT,
 		inventory: { status: "ready", value: loadInventory(join(FIXTURES, "inventory/default.json")) },
 		doctor: { status: "ready", value: loadDoctorReport(join(FIXTURES, "doctor/macbook-pro.json")) },
