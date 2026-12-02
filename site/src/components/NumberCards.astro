@@ -1,0 +1,114 @@
+---
+import Ev from "./Ev.astro";
+import type { EvidenceKind } from "../data/glossary";
+
+interface Card {
+	value: string;
+	unit?: string;
+	label: string;
+	tone?: "accent" | "other" | "model" | "ink";
+	ev?: EvidenceKind;
+	href?: string;
+}
+
+interface Props {
+	cards: Card[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="cards" role="list">
+	{
+		cards.map((c) => (
+			<li class:list={["card", c.tone ?? "ink"]}>
+				<a href={c.href} class="card-link">
+					<span class="value tabular">
+						{c.value}
+						{c.unit && <span class="unit">{c.unit}</span>}
+					</span>
+					<span class="label">
+						{c.label}
+						{c.ev && <Ev k={c.ev} />}
+					</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.cards {
+		list-style: none;
+		margin: var(--space-6) 0 var(--space-7);
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1px;
+		background: var(--rule);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+	}
+
+	@media (max-width: 52rem) {
+		.cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.card {
+		background: var(--surface);
+	}
+
+	.card-link {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		height: 100%;
+		padding: var(--space-5) var(--space-5) var(--space-5);
+		color: inherit;
+		text-decoration: none;
+		transition: background-color var(--dur-1);
+	}
+
+	.card-link[href]:hover {
+		background: var(--sunk);
+	}
+
+	.value {
+		font-family: var(--font-serif);
+		font-size: var(--text-numeral);
+		font-weight: 450;
+		line-height: 1;
+		letter-spacing: -0.025em;
+		font-variation-settings: "opsz" 72;
+	}
+
+	.accent .value {
+		color: var(--accent-ink);
+	}
+
+	.other .value {
+		color: var(--other-ink);
+	}
+
+	.model .value {
+		color: var(--model-ink);
+	}
+
+	.unit {
+		font-size: 0.5em;
+		letter-spacing: 0;
+		margin-left: 0.15em;
+		color: var(--ink-2);
+	}
+
+	.label {
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+</style>

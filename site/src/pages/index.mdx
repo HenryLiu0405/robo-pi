@@ -1,0 +1,103 @@
+---
+layout: ../layouts/Post.astro
+title: "Robo-Pi: a Control OS for robots"
+description: "Same model, different harness: zero actions or the job done. What the layer between a language model and a robot has to do, measured across 5,000 simulated episodes."
+---
+
+import HeroHead from "../components/HeroHead.astro";
+import FishReplay from "../components/hero/FishReplay.astro";
+import Figure from "../components/Figure.astro";
+import NumberCards from "../components/NumberCards.astro";
+import SectionHead from "../components/SectionHead.astro";
+import TLDR from "../components/TLDR.astro";
+import Summary from "../components/Summary.astro";
+import Term from "../components/Term.astro";
+import Ev from "../components/Ev.astro";
+import PlacementMap from "../components/placement/PlacementMap.astro";
+
+<HeroHead eyebrow="Robo-Pi · a Control OS for robots">
+	<Fragment slot="title">Same model. Different harness. Zero actions, or the job done.</Fragment>
+	<Fragment slot="dek">The software between a language model and a robot decides whether the work gets done. We measured how much across more than 5,000 simulated episodes, then built the layer that was missing.</Fragment>
+</HeroHead>
+
+<Figure n={1} width="wide" claim="One model, one task, two endings." caption="Gemini 4 Argon at the same reasoning effort, asked to move a fish from the fridge to the cutting board (RoboCasa365). Press play or drag the timeline. Claude Code is not a weak harness here: it simply has no way to tell that the robot has not done anything yet.">
+	<FishReplay />
+</Figure>
+
+<p class="eyebrow">In 30 seconds</p>
+
+In Claude Code, the model connected to the robot, looked through four cameras, wrote down a plan, and stopped. The <Term k="harness">harness</Term> took the end of the model's turn as the end of the task, and the fish stayed in the fridge. This was not a one-off: 20 of 237 Claude Code runs with Gemini ended without a single action.<Ev k="direct" /> In Robo-Pi, the same model put the fish on the board.
+
+<NumberCards
+	cards={[
+		{ value: "0 → done", label: "Same model, same task, same reasoning budget. Only the harness changed.", tone: "accent" },
+		{ value: "43–68", unit: "%", label: "of the input tokens a coding harness spends, for the same success rate: 67 tasks against 66.", tone: "accent", ev: "direct" },
+		{ value: "72–84", unit: "%", label: "of coding-harness attempts write their own robot control script. In Robo-Pi, none do.", tone: "other", ev: "direct" },
+		{ value: "−15", unit: "tasks", label: "when the 35 skills are removed. They work by teaching the model which feedback to check.", tone: "model", ev: "direct" },
+	]}
+/>
+
+The model was not the problem. In 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method.<Ev k="direct" /> What differed was everything around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts to the end.
+
+Those are the jobs of an operating system. An operating system lets programs drive hardware reliably. A <Term k="control-os">Control OS</Term> lets language models drive robots reliably. It supplies the drivers that every model otherwise rewrites in every episode, and it runs the fast, irreversible part of the loop that a model thinking in seconds cannot run itself. Which parts belong in it comes down to two questions, covered in [section 5](#core).
+
+<hr />
+
+<SectionHead n="05" id="core">What can't wait, or can't be undone, belongs in the core</SectionHead>
+
+<TLDR>Ask two questions of any feature: does it have to happen faster than the model can think, and can a mistake be taken back? Slow and reversible work can be left to the model. The harness owns everything else.</TLDR>
+
+Start with two features and two removals that went opposite ways.
+
+Take away Robo-Pi's helper that turns a pixel into a 3D point, and the model barely notices. In 54 of 54 attempts it wrote the back-projection itself, in a dozen lines of numpy, and in 40 of them it even gave the function the same name, `pixel_to_world`.<Ev k="direct" />
+
+Take away the helpers that execute actions, and the model stops moving. One task asked the robot to sweep three blocks into a dustpan. The model found the blocks, solved the <Term k="ik">inverse kinematics</Term>, wrote its own trajectory interpolation, and at cell 24 was still analysing block orientations without having sent a single action. With the helpers in place, the robot was moving by cell 26.
+
+Both helpers are a few hundred lines of Python, so size and difficulty don't explain the gap. Timing and consequences do. Projection is slow work by the model's standards: it runs once, between thoughts, and a wrong answer costs one more look. Execution runs at the robot's pace, in the robot's timing and format, and a wrong command is already in the world before the model writes its next sentence.
+
+That gives a placement rule with two questions. It is the operating-system answer to an old question, *put in the kernel only what programs cannot do, or can do only at high cost*, with the two dimensions that a robot adds.
+
+<Figure n={6} width="wide" id="fig-placement" claim="The placement rule, and the ablations that test it." caption="Orange cells belong to the core, green to the model or to extensions. Choose a cell to see what happens when its features are switched off. Each point is the net change in solved tasks over 180 paired tasks with Gemini 4 Argon; the shaded band is how far a rerun moves with nothing changed.">
+	<PlacementMap />
+</Figure>
+
+The rule is testable, because each cell predicts what an <Term k="ablation">ablation</Term> should do. Switch off something from the green cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large and survive every way of counting. Both predictions hold.
+
+### One number nearly fooled us
+
+Our draft said that removing the projection helper dropped RoboDojo success from 55.6% to 5.6%. That would have put geometry squarely in the core. The request logs showed that 24 of those attempts had hit a model provider that was returning bursts of HTTP 503 errors. On valid data the rate is 33.3%, and the net difference over all tasks shrinks to −5, inside the <Term k="noise-band">noise</Term>.<Ev k="direct" />
+
+This is why the chart has a toggle. Drop the pairs from the <Term k="slow-window">slow-provider window</Term>, and most losses move into the band. Two survive: execution helpers at −15 and skills at −15.<Ev k="direct" />
+
+### Skills sit outside the core and still carry weight
+
+Skills are slow, since the model reads one once per episode, and reversible, since a skill that does not fit can be ignored. So by the rule they ship as packages, not as core features. They still matter: removing all 35 costs 15 tasks (p = 0.024). The reason is that a good skill teaches the model to use the core. Without skills, sitting tasks used `recall_ego` in 2 of 43 attempts instead of 33, and the model stopped writing checks such as "read the pelvis height, then decide whether to keep lowering".<Ev k="correlation" /> [Section 6](#skills) shows what that looks like, including a skill followed so faithfully that the robot sat on the wrong sofa.
+
+### A bigger harness did worse
+
+The rule also explains a detour we took. An earlier Robo-Pi grew to about 14,000 lines, with image segmentation, a skill runner and an independent reviewer. On 9 paired tasks, a lean rebuild of about 7,900 lines matched it, 6 of 9 against 6 of 9, at roughly a tenth of the cost.<Ev k="correlation" /> Segmentation was used in 10.6% of attempts. Most of what we had added sat in the slow, reversible cell, where the model either does the work itself or does not need it.
+
+Pi, the coding harness Robo-Pi is built on, is minimal on purpose: no sub-agents, no plan mode, no background tasks. For code that is right, because nearly everything in coding is reversible. A robot needs the harness to be thicker in exactly three places: background control, the action gate, and the stop and budget logic. Everything else stays as Pi made it.
+
+### The weakest cell is the next step
+
+The slow, irreversible cell has no ablation, because none of the coding harnesses we compared has any of it to switch off. What we can see is how runs end without it. In HumanCLAW sitting tasks, failed attempts used a median of 98 of their 100 actions; successful ones used 51.<Ev k="direct" /> Robo-Pi already returns a <Term k="receipt">receipt</Term> for every action. Next, the stop decision should read those receipts and the environment's status rather than the model's last message, and every receipt should carry the remaining budget.
+
+<Summary>
+	<ol>
+		<li><strong>Two questions place a feature:</strong> is it fast, and can it be undone? Slow and reversible goes to the model. The core owns fast and irreversible work, supervises slow and irreversible work, and makes fast, reversible work cheap.</li>
+		<li><strong>The ablations agree cell by cell.</strong> Without execution helpers Robo-Pi loses 26 tasks, and still 15 on clean data. Without geometry helpers the model writes them back, and the loss falls inside the noise.</li>
+		<li><strong>The core should be small.</strong> A 14,000-line version did no better than a 7,900-line one at ten times the cost.</li>
+	</ol>
+</Summary>
+
+<section class="methods" id="methods">
+	<p class="eyebrow">How we label evidence</p>
+	<p><span class="glyph">●</span> **Direct measurement:** counted from trajectories, logs or verifier results. <span class="glyph">◐</span> **Correlation:** an association in the data, without controls for every confounder. <span class="glyph">○</span> **Our interpretation:** what we read from trajectories. Each configuration ran each task once; rerunning 180 tasks moves the result by roughly ±12 tasks, so differences of a few tasks are noise. The full methods, voided runs and corrections are in the appendix.</p>
+</section>
+
+<style>{`
+	.methods { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--rule); font-family: var(--font-sans); font-size: var(--text-sm); line-height: 1.6; color: var(--ink-2); }
+	.methods .glyph { color: var(--accent); margin-right: 0.2em; }
+	.methods strong { color: var(--ink); }
+`}</style>

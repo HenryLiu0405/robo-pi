@@ -1,0 +1,102 @@
+.hc {
+	position: relative;
+	cursor: help;
+}
+
+.term {
+	text-decoration-line: underline;
+	text-decoration-style: dotted;
+	text-decoration-color: var(--ink-3);
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 0.22em;
+	transition: text-decoration-color var(--dur-1);
+}
+
+.term:hover,
+.term[data-open] {
+	text-decoration-color: var(--accent);
+}
+
+.ev {
+	font-family: var(--font-sans);
+	font-size: 0.56em;
+	line-height: 0;
+	margin-left: 0.12em;
+	color: var(--ink-3);
+	vertical-align: super;
+	padding: 0 0.1em;
+}
+
+.ev:hover,
+.ev[data-open] {
+	color: var(--accent);
+}
+
+.hc-card {
+	position: absolute;
+	z-index: 40;
+	top: calc(100% + 10px);
+	left: 50%;
+	width: min(20rem, calc(100vw - 2rem));
+	transform: translate(calc(-50% + var(--shift, 0px)), 4px);
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.85rem 1rem 0.9rem;
+	background: var(--surface);
+	color: var(--ink-2);
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-pop);
+	font-family: var(--font-sans);
+	font-size: 0.875rem;
+	font-weight: 400;
+	font-style: normal;
+	line-height: 1.5;
+	letter-spacing: 0;
+	text-align: left;
+	vertical-align: baseline;
+	white-space: normal;
+	cursor: auto;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity var(--dur-1) var(--ease-out),
+		transform var(--dur-2) var(--ease-out),
+		visibility 0s linear var(--dur-1);
+}
+
+.hc[data-open] > .hc-card {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translate(calc(-50% + var(--shift, 0px)), 0);
+	transition:
+		opacity var(--dur-1) var(--ease-out),
+		transform var(--dur-2) var(--ease-out),
+		visibility 0s;
+}
+
+.hc-title {
+	font-weight: 600;
+	color: var(--ink);
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.ev-glyph {
+	color: var(--accent);
+}
+
+.hc-link {
+	color: var(--accent-ink);
+	text-decoration: none;
+	font-weight: 500;
+	margin-top: 0.15rem;
+}
+
+.hc-link::after {
+	content: " →";
+}

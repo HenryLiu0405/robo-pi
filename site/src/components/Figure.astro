@@ -1,0 +1,52 @@
+---
+interface Props {
+	n: number | string;
+	claim: string;
+	caption?: string;
+	width?: "text" | "wide" | "full";
+	id?: string;
+}
+
+const { n, claim, caption, width = "text", id } = Astro.props;
+---
+
+<figure class:list={["fig", width]} id={id ?? `fig-${n}`}>
+	<div class="fig-body"><slot /></div>
+	<figcaption>
+		<span class="fig-n">Figure {n}</span>
+		<span class="fig-claim">{claim}</span>
+		{caption && <span class="fig-text"> {caption}</span>}
+	</figcaption>
+</figure>
+
+<style>
+	.fig {
+		margin: var(--space-7) 0 var(--space-7);
+	}
+
+	figcaption {
+		max-width: var(--measure);
+		margin: var(--space-4) auto 0;
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+
+	.fig.text figcaption {
+		margin-left: 0;
+	}
+
+	.fig-n {
+		font-weight: 600;
+		color: var(--ink);
+		margin-right: 0.5em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fig-claim {
+		color: var(--ink);
+		font-weight: 500;
+	}
+</style>

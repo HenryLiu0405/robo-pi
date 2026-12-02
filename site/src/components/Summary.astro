@@ -1,0 +1,67 @@
+---
+interface Props {
+	label?: string;
+}
+
+const { label = "Key points" } = Astro.props;
+---
+
+<aside class="summary" aria-label={label}>
+	<p class="eyebrow">{label}</p>
+	<slot />
+</aside>
+
+<style>
+	.summary {
+		margin: var(--space-7) 0 var(--space-6);
+		padding: var(--space-5) var(--space-5) var(--space-4);
+		border-top: 2px solid var(--ink);
+		background: linear-gradient(var(--sunk), transparent 85%);
+		border-radius: 0 0 var(--radius) var(--radius);
+	}
+
+	.summary .eyebrow {
+		margin: 0 0 var(--space-3);
+		color: var(--ink);
+	}
+
+	.summary :global(ol) {
+		list-style: none;
+		counter-reset: k;
+		padding: 0;
+		margin: 0;
+	}
+
+	.summary :global(li) {
+		counter-increment: k;
+		position: relative;
+		padding-left: 2.1rem;
+		margin: 0 0 var(--space-3);
+		font-family: var(--font-sans);
+		font-size: var(--text-ui);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.summary :global(li strong) {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.summary :global(li)::before {
+		content: counter(k);
+		position: absolute;
+		left: 0;
+		top: 0.05rem;
+		width: 1.35rem;
+		height: 1.35rem;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--accent-ink);
+		background: var(--accent-wash);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

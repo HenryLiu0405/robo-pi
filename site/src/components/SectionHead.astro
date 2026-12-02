@@ -1,0 +1,46 @@
+---
+interface Props {
+	n: string;
+	id: string;
+}
+
+const { n, id } = Astro.props;
+---
+
+<header class="section-head" id={id}>
+	<a class="section-no" href={`#${id}`} aria-label={`Section ${n}`}>{n}</a>
+	<h2><slot /></h2>
+</header>
+
+<style>
+	.section-head {
+		margin: var(--space-9) 0 var(--space-4);
+		scroll-margin-top: var(--space-7);
+	}
+
+	.section-head h2 {
+		margin: 0;
+	}
+
+	.section-no {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-bottom: var(--space-4);
+		font-family: var(--font-sans);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		color: var(--accent-ink);
+		text-decoration: none;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.section-no::after {
+		content: "";
+		width: 2.5rem;
+		height: 1px;
+		background: currentColor;
+		opacity: 0.5;
+	}
+</style>

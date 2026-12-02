@@ -1,0 +1,63 @@
+---
+interface Props {
+	eyebrow: string;
+}
+
+const { eyebrow } = Astro.props;
+---
+
+<header class="hero-head wide">
+	<p class="eyebrow hero-eyebrow">{eyebrow}</p>
+	<h1><slot name="title" /></h1>
+	<p class="dek"><slot name="dek" /></p>
+</header>
+
+<style>
+	.hero-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: clamp(2rem, 5vw, 4.5rem);
+		padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+	}
+
+	.hero-eyebrow {
+		margin: 0 0 1.1rem;
+		color: var(--accent-ink);
+	}
+
+	h1 {
+		margin: 0;
+		max-width: 16ch;
+		font-size: var(--text-h1);
+		font-weight: 450;
+		line-height: 1.02;
+		letter-spacing: -0.028em;
+		font-variation-settings: "opsz" 72;
+		text-wrap: balance;
+	}
+
+	.dek {
+		margin: clamp(1rem, 2.5vw, 1.5rem) 0 0;
+		max-width: 38rem;
+		font-size: var(--text-lede);
+		line-height: 1.5;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+
+	@media (min-width: 64rem) {
+		.hero-head {
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+			align-items: end;
+		}
+
+		.hero-eyebrow {
+			grid-column: 1 / -1;
+		}
+
+		.dek {
+			margin: 0 0 0.35rem;
+			font-size: 1.1875rem;
+		}
+	}
+</style>

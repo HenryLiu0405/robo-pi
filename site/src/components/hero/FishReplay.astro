@@ -1,0 +1,622 @@
+---
+import { fishTrial } from "../../data/fish-trial";
+
+const { runs, span } = fishTrial;
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const ticks = [0, 5, 10, 15, 20, 25];
+---
+
+<fish-replay class="replay" data-span={span}>
+	<div class="stage">
+		{
+			runs.map((run) => (
+				<section class:list={["pane", run.tone]} data-run={run.key} data-end={run.end} data-outcome={run.outcome}>
+					<header class="pane-head">
+						<span class="dot" aria-hidden="true" />
+						<span class="harness">{run.harness}</span>
+						<span class="clock tabular" aria-hidden="true">0:00</span>
+					</header>
+					<div class="view">
+						{run.frames.map((f, i) => (
+							<img
+								src={f.src}
+								alt={f.alt}
+								data-t={f.t}
+								width="320"
+								height="240"
+								loading={i === 0 ? "eager" : "lazy"}
+								decoding="async"
+								class:list={[{ on: i === 0 }]}
+							/>
+						))}
+						<div class="veil" aria-hidden="true">
+							<span class="veil-title">{run.endLabel}</span>
+							<span class="veil-stats tabular">
+								{run.endStats} · {fmt(run.end)}
+							</span>
+						</div>
+						{run.outcome === "success" && (
+							<span class="badge" aria-hidden="true">
+								<svg viewBox="0 0 16 16" width="12" height="12">
+									<path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+								Verified
+							</span>
+						)}
+					</div>
+					<blockquote class="quote">
+						<p>“{run.quote}”</p>
+						<footer>{run.quoteNote}</footer>
+					</blockquote>
+				</section>
+			))
+		}
+	</div>
+
+	<div class="controls">
+		<button class="play" type="button" aria-label="Play replay">
+			<svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"></path></svg>
+			<svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+				><path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z" fill="currentColor"></path></svg
+			>
+			<svg class="i-replay" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"
+				><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+				></path><path d="M3.2 2.6v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+				></path></svg
+			>
+		</button>
+
+		<div
+			class="timeline"
+			role="slider"
+			tabindex="0"
+			aria-label="Replay time"
+			aria-valuemin="0"
+			aria-valuemax={span}
+			aria-valuenow="0"
+			aria-valuetext="0 minutes"
+		>
+			<div class="lanes">
+				{
+					runs.map((run) => (
+						<div class:list={["lane", run.tone]} data-run={run.key} data-end={run.end}>
+							<span class="lane-label">{run.harness}</span>
+							<div class="track">
+								<div class="extent" style={`--w:${(run.end / span) * 100}%`}>
+									<div class="fill" />
+								</div>
+								<span class="end-mark" style={`--x:${(run.end / span) * 100}%`}>
+									<span class="end-text tabular">
+										{run.outcome === "success" ? "success" : "0 actions"} · {fmt(run.end)}
+									</span>
+								</span>
+							</div>
+						</div>
+					))
+				}
+			</div>
+			<div class="axis" aria-hidden="true">
+				<span class="axis-pad"></span>
+				<div class="axis-track">
+					{
+						ticks.map((m) => (
+							<span class="tick tabular" style={`--x:${((m * 60) / span) * 100}%`}>
+								{m}
+								{m === 0 ? " min" : ""}
+							</span>
+						))
+					}
+				</div>
+			</div>
+			<span class="playhead" aria-hidden="true"><span class="knob"></span></span>
+		</div>
+	</div>
+</fish-replay>
+
+<script>
+	import { animate, inView } from "motion";
+
+	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const PLAY_SECONDS = 10;
+
+	const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+	class FishReplay extends HTMLElement {
+		t = 0;
+		span = 0;
+		ctl: { stop: () => void } | null = null;
+
+		connectedCallback() {
+			this.span = Number(this.dataset.span);
+			const button = this.querySelector<HTMLButtonElement>(".play")!;
+			const slider = this.querySelector<HTMLElement>(".timeline")!;
+			const track = this.querySelector<HTMLElement>(".axis-track")!;
+
+			button.addEventListener("click", () => {
+				if (this.ctl) this.pause();
+				else this.play();
+			});
+
+			const seekFromPointer = (e: PointerEvent) => {
+				const r = track.getBoundingClientRect();
+				const x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+				this.set(x * this.span);
+			};
+			slider.addEventListener("pointerdown", (e) => {
+				this.pause();
+				slider.setPointerCapture(e.pointerId);
+				this.dataset.scrubbing = "";
+				seekFromPointer(e);
+			});
+			slider.addEventListener("pointermove", (e) => {
+				if (slider.hasPointerCapture(e.pointerId)) seekFromPointer(e);
+			});
+			const release = () => delete this.dataset.scrubbing;
+			slider.addEventListener("pointerup", release);
+			slider.addEventListener("pointercancel", release);
+			slider.addEventListener("keydown", (e) => {
+				const step = { ArrowRight: 30, ArrowUp: 30, ArrowLeft: -30, ArrowDown: -30, PageUp: 300, PageDown: -300 }[e.key];
+				if (e.key === "Home") this.set(0);
+				else if (e.key === "End") this.set(this.span);
+				else if (step) this.set(this.t + step);
+				else return;
+				e.preventDefault();
+				this.pause();
+			});
+
+			if (reduced) {
+				this.set(this.span);
+				return;
+			}
+			this.set(0);
+			inView(this, () => {
+				if (this.t === 0) window.setTimeout(() => this.play(), 450);
+			}, { amount: 0.45 });
+		}
+
+		play() {
+			const from = this.t >= this.span - 1 ? 0 : this.t;
+			const duration = (PLAY_SECONDS * (this.span - from)) / this.span;
+			this.dataset.playing = "";
+			this.ctl = animate(from, this.span, {
+				duration: reduced ? 0 : duration,
+				ease: "linear",
+				onUpdate: (v: number) => this.set(v),
+				onComplete: () => this.pause(),
+			});
+		}
+
+		pause() {
+			this.ctl?.stop();
+			this.ctl = null;
+			delete this.dataset.playing;
+		}
+
+		set(t: number) {
+			this.t = Math.min(Math.max(t, 0), this.span);
+			const p = this.t / this.span;
+			this.style.setProperty("--p", String(p));
+			this.toggleAttribute("data-done", this.t >= this.span);
+
+			for (const pane of this.querySelectorAll<HTMLElement>(".pane")) {
+				const end = Number(pane.dataset.end);
+				const ended = this.t >= end;
+				pane.toggleAttribute("data-ended", ended);
+				pane.querySelector(".clock")!.textContent = fmt(Math.min(this.t, end));
+				let current: HTMLImageElement | null = null;
+				for (const img of pane.querySelectorAll<HTMLImageElement>("img")) {
+					if (Number(img.dataset.t) <= this.t) current = img;
+				}
+				for (const img of pane.querySelectorAll<HTMLImageElement>("img")) img.classList.toggle("on", img === current);
+			}
+			for (const lane of this.querySelectorAll<HTMLElement>(".lane")) {
+				const end = Number(lane.dataset.end);
+				lane.style.setProperty("--f", String(Math.min(this.t / end, 1)));
+				lane.toggleAttribute("data-ended", this.t >= end);
+			}
+
+			const slider = this.querySelector<HTMLElement>(".timeline")!;
+			slider.setAttribute("aria-valuenow", String(Math.round(this.t)));
+			slider.setAttribute("aria-valuetext", `${fmt(this.t)} elapsed`);
+		}
+	}
+
+	customElements.define("fish-replay", FishReplay);
+</script>
+
+<style>
+	.replay {
+		--p: 0;
+		display: block;
+		font-family: var(--font-sans);
+	}
+
+	.stage {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: clamp(0.625rem, 2.4vw, 1.5rem);
+	}
+
+	.pane-head {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.6rem;
+		font-size: var(--text-sm);
+	}
+
+	.harness {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--tone);
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 50%, transparent);
+	}
+
+	.replay[data-playing] .pane:not([data-ended]) .dot {
+		animation: pulse 1.4s var(--ease-out) infinite;
+	}
+
+	@keyframes pulse {
+		to {
+			box-shadow: 0 0 0 0.45rem color-mix(in srgb, var(--tone) 0%, transparent);
+		}
+	}
+
+	.clock {
+		margin-left: auto;
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+	}
+
+	.accent {
+		--tone: var(--accent);
+		--tone-ink: var(--accent-ink);
+		--tone-wash: var(--accent-wash);
+	}
+
+	.other {
+		--tone: var(--other);
+		--tone-ink: var(--other-ink);
+		--tone-wash: var(--other-wash);
+	}
+
+	.view {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		border-radius: var(--radius);
+		overflow: hidden;
+		background: var(--sunk);
+		box-shadow: var(--shadow-1);
+		isolation: isolate;
+	}
+
+	.view img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transform: scale(1.015);
+		transition:
+			opacity var(--dur-3) var(--ease-out),
+			transform 1.4s var(--ease-out),
+			filter var(--dur-3) var(--ease-out);
+	}
+
+	.view img.on {
+		opacity: 1;
+		transform: none;
+	}
+
+	.pane[data-outcome="stalled"][data-ended] img {
+		filter: grayscale(1) contrast(0.9) brightness(0.75);
+	}
+
+	.veil {
+		position: absolute;
+		inset: auto 0 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		padding: 2.2rem 0.9rem 0.75rem;
+		background: linear-gradient(transparent, rgba(12, 12, 11, 0.78));
+		color: #fff;
+		opacity: 0;
+		transform: translateY(6px);
+		transition:
+			opacity var(--dur-2) var(--ease-out),
+			transform var(--dur-2) var(--ease-out);
+	}
+
+	.veil-title {
+		font-family: var(--font-serif);
+		font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.5rem);
+		font-weight: 500;
+		line-height: 1.15;
+	}
+
+	.veil-stats {
+		font-size: clamp(0.68rem, 0.62rem + 0.3vw, 0.8rem);
+		opacity: 0.85;
+	}
+
+	.pane[data-ended] .veil {
+		opacity: 1;
+		transform: none;
+	}
+
+	.badge {
+		position: absolute;
+		top: 0.6rem;
+		right: 0.6rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.22rem 0.55rem 0.22rem 0.45rem;
+		border-radius: 999px;
+		background: var(--accent);
+		color: #fff;
+		font-size: 0.72rem;
+		font-weight: 600;
+		opacity: 0;
+		transform: scale(0.85);
+		transition:
+			opacity var(--dur-2) var(--ease-out),
+			transform var(--dur-2) cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.pane[data-ended] .badge {
+		opacity: 1;
+		transform: none;
+	}
+
+	.quote {
+		margin: 0.85rem 0 0;
+		padding: 0;
+		border: 0;
+		font-style: normal;
+		opacity: 0;
+		transform: translateY(4px);
+		transition:
+			opacity var(--dur-3) var(--ease-out),
+			transform var(--dur-3) var(--ease-out);
+	}
+
+	.pane[data-ended] .quote {
+		opacity: 1;
+		transform: none;
+	}
+
+	.quote p {
+		margin: 0 0 0.3rem;
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-size: clamp(0.9rem, 0.84rem + 0.3vw, 1.02rem);
+		line-height: 1.45;
+		color: var(--ink);
+	}
+
+	.quote footer {
+		font-size: var(--text-xs);
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.controls {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: start;
+		gap: clamp(0.75rem, 2vw, 1.25rem);
+		margin-top: clamp(1.25rem, 3vw, 2rem);
+		padding-top: clamp(1rem, 2.5vw, 1.5rem);
+		border-top: 1px solid var(--rule);
+	}
+
+	.play {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		border: 1px solid var(--rule-strong);
+		background: var(--surface);
+		color: var(--ink);
+		cursor: pointer;
+		transition:
+			border-color var(--dur-1),
+			transform var(--dur-1);
+	}
+
+	.play:hover {
+		border-color: var(--ink-3);
+	}
+
+	.play:active {
+		transform: scale(0.94);
+	}
+
+	.play svg {
+		grid-area: 1 / 1;
+		display: none;
+	}
+
+	.replay:not([data-playing]):not([data-done]) .i-play,
+	.replay[data-playing] .i-pause,
+	.replay[data-done]:not([data-playing]) .i-replay {
+		display: block;
+	}
+
+	.timeline {
+		--label: clamp(4.75rem, 14vw, 6.5rem);
+		position: relative;
+		cursor: ew-resize;
+		touch-action: none;
+		user-select: none;
+		border-radius: var(--radius-sm);
+	}
+
+	.lanes {
+		display: grid;
+		gap: 0.55rem;
+	}
+
+	.lane {
+		display: grid;
+		grid-template-columns: var(--label) 1fr;
+		align-items: center;
+		--f: 0;
+	}
+
+	.lane-label {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--ink-2);
+	}
+
+	.track {
+		position: relative;
+		height: 0.9rem;
+		margin-right: 0.45rem;
+	}
+
+	.extent {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: var(--w);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--tone) 16%, transparent);
+		overflow: hidden;
+	}
+
+	.fill {
+		height: 100%;
+		width: 100%;
+		background: var(--tone);
+		transform-origin: left;
+		transform: scaleX(var(--f));
+		border-radius: inherit;
+	}
+
+	.end-mark {
+		position: absolute;
+		left: var(--x);
+		top: 50%;
+		width: 0.7rem;
+		height: 0.7rem;
+		margin: -0.35rem 0 0 -0.35rem;
+		border-radius: 50%;
+		background: var(--surface);
+		border: 2px solid var(--tone);
+		transition: background-color var(--dur-2);
+	}
+
+	.lane[data-ended] .end-mark {
+		background: var(--tone);
+	}
+
+	.end-text {
+		position: absolute;
+		left: calc(100% + 0.5rem);
+		top: 50%;
+		transform: translateY(-50%);
+		white-space: nowrap;
+		font-size: var(--text-xs);
+		color: var(--ink-3);
+		transition: color var(--dur-2);
+	}
+
+	.lane[data-ended] .end-text {
+		color: var(--tone-ink);
+		font-weight: 600;
+	}
+
+	.lane[data-run="robo-pi"] .end-text {
+		left: auto;
+		right: calc(100% + 0.6rem);
+	}
+
+	.lane[data-run="robo-pi"][data-ended] .end-text {
+		color: #fff;
+	}
+
+	.axis {
+		display: grid;
+		grid-template-columns: var(--label) 1fr;
+		margin-top: 0.5rem;
+	}
+
+	.axis-track {
+		position: relative;
+		height: 1.1rem;
+		margin-right: 0.45rem;
+	}
+
+	.tick {
+		position: absolute;
+		left: var(--x);
+		top: 0.2rem;
+		font-size: 0.68rem;
+		color: var(--ink-3);
+		white-space: nowrap;
+	}
+
+	.tick::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: -0.35rem;
+		width: 1px;
+		height: 0.25rem;
+		background: var(--rule-strong);
+	}
+
+	.playhead {
+		position: absolute;
+		left: calc(var(--label) + var(--p) * (100% - var(--label) - 0.45rem));
+		top: -0.55rem;
+		bottom: 1.35rem;
+		width: 0;
+		border-left: 1.5px solid var(--ink);
+		pointer-events: none;
+	}
+
+	.knob {
+		position: absolute;
+		top: -0.4rem;
+		left: -0.4rem;
+		width: 0.8rem;
+		height: 0.8rem;
+		border-radius: 50%;
+		background: var(--ink);
+		box-shadow: 0 0 0 3px var(--bg);
+		transition: transform var(--dur-1) var(--ease-out);
+	}
+
+	.replay[data-scrubbing] .knob,
+	.timeline:focus-visible .knob {
+		transform: scale(1.35);
+	}
+
+	@media (max-width: 34rem) {
+		.quote p {
+			font-size: 0.82rem;
+		}
+
+		.veil {
+			padding: 1.6rem 0.6rem 0.5rem;
+		}
+
+		.badge {
+			top: 0.4rem;
+			right: 0.4rem;
+			font-size: 0.64rem;
+		}
+	}
+</style>

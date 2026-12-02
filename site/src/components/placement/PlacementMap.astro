@@ -1,0 +1,692 @@
+---
+import { cells } from "../../data/placement";
+
+const order = ["fast-rev", "fast-irr", "slow-rev", "slow-irr"] as const;
+const grid = order.map((k) => cells.find((c) => c.key === k)!);
+const initial = "fast-irr";
+---
+
+<placement-map class="pm" data-cell={initial}>
+	<div class="board">
+		<div class="axis-x" aria-hidden="true">
+			<span class="ax-q">Can a mistake be undone?</span>
+			<span class="ax-col">Yes, reversible</span>
+			<span class="ax-col">No, irreversible</span>
+		</div>
+		<div class="axis-y" aria-hidden="true">
+			<span class="ax-q">How fast must it happen?</span>
+			<span class="ax-row">Fast<small>ms to s</small></span>
+			<span class="ax-row">Slow<small>s to min</small></span>
+		</div>
+		<div class="cells" role="group" aria-label="Placement rule: choose a cell to see its evidence">
+			{
+				grid.map((c, i) => (
+					<button
+						type="button"
+						class:list={["cell", c.owner]}
+						data-key={c.key}
+						aria-pressed={c.key === initial ? "true" : "false"}
+						aria-controls="pm-detail"
+						style={`--i:${i}`}
+					>
+						<span class="owner">
+							<span class="owner-dot" aria-hidden="true" />
+							{c.ownerLabel}
+						</span>
+						<span class="cell-title">{c.title}</span>
+						<span class="cell-rule">{c.rule}</span>
+						<span class="chips">
+							{c.items.map((it) => (
+								<span class="chip">{it}</span>
+							))}
+						</span>
+						<span class="teaser">
+							{c.teaser}
+							<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+								<path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+							</svg>
+						</span>
+						<span class="visually-hidden">
+							{c.speed}, {c.undo}
+						</span>
+					</button>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="detail" id="pm-detail" aria-live="polite">
+		<div class="detail-text">
+			{
+				cells.map((c) => (
+					<article class="panel" data-key={c.key} hidden={c.key !== initial}>
+						<p class="eyebrow panel-eyebrow">
+							{c.speed} × {c.undo}
+						</p>
+						<h3 class="verdict">{c.verdict}</h3>
+						<ul class="points">
+							{c.points.map((p) => (
+								<li>{p}</li>
+							))}
+						</ul>
+						{c.key === "fast-irr" && (
+							<div class="pair">
+								<figure>
+									<img src="/img/sweep-exec-off-end.jpg" alt="Execution helpers removed: the three blocks are still on the table, the arm never moved." width="320" height="240" loading="lazy" decoding="async" />
+									<figcaption>No execution helpers: 0 actions</figcaption>
+								</figure>
+								<figure>
+									<img src="/img/sweep-full-end.jpg" alt="Full harness: the blocks are in the dustpan." width="320" height="240" loading="lazy" decoding="async" />
+									<figcaption>Full harness: blocks in the dustpan</figcaption>
+								</figure>
+							</div>
+						)}
+						{c.key === "slow-rev" && (
+							<div class="pair one">
+								<figure>
+									<img src="/img/projection-off-end.jpg" alt="Projection helper removed: the task still succeeds." width="320" height="240" loading="lazy" decoding="async" />
+									<figcaption>No projection helper: it wrote its own and succeeded</figcaption>
+								</figure>
+								<pre class="snippet"><code><span class="k">def</span> <span class="f">pixel_to_world</span>(u, v, d, K):{"\n"}  z = d[v, u]{"\n"}  x = (u-K[0,2])*z/K[0,0]{"\n"}  y = (v-K[1,2])*z/K[1,1]{"\n"}  <span class="k">return</span> x, y, z</code></pre>
+							</div>
+						)}
+						{c.key === "slow-irr" && (
+							<div class="budget" role="img" aria-label="Median actions used out of 100: failed attempts 98, successful attempts 51.">
+								<div class="b-row" style="--v:98">
+									<span class="b-label">Failed attempts</span>
+									<span class="b-track"><span class="b-fill bad" /></span>
+									<span class="b-val tabular">98 / 100</span>
+								</div>
+								<div class="b-row" style="--v:51">
+									<span class="b-label">Successful</span>
+									<span class="b-track"><span class="b-fill good" /></span>
+									<span class="b-val tabular">51 / 100</span>
+								</div>
+								<p class="b-note">Median actions used, HumanCLAW sitting tasks</p>
+							</div>
+						)}
+					</article>
+				))
+			}
+		</div>
+		<div class="detail-chart">
+			<div class="chart-head">
+				<p class="eyebrow">Every ablation, 180 paired tasks</p>
+				<div class="seg" role="radiogroup" aria-label="Which pairs to count">
+					<button type="button" role="radio" aria-checked="true" data-filter="all">All pairs</button>
+					<button type="button" role="radio" aria-checked="false" data-filter="clean">Without slow window</button>
+				</div>
+			</div>
+			<div class="forest" aria-hidden="true"></div>
+			<p class="chart-note">
+				Highlighted: the switches that belong to the selected cell. Toggle to drop pairs hit by the slow-provider window and see which losses survive.
+			</p>
+			<table class="visually-hidden">
+				<caption>Ablation results: net tasks gained or lost versus the full harness</caption>
+				<thead><tr><th>Switch</th><th>All pairs</th><th>Without slow window</th></tr></thead>
+				<tbody id="pm-table"></tbody>
+			</table>
+		</div>
+	</div>
+</placement-map>
+
+<script>
+	import { animate, inView } from "motion";
+	import { ablations } from "../../data/ablations";
+	import type { CellKey } from "../../data/ablations";
+	import { type Filter, mountForest } from "../../lib/forest";
+
+	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	class PlacementMap extends HTMLElement {
+		chart: Awaited<ReturnType<typeof mountForest>> | null = null;
+		filter: Filter = "all";
+
+		connectedCallback() {
+			const tbody = this.querySelector("#pm-table")!;
+			tbody.innerHTML = ablations.map((a) => `<tr><td>${a.label}</td><td>${a.all.net}</td><td>${a.clean.net}</td></tr>`).join("");
+
+			for (const cell of this.querySelectorAll<HTMLButtonElement>(".cell")) {
+				cell.addEventListener("click", () => this.select(cell.dataset.key as CellKey));
+			}
+			for (const b of this.querySelectorAll<HTMLButtonElement>(".seg button")) {
+				b.addEventListener("click", () => this.setFilter(b.dataset.filter as Filter));
+			}
+
+			inView(this, () => {
+				this.dataset.in = "";
+			}, { amount: 0.2 });
+
+			const chartEl = this.querySelector<HTMLElement>(".forest")!;
+			inView(chartEl, () => {
+				if (this.chart) return;
+				mountForest(chartEl, { cell: this.dataset.cell as CellKey, filter: this.filter }).then((c) => {
+					this.chart = c;
+				});
+			}, { margin: "0px 0px 300px 0px" });
+		}
+
+		select(key: CellKey) {
+			if (this.dataset.cell === key) return;
+			this.dataset.cell = key;
+			for (const cell of this.querySelectorAll<HTMLButtonElement>(".cell")) {
+				cell.setAttribute("aria-pressed", String(cell.dataset.key === key));
+			}
+			for (const panel of this.querySelectorAll<HTMLElement>(".panel")) {
+				const show = panel.dataset.key === key;
+				panel.hidden = !show;
+				if (show && !reduced) {
+					animate(panel, { opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+					const fills = panel.querySelectorAll(".b-fill");
+					if (fills.length) animate(fills, { transform: ["scaleX(0)", "scaleX(1)"] }, { duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] });
+				}
+			}
+			this.chart?.set({ cell: key });
+		}
+
+		setFilter(f: Filter) {
+			this.filter = f;
+			for (const b of this.querySelectorAll<HTMLButtonElement>(".seg button")) {
+				b.setAttribute("aria-checked", String(b.dataset.filter === f));
+			}
+			this.chart?.set({ filter: f });
+		}
+	}
+
+	customElements.define("placement-map", PlacementMap);
+</script>
+
+<style>
+	.pm {
+		display: block;
+		font-family: var(--font-sans);
+	}
+
+	.board {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-rows: auto 1fr;
+		gap: 0.75rem;
+	}
+
+	.axis-x {
+		grid-column: 2;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		column-gap: 0.75rem;
+		row-gap: 0.35rem;
+	}
+
+	.axis-x .ax-q {
+		grid-column: 1 / -1;
+	}
+
+	.ax-q {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.ax-col {
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--ink);
+		padding-bottom: 0.35rem;
+		border-bottom: 1px solid var(--rule-strong);
+	}
+
+	.axis-y {
+		grid-row: 2;
+		display: grid;
+		grid-template-rows: 1fr 1fr;
+		grid-template-columns: auto auto;
+		column-gap: 0.6rem;
+		row-gap: 0.75rem;
+	}
+
+	.axis-y .ax-q {
+		grid-row: 1 / -1;
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		text-align: center;
+	}
+
+	.ax-row {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--ink);
+		padding-right: 0.45rem;
+		border-right: 1px solid var(--rule-strong);
+	}
+
+	.ax-row small {
+		font-size: var(--text-xs);
+		font-weight: 400;
+		color: var(--ink-3);
+	}
+
+	.cells {
+		grid-row: 2;
+		grid-column: 2;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.cell {
+		--tone: var(--accent);
+		--tone-ink: var(--accent-ink);
+		--tone-wash: var(--accent-wash);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.55rem;
+		padding: clamp(0.9rem, 2vw, 1.35rem);
+		text-align: left;
+		font: inherit;
+		color: var(--ink);
+		background: color-mix(in srgb, var(--tone-wash) 70%, var(--surface));
+		border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--rule));
+		border-radius: var(--radius-lg);
+		cursor: pointer;
+		opacity: 0;
+		transform: translateY(10px);
+		transition:
+			opacity var(--dur-3) var(--ease-out) calc(var(--i) * 70ms),
+			transform var(--dur-3) var(--ease-out) calc(var(--i) * 70ms),
+			box-shadow var(--dur-2) var(--ease-out),
+			border-color var(--dur-2) var(--ease-out),
+			background-color var(--dur-2) var(--ease-out);
+	}
+
+	.pm[data-in] .cell {
+		opacity: 1;
+		transform: none;
+	}
+
+	.cell.model {
+		--tone: var(--model);
+		--tone-ink: var(--model-ink);
+		--tone-wash: var(--model-wash);
+	}
+
+	.cell:hover {
+		border-color: color-mix(in srgb, var(--tone) 55%, var(--rule));
+	}
+
+	.cell[aria-pressed="true"] {
+		background: var(--surface);
+		border-color: var(--tone);
+		box-shadow:
+			0 0 0 1px var(--tone),
+			var(--shadow-pop);
+	}
+
+	.pm[data-in] .cell[aria-pressed="true"] {
+		transform: translateY(-2px);
+	}
+
+	.owner {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--tone-ink);
+	}
+
+	.owner-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 2px;
+		background: var(--tone);
+	}
+
+	.cell.model .owner-dot {
+		border-radius: 50%;
+	}
+
+	.cell-title {
+		font-family: var(--font-serif);
+		font-size: clamp(1.2rem, 1rem + 0.9vw, 1.6rem);
+		font-weight: 500;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+
+	.cell-rule {
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+
+	.chip {
+		font-size: 0.75rem;
+		line-height: 1;
+		padding: 0.36rem 0.55rem;
+		border-radius: 999px;
+		background: var(--surface);
+		border: 1px solid color-mix(in srgb, var(--tone) 25%, var(--rule));
+		color: var(--ink);
+		white-space: nowrap;
+	}
+
+	.cell[aria-pressed="true"] .chip {
+		background: var(--tone-wash);
+	}
+
+	.teaser {
+		margin-top: auto;
+		padding-top: 0.4rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.78rem;
+		font-weight: 500;
+		line-height: 1.35;
+		color: var(--tone-ink);
+	}
+
+	.teaser svg {
+		flex: none;
+		transition: transform var(--dur-2) var(--ease-out);
+	}
+
+	.cell:hover .teaser svg,
+	.cell[aria-pressed="true"] .teaser svg {
+		transform: translateX(3px) rotate(90deg);
+	}
+
+	.detail {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: clamp(1.5rem, 4vw, 3rem);
+		margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+		padding-top: clamp(1.5rem, 3.5vw, 2.25rem);
+		border-top: 1px solid var(--rule);
+	}
+
+	.panel-eyebrow {
+		margin: 0 0 0.5rem;
+	}
+
+	.verdict {
+		margin: 0 0 1rem;
+		font-family: var(--font-serif);
+		font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	.points {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.7rem;
+	}
+
+	.points li {
+		position: relative;
+		padding-left: 1rem;
+		font-size: var(--text-ui);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.points li::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: 0.62em;
+		width: 0.35rem;
+		height: 1px;
+		background: var(--ink-3);
+	}
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+	}
+
+	.pair.one {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	}
+
+	.pair figure {
+		margin: 0;
+	}
+
+	.pair img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: var(--radius-sm);
+	}
+
+	.pair figcaption {
+		margin-top: 0.4rem;
+		font-size: var(--text-xs);
+		color: var(--ink-2);
+		line-height: 1.4;
+	}
+
+	.snippet {
+		margin: 0;
+		padding: 0.75rem 0.85rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		line-height: 1.6;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-sm);
+		overflow-x: auto;
+		color: var(--ink);
+		align-self: start;
+	}
+
+	.snippet .k {
+		color: var(--other-ink);
+	}
+
+	.snippet .f {
+		color: var(--model-ink);
+	}
+
+	.snippet .c {
+		color: var(--ink-3);
+	}
+
+	.budget {
+		margin-top: 1.4rem;
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	.b-row {
+		display: grid;
+		grid-template-columns: 7.5rem 1fr auto;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: var(--text-sm);
+	}
+
+	.b-label {
+		color: var(--ink-2);
+	}
+
+	.b-track {
+		height: 0.6rem;
+		border-radius: 999px;
+		background: var(--sunk);
+		overflow: hidden;
+	}
+
+	.b-fill {
+		display: block;
+		height: 100%;
+		width: calc(var(--v) * 1%);
+		border-radius: inherit;
+		transform-origin: left;
+	}
+
+	.b-fill.bad {
+		background: var(--danger);
+	}
+
+	.b-fill.good {
+		background: var(--model);
+	}
+
+	.b-val {
+		font-size: var(--text-xs);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.b-note {
+		margin: 0.2rem 0 0;
+		font-size: var(--text-xs);
+		color: var(--ink-3);
+	}
+
+	.chart-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		margin-bottom: 0.4rem;
+	}
+
+	.chart-head .eyebrow {
+		margin: 0;
+	}
+
+	.seg {
+		display: inline-flex;
+		padding: 3px;
+		border-radius: 999px;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+	}
+
+	.seg button {
+		font: inherit;
+		font-size: 0.75rem;
+		font-weight: 500;
+		padding: 0.32rem 0.75rem;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--ink-2);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-2) var(--ease-out),
+			color var(--dur-2) var(--ease-out),
+			box-shadow var(--dur-2) var(--ease-out);
+	}
+
+	.seg button[aria-checked="true"] {
+		background: var(--surface);
+		color: var(--ink);
+		box-shadow: var(--shadow-1);
+	}
+
+	.forest {
+		min-height: 420px;
+	}
+
+	.chart-note {
+		margin: 0.25rem 0 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	@media (max-width: 52rem) {
+		.detail {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 36rem) {
+		.board {
+			gap: 0.5rem;
+		}
+
+		.axis-y {
+			grid-template-columns: auto;
+			row-gap: 0.5rem;
+		}
+
+		.cell {
+			min-width: 0;
+		}
+
+		.chip {
+			white-space: normal;
+		}
+
+		.pair.one {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.cells {
+			gap: 0.5rem;
+		}
+
+		.axis-y .ax-q {
+			display: none;
+		}
+
+		.ax-row {
+			writing-mode: vertical-rl;
+			transform: rotate(180deg);
+			flex-direction: row;
+			align-items: center;
+			gap: 0.3rem;
+			padding: 0 0 0 0.3rem;
+			border-right: 0;
+			border-left: 1px solid var(--rule-strong);
+		}
+
+		.cell {
+			gap: 0.4rem;
+			border-radius: var(--radius);
+		}
+
+		.cell-rule,
+		.teaser {
+			display: none;
+		}
+
+		.chip {
+			font-size: 0.68rem;
+			padding: 0.3rem 0.45rem;
+		}
+
+		.owner {
+			font-size: 0.62rem;
+		}
+	}
+</style>

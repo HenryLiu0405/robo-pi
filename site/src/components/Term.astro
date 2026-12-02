@@ -1,0 +1,16 @@
+---
+import { glossary } from "../data/glossary";
+
+interface Props {
+	k: keyof typeof glossary;
+}
+
+const { k } = Astro.props;
+const entry = glossary[k];
+if (!entry) throw new Error(`Unknown glossary term: ${k}`);
+const id = `term-${k}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<span class="hc term" tabindex="0" aria-describedby={id}><slot /><span class="hc-card" role="tooltip" id={id}
+		><span class="hc-title">{entry.term}</span><span class="hc-body">{entry.def}</span></span
+	></span>
