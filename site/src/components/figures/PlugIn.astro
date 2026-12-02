@@ -2,7 +2,7 @@
 const nodes = [
 	{ label: "Language model", sub: "understands the task", tone: "model" },
 	{ label: "python(code)", sub: "persistent REPL", tone: "core" },
-	{ label: "Policy interface", sub: "your VLA, WAM or RL policy", tone: "you" },
+	{ label: "Your Tool", sub: "VLA, WAM, VLN or RL policy", tone: "you" },
 	{ label: "Control OS", sub: "scheduler · gate · receipts", tone: "core" },
 	{ label: "Robot", sub: "or simulator", tone: "world" },
 ];
@@ -20,10 +20,13 @@ const nodes = [
 		}
 	</ol>
 	<p class="pl-back"><span aria-hidden="true">↺</span> receipts back to the model: what ran, what the world reported, budget left</p>
-	<pre class="pl-code"><code><span class="c"># proposed policy interface (reserved in the runtime today)</span>
-obs = robot.observe()
-res = robot.call(<span class="s">"my_vla"</span>, instruction=<span class="s">"put the fish on the board"</span>, until=<span class="s">"released"</span>)
-<span class="k">assert</span> res.receipt.status == <span class="s">"success"</span></code></pre>
+	<pre class="pl-code"><code><span class="c"># tools.py: register your model as a Tool</span>
+<span class="k">def</span> register(add):
+    add(Tool(<span class="s">"my_policy"</span>, <span class="s">"Propose one ee_delta row from position and goal."</span>,
+             obj({<span class="s">"position"</span>: XYZ, <span class="s">"goal"</span>: XYZ}, <span class="s">"position"</span>, <span class="s">"goal"</span>), infer))
+
+<span class="c"># in the model's python(code) cell</span>
+proposal = robot.call(<span class="s">"my_policy"</span>, {<span class="s">"position"</span>: obs[<span class="s">"position"</span>], <span class="s">"goal"</span>: obs[<span class="s">"goal"</span>]})</code></pre>
 </div>
 
 <style>

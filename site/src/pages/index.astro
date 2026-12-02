@@ -1,0 +1,408 @@
+---
+import Post from "../layouts/Post.astro";
+import ControlLoop from "../components/iso/ControlLoop.astro";
+import { fishTrial } from "../data/fish-trial";
+import post from "../data/post.json";
+import skills from "../data/skills.json";
+
+const [cc, rp] = fishTrial.runs;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const pct = (s: number) => `${(100 * s) / fishTrial.span}%`;
+
+const m = post.matched;
+const ratio = (h: keyof typeof m) => Math.round((100 * m["robo-pi"].pooled.inputM) / m[h].pooled.inputM);
+const ratios = (["codex", "claude-code", "pi"] as const).map(ratio);
+const cuts = { lo: Math.min(...ratios), hi: Math.max(...ratios) };
+
+const numbers = [
+	{
+		value: `${cuts.lo}–${cuts.hi}%`,
+		label: `of the input tokens a coding harness spends, for the same success: ${m["robo-pi"].pooled.successes} of ${m["robo-pi"].pooled.n} tasks against Codex's ${m.codex.pooled.successes}.`,
+	},
+	{
+		value: `${post.anova.harness.pct}%`,
+		label: `of the variance in success comes from the harness, ${Math.round(post.anova.harness.pct / post.anova.model.pct)} times the model's ${post.anova.model.pct}%, across three frontier models.`,
+	},
+	{
+		value: `${skills.noSkills.net}`.replace("-", "−"),
+		unit: "tasks",
+		label: `when the 35 skills are removed, over ${skills.noSkills.pairs} paired tasks (p = ${skills.noSkills.p.toFixed(3)}).`,
+	},
+	{
+		value: "1",
+		unit: "tool",
+		label: "for the model: python(code), in a process that keeps its state between calls.",
+	},
+];
+---
+
+<Post title="Robo-Pi: a Control OS for robots" description="Robo-Pi gives a language model the drivers, the persistent process, the skills and the closed loop a robot needs, so the model stops rebuilding them in every episode.">
+	<section class="home-hero wide">
+		<div class="hero-text">
+		<p class="eyebrow">Robo-Pi · open source</p>
+		<h1>A Control OS for robots.</h1>
+		<p class="lede">Plug your model into an agent that already drives the robot. Robo-Pi gives a language model drivers, a process that keeps state, 35 skills and a receipt for every action, so it stops rebuilding them in every episode.</p>
+		<p class="ctas">
+			<a class="cta primary" href="https://github.com/henryliu0405/robo-pi#get-started">Quickstart</a>
+			<a class="cta" href="/blog/">Read the research</a>
+			<a class="cta quiet" href="https://github.com/henryliu0405/robo-pi">GitHub</a>
+		</p>
+		</div>
+
+	<div class="fish" role="group" aria-labelledby="fish-title">
+		<p class="fish-kicker" id="fish-title"><span>{fishTrial.model}</span>, same task, same effort. {fishTrial.task}</p>
+		<div class="fish-pair">
+			<figure class="fish-run hd-pending" data-tone="other">
+				<img src="/img/fish-claude-code-end.jpg" alt="Claude Code's last frame: the fish is still on its plate in the fridge." width="320" height="240" />
+				<figcaption>
+					<span class="who">{cc.harness}</span>
+					<span class="what">Stopped talking. The fish is still in the fridge.</span>
+					<span class="when">{cc.endStats} · {clock(cc.end)}</span>
+				</figcaption>
+			</figure>
+			<figure class="fish-run hd-pending" data-tone="accent">
+				<img src="/img/fish-robo-pi-end.jpg" alt="Robo-Pi's last frame: the fish lies on the cutting board on the kitchen island." width="320" height="240" />
+				<figcaption>
+					<span class="who">{rp.harness}</span>
+					<span class="what">The fish is on the cutting board. The verifier passed.</span>
+					<span class="when">{rp.endStats} · {clock(rp.end)}</span>
+				</figcaption>
+			</figure>
+		</div>
+		<div class="fish-time" aria-hidden="true">
+			<span class="bar other" style={`--w: ${pct(cc.end)}`}></span>
+			<span class="bar accent" style={`--w: ${pct(rp.end)}`}></span>
+			<span class="ticks"><span>0 min</span><span>{clock(fishTrial.span)}</span></span>
+		</div>
+		<p class="fish-more"><a href="/blog/#fig-1">Replay both runs</a> in the research post.</p>
+	</div>
+	</section>
+
+	<section class="numbers wide" aria-label="Headline results">
+		<ul role="list">
+			{
+				numbers.map((n) => (
+					<li>
+						<span class="n-value">
+							{n.value}
+							{n.unit && <span class="n-unit">{n.unit}</span>}
+						</span>
+						<span class="n-label">{n.label}</span>
+					</li>
+				))
+			}
+		</ul>
+		<p class="n-src">Gemini 4 Argon, Claude Opus 5.5 and GPT-6.1 Sol on tasks from the Embodied First Exam. Every number is from the <a href="/methods/">published tables</a>.</p>
+	</section>
+
+	<section class="how wide" id="how">
+		<div class="how-head">
+			<p class="eyebrow">How it works</p>
+			<h2>An operating system for the robot, plus the closed loop.</h2>
+			<p>The model writes Python in a cell that keeps its state. Robo-Pi turns that code into the robot's native commands, checks each action before it goes out, and returns a receipt from the world. A controller can run in the background at the robot's speed while the model thinks.</p>
+		</div>
+		<ControlLoop fig="Fig 1" />
+	</section>
+</Post>
+
+<style>
+	.home-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (min-width: 64rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			min-height: calc(100svh - 4rem);
+			padding-top: 2rem;
+		}
+
+		.home-hero h1 {
+			font-size: clamp(3.5rem, 6.2vw, 5.6rem);
+		}
+
+		.fish-pair .what {
+			font-size: var(--text-sm);
+		}
+	}
+
+	.home-hero .eyebrow {
+		margin: 0 0 1.25rem;
+		color: var(--accent-ink);
+	}
+
+	.home-hero h1 {
+		margin: 0;
+		max-width: 12ch;
+		font-size: clamp(3rem, 8.5vw, 6.5rem);
+		font-weight: 800;
+		line-height: 0.95;
+		letter-spacing: -0.045em;
+		text-wrap: balance;
+	}
+
+	.lede {
+		max-width: 36rem;
+		margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+		font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.ctas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.7rem 1.15rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule-strong);
+		color: var(--ink);
+		font-weight: 700;
+		font-size: 0.98rem;
+		text-decoration: none;
+		transition: background-color var(--dur-1), border-color var(--dur-1);
+	}
+
+	.cta:hover {
+		border-color: var(--ink);
+	}
+
+	.cta.primary {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--bg);
+	}
+
+	:global(:root[data-theme="light"]) .cta.primary {
+		color: #fff;
+	}
+
+	.cta.primary:hover {
+		background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+	}
+
+	.cta.quiet {
+		border-color: transparent;
+		color: var(--ink-2);
+	}
+
+	.fish {
+		font-family: var(--font-sans);
+	}
+
+	.fish-kicker {
+		margin: 0 0 1rem;
+		max-width: 44rem;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.fish-kicker span {
+		color: var(--model-ink);
+		font-weight: 700;
+	}
+
+	.fish-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(0.75rem, 2vw, 1.5rem);
+	}
+
+	.fish-run {
+		position: relative;
+		margin: 0;
+	}
+
+	.fish-run img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: 12px;
+	}
+
+	.fish-run[data-tone="other"] img {
+		filter: saturate(0.4);
+	}
+
+	.fish-run figcaption {
+		display: grid;
+		gap: 0.2rem;
+		margin-top: 0.85rem;
+	}
+
+	.who {
+		font-weight: 800;
+		font-size: 1.05rem;
+	}
+
+	.fish-run[data-tone="accent"] .who {
+		color: var(--accent-ink);
+	}
+
+	.what {
+		color: var(--ink-2);
+	}
+
+	.when {
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		color: var(--ink-3);
+	}
+
+	.fish-time {
+		display: grid;
+		gap: 6px;
+		margin-top: 1.5rem;
+	}
+
+	.bar {
+		display: block;
+		height: 6px;
+		width: var(--w);
+		border-radius: 999px;
+		transform-origin: left;
+	}
+
+	.bar.other { background: var(--other); }
+	.bar.accent { background: var(--accent); }
+
+	:global(.in) .bar, .fish-time .bar {
+		animation: grow 1.6s var(--ease-out) both;
+	}
+
+	@keyframes grow {
+		from { transform: scaleX(0); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fish-time .bar { animation: none; }
+	}
+
+	.ticks {
+		display: flex;
+		justify-content: space-between;
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		color: var(--ink-3);
+	}
+
+	.fish-more {
+		margin: 1rem 0 0;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.numbers {
+		margin-top: clamp(4rem, 10vw, 7rem);
+		font-family: var(--font-sans);
+	}
+
+	.numbers ul {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: clamp(1.5rem, 3vw, 2.5rem);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.numbers li {
+		display: grid;
+		align-content: start;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 1.1rem 0 0;
+		border-top: 1px solid var(--ink);
+	}
+
+	.n-value {
+		font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.numbers li:first-child .n-value {
+		color: var(--accent-ink);
+	}
+
+	.n-unit {
+		margin-left: 0.2em;
+		font-size: 0.42em;
+		font-weight: 650;
+		letter-spacing: 0;
+		color: var(--ink-2);
+	}
+
+	.n-label {
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+
+	.n-src {
+		margin: 1.5rem 0 0;
+		font-size: 12.5px;
+		color: var(--ink-3);
+	}
+
+	.how {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+	}
+
+	.how-head {
+		max-width: 40rem;
+		font-family: var(--font-sans);
+	}
+
+	.how-head .eyebrow {
+		margin: 0 0 0.9rem;
+		color: var(--accent-ink);
+	}
+
+	.how-head h2 {
+		margin: 0;
+		font-size: clamp(1.9rem, 4vw, 2.8rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.how-head p:last-child {
+		margin: 1.1rem 0 clamp(1rem, 3vw, 2rem);
+		color: var(--ink-2);
+		line-height: 1.6;
+	}
+
+	@media (max-width: 52rem) {
+		.numbers ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 34rem) {
+		.cta.quiet {
+			display: none;
+		}
+
+		.numbers ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

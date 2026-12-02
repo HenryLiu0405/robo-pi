@@ -12,7 +12,7 @@ interface Props {
 const { title, description } = Astro.props.frontmatter ?? (Astro.props as { title: string; description: string });
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const links = [
-	{ href: "/", label: "Research" },
+	{ href: "/blog/", label: "Blog" },
 	{ href: "/skills/", label: "Skills" },
 	{ href: "/moments/", label: "Moments" },
 	{ href: "/methods/", label: "Methods" },

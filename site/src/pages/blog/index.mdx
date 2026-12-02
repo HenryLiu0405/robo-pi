@@ -1,28 +1,28 @@
 ---
-layout: ../layouts/Post.astro
+layout: ../../layouts/Post.astro
 title: "Robo-Pi: a Control OS for robots"
 description: "Same model, different harness: zero actions or the job done. What the layer between a language model and a robot has to do, measured across 5,000 simulated episodes."
 ---
 
-import HeroHead from "../components/HeroHead.astro";
-import FishReplay from "../components/hero/FishReplay.astro";
-import Figure from "../components/Figure.astro";
-import NumberCards from "../components/NumberCards.astro";
-import SectionHead from "../components/SectionHead.astro";
-import TLDR from "../components/TLDR.astro";
-import Summary from "../components/Summary.astro";
-import Term from "../components/Term.astro";
-import Ev from "../components/Ev.astro";
-import PlacementMap from "../components/placement/PlacementMap.astro";
-import HarnessGrid from "../components/figures/HarnessGrid.astro";
-import Rebuild from "../components/figures/Rebuild.astro";
-import Assumptions from "../components/figures/Assumptions.astro";
-import ControlLoop from "../components/iso/ControlLoop.astro";
-import SkillTree from "../components/figures/SkillTree.astro";
-import SolAccounting from "../components/figures/SolAccounting.astro";
-import PlugIn from "../components/figures/PlugIn.astro";
-import Shot from "../components/Shot.astro";
-import Shots from "../components/Shots.astro";
+import HeroHead from "../../components/HeroHead.astro";
+import FishReplay from "../../components/hero/FishReplay.astro";
+import Figure from "../../components/Figure.astro";
+import NumberCards from "../../components/NumberCards.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import TLDR from "../../components/TLDR.astro";
+import Summary from "../../components/Summary.astro";
+import Term from "../../components/Term.astro";
+import Ev from "../../components/Ev.astro";
+import PlacementMap from "../../components/placement/PlacementMap.astro";
+import HarnessGrid from "../../components/figures/HarnessGrid.astro";
+import Rebuild from "../../components/figures/Rebuild.astro";
+import Assumptions from "../../components/figures/Assumptions.astro";
+import ControlLoop from "../../components/iso/ControlLoop.astro";
+import SkillTree from "../../components/figures/SkillTree.astro";
+import SolAccounting from "../../components/figures/SolAccounting.astro";
+import PlugIn from "../../components/figures/PlugIn.astro";
+import Shot from "../../components/Shot.astro";
+import Shots from "../../components/Shots.astro";
 
 <HeroHead eyebrow="Robo-Pi · a Control OS for robots">
 	<Fragment slot="title">Same model. Different harness. Zero actions, or the job done.</Fragment>
@@ -294,7 +294,7 @@ Frontier models can already read source code, write back-projection and stack a 
 
 If you build a <Term k="vla">VLA</Term>, a world-action model or an RL policy, you do not need to write an agent. Connect the policy, and the language model decides when to hand it control while the Control OS schedules it, gates it and records every receipt. Robo-Pi is already wired to EFE, so anything you plug in is measured on the same tasks, with the same verifier, next to the numbers in this post.
 
-<Figure n={12} width="wide" id="fig-plug" claim="One call from plan to policy." caption="The language model calls your policy from its Python cell; the Control OS runs it with the robot's timing and returns a receipt. The policy interface is reserved in today's runtime; the call shown is the proposed shape.">
+<Figure n={12} width="wide" id="fig-plug" claim="One call from plan to policy." caption="The language model calls your policy from its Python cell; the Control OS runs it with the robot's timing and returns a receipt. Your model registers as a Tool in a small Python bundle; the language model calls it with robot.call, and any action it returns goes through the same delivery gate and receipts as the model's own.">
 	<PlugIn />
 </Figure>
 
