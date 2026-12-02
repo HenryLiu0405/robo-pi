@@ -1,34 +1,35 @@
-/* Robo-Pi research blog design tokens. Light is the default; dark follows the OS unless the reader picks one. */
+/* Robo-Pi research site tokens. Light is Bench (zinc neutrals, electric blue core, teal model); dark is Night shift (lime core, cyan model). */
 :root {
 	color-scheme: light;
 
-	--font-serif: "Newsreader Variable", "Iowan Old Style", Charter, Georgia, serif;
-	--font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+	--font-serif: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+	--font-sans: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "Red Hat Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
-	--bg: #faf9f6;
+	--bg: #fafafa;
 	--surface: #ffffff;
-	--sunk: #f3f1ec;
-	--ink: #1c1b1a;
-	--ink-2: #5c5953;
-	--ink-3: #8c887f;
-	--rule: #e6e2d9;
-	--rule-strong: #cfc9bd;
+	--sunk: #f4f4f5;
+	--ink: #09090b;
+	--ink-2: #52525b;
+	--ink-3: #8a8a93;
+	--rule: #e4e4e7;
+	--rule-strong: #d4d4d8;
 
-	--accent: #d9783f;
-	--accent-ink: #b0531f;
-	--accent-wash: #f9ebe1;
-	--other: #5d6b8c;
-	--other-ink: #46526f;
-	--other-wash: #eaedf3;
-	--model: #4f8570;
-	--model-ink: #3b6b58;
-	--model-wash: #e4efe9;
-	--danger: #c23a2b;
-	--band: rgba(79, 133, 112, 0.12);
+	--accent: #2f5bff;
+	--accent-ink: #1d44e0;
+	--accent-wash: #eef2ff;
+	--other: #71717a;
+	--other-ink: #52525b;
+	--other-wash: #f4f4f5;
+	--model: #0d9488;
+	--model-ink: #0f766e;
+	--model-wash: #e6f6f4;
+	--warn: #d97706;
+	--danger: #e5484d;
+	--band: rgba(13, 148, 136, 0.09);
 
-	--shadow-1: 0 1px 2px rgba(28, 27, 26, 0.05), 0 4px 16px rgba(28, 27, 26, 0.05);
-	--shadow-pop: 0 2px 6px rgba(28, 27, 26, 0.08), 0 16px 40px rgba(28, 27, 26, 0.12);
+	--shadow-1: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 16px rgba(9, 9, 11, 0.05);
+	--shadow-pop: 0 2px 6px rgba(9, 9, 11, 0.08), 0 16px 40px rgba(9, 9, 11, 0.12);
 
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
@@ -67,25 +68,26 @@
 
 :root[data-theme="dark"] {
 	color-scheme: dark;
-	--bg: #121211;
-	--surface: #1a1a18;
-	--sunk: #0c0c0b;
-	--ink: #ece9e3;
-	--ink-2: #aaa59b;
-	--ink-3: #77736b;
-	--rule: #2b2a27;
-	--rule-strong: #3d3b37;
-	--accent: #e8894f;
-	--accent-ink: #f2a46f;
-	--accent-wash: #2b1d14;
-	--other: #8e9cc0;
-	--other-ink: #aab6d4;
-	--other-wash: #1b2030;
-	--model: #7db39c;
-	--model-ink: #9ccbb6;
-	--model-wash: #15241e;
-	--danger: #ef6a5a;
-	--band: rgba(125, 179, 156, 0.13);
+	--bg: #07080a;
+	--surface: #0e1013;
+	--sunk: #050607;
+	--ink: #eef0ea;
+	--ink-2: #a3a9b2;
+	--ink-3: #6f757e;
+	--rule: #1a1d22;
+	--rule-strong: #2a2e35;
+	--accent: #b6f24a;
+	--accent-ink: #c9f77a;
+	--accent-wash: #1a2410;
+	--other: #6b7a8f;
+	--other-ink: #95a3b6;
+	--other-wash: #121720;
+	--model: #4cc9f0;
+	--model-ink: #84dcf6;
+	--model-wash: #0b1d25;
+	--warn: #ffb547;
+	--danger: #ff5d5d;
+	--band: rgba(76, 201, 240, 0.08);
 	--shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.25);
 	--shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.45);
 }

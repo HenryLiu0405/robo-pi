@@ -1,0 +1,154 @@
+/* Figure language. Light: Bench (hairline plates on a dot grid, mono labels). Dark: Night shift (soft glow plates, lit edges). */
+
+.iso {
+	--anatomy-mono: var(--font-mono);
+	--anatomy-card: var(--surface);
+	--anatomy-page: var(--bg);
+	--anatomy-text: var(--ink-2);
+	--anatomy-strong: var(--ink);
+	--anatomy-muted: var(--ink-3);
+}
+
+:root[data-theme="light"] .iso {
+	--anatomy-paper: var(--surface);
+	--anatomy-face: #ffffff;
+	--anatomy-top: #ffffff;
+	--anatomy-shade-0: color-mix(in srgb, var(--ink) 14%, var(--surface));
+	--anatomy-shade-1: color-mix(in srgb, var(--ink) 10%, var(--surface));
+	--anatomy-shade-2: color-mix(in srgb, var(--ink) 7%, var(--surface));
+	--anatomy-shade-3: color-mix(in srgb, var(--ink) 4%, var(--surface));
+	--anatomy-lit-top: #ffffff;
+	--anatomy-lit-shade: color-mix(in srgb, var(--accent) 10%, #ffffff);
+	--anatomy-hi: color-mix(in srgb, var(--ink) 88%, var(--surface));
+	--anatomy-mid: color-mix(in srgb, var(--ink) 48%, var(--surface));
+	--anatomy-lo: color-mix(in srgb, var(--ink) 30%, var(--surface));
+	--anatomy-faint: color-mix(in srgb, var(--ink) 16%, var(--surface));
+	--anatomy-lit: var(--accent);
+	--anatomy-halo: color-mix(in srgb, var(--ink) 50%, var(--surface));
+	--anatomy-halo-opacity: 0.32;
+	--anatomy-dot: var(--ink);
+}
+
+:root[data-theme="dark"] .iso {
+	--anatomy-paper: var(--surface);
+	--anatomy-face: color-mix(in srgb, var(--ink) 9%, var(--surface));
+	--anatomy-top: color-mix(in srgb, var(--ink) 9%, var(--surface));
+	--anatomy-shade-0: color-mix(in srgb, #000 30%, var(--surface));
+	--anatomy-shade-1: color-mix(in srgb, #000 15%, var(--surface));
+	--anatomy-shade-2: var(--surface);
+	--anatomy-shade-3: color-mix(in srgb, var(--ink) 3%, var(--surface));
+	--anatomy-lit-top: color-mix(in srgb, var(--accent) 22%, var(--surface));
+	--anatomy-lit-shade: color-mix(in srgb, var(--accent) 12%, var(--surface));
+	--anatomy-hi: color-mix(in srgb, var(--ink) 82%, var(--surface));
+	--anatomy-mid: color-mix(in srgb, var(--ink) 40%, var(--surface));
+	--anatomy-lo: color-mix(in srgb, var(--ink) 24%, var(--surface));
+	--anatomy-faint: color-mix(in srgb, var(--ink) 13%, var(--surface));
+	--anatomy-lit: var(--accent);
+	--anatomy-halo: #000;
+	--anatomy-halo-opacity: 0.85;
+	--anatomy-dot: var(--ink);
+}
+
+:root {
+	--d-radius: 10px;
+	--d-slow: var(--model);
+	--d-fast: var(--accent);
+}
+
+.fig-body {
+	padding: clamp(14px, 3vw, 28px);
+	border: 1px solid var(--rule);
+	border-radius: var(--d-radius);
+	background:
+		radial-gradient(circle at 1px 1px, var(--rule-strong) 1px, transparent 1.2px) 0 0 / 16px 16px,
+		var(--surface);
+}
+
+:root[data-theme="dark"] .fig-body {
+	border-color: transparent;
+	border-radius: 20px;
+	background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--model) 7%, var(--surface)), var(--surface) 60%);
+	box-shadow: 0 0 0 1px var(--rule);
+}
+
+.hero-head h1 {
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 0.98;
+	max-width: 15ch;
+}
+
+.pm .cell {
+	background: var(--surface);
+	border: 1px solid var(--rule);
+	border-radius: 12px;
+	box-shadow: none;
+}
+
+.pm .cell[aria-pressed="true"] {
+	border-color: var(--tone);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+:root[data-theme="dark"] .pm .cell {
+	background: color-mix(in srgb, var(--tone) 5%, var(--surface));
+	border-color: color-mix(in srgb, var(--tone) 18%, var(--rule));
+	border-radius: 16px;
+}
+
+:root[data-theme="dark"] .pm .cell[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+	border-color: var(--tone);
+	box-shadow: 0 0 0 1px var(--tone), 0 18px 50px -20px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.pm .cell-title,
+.pm .verdict {
+	font-weight: 750;
+	letter-spacing: -0.02em;
+}
+
+.pm .owner,
+.pm .chip,
+.replay .clock,
+.replay .end-text,
+.replay .tick,
+.replay .veil-stats {
+	font-family: var(--font-mono);
+}
+
+.pm .chip {
+	border-radius: 6px;
+	font-size: 0.7rem;
+}
+
+:root[data-theme="dark"] .pm .chip {
+	background: transparent;
+}
+
+.replay .view {
+	border-radius: 8px;
+	box-shadow: 0 0 0 1px var(--rule-strong);
+}
+
+:root[data-theme="dark"] .replay .view {
+	border-radius: 14px;
+	box-shadow: 0 0 0 1px var(--rule-strong), 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .replay .badge {
+	color: #0b0c0e;
+}
+
+.replay .veil-title {
+	font-weight: 750;
+	letter-spacing: -0.02em;
+}
+
+.replay .track {
+	height: 0.45rem;
+}
+
+:root[data-theme="dark"] .replay .fill {
+	box-shadow: 0 0 12px color-mix(in srgb, var(--tone) 60%, transparent);
+}

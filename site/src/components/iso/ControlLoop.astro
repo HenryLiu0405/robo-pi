@@ -114,8 +114,8 @@ const keys = [
 	}
 
 	.cl-corner[data-corner="fig"] { top: 18px; left: 20px; color: var(--anatomy-text); }
-	.cl-corner[data-corner="title"] { top: 18px; right: 20px; text-transform: uppercase; letter-spacing: 0.1em; }
-	.cl-corner[data-corner="hint"] { bottom: 18px; left: 20px; text-transform: uppercase; letter-spacing: 0.1em; }
+	.cl-corner[data-corner="title"] { top: 18px; right: 20px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.1em; }
+	.cl-corner[data-corner="hint"] { bottom: 18px; left: 20px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.1em; }
 	.cl-corner[data-corner="readout"] { bottom: 18px; right: 20px; color: var(--anatomy-text); font-variant-numeric: tabular-nums; }
 
 	.cl .iso-line[data-flow] { animation-duration: var(--flow-dur, 1600ms); }
@@ -134,7 +134,8 @@ const keys = [
 		font-family: var(--font-sans);
 		font-size: 13px;
 		line-height: 1.5;
-		color: var(--anatomy-muted);
+		font-weight: 550;
+		color: var(--ink-2);
 	}
 
 	.cl-keys li { display: inline-flex; align-items: center; gap: 7px; }
@@ -146,14 +147,14 @@ const keys = [
 		height: 16px;
 		font-family: var(--anatomy-mono);
 		font-size: 10px;
-		color: var(--anatomy-strong);
-		box-shadow: inset 0 0 0 1px var(--anatomy-mid);
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--ink-3);
 		border-radius: 3px;
 	}
 
-	.cl-swatch { width: 18px; height: 0; border-top: 1.5px dashed currentColor; }
-	.cl-loop.slow { color: var(--anatomy-blue); }
-	.cl-loop.fast { color: var(--anatomy-green); }
+	.cl-swatch { width: 18px; height: 0; border-top: 2px dashed currentColor; }
+	.cl-loop.slow { color: var(--model-ink); }
+	.cl-loop.fast { color: var(--accent-ink); }
 
 	@media (max-width: 560px) {
 		.cl-plate { padding: 44px 8px 64px; overflow: hidden; }
