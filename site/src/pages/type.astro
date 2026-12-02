@@ -1,0 +1,187 @@
+---
+import Post from "../layouts/Post.astro";
+import "@fontsource-variable/nunito/index.css";
+import "@fontsource/m-plus-rounded-1c/latin-400.css";
+import "@fontsource/m-plus-rounded-1c/latin-500.css";
+import "@fontsource/m-plus-rounded-1c/latin-700.css";
+import "@fontsource/m-plus-rounded-1c/latin-800.css";
+import "@fontsource-variable/quicksand/index.css";
+import "@fontsource-variable/rubik/index.css";
+import "@fontsource-variable/figtree/index.css";
+import "@fontsource-variable/plus-jakarta-sans/index.css";
+import "@fontsource-variable/red-hat-mono/index.css";
+import "@fontsource-variable/m-plus-1-code/index.css";
+import "@fontsource-variable/geist-mono/index.css";
+
+const candidates = [
+	{ id: "nunito", name: "Nunito", kind: "True rounded", sans: "Nunito Variable", mono: "Red Hat Mono Variable", monoName: "Red Hat Mono", head: 750, body: 420, note: "Rounded terminals on a balanced sans skeleton. Warm without looking childish; weights 200 to 1000." },
+	{ id: "mplus", name: "M PLUS Rounded 1c", kind: "True rounded", sans: "M PLUS Rounded 1c", mono: "M PLUS 1 Code Variable", monoName: "M PLUS 1 Code", head: 800, body: 400, note: "Japanese-designed rounded gothic with a clean, technical Latin. Its sibling M PLUS 1 Code matches it exactly." },
+	{ id: "quicksand", name: "Quicksand", kind: "True rounded", sans: "Quicksand Variable", mono: "Geist Mono Variable", monoName: "Geist Mono", head: 700, body: 500, note: "Geometric and fully rounded, very light in colour. The softest of the set; tests whether it still holds long reading." },
+	{ id: "rubik", name: "Rubik", kind: "Soft corners", sans: "Rubik Variable", mono: "Red Hat Mono Variable", monoName: "Red Hat Mono", head: 600, body: 400, note: "Square terminals with slightly rounded corners. Reads as rounded at headline size, neutral in body." },
+	{ id: "figtree", name: "Figtree", kind: "Soft geometric", sans: "Figtree Variable", mono: "Geist Mono Variable", monoName: "Geist Mono", head: 650, body: 400, note: "Friendly geometric with open apertures. Not rounded at the stroke ends, but much softer than Geist or Inter." },
+	{ id: "jakarta", name: "Plus Jakarta Sans", kind: "Soft geometric", sans: "Plus Jakarta Sans Variable", mono: "Geist Mono Variable", monoName: "Geist Mono", head: 700, body: 400, note: "Rounded bowls and soft curves with a modern, product-site feel. Tight at display sizes." },
+];
+
+const keys = ["Model console: thinks in seconds to minutes", "Python cell: state survives between calls", "Skills, read on demand", "Tools the cell can call", "Controller: runs in milliseconds", "Robot"];
+const rows = [
+	["No action helpers", "−26", "−15", "0.001"],
+	["No general skills", "−15", "−15", "0.024"],
+	["No spatial helpers", "−11", "−5", "0.210"],
+	["High effort", "+8", "+9", "0.118"],
+];
+---
+
+<Post title="Robo-Pi · type specimen" description="Rounded and soft typeface candidates for the Robo-Pi research site, on the Bench palette.">
+	<header class="ty-intro wide">
+		<p class="ty-eyebrow">Type review · rounder faces</p>
+		<h1 class="ty-title">Six candidates, Bench palette</h1>
+		<p class="ty-dek">Each row sets the same hero, body, caption, Fig 4 legend and numbers in one family with a mono partner. Left: Bench light. Right: the night-shift dark treatment. The tnum badge is measured live: it passes when every digit has the same width with tabular numerals on.</p>
+	</header>
+
+	{
+		candidates.map((c, i) => (
+			<section class="ty-row full" id={c.id} style={`--sans: "${c.sans}", ui-sans-serif, sans-serif; --mono: "${c.mono}", ui-monospace, monospace; --wh: ${c.head}; --wb: ${c.body};`}>
+				<div class="ty-meta">
+					<span class="ty-n">{String(i + 1).padStart(2, "0")}</span>
+					<div>
+						<h2 class="ty-name">{c.name} <span class="ty-mono-name">+ {c.monoName}</span></h2>
+						<p class="ty-note">{c.note}</p>
+					</div>
+					<div class="ty-tags">
+						<span class="ty-tag" data-strong={c.kind === "True rounded" ? "" : undefined}>{c.kind}</span>
+						<span class="ty-tag">SIL OFL 1.1</span>
+						<span class="ty-tag ty-tnum">tnum …</span>
+					</div>
+				</div>
+				<div class="ty-panes">
+					{["light", "dark"].map((t) => (
+						<div class={`ty-pane ${t}`}>
+							<p class="ty-kicker">Robo-Pi · a Control OS for robots</p>
+							<p class="ty-h1">Same model. Different harness. Zero actions, or the job done.</p>
+							<p class="ty-body">Take away the helpers that execute actions, and the model stops moving. One task asked the robot to sweep three blocks into a dustpan. The model found the blocks, solved the inverse kinematics, wrote its own trajectory interpolation, and at cell 24 was still analysing block orientations without having sent a single action. With the helpers in place, the robot was moving by cell 26.</p>
+							<p class="ty-body">Both helpers are a few hundred lines of Python, so size and difficulty don't explain the gap. Timing and consequences do.</p>
+							<p class="ty-cap"><b>Figure 6&ensp;The placement rule, and the ablations that test it.</b> Each point is the net change in solved tasks over 180 paired tasks with Gemini 4 Argon; the shaded band is how far a rerun moves with nothing changed.</p>
+							<div class="ty-fig">
+								<div class="ty-corners"><span>Fig 4</span><span class="up">Control OS</span></div>
+								<ol class="ty-keys">
+									{keys.map((k, j) => <li><span class="ty-k">{j + 1}</span>{k}</li>)}
+									<li class="slow"><span class="sw"></span>Slow loop: model, cell, controller</li>
+									<li class="fast"><span class="sw"></span>Fast loop: controller and robot</li>
+								</ol>
+								<div class="ty-corners"><span class="up">Two loops, two clocks</span><span>outer · cell 24&ensp;inner · 11,840 ticks</span></div>
+							</div>
+							<table class="ty-table">
+								<thead><tr><th>Ablation</th><th>All pairs</th><th>Clean</th><th>p</th></tr></thead>
+								<tbody>{rows.map((r) => <tr>{r.map((v, j) => (j ? <td>{v}</td> : <th>{v}</th>))}</tr>)}</tbody>
+							</table>
+							<pre class="ty-code">robot.execute(plan, budget=100)  # 1,618.8 s · 916 steps</pre>
+						</div>
+					))}
+				</div>
+			</section>
+		))
+	}
+</Post>
+
+<script>
+	const probe = (family: string) => {
+		const s = document.createElement("span");
+		s.style.cssText = `position:absolute;visibility:hidden;font-family:${family};font-size:40px;font-variant-numeric:tabular-nums;white-space:pre`;
+		document.body.append(s);
+		const widths = [..."0123456789"].map((d) => { s.textContent = d.repeat(10); return s.getBoundingClientRect().width; });
+		s.remove();
+		return Math.max(...widths) - Math.min(...widths) < 0.5;
+	};
+	document.fonts.ready.then(() => {
+		for (const row of document.querySelectorAll<HTMLElement>(".ty-row")) {
+			const ok = probe(getComputedStyle(row).getPropertyValue("--sans"));
+			const tag = row.querySelector<HTMLElement>(".ty-tnum")!;
+			tag.textContent = ok ? "tnum ✓" : "tnum ✗ (use mono for numbers)";
+			tag.dataset.ok = String(ok);
+		}
+	});
+</script>
+
+<style is:global>
+	.ty-intro { padding: clamp(2rem, 5vw, 3.5rem) 0 1.5rem; font-family: "Geist Mono Variable", ui-monospace, monospace; }
+	.ty-eyebrow { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+	.ty-title { margin: 0.5rem 0; font-family: inherit; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 500; letter-spacing: -0.02em; }
+	.ty-dek { margin: 0; max-width: 72ch; font-size: 0.85rem; line-height: 1.6; color: var(--ink-2); }
+
+	.ty-row {
+		padding: 2.5rem var(--gutter) 3rem;
+		border-top: 1px solid var(--rule);
+		font-family: var(--sans);
+		max-width: 1400px;
+		width: 100%;
+		justify-self: center;
+		box-sizing: border-box;
+	}
+
+	.ty-meta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem 1.25rem; align-items: start; margin-bottom: 1.25rem; }
+	.ty-n { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-3); padding-top: 0.45rem; }
+	.ty-meta .ty-name { margin: 0; font-family: var(--sans); font-size: 1.6rem; font-weight: var(--wh); letter-spacing: -0.02em; }
+	.ty-mono-name { font-family: var(--mono); font-size: 0.85rem; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+	.ty-meta .ty-note { margin: 0.3rem 0 0; max-width: 70ch; font-size: 0.95rem; font-weight: var(--wb); color: var(--ink-2); }
+	.ty-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: end; max-width: 22rem; }
+	.ty-tag { font-family: var(--mono); font-size: 0.7rem; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-2); white-space: nowrap; }
+	.ty-tag[data-strong] { background: #2f5bff; border-color: #2f5bff; color: #fff; }
+	.ty-tag[data-ok="true"] { border-color: #0d9488; color: #0f766e; }
+	.ty-tag[data-ok="false"] { border-color: #d97706; color: #b45309; }
+
+	.ty-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+	:root[data-theme="light"] body:has(.ty-intro) { background: #fafafa; }
+
+	.ty-pane {
+		--p-bg: #ffffff; --p-ink: #09090b; --p-ink2: #52525b; --p-ink3: #a1a1aa; --p-rule: #e4e4e7;
+		--p-accent: #2f5bff; --p-accent-ink: #1d44e0; --p-model: #0d9488;
+		padding: 28px 30px 30px;
+		border-radius: 14px;
+		background: var(--p-bg);
+		color: var(--p-ink);
+		box-shadow: 0 0 0 1px var(--p-rule);
+		font-weight: var(--wb);
+	}
+
+	.ty-pane.dark {
+		--p-bg: #0e1013; --p-ink: #eef0ea; --p-ink2: #a3a9b2; --p-ink3: #5e646d; --p-rule: #1f2329;
+		--p-accent: #b6f24a; --p-accent-ink: #c9f77a; --p-model: #4cc9f0;
+		background: radial-gradient(120% 80% at 50% 0%, #10171b, #0e1013 60%);
+	}
+
+	.ty-pane p { margin: 0; }
+	.ty-kicker { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-accent-ink); }
+	.ty-pane.light .ty-kicker { color: var(--p-accent-ink); }
+	.ty-h1 { margin-top: 0.7rem !important; font-size: 2.55rem; line-height: 1.02; letter-spacing: -0.035em; font-weight: var(--wh); text-wrap: balance; }
+	.ty-body { margin-top: 1.1rem !important; font-size: 1.0625rem; line-height: 1.65; color: var(--p-ink2); max-width: 60ch; text-wrap: pretty; }
+	.ty-body + .ty-body { margin-top: 0.8rem !important; }
+	.ty-cap { margin-top: 1.25rem !important; font-size: 0.85rem; line-height: 1.55; color: var(--p-ink2); padding-top: 1rem; border-top: 1px solid var(--p-rule); }
+	.ty-cap b { color: var(--p-ink); font-weight: calc(var(--wb) + 200); }
+
+	.ty-fig { margin-top: 1.25rem; padding: 14px 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--p-rule); }
+	.ty-corners { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; color: var(--p-ink3); }
+	.ty-corners .up { text-transform: uppercase; letter-spacing: 0.1em; }
+	.ty-pane .ty-keys { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; line-height: 1.45; color: var(--p-ink2); }
+	.ty-keys li { display: inline-flex; align-items: center; gap: 7px; }
+	.ty-k { display: inline-grid; place-items: center; width: 16px; height: 16px; font-family: var(--mono); font-size: 0.62rem; color: var(--p-ink); box-shadow: inset 0 0 0 1px var(--p-ink3); border-radius: 4px; }
+	.ty-keys .sw { width: 16px; border-top: 1.5px dashed currentColor; }
+	.ty-keys .slow { color: var(--p-model); }
+	.ty-keys .fast { color: var(--p-accent-ink); }
+	.ty-pane.light .ty-keys .fast { color: var(--p-accent); }
+
+	.ty-table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+	.ty-table th, .ty-table td { padding: 6px 0; border-bottom: 1px solid var(--p-rule); text-align: right; font-weight: var(--wb); }
+	.ty-table thead th { font-size: 0.7rem; color: var(--p-ink3); font-weight: var(--wb); }
+	.ty-table th:first-child { text-align: left; color: var(--p-ink2); }
+	.ty-table td { color: var(--p-ink); width: 5.5rem; }
+
+	.ty-pane .ty-code { border: 0; box-shadow: none; margin: 1rem 0 0; padding: 10px 12px; border-radius: 6px; font-family: var(--mono); font-size: 0.78rem; color: var(--p-ink2); background: color-mix(in srgb, var(--p-ink) 5%, transparent); overflow-x: auto; }
+
+	@media (max-width: 52rem) {
+		.ty-panes { grid-template-columns: minmax(0, 1fr); }
+		.ty-meta { grid-template-columns: auto minmax(0, 1fr); }
+		.ty-tags { grid-column: 1 / -1; justify-content: start; }
+		.ty-h1 { font-size: 2.1rem; }
+		.ty-pane { padding: 22px 20px; }
+	}
+</style>
