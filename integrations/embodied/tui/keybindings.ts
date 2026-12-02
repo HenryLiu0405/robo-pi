@@ -1,0 +1,28 @@
+import { type KeybindingDefinitions, KeybindingsManager, type KeybindingsConfig } from "@earendil-works/pi-tui";
+
+/** Every Robo-Pi key. Screens match these ids, never raw keys, so users can rebind them. */
+export const ROBO_KEYBINDINGS = {
+	"robo.play": { defaultKeys: "space", description: "Play or pause the replay" },
+	"robo.stepBack": { defaultKeys: "left", description: "Previous step" },
+	"robo.stepForward": { defaultKeys: "right", description: "Next step" },
+	"robo.up": { defaultKeys: ["up", "k"], description: "Previous Python cell, or previous row" },
+	"robo.down": { defaultKeys: ["down", "j"], description: "Next Python cell, or next row" },
+	"robo.pane": { defaultKeys: "tab", description: "Focus the next pane" },
+	"robo.expand": { defaultKeys: "enter", description: "Expand the selected cell, or open the selected item" },
+	"robo.camera": { defaultKeys: "i", description: "Next camera" },
+	"robo.recheck": { defaultKeys: "r", description: "Run the checks again" },
+	"robo.keys": { defaultKeys: "?", description: "Show all keys" },
+	"robo.glossary": { defaultKeys: "g", description: "Explain the robotics terms" },
+	"robo.back": { defaultKeys: ["q", "escape"], description: "Close the overlay, or go back" },
+} as const satisfies KeybindingDefinitions;
+
+export type RoboKeybinding = keyof typeof ROBO_KEYBINDINGS;
+type RoboKeybindings = { [K in RoboKeybinding]: true };
+
+declare module "@earendil-works/pi-tui" {
+	interface Keybindings extends RoboKeybindings {}
+}
+
+export function createKeybindings(userBindings: KeybindingsConfig = {}): KeybindingsManager {
+	return new KeybindingsManager(ROBO_KEYBINDINGS, userBindings);
+}

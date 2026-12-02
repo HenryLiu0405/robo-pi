@@ -1,0 +1,141 @@
+import { controlSteps, movingActions, receiptWord, toolCalls } from "../data/evidence.ts";
+import type { Action, Cell, Step, ToolCall, Trial } from "../data/trial.ts";
+import type { Theme } from "../theme/palette.ts";
+import { fit, formatSeconds, shortId, spread, wrap } from "./text.ts";
+
+const CODE_LINES = 8;
+const OUTPUT_LINES = 4;
+
+function pill(theme: Theme, text: string, token: "ok" | "skill" | "error" | "dim"): string {
+	const surface = token === "ok" ? "okBg" : token === "error" ? "errorBg" : "surface";
+	return theme.bg(surface, theme.fg(token, " " + text + " "));
+}
+
+function brief(value: unknown, width: number): string {
+	if (value === undefined) return "";
+	const text = typeof value === "string" ? value : JSON.stringify(value);
+	return text.length > width ? text.slice(0, Math.max(0, width - 1)) + "…" : text;
+}
+
+function callRows(theme: Theme, call: ToolCall, width: number): string[] {
+	const status = call.isError ? theme.fg("error", "  error") : "";
+	const output = call.outputValue === undefined ? "" : theme.fg("dim", "  → " + brief(call.outputValue, width));
+	const ids = ["call " + shortId(call.callId)];
+	if (call.version) ids.push("version " + shortId(call.version));
+	if (call.source) ids.push(call.source);
+	return [
+		fit("  " + theme.fg("call", "⚙ robot.call") + " " + theme.fg("text", call.tool) + status + output, width),
+		"  " + theme.fg("faint", "⎿ ") + theme.fg("dim", ids.join(" · ")),
+	];
+}
+
+function actionRows(theme: Theme, trial: Trial, action: Action): string[] {
+	const receipt = trial.receipts[action.requestId ?? ""];
+	const word = receiptWord(receipt?.status ?? action.status);
+	const count = action.submittedRows.length ? " ×" + action.submittedRows.length : "";
+	const verb = action.effect === "observe" ? "observe" : "submit";
+	const proposal = action.proposalId ? theme.fg("dim", "  proposal " + shortId(action.proposalId)) : "";
+	const ids = ["request " + shortId(action.requestId)];
+	const steps = controlSteps(receipt?.feedback ?? action.feedback);
+	if (steps) ids.push("control steps " + steps[0] + " → " + steps[1]);
+	const late = (receipt?.feedback ?? action.feedback).late_steps;
+	if (typeof late === "number") ids.push("late " + late);
+	return [
+		"  " +
+			theme.fg("action", "⇢ " + verb) +
+			" " +
+			theme.fg("text", (action.actionType ?? action.operation) + count) +
+			proposal +
+			"  " +
+			pill(theme, word.text, word.token),
+		"  " + theme.fg("faint", "⎿ ") + theme.fg("dim", ids.join(" · ")),
+	];
+}
+
+function cellRows(theme: Theme, trial: Trial, cell: Cell, width: number, expanded: boolean): string[] {
+	const calls = toolCalls(cell);
+	const actions = movingActions(cell);
+	const facts = [
+		cell.elapsedSeconds === null ? "" : formatSeconds(cell.elapsedSeconds),
+		calls.length + (calls.length === 1 ? " tool" : " tools"),
+		actions.length + (actions.length === 1 ? " action" : " actions"),
+	].filter(Boolean);
+	const out = [
+		spread(theme.fg("cell", "▸ ") + theme.bold(theme.fg("text", "python")) + theme.fg("dim", "  cell " + cell.cell), theme.fg("dim", facts.join(" · ")), width),
+	];
+	if (cell.code === null) {
+		out.push(theme.fg("dim", "  code not recorded · a local run keeps no model session"));
+	} else {
+		const code = cell.code.replace(/\s+$/, "").split("\n");
+		const shown = expanded ? code : code.slice(0, CODE_LINES);
+		out.push(theme.bg("surface", fit("", width)));
+		for (const line of shown) out.push(theme.bg("surface", fit("  " + theme.fg("text", line.replaceAll("\t", "    ")), width)));
+		if (shown.length < code.length) {
+			out.push(theme.bg("surface", fit("  " + theme.fg("dim", "… " + (code.length - shown.length) + " more lines · enter expands"), width)));
+		}
+		out.push(theme.bg("surface", fit("", width)));
+	}
+	out.push("");
+	for (const call of calls) out.push(...callRows(theme, call, width - 4));
+	for (const action of cell.actions) out.push(...actionRows(theme, trial, action));
+	if (calls.length || cell.actions.length) out.push("");
+	const stdout = cell.stdout.replace(/\s+$/, "");
+	if (stdout) {
+		const lines = stdout.split("\n").flatMap((line) => wrap(line, width - 2));
+		const shown = expanded ? lines : lines.slice(0, OUTPUT_LINES);
+		out.push("  " + theme.fg("dim", "stdout"));
+		for (const line of shown) out.push("  " + theme.fg("text", line));
+		if (shown.length < lines.length) out.push("  " + theme.fg("dim", "… " + (lines.length - shown.length) + " more lines"));
+	}
+	if (cell.error) {
+		out.push("  " + theme.fg("error", "error"));
+		for (const line of wrap(cell.error, width - 2).slice(0, expanded ? undefined : OUTPUT_LINES)) out.push("  " + theme.fg("error", line));
+	}
+	return out;
+}
+
+function stepRows(theme: Theme, trial: Trial, step: Step, width: number, expanded: boolean): string[] {
+	switch (step.kind) {
+		case "think":
+		case "say": {
+			const lines = wrap(step.text, width - 2);
+			const shown = expanded ? lines : lines.slice(0, 6);
+			const style = (line: string) => (step.kind === "think" ? theme.italic(theme.fg("muted", line)) : theme.fg("text", line));
+			return shown.map((line, index) => (index === 0 ? theme.fg("accent", "◇ ") : "  ") + style(line));
+		}
+		case "cell": {
+			const cell = trial.cells.find((each) => each.cell === step.cell);
+			return cell ? cellRows(theme, trial, cell, width, expanded) : [];
+		}
+		case "verifier":
+			return [
+				theme.fg(step.passed ? "ok" : "error", (step.passed ? "✓ " : "✗ ") + "verifier reward " + step.reward.toFixed(2)),
+				"  " + theme.fg("dim", "The task's own checker scored the final state."),
+			];
+	}
+}
+
+/**
+ * The selected step in Pi's transcript grammar: a glyph row per event and a dim ⎿ row for its ids.
+ * The previous thought stays above a cell so the reason for the code is visible.
+ */
+export function transcript(
+	theme: Theme,
+	trial: Trial,
+	selected: number,
+	expanded: boolean,
+	width: number,
+	height: number,
+): string[] {
+	if (!trial.steps.length) return [theme.fg("dim", "Nothing to show: this trial recorded no steps.")];
+	const first = selected > 0 && trial.steps[selected - 1]?.kind === "think" && trial.steps[selected]?.kind === "cell" ? selected - 1 : selected;
+	const lines: string[] = [];
+	for (let index = first; index < trial.steps.length && lines.length < height; index++) {
+		if (index > first) lines.push("");
+		lines.push(...stepRows(theme, trial, trial.steps[index]!, width, expanded && index === selected));
+	}
+	const hint = theme.fg("dim", first > 0 ? "↑ " + first + " earlier steps" : "");
+	const body = lines.slice(0, height - 2);
+	while (body.length < height - 2) body.push("");
+	return [...body, "", hint];
+}
