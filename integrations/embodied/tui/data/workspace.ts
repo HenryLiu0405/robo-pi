@@ -1,3 +1,4 @@
+import { basename, isAbsolute, relative } from "node:path";
 import type { DoctorReport } from "./doctor.ts";
 import type { Inventory } from "./inventory.ts";
 import type { RunList } from "./runs.ts";
@@ -34,6 +35,20 @@ export interface Workspace {
 	/** The recorded run of Home's "Run your Tool on a recording" command. */
 	localDemo: string | null;
 	selection: RunSelection;
+}
+
+/**
+ * Where Robo-Pi runs, as the header shows it. Inside the repository, or in a folder that contains it such as a
+ * worktree's parent, that is the repository name and the folder below it, so a checkout path like
+ * ~/.capy/worktrees/jam_…/robo-pi never shows. Elsewhere it is the path with the home folder written as ~.
+ */
+export function workspaceLabel(location: string, root: string): string {
+	const below = relative(root, location);
+	const inside = !below.startsWith("..") && !isAbsolute(below);
+	if (inside && below) return `${basename(root)}/${below}`;
+	const above = relative(location, root);
+	if (inside || (!above.startsWith("..") && !isAbsolute(above))) return basename(root);
+	return location.replace(/^\/(Users|home)\/[^/]+/, "~");
 }
 
 export function emptyWorkspace(): Workspace {

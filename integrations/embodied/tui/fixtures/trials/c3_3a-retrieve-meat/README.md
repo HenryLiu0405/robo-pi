@@ -10,6 +10,9 @@ Robo-Pi trial-data handoff), small enough to bundle and free of credentials:
   `time_s`). Cell `stdout`, `stderr` and `error` are cut at 2000 characters.
 - Camera frames keep two of the four cameras (`robot0_agentview_center`, `robot0_eye_in_hand`), downsampled to
   160 px with a 96-colour palette. They are renamed by their new SHA-256 and every reference points at the new name.
+  To swap in sharper frames, run `node integrations/embodied/tui/scripts/fixture-frames.ts SOURCE_TRIAL
+  integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat`: it re-encodes every frame from the source trial as
+  JPEG within a byte budget (`--budget`, default 400000) and rewrites the references the same way.
   Raw sensor arrays (`*.npy`, `*.rcb1`) are not included.
 - `sessions/*.jsonl` is derived from Pi's session: assistant thinking, text and python code with timestamps, and
   tool results without their content. The task prompt, system prompt, provider signatures and usage are removed.

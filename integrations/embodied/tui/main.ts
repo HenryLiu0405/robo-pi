@@ -6,6 +6,7 @@ import {
 	TuiAltScreen,
 } from "@earendil-works/pi-tui";
 import { placeImages, RoboApp, renderApp } from "./app.ts";
+import { isGraphics } from "./components/camera.ts";
 import { createKeybindings } from "./keybindings.ts";
 import { type LaunchOptions, openScreen, parseArgs, resolveImageMode } from "./launch.ts";
 import { appearanceFromColorFgBg, detectAppearance } from "./theme/detect.ts";
@@ -21,7 +22,7 @@ function startDirectory(): string {
 
 async function printFrame(options: LaunchOptions): Promise<void> {
 	const capabilities = getCapabilities();
-	const images = options.images === "auto" ? "halfblock" : options.images;
+	const images = resolveImageMode(options.images, capabilities);
 	const appearance: Appearance =
 		options.theme === "auto" ? (appearanceFromColorFgBg(process.env) ?? "dark") : options.theme;
 	const opened = await openScreen(options, capabilities, images, startDirectory());
@@ -34,7 +35,7 @@ async function printFrame(options: LaunchOptions): Promise<void> {
 		height: options.height,
 		images,
 	});
-	const lines = images === "kitty" ? placeImages(frame) : frame.lines;
+	const lines = isGraphics(images) ? placeImages(frame, images) : frame.lines;
 	process.stdout.write(`${lines.map((line) => `${line}\x1b[0m`).join("\n")}\n`);
 }
 
@@ -66,7 +67,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 			keys: createKeybindings(),
 			images,
 			rows: () => terminal.rows,
-			requestRender: () => tui.requestRender(),
+			requestRender: () => tui.requestRender(images === "iterm2"),
 			exit: () => exit(0),
 			recheck,
 			loaders,
