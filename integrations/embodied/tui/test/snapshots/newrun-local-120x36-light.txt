@@ -1,0 +1,74 @@
+ ◆ Robo-Pi — a Control OS for robots  │  runs › new                          recorded cell · no simulator, model or key
+
+╭─ New run ──────────────────────────────────────────────────╮ ╭─ Command ──────────────────────────── from ~/robo-pi ─╮
+│  TASK                                                      │ │  $ python -m pi_embodied local \                      │
+│    Kind           ○ single task  ○ batch  ◉ recorded cell  │ │        --tool integrations/embodied/examples/policies │
+│    Observation    integrations/embodied/examples/observat… │ │            \                                          │
+│ ▌  Code           a Python cell · e edits it               │ │        --observation                                  │
+│      print(robot.call("demo_rl", {"position": [0, 0.6,     │ │            integrations/embodied/examples/observation │
+│        0.15], "goal": [0.1, 0.9, 0.05]})["value"])         │ │            .json \                                    │
+│                                                            │ │        --code 'print(robot.call("demo_rl",            │
+│  TOOLS                                                     │ │            {"position": [0, 0.6, 0.15], "goal": [0.1, │
+│    Tool bundles   integrations/embodied/examples/policies… │ │            0.9, 0.05]})["value"])' \                  │
+│                   + add tool bundle                        │ │        --output                                       │
+│                                                            │ │            integrations/embodied/tui/fixtures/trials/ │
+│  OUTPUT                                                    │ │            local-2026-12-03-101500                    │
+│    Output         integrations/embodied/tui/fixtures/tria… │ │                                                       │
+│                                                            │ │ CHECKS                                                │
+│                                                            │ │ ✓ fresh output directory                              │
+│                                                            │ │                                                       │
+│                                                            │ │ WHAT GETS RECORDED                                    │
+│                                                            │ │ workspace/observation.json  the recording             │
+│                                                            │ │ tools.json                  the Tools the cell could… │
+│                                                            │ │ resources/repl-cells.jsonl  the cell, its output and… │
+│                                                            │ │ resources/tool-calls.jsonl  every robot.call          │
+│                                                            │ │ resources/resources.jsonl   outputs and images        │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+│                                                            │ │                                                       │
+╰────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────────────────╯
+ ↑↓ field  ·  e edit  ·  enter run  ·  tab command  ·  q back                                        ready · enter runs
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}runs{faint surface} › {text surface}new{- surface}                          {dim surface}recorded cell · no simulator, model or key{- surface} 
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}New run{- -} {accent -}──────────────────────────────────────────────────╮{- -} {faint -}╭─{- -} {muted -}Command{- -} {faint -}────────────────────────────{- -} {dim -}from ~/robo-pi{- -} {faint -}─╮
+{accent -}│{- -}  {dim -}TASK{- -}                                                      {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}python -m pi_embodied local \{- surface}                     {- -} {faint -}│
+{accent -}│{- -}    {muted -}Kind           {dim -}○{- -} {dim -}single task{- -}  {dim -}○{- -} {dim -}batch{- -}  {accent -}◉{- -} {text -}recorded cell{- -}  {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--tool{text surface} integrations/embodied/examples/policies{- -} {faint -}│
+{accent -}│{- -}    {muted -}Observation    {text -}integrations/embodied/examples/observat{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        \{- surface}                                         {- -} {faint -}│
+{accent -}│{- -} {accent selection}▌{- selection}  {muted selection}Code           {dim selection}a Python cell · e edits it{- selection}              {- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--observation{- surface}                                 {- -} {faint -}│
+{accent -}│{- -}     {- surface} {cell surface}print(robot.call("demo_rl", {"position": [0, 0.6,    {cell -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/observation{- -} {faint -}│
+{accent -}│{- -}     {- surface}   {cell surface}0.15], "goal": [0.1, 0.9, 0.05]})["value"]){- surface}        {- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        .json \{- surface}                                   {- -} {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--code{text surface} 'print(robot.call("demo_rl",{- surface}           {- -} {faint -}│
+{accent -}│{- -}  {dim -}TOOLS{- -}                                                     {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        {"position": [0, 0.6, 0.15], "goal": [0.1,{- -} {faint -}│
+{accent -}│{- -}    {muted -}Tool bundles   {text -}integrations/embodied/examples/policies{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        0.9, 0.05]})["value"])' \{- surface}                 {- -} {faint -}│
+{accent -}│{- -}    {muted -}               {dim -}+ add tool bundle{- -}                        {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--output{- surface}                                      {- -} {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/{- -} {faint -}│
+{accent -}│{- -}  {dim -}OUTPUT{- -}                                                    {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        local-2026-12-03-101500{- surface}                   {- -} {faint -}│
+{accent -}│{- -}    {muted -}Output         {text -}integrations/embodied/tui/fixtures/tria{- -}… {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {dim -}CHECKS{- -}                                                {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {ok -}✓{- -} {muted -}fresh output directory{- -}                              {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {dim -}WHAT GETS RECORDED{- -}                                    {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {text -}workspace/observation.json  {dim -}the recording{- -}             {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {text -}tools.json                  {dim -}the Tools the cell could{- -}… {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {text -}resources/repl-cells.jsonl  {dim -}the cell, its output and{- -}… {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {text -}resources/tool-calls.jsonl  {dim -}every robot.call{- -}          {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {text -}resources/resources.jsonl   {dim -}outputs and images{- -}        {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}╰────────────────────────────────────────────────────────────╯{- -} {faint -}╰───────────────────────────────────────────────────────╯
+{- surface} {text surface bold}↑↓{- surface} {dim surface}field{faint surface}  ·  {text surface bold}e{- surface} {dim surface}edit{faint surface}  ·  {text surface bold}enter{- surface} {dim surface}run{faint surface}  ·  {text surface bold}tab{- surface} {dim surface}command{faint surface}  ·  {text surface bold}q{- surface} {dim surface}back{- surface}                                        {ok surface}ready · enter runs{- surface} 

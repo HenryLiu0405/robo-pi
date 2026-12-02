@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { TerminalCapabilities } from "@earendil-works/pi-tui";
-import { type AppModel, applyDoctor, doctorModel, homeModel, libraryModel, replayModel } from "./app.ts";
+import { type AppModel, applyDoctor, doctorModel, homeModel, libraryModel, newRunModel, replayModel } from "./app.ts";
 import type { ImageMode } from "./components/camera.ts";
 import { type DoctorReport, loadDoctorReport, runDoctor, withTerminalChecks } from "./data/doctor.ts";
 import { type Inventory, loadInventory, runInventory } from "./data/inventory.ts";
+import { displayPath, RUN_KINDS, type RunKind } from "./data/newrun.ts";
 import { listRuns, summarizeRun } from "./data/runs.ts";
 import { emptySelection } from "./data/selection.ts";
 import { loadTrial, type Trial } from "./data/trial.ts";
@@ -27,12 +28,14 @@ export const USAGE = [
 	"  robo-pi                       Home: ways in, the library at a glance, recent runs",
 	"  robo-pi skills|tools|models|runs",
 	"                                Library: browse and select for the next run",
+	"  robo-pi run [prepare|batch|local]",
+	"                                New run: a form over every flag, the exact command, and the run",
 	"  robo-pi replay DIR            Replay a trial directory (Harbor trial, agent/pi-embodied, or local --output)",
 	"  robo-pi doctor [REPORT.json]  Check this machine, or show a saved 'doctor --json' report",
 	"",
 	"Options:",
 	"  --runs DIR                    Folder searched for runs (default: ROBO_PI_RUNS, else ~/.robo-pi/runs)",
-	"  --skill DIR, --tool DIR       Also list a Skill or Tool bundle in the library (repeatable)",
+	"  --skill DIR, --tool DIR       Also list a Skill or Tool bundle in the library; run: add it (repeatable)",
 	"  --inventory FILE              Use a saved 'inventory --json' instead of running Python",
 	"  --doctor-report FILE          Use a saved 'doctor --json' on Home instead of running the checks",
 	"  --select NAME                 Select an item: a Home entry, method:NAME, tool:NAME or profile:NAME",
@@ -45,7 +48,7 @@ export const USAGE = [
 	"  --dev                         Resolve paths from integrations/embodied/tui, for fixtures",
 ].join("\n");
 
-export type Command = "home" | "replay" | "doctor" | LibraryTab;
+export type Command = "home" | "replay" | "doctor" | "run" | LibraryTab;
 
 export interface LaunchOptions {
 	command: Command;
@@ -67,6 +70,10 @@ export interface LaunchOptions {
 
 function isLibraryTab(value: string): value is LibraryTab {
 	return (LIBRARY_TABS as readonly string[]).includes(value);
+}
+
+function isRunKind(value: string): value is RunKind {
+	return (RUN_KINDS as readonly string[]).includes(value);
 }
 
 function choice<T extends string>(name: string, value: string | undefined, allowed: readonly T[]): T {
@@ -126,9 +133,17 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		else positional.push(arg);
 	}
 	const command = positional[0] ?? "home";
-	if (command !== "home" && command !== "replay" && command !== "doctor" && !isLibraryTab(command))
+	if (
+		command !== "home" &&
+		command !== "replay" &&
+		command !== "doctor" &&
+		command !== "run" &&
+		!isLibraryTab(command)
+	)
 		throw new Error(`Unknown command ${command}\n\n${USAGE}`);
 	if (command === "replay" && !positional[1]) throw new Error(`replay needs a trial directory\n\n${USAGE}`);
+	if (command === "run" && positional[1] !== undefined && !isRunKind(positional[1]))
+		throw new Error(`run takes ${RUN_KINDS.join(", ")}, not ${JSON.stringify(positional[1])}\n\n${USAGE}`);
 	return {
 		command,
 		target: positional[1],
@@ -300,6 +315,17 @@ export async function openScreen(
 	const path = (target: string) => resolve(options.dev ? TUI_DIRECTORY : cwd, target);
 	if (options.command !== "replay" && options.command !== "doctor") {
 		const { workspace, loaders, recheck } = openWorkspace(options, capabilities, images, path, cwd);
+		if (options.command === "run") {
+			const kind = options.target && isRunKind(options.target) ? options.target : "prepare";
+			const opened = newRunModel(workspace, kind);
+			if (opened.route.screen === "newrun") {
+				const shown = (dir: string) => displayPath(path(dir), cwd);
+				const form = opened.route.state.form;
+				form.skillDirs = (options.skills ?? []).map(shown);
+				form.toolDirs = (options.tools ?? []).map(shown);
+			}
+			return { model: opened, loaders, recheck };
+		}
 		const opened = options.command === "home" ? homeModel(workspace) : libraryModel(workspace, options.command);
 		return { model: options.select ? selectItem(opened, options.select) : opened, loaders, recheck };
 	}

@@ -4,18 +4,21 @@ Terminal screens for Robo-Pi — a Control OS for robots. Home lists the ways in
 each. `replay` walks through a recorded trial step by step: what the model thought, the Python cell it ran, the
 Tools it called, the actions it sent and what the simulator measured afterwards. `doctor` checks what this machine
 can run and names the next fix. The Library browses the Skills, Tools, model profiles and runs, and records what
-the next run should include.
+the next run should include. `run` is a form over every `pi_embodied` run path that previews the exact command,
+shows what blocks it, and runs it.
 
 ```sh
 bin/robo-pi                                      # Home
 bin/robo-pi skills                               # Library, on the Skills tab (also tools, models, runs)
+bin/robo-pi run                                  # New run: a single task (also run batch, run local)
+bin/robo-pi run local                            # run the demo_rl Tool on the recording, then open Replay
 npm run robo -- replay integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat
 npm run robo -- replay path/to/harbor/trial      # a Harbor trial, its agent/pi-embodied, or a local --output dir
 npm run robo -- doctor                           # runs python -m pi_embodied doctor --json
 bin/robo-pi doctor --theme light                 # the same launcher without npm
 ```
 
-Inside Pi, `/robo`, `/robo skills`, `/robo replay DIR` and `/robo doctor` open the same screens when Pi loads
+Inside Pi, `/robo`, `/robo skills`, `/robo run`, `/robo replay DIR` and `/robo doctor` open the same screens when Pi loads
 `integrations/embodied/tui/extension.ts` as an extension (`pi -e integrations/embodied/tui/extension.ts`).
 Press `?` for keys and `g` for the glossary.
 
@@ -29,7 +32,7 @@ Press `?` for keys and `g` for the glossary.
 | `app.ts` | Routing, key handling, the play timer and image placement. |
 | `screens/` | One file per screen. A screen is a pure function of (data, state, context) to `{ lines, images }`. |
 | `components/` | Panes and widgets the screens compose: panel, timeline, transcript, evidence, scrubber, camera, overlays. |
-| `data/` | Loaders. `trial.ts` reads a trial directory, `evidence.ts` links actions to receipts and frames, `doctor.ts` runs or reads a doctor report, `inventory.ts` runs or reads `pi_embodied inventory`, `runs.ts` finds run directories, `selection.ts` holds the next run's selection and `workspace.ts` the data Home and Library share. |
+| `data/` | Loaders. `trial.ts` reads a trial directory, `evidence.ts` links actions to receipts and frames, `doctor.ts` runs or reads a doctor report, `inventory.ts` runs or reads `pi_embodied inventory`, `runs.ts` finds run directories, `selection.ts` holds the next run's selection and `workspace.ts` the data Home and Library share. `newrun.ts` is the New run form, its argv and its checks; `process.ts` runs the commands. |
 | `theme/` | The palette and dark/light detection. |
 | `keybindings.ts`, `glossary.ts` | Key ids with their defaults, and the glossary terms. |
 | `fixtures/` | Trials and doctor reports for dev mode and tests. Each folder has a README saying where it came from. |
@@ -49,8 +52,7 @@ has `fit`, `wrap` and `spread` for that.
 
 ## Home, Library and the runs folder
 
-Home shows four ways in. Only entries that work are live: "Run a live EFE task" is shown disabled, with the
-command line to use, until the New run screen exists. Browse counts come from
+Home shows four ways in; "Run a live EFE task" opens New run. Browse counts come from
 `python -m pi_embodied inventory --json`, the readiness strip in the footer from `doctor --json`; both run in the
 background and the screens show a loading state until they answer.
 
@@ -80,6 +82,31 @@ interface RunSelection {
 An empty selection means the defaults: every packaged method and every official Tool, as `inventory` reports
 them. Python stays the authority on what a selection resolves to (`inventory` and `prepare` call the same
 `select_methods` and registry code); the TUI only shows the effect of each flag on the listed items.
+
+## New run
+
+`robo-pi run`, Home's "Run a live EFE task" and `n` in the Library open the same form. Its kinds are the three
+ways `pi_embodied` runs: a single task (`prepare`, then `harbor run --yes --config OUTPUT/job.json`), a batch
+(`batch`, which runs Harbor itself) and a recorded cell (`local`, no simulator, model or key). The form has a row
+for every stage flag, grouped as in `__main__.py`: task and trial, model (hidden for regression), Skills, Tools,
+environment and grounding. Rarely used flags sit in collapsed "Advanced" rows. The Library's selection fills the
+Skill and Tool flags and the profile.
+
+The right pane is the exact command, one flag per line, as a POSIX shell would run it from the folder Robo-Pi
+started in; `$EFE_ROOT` and `~/` stay unexpanded, so no variable's value is shown. `data/newrun.ts` builds the
+argv as a pure function (`runArgs`, `commandPlan`), and `test/newrun.test.ts` parses it with the real argparse
+parser and compares the flag set, so the form cannot drift from `pi_embodied`.
+
+Under the command, Checks lists every blocker with its fix: from the form (no task, regression without
+`--snapshot`, required Skill reading with nothing readable, an output folder that exists), from the inventory (a
+profile's unset variables, by name) and from the doctor (Docker, Harbor, model data). A blocker marked "live run"
+only stops running the trial, so `p` still stages the job.
+
+Keys: `↑↓` field, `← →` choose, `e` or `space` edit, expand or add, `backspace` removes a list item, `tab`
+scrolls the command pane, `enter` runs, `p` prepares only. The recorded cell's code opens in pi-tui's Editor
+(`enter` new line, `esc` done). A run streams its output with a spinner and the elapsed time; `ctrl+c` asks,
+then interrupts the process group. A recorded cell opens in Replay when it succeeds; a trial offers Replay and
+the `bin/robo-pi watch OUTPUT/jobs` command for the live view.
 
 ## Dev mode and print mode
 
@@ -115,6 +142,7 @@ and `--images kitty` uses the Kitty graphics protocol.
 ```sh
 npm run test:robo                              # snapshots, loaders, theme detection and contrast
 ROBO_UPDATE_SNAPSHOTS=1 npm run test:robo      # accept the current frames
+ROBO_PI_PYTHON=.venv/bin/python npm run test:robo  # also the argparse round trip and a real recorded-cell run
 python -m pytest -q integrations/embodied/tests/test_doctor.py integrations/embodied/tests/test_inventory.py
 ```
 

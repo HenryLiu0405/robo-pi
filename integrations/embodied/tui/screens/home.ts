@@ -68,13 +68,6 @@ export function homeItems(workspace: Workspace): HomeItem[] {
 	];
 }
 
-/** Entries that do nothing yet say so instead of pretending to work. */
-export function disabledReason(item: HomeItem | undefined): string | null {
-	if (item?.kind === "start" && item.id === "live")
-		return "New run is not built yet. Stage a live task with python -m pi_embodied prepare (README, Quickstart B).";
-	return null;
-}
-
 /** Commands shown as they would be typed: "$ " starts a command, other lines continue it. */
 const LOCAL_COMMAND = [
 	"$ E=integrations/embodied/examples",
@@ -158,16 +151,13 @@ function startRow(theme: Theme, workspace: Workspace, id: StartId, index: number
 			const blockers = report ? liveBlockers(report).length : 0;
 			meta = report
 				? blockers
-					? `${theme.fg("skill", `${blockers} ${blockers === 1 ? "blocker" : "blockers"}`)}${theme.fg("dim", " · CLI only")}`
-					: theme.fg("dim", "ready · CLI only")
+					? theme.fg("skill", `${blockers} ${blockers === 1 ? "blocker" : "blockers"}`)
+					: theme.fg("ok", "ready")
 				: theme.fg("dim", "Docker · EFE · model key");
 			break;
 		}
 	}
-	const title =
-		id === "live"
-			? theme.fg("dim", titles[id])
-			: theme.fg("text", titles[id]) + (id === "doctor" ? theme.fg("dim", " (doctor)") : "");
+	const title = theme.fg("text", titles[id]) + (id === "doctor" ? theme.fg("dim", " (doctor)") : "");
 	const titleWidth = Math.max(20, Math.min(31, width - 27));
 	return `${theme.fg("dim", ` ${index + 1}  `)}${fit(title, titleWidth)}${meta}`;
 }
@@ -436,11 +426,11 @@ function doctorPreview(theme: Theme, workspace: Workspace, width: number): Previ
 
 function livePreview(theme: Theme, workspace: Workspace, width: number): Preview {
 	const rows = [
-		`${theme.bold(theme.fg("dim", "Run a live EFE task"))}  ${theme.fg("skill", "not in the TUI yet")}`,
+		theme.bold(theme.fg("text", "Run a live EFE task")),
 		...wrap(
 			theme.fg(
 				"muted",
-				"A model drives a simulated robot through one EFE task in a container, with the Skills and Tools you select. The New run screen that stages this from here comes in a later change; the command line works today.",
+				"A model drives a simulated robot through one EFE task in a container, with the Skills and Tools you select. Enter opens New run: a form over every flag, the exact command, and what blocks it on this machine.",
 			),
 			width,
 		),
@@ -469,7 +459,10 @@ function livePreview(theme: Theme, workspace: Workspace, width: number): Preview
 		"",
 		...command(theme, LIVE_COMMAND, width),
 		"",
-		...wrap(theme.fg("dim", "README: Run an external Skill and Tool on an EFE task."), width),
+		...wrap(
+			theme.fg("dim", "Same as the form's default. README: Run an external Skill and Tool on an EFE task."),
+			width,
+		),
 	);
 	return { rows };
 }
@@ -614,10 +607,10 @@ function card(theme: Theme, width: number): string[] {
 }
 
 function enterAction(item: HomeItem | undefined): string | null {
-	if (!item || disabledReason(item)) return null;
+	if (!item) return null;
 	if (item.kind === "browse") return "open";
 	if (item.kind === "recent") return "replay";
-	return { replay: "replay", local: "replay recording", doctor: "check", live: "" }[item.id];
+	return { replay: "replay", local: "replay recording", doctor: "check", live: "new run" }[item.id];
 }
 
 function hints(item: HomeItem | undefined): KeyHint[] {
@@ -664,6 +657,7 @@ export type HomeResult =
 	| { kind: "state"; state: HomeState }
 	| { kind: "library"; tab: LibraryTab }
 	| { kind: "doctor" }
+	| { kind: "newrun" }
 	| { kind: "replay"; path: string };
 
 /** Home keys. Returns undefined for keys the app handles (back, keys, glossary). */
@@ -680,12 +674,12 @@ export function updateHome(
 		return { kind: "state", state: { selected, message: null } };
 	}
 	if (keys.matches(data, "robo.doctor")) return { kind: "doctor" };
+	if (keys.matches(data, "robo.newRun")) return { kind: "newrun" };
 	const browse = BROWSE.find((entry) => keys.matches(data, entry.key));
 	if (browse) return { kind: "library", tab: browse.tab };
 	if (!keys.matches(data, "robo.expand")) return undefined;
 	const item = items[Math.max(0, Math.min(state.selected, items.length - 1))];
-	const reason = disabledReason(item);
-	if (reason || !item) return { kind: "state", state: { ...state, message: reason } };
+	if (!item) return { kind: "state", state };
 	if (item.kind === "browse") return { kind: "library", tab: item.tab };
 	if (item.kind === "recent") return { kind: "replay", path: item.run.path };
 	switch (item.id) {
@@ -697,7 +691,9 @@ export function updateHome(
 			return workspace.localDemo
 				? { kind: "replay", path: workspace.localDemo }
 				: { kind: "state", state: { ...state, message: "Run the command shown, then replay its --output." } };
-		default:
+		case "doctor":
 			return { kind: "doctor" };
+		case "live":
+			return { kind: "newrun" };
 	}
 }

@@ -70,6 +70,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 			exit: () => exit(0),
 			recheck,
 			loaders,
+			tui,
 		});
 		tui.setLayoutRoot(app);
 		tui.setFocus(app);

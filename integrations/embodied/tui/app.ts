@@ -2,14 +2,18 @@ import { readFileSync } from "node:fs";
 import {
 	allocateImageId,
 	type Component,
+	Editor,
 	encodeKitty,
 	getPngDimensions,
 	type KeybindingsManager,
+	type TUI,
 } from "@earendil-works/pi-tui";
 import type { ImageMode } from "./components/camera.ts";
 import { glossaryLength, glossaryOverlay, keysOverlay } from "./components/overlay.ts";
 import { overlay } from "./components/text.ts";
 import type { DoctorReport } from "./data/doctor.ts";
+import { initialForm, type RunKind } from "./data/newrun.ts";
+import { appendOutput, type RunHandle, startRun } from "./data/process.ts";
 import { loadTrial, type Trial } from "./data/trial.ts";
 import { emptyWorkspace, type Loadable, type Workspace } from "./data/workspace.ts";
 import { allChecks, type DoctorState, initialDoctorState, renderDoctor } from "./screens/doctor.ts";
@@ -21,6 +25,14 @@ import {
 	renderLibrary,
 	updateLibrary,
 } from "./screens/library.ts";
+import {
+	initialNewRunState,
+	type NewRunState,
+	type RunProgress,
+	renderNewRun,
+	replayTarget,
+	updateNewRun,
+} from "./screens/newrun.ts";
 import {
 	initialReplayState,
 	REPLAY_PANES,
@@ -35,7 +47,8 @@ export type Route =
 	| { screen: "replay"; trial: Trial; state: ReplayState }
 	| { screen: "doctor"; report: DoctorReport | null; state: DoctorState }
 	| { screen: "home"; state: HomeState }
-	| { screen: "library"; state: LibraryState };
+	| { screen: "library"; state: LibraryState }
+	| { screen: "newrun"; state: NewRunState };
 
 export type Overlay = { kind: "keys" } | { kind: "glossary"; scroll: number };
 
@@ -63,6 +76,15 @@ export function homeModel(workspace: Workspace): AppModel {
 
 export function libraryModel(workspace: Workspace, tab: LibraryTab): AppModel {
 	return { route: { screen: "library", state: initialLibraryState(tab) }, overlay: null, workspace };
+}
+
+/** New run, filled from the workspace's selection for the next run. */
+export function newRunModel(workspace: Workspace, kind: RunKind = "prepare", now = new Date()): AppModel {
+	return {
+		route: { screen: "newrun", state: initialNewRunState(initialForm(workspace, kind, now)) },
+		overlay: null,
+		workspace,
+	};
 }
 
 /** Open a screen on top of the current one; the back key returns to it. */
@@ -102,7 +124,9 @@ export function renderApp(model: AppModel, context: ScreenContext): ScreenFrame 
 				? renderDoctor(route.report, route.state, context)
 				: route.screen === "home"
 					? renderHome(workspace, route.state, context)
-					: renderLibrary(workspace, route.state, context);
+					: route.screen === "newrun"
+						? renderNewRun(workspace, route.state, context)
+						: renderLibrary(workspace, route.state, context);
 	if (!model.overlay) return frame;
 	const box =
 		model.overlay.kind === "keys"
@@ -113,8 +137,11 @@ export function renderApp(model: AppModel, context: ScreenContext): ScreenFrame 
 	return { ...frame, lines: overlay(frame.lines, box.lines, top, left, context.width), images: [] };
 }
 
-/** What the host has to do after a key: nothing beyond rendering, run the checks again, or leave. */
-export type Effect = "none" | "render" | "recheck" | "exit";
+/**
+ * What the host has to do after a key: nothing beyond rendering, run the checks again, leave, start or stop the
+ * New run command, or open the code editor.
+ */
+export type Effect = "none" | "render" | "recheck" | "exit" | "launch" | "stop" | "editCode";
 
 /** Next step index of a Python cell, searching from the selected step in one direction. */
 function nextCell(trial: Trial, from: number, direction: 1 | -1): number {
@@ -227,9 +254,19 @@ export function update(
 		const result = updateLibrary(workspace, route.state, data, keys, frame);
 		if (result?.kind === "back") return back(model);
 		if (result?.kind === "replay") return { model, effect: "none", open: { kind: "replay", path: result.path } };
+		if (result?.kind === "newrun") return { model: navigate(model, newRunModel(workspace).route), effect: "render" };
 		if (result) {
 			const next = result.selection ? { ...workspace, selection: result.selection } : model.workspace;
 			return { model: { ...model, route: { ...route, state: result.state }, workspace: next }, effect: "render" };
+		}
+	}
+	if (route.screen === "newrun") {
+		const result = updateNewRun(workspace, route.state, data, keys, frame);
+		if (result?.kind === "back") return back(model);
+		if (result?.kind === "replay") return { model, effect: "none", open: { kind: "replay", path: result.path } };
+		if (result) {
+			const effect: Effect = result.kind === "state" ? "render" : result.kind;
+			return { model: { ...model, route: { ...route, state: result.state } }, effect };
 		}
 	}
 	if (keys.matches(data, "robo.back")) return back(model);
@@ -254,6 +291,8 @@ export function update(
 				};
 			case "doctor":
 				return { model: navigate(model, doctorRoute(workspace)), effect: "render" };
+			case "newrun":
+				return { model: navigate(model, newRunModel(workspace).route), effect: "render" };
 			case "replay":
 				return { model, effect: "none", open: { kind: "replay", path: result.path } };
 		}
@@ -329,6 +368,8 @@ export interface RoboAppOptions {
 	loaders?: Promise<(model: AppModel) => AppModel>[];
 	/** Milliseconds per step while playing. */
 	playInterval?: number;
+	/** The terminal UI, for the New run code editor. Without it the recorded cell's code cannot be edited. */
+	tui?: TUI;
 }
 
 /** The interactive host for the screens: keys, the play timer, re-checks and real images. */
@@ -338,6 +379,9 @@ export class RoboApp implements Component {
 	private lastFrame: ScreenFrame | undefined;
 	private lastWidth = 120;
 	private timer: NodeJS.Timeout | undefined;
+	private run: RunHandle | undefined;
+	private runClock: NodeJS.Timeout | undefined;
+	private editor: Editor | undefined;
 
 	constructor(options: RoboAppOptions) {
 		this.options = options;
@@ -356,17 +400,25 @@ export class RoboApp implements Component {
 
 	render(width: number): string[] {
 		this.lastWidth = width;
+		const route = this.model.route;
+		const editor = route.screen === "newrun" && route.state.editingCode ? this.editor : undefined;
 		this.lastFrame = renderApp(this.model, {
 			theme: this.options.theme,
 			keys: this.options.keys,
 			width,
 			height: Math.max(10, this.options.rows()),
 			images: this.options.images,
+			codeEditor: editor ? (inner) => editor.render(inner) : undefined,
 		});
 		return this.options.images === "kitty" ? placeImages(this.lastFrame) : this.lastFrame.lines;
 	}
 
 	handleInput(data: string): void {
+		const route = this.model.route;
+		if (route.screen === "newrun" && route.state.editingCode && !this.model.overlay) {
+			this.editCode(route.state, data);
+			return;
+		}
 		const { model, effect, open } = update(this.model, data, this.options.keys, this.lastFrame, this.lastWidth);
 		this.model = open ? this.open(model, open) : model;
 		this.syncTimer();
@@ -376,7 +428,103 @@ export class RoboApp implements Component {
 			return;
 		}
 		if (effect === "recheck") void this.recheck();
+		if (effect === "launch") this.launch();
+		if (effect === "stop") this.run?.stop();
+		if (effect === "editCode") this.openEditor();
 		if (effect !== "none") this.options.requestRender();
+	}
+
+	/** Change the New run route that owns the running command, wherever it is in the history. */
+	private updateRun(change: (state: NewRunState, run: RunProgress) => NewRunState): void {
+		const patch = (route: Route): Route =>
+			route.screen === "newrun" && route.state.run
+				? { ...route, state: change(route.state, route.state.run) }
+				: route;
+		this.model = { ...this.model, route: patch(this.model.route), history: this.model.history?.map(patch) };
+	}
+
+	/** Start the New run command: stream its output into the model and tick the elapsed time. */
+	private launch(): void {
+		const route = this.model.route;
+		if (route.screen !== "newrun" || !route.state.run || this.run) return;
+		const workspace = this.model.workspace ?? emptyWorkspace();
+		const form = route.state.form;
+		const started = Date.now();
+		const render = () => this.options.requestRender();
+		this.runClock = setInterval(() => {
+			this.updateRun((state, run) =>
+				run.exit ? state : { ...state, run: { ...run, elapsedMs: Date.now() - started } },
+			);
+			render();
+		}, 100);
+		this.run = startRun(
+			route.state.run.steps,
+			{ cwd: workspace.location, root: workspace.root },
+			{
+				output: (text) => {
+					this.updateRun((state, run) => ({ ...state, run: { ...run, lines: appendOutput(run.lines, text) } }));
+					render();
+				},
+				step: (index) => {
+					this.updateRun((state, run) => ({ ...state, run: { ...run, current: index } }));
+					render();
+				},
+				exit: (exit) => {
+					clearInterval(this.runClock);
+					this.runClock = undefined;
+					this.run = undefined;
+					const elapsedMs = Date.now() - started;
+					this.updateRun((state, run) => ({
+						...state,
+						run: { ...run, exit, elapsedMs, confirmStop: false, stopping: false },
+					}));
+					const path = exit.code === 0 && form.kind === "local" ? replayTarget(form, workspace) : null;
+					const current = this.model.route;
+					if (path && current.screen === "newrun") this.model = this.open(this.model, { kind: "replay", path });
+					render();
+				},
+			},
+		);
+	}
+
+	/** Put the recorded cell's code in a pi-tui Editor; the form shows it until esc. */
+	private openEditor(): void {
+		const route = this.model.route;
+		if (route.screen !== "newrun") return;
+		const { tui, theme } = this.options;
+		if (!tui) {
+			const state = { ...route.state, editingCode: false, message: "The code editor needs an interactive terminal" };
+			this.model = { ...this.model, route: { ...route, state } };
+			return;
+		}
+		this.editor ??= new Editor(tui, {
+			borderColor: (text) => theme.fg("accent", text),
+			selectList: {
+				selectedPrefix: (text) => theme.fg("accent", text),
+				selectedText: (text) => theme.fg("text", text),
+				description: (text) => theme.fg("dim", text),
+				scrollInfo: (text) => theme.fg("dim", text),
+				noMatch: (text) => theme.fg("dim", text),
+			},
+		});
+		this.editor.setText(route.state.form.code);
+	}
+
+	/** Keys while the code editor is open: esc closes it, enter starts a new line, tab indents. */
+	private editCode(state: NewRunState, data: string): void {
+		const editor = this.editor;
+		const route = this.model.route;
+		if (!editor || route.screen !== "newrun") return;
+		const { keys } = this.options;
+		const done = keys.matches(data, "robo.done");
+		if (!done) {
+			if (keys.matches(data, "robo.run")) editor.insertTextAtCursor("\n");
+			else if (keys.matches(data, "robo.pane")) editor.insertTextAtCursor("    ");
+			else editor.handleInput(data);
+		}
+		const form = { ...state.form, code: editor.getText() };
+		this.model = { ...this.model, route: { ...route, state: { ...state, form, editingCode: !done } } };
+		this.options.requestRender();
 	}
 
 	invalidate(): void {}
@@ -393,13 +541,19 @@ export class RoboApp implements Component {
 			this.options.requestRender();
 			if (route.screen === "home") return { ...model, route: { ...route, state: { ...route.state, message } } };
 			if (route.screen === "library") return { ...model, route: { ...route, state: { ...route.state, message } } };
+			if (route.screen === "newrun") return { ...model, route: { ...route, state: { ...route.state, message } } };
 			return model;
 		}
 	}
 
+	/** Stop the play timer, and end a running command so it does not outlive the screen. */
 	dispose(): void {
 		clearInterval(this.timer);
 		this.timer = undefined;
+		clearInterval(this.runClock);
+		this.runClock = undefined;
+		this.run?.kill();
+		this.run = undefined;
 	}
 
 	private syncTimer(): void {
@@ -408,7 +562,8 @@ export class RoboApp implements Component {
 		if (playing && !this.timer) {
 			this.timer = setInterval(() => this.tick(), this.options.playInterval ?? 1000);
 		} else if (!playing && this.timer) {
-			this.dispose();
+			clearInterval(this.timer);
+			this.timer = undefined;
 		}
 	}
 

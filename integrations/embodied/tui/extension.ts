@@ -12,10 +12,10 @@ import { createTheme } from "./theme/palette.ts";
  */
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("robo", {
-		description: "Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo replay DIR, /robo doctor",
+		description: "Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo run, /robo replay DIR, /robo doctor",
 		handler: async (args, ctx) => {
 			const [given, target] = args.trim().split(/\s+/).filter(Boolean);
-			const commands: readonly string[] = ["home", "replay", "doctor", "skills", "tools", "models", "runs"];
+			const commands: readonly string[] = ["home", "replay", "doctor", "run", "skills", "tools", "models", "runs"];
 			const command = (given ?? "home") as Command;
 			if (!commands.includes(command) || (command === "replay" && !target)) {
 				ctx.ui.notify(USAGE, "info");
@@ -44,6 +44,7 @@ export default function (pi: ExtensionAPI) {
 						exit: () => done(undefined),
 						recheck: screen.recheck,
 						loaders: screen.loaders,
+						tui,
 					});
 				},
 				{ overlay: true, overlayOptions: { width: "100%", maxHeight: "100%", anchor: "top-left" } },
