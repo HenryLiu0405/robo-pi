@@ -1,4 +1,4 @@
-Real recording from `python -m pi_embodied local`: one Python cell that calls the example `demo_rl` Tool on the
+Recording from `python -m pi_embodied local`: one Python cell that calls the example `demo_rl` Tool on the
 bundled recorded observation. No simulator, model or credential was involved, so there is no session, receipt or
 verifier score.
 

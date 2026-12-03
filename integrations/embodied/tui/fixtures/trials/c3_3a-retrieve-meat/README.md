@@ -1,4 +1,4 @@
-Real trial: RoboCasa365 retrieve-meat (`robocasa365-retrieve-meat-i00-standard`), Gemini 4 Argon through
+Recorded simulation trial: RoboCasa365 retrieve-meat (`robocasa365-retrieve-meat-i00-standard`), Gemini 4 Argon through
 Pi-Embodied v0.5 at medium effort, verifier reward 1. It is case c3_3a from the Robo-Pi research blog.
 
 This is a trimmed extract of the Harbor trial directory (`bundles/c3_3a/v0_5_medium__HfMSFR9/trial` in the

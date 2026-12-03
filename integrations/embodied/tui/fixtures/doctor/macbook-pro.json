@@ -189,7 +189,7 @@
           "label": "Image protocol",
           "status": "skip",
           "detail": "none · text placeholders",
-          "note": "Kitty, Ghostty, WezTerm and iTerm2 draw real frames."
+          "note": "Kitty, Ghostty, WezTerm and iTerm2 draw full camera frames."
         }
       ]
     }

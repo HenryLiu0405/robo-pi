@@ -4,7 +4,7 @@
 │  RECORDED  no simulator, no model                                  ready │ │ You can start now                       │
 │   ✓ Python 3.12+            3.12.8 · ~/.capy/work/robopi-tui/venv/bin/p… │ │ Everything for recorded runs passed.    │
 │   ✓ pi_embodied             editable install · integrations/embodied     │ │                                         │
-│   ✓ Example Tool bundle     4 tools load · demo_rl demo_vla demo_vln de… │ │   1  Replay a real EFE trial            │
+│   ✓ Example Tool bundle     4 tools load · demo_rl demo_vla demo_vln de… │ │   1  Replay a recorded EFE trial        │
 │   ✓ Recorded observation    metaworldplus-reach-i00 · 8×6 RGB · front    │ │      npm run robo -- replay             │
 │                                                                          │ │      integrations/embodied/tui/fixtures │
 │  LIVE EFE TRIAL  simulator in a container                     4 blockers │ │      /trials/c3_3a-retrieve-meat        │
@@ -42,7 +42,7 @@
 {accent -}│{- -}  {muted - bold}RECORDED{- -}  {dim -}no simulator, no model{- -}                                  {ok -}ready{- -} {accent -}│{- -} {faint -}│{- -} {ok -}You can start now{- -}                       {faint -}│
 {accent -}│{- -}   {ok -}✓{- -} {text -}Python 3.12+            {dim -}3.12.8 · ~/.capy/work/robopi-tui/venv/bin/p{- -}… {accent -}│{- -} {faint -}│{- -} {muted -}Everything for recorded runs passed.{- -}    {faint -}│
 {accent -}│{- -}   {ok -}✓{- -} {text -}pi_embodied             {dim -}editable install · integrations/embodied{- -}     {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
-{accent -}│{- -}   {ok -}✓{- -} {text -}Example Tool bundle     {dim -}4 tools load · demo_rl demo_vla demo_vln de{- -}… {accent -}│{- -} {faint -}│{- -}   {dim -}1  {text -}Replay a real EFE trial{- -}            {faint -}│
+{accent -}│{- -}   {ok -}✓{- -} {text -}Example Tool bundle     {dim -}4 tools load · demo_rl demo_vla demo_vln de{- -}… {accent -}│{- -} {faint -}│{- -}   {dim -}1  {text -}Replay a recorded EFE trial{- -}        {faint -}│
 {accent -}│{- -}   {ok -}✓{- -} {text -}Recorded observation    {dim -}metaworldplus-reach-i00 · 8×6 RGB · front{- -}    {accent -}│{- -} {faint -}│{- -}      {dim -}npm run robo -- replay             {faint -}│
 {accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -}      {dim -}integrations/embodied/tui/fixtures {faint -}│
 {accent -}│{- -}  {muted - bold}LIVE EFE TRIAL{- -}  {dim -}simulator in a container{- -}                     {error -}4 blockers{- -} {accent -}│{- -} {faint -}│{- -}      {dim -}/trials/c3_3a-retrieve-meat{- -}        {faint -}│
