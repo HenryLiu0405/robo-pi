@@ -37,6 +37,7 @@ const bins = b.histFail.length;
 		</header>
 		<div class="as-data">
 			<p class="as-q">Success rate by the attempt's median model latency</p>
+			<div class="lat-wrap">
 			<svg class="chart latency" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={lat.map((b) => `${b.label}: ${pct(b.rate)}%`).join(", ")}>
 				<defs>
 					<linearGradient id="lat-fill" x1="0" y1="0" x2="0" y2="1">
@@ -57,6 +58,8 @@ const bins = b.histFail.length;
 					))
 				}
 			</svg>
+			{lat.map((_, i) => <span class="lat-dot" aria-hidden="true" style={"left: " + (xs[i] / W) * 100 + "%; top: " + (ys[i] / H) * 100 + "%; --d: " + (300 + i * 140) + "ms"} />)}
+			</div>
 		</div>
 		<p class="src">{lat.reduce((a, x) => a + x.n, 0).toLocaleString("en-US")} Robo-Pi attempts, grouped by their median wait per model request; each point is the share that succeeded.</p>
 	</article>
@@ -202,10 +205,10 @@ const bins = b.histFail.length;
 
 	.as-old {
 		margin: 0;
-		font-size: 12.5px;
-		color: var(--ink-3);
+		font-size: var(--text-sm);
+		color: var(--ink-2);
 		text-decoration: line-through;
-		text-decoration-color: color-mix(in srgb, var(--ink-3) 70%, transparent);
+		text-decoration-color: color-mix(in srgb, var(--ink-2) 60%, transparent);
 	}
 
 	h4 {
@@ -227,7 +230,10 @@ const bins = b.histFail.length;
 	.latency .g1 { stop-color: var(--hue-robopi); stop-opacity: 0; }
 	.latency .area { fill: url(#lat-fill); opacity: 0; transition: opacity 900ms var(--ease-out) 300ms; }
 	.latency .line { fill: none; stroke: var(--hue-robopi); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease-out); }
-	.latency .pt circle { fill: var(--hue-robopi); }
+	.latency .pt circle { fill: transparent; }
+	.lat-wrap { position: relative; }
+	.lat-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--hue-robopi); opacity: 0; transition: opacity 400ms var(--ease-out) var(--d); }
+	.as.in .lat-dot { opacity: 1; }
 	.latency .pt { outline: none; }
 	.latency .pt:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
 	.latency .pt { opacity: 0; transition: opacity 400ms var(--ease-out) var(--d); }
@@ -310,7 +316,7 @@ const bins = b.histFail.length;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.latency .area, .latency .pt { opacity: 1; transition: none; }
+		.latency .area, .latency .pt, .lat-dot { opacity: 1; transition: none; }
 		.latency .line { stroke-dashoffset: 0; transition: none; }
 		.hist .hb { transform: none; transition: none; }
 	}

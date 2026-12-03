@@ -181,11 +181,11 @@ main.prose.prose > :is(h2, h3, h4, .section-head) + * {
 .prose pre {
 	font-family: var(--font-mono);
 	font-size: var(--text-sm);
-	line-height: 1.6;
+	line-height: 1.45;
 	background: var(--sunk);
 	border: 1px solid var(--rule);
 	border-radius: var(--radius);
-	padding: var(--space-4) var(--space-5);
+	padding: var(--space-3) var(--space-4);
 	overflow-x: auto;
 }
 

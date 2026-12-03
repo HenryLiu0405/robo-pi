@@ -126,12 +126,12 @@
 	/* Vertical rhythm. One scale for every page: text to text, text to a block (figure, table,
 	   callout), figure to its caption, heading to text, and section breaks. */
 	--flow-text: 1.15rem;
-	--flow-block: 4rem;
-	--flow-cap: 1.25rem;
-	--flow-cap-sm: 0.75rem;
-	--flow-head: 1.25rem;
-	--flow-sub: 3.5rem;
-	--flow-section: 7.5rem;
+	--flow-block: 3.25rem;
+	--flow-cap: 1rem;
+	--flow-cap-sm: 0.625rem;
+	--flow-head: 1.125rem;
+	--flow-sub: 3.25rem;
+	--flow-section: 7.25rem;
 
 	--radius-sm: 6px;
 	--radius: 12px;

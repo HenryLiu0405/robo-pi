@@ -71,6 +71,21 @@ export const dot = {
 };
 export const shift = (c: Palette, net: number) => (net < 0 ? c.fail : c.ok);
 
+// Connector segments between two markers on one row, stopped at each circle's edge.
+export function connectors(el: HTMLElement, range: [number, number], rows: { a: number; b: number; y: string }[]) {
+	const size = (el as HTMLElement & { _fullLayout?: { _size?: { w: number } } })._fullLayout?._size?.w ?? el.clientWidth * 0.6;
+	const off = ((DOT / 2 + 1.75) * (range[1] - range[0])) / size;
+	const x: (number | null)[] = [];
+	const y: (string | null)[] = [];
+	for (const r of rows) {
+		if (Math.abs(r.b - r.a) <= 2 * off) continue;
+		const s = Math.sign(r.b - r.a);
+		x.push(r.a + s * off, r.b - s * off, null);
+		y.push(r.y, r.y, null);
+	}
+	return { x, y };
+}
+
 export function baseLayout(c: Palette) {
 	return {
 		paper_bgcolor: "rgba(0,0,0,0)",

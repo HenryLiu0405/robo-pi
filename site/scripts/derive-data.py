@@ -218,6 +218,13 @@ def post(data):
         "interactions": round(sum(v for k, v in shares.items() if " x " in k), 2),
         "residual": round(next(v for k, v in shares.items() if k.startswith("residual")), 2),
     }
+    swing["pairs"] = {r["term"]: round(float(r["pct_of_total"]), 2) for r in table(data, "B_crossharness/pr8_anova.csv") if r["design"] == "all3models_lmh" and " x " in r["term"]}
+    inter = {r["design"]: r for r in table(data, "B_crossharness/pr8_anova.csv") if r["term"] == "model x harness" and r["design"] in ("all3models_lmh", "opus_sol_5efforts")}
+    swing["pairing"] = {
+        "lmh": {"pct": round(float(inter["all3models_lmh"]["pct_of_total"]), 2), "p": float(inter["all3models_lmh"]["p_F"])},
+        "opusSol5": {"pct": round(float(inter["opus_sol_5efforts"]["pct_of_total"]), 2), "p": float(inter["opus_sol_5efforts"]["p_F"])},
+        "totals5": {m: {h: t5(m, h) for h in harnesses} for m in ("opus", "sol")},
+    }
     swing["n"] = next(int(r["n"]) for r in table(data, "B_crossharness/pr8_anova.csv") if r["design"] == "all3models_lmh")
     profile = {
         HARNESS[r["harness"]]: {

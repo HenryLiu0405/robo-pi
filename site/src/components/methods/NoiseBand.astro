@@ -74,7 +74,7 @@ const band = data.noise.bands.all;
 	import { inView } from "motion";
 	import data from "../../data/methods.json";
 	import { band as bandText, delta } from "../../lib/phrase";
-	import { baseConfig, baseLayout, dot, loadPlotly, onThemeChange, type Palette, palette, shift } from "../../lib/plotly-theme";
+	import { baseConfig, baseLayout, connectors, dot, loadPlotly, onThemeChange, type Palette, palette, shift } from "../../lib/plotly-theme";
 	import { bindPlotlyTip } from "../../lib/tip";
 
 	type Bench = keyof typeof data.noise.bands;
@@ -162,18 +162,13 @@ const band = data.noise.bands.all;
 			const lo = Math.min(band.lo, ...every) - 3;
 			const hi = Math.max(band.hi, ...every) + 3;
 			const showRef = this.filter !== "all";
-			const segX: (number | null)[] = [];
-			const segY: (string | null)[] = [];
-			rows.forEach((a, i) => {
-				segX.push(ref[i].net, cur[i].net, null);
-				segY.push(a.label, a.label, null);
-			});
+			const seg = connectors(this.plot!, [lo, hi], rows.map((a, i) => ({ a: ref[i].net, b: cur[i].net, y: a.label })));
 			const hover = rows.map((a, i) => {
 				const x = cur[i];
 				return `<b>${a.label}</b><br>solves ${delta(x.net, x.pairs)}<br>${x.gains} gained, ${x.losses} lost, p = ${fmtP(x.p)}`;
 			});
 			const data_ = [
-				{ type: "scatter", mode: "lines", x: showRef ? segX : [], y: showRef ? segY : [], line: { color: c.ruleStrong, width: 1.5 }, hoverinfo: "skip" },
+				{ type: "scatter", mode: "lines", x: showRef ? seg.x : [], y: showRef ? seg.y : [], line: { color: c.ruleStrong, width: 1.5 }, hoverinfo: "skip" },
 				{
 					type: "scatter",
 					mode: "markers",

@@ -24,7 +24,6 @@ import Shot from "../../components/Shot.astro";
 import Shots from "../../components/Shots.astro";
 import TwoLoop from "../../components/TwoLoop.astro";
 import VarianceSplit from "../../components/figures/VarianceSplit.astro";
-import RelatedWork from "../../components/RelatedWork.astro";
 import post from "../../data/post.json";
 import HdLoop from "../../components/HdLoop.astro";
 import WrongCouch from "../../components/WrongCouch.astro";
@@ -82,13 +81,13 @@ Three coding harnesses (Codex, Claude Code and generic Pi) ran three frontier mo
 	<HarnessGrid />
 </Figure>
 
-How large is that effect? Hold the model and the reasoning effort fixed and swap only the harness: the best harness solves {post.swing.harnessGapMean} more of the 79 tasks than the worst, on average per setting. Hold the harness and effort fixed and swap only the model: the best model solves {post.swing.modelGapMean} more. We count only the three efforts all three models offer (low, medium and high; Gemini has no others), so every comparison is like for like. Opus and Sol share two more efforts, and across all five the picture holds: {post.swing.five.harnessGapMean} tasks for the harness, {post.swing.five.modelGapMean} for the model. The harness gap also points the same way: generic Pi comes last in {post.swing.piLast} of the {post.swing.settings} settings and ties in the last one. Which model leads changes with the harness and the effort.
+How large is that effect? Hold the model and the reasoning effort fixed and swap only the harness: the best harness solves {post.swing.harnessGapMean} more of the 79 tasks than the worst, on average per setting. Hold the harness and effort fixed and swap only the model: the best model solves {post.swing.modelGapMean} more. We count only the three efforts all three models offer (low, medium and high; Gemini has no others), so every comparison is like for like. Opus and Sol share two more efforts, and across all five the picture holds: {post.swing.five.harnessGapMean} tasks for the harness, {post.swing.five.modelGapMean} for the model. The harness gap also points the same way: generic Pi comes last in {post.swing.piLast} of the {post.swing.settings} settings and ties in the last one. Which model leads changes with the harness and the effort. The pairing matters as well. Over all five efforts, Claude Code solves the most for Opus ({post.swing.pairing.totals5.opus["claude-code"]} against Codex's {post.swing.pairing.totals5.opus.codex}) and Codex the most for Sol ({post.swing.pairing.totals5.sol.codex} against {post.swing.pairing.totals5.sol["claude-code"]}). For those two models the model × harness interaction is small but clears the noise ({post.swing.pairing.opusSol5.pct}%, p = {Number(post.swing.pairing.opusSol5.p.toPrecision(1))}); over the three efforts all three models share, Codex leads for each and the interaction does not (p = {Number(post.swing.pairing.lmh.p.toPrecision(2))}).
 
 <Figure n={3} width="text" id="fig-variance" claim="Across three frontier models, the harness moved success more than the model." caption="Top: how many more tasks the best option solved than the worst, holding everything else fixed. Each bar is one model (for the harness) or one harness (for the model), averaged over low, medium and high effort. Bottom: how the variance in pass or fail splits up across all the attempts.">
 	<VarianceSplit />
 </Figure>
 
-The same result shows in an analysis of variance (ANOVA). We count each attempt as one outcome, pass or fail, across the {post.swing.n.toLocaleString("en")} attempts in that grid. The ANOVA splits how much those outcomes differ into parts: task, model, harness, effort, each pair of them, and what is left over. The task takes {Math.round(post.swing.shares.task)}%, because some tasks are hard for everyone. The harness takes {post.swing.shares.harness}% (p = {Number(post.anova.harness.p.toPrecision(1))}), which clears the noise. The model takes {post.swing.shares.model}% (p = {Number(post.anova.model.p.toPrecision(1))}), which at this sample size does not. Both shares look tiny, and with a pass-or-fail outcome they always will: a single attempt cannot partly succeed, so most of the spread goes to the task and to luck.
+The same result shows in an analysis of variance (ANOVA). We count each attempt as one outcome, pass or fail, across the {post.swing.n.toLocaleString("en")} attempts in that grid. The ANOVA splits how much those outcomes differ into parts: task, model, harness, effort, each pair of them, and what is left over. The task takes {Math.round(post.swing.shares.task)}%, because some tasks are hard for everyone. The harness takes {post.swing.shares.harness}% (p = {Number(post.anova.harness.p.toPrecision(1))}), which clears the noise. The model takes {post.swing.shares.model}% (p = {Number(post.anova.model.p.toPrecision(1))}), which at this sample size does not. Both shares look tiny, and with a pass-or-fail outcome they always will: a single attempt cannot partly succeed, so most of the spread goes to the task and to chance.
 
 The scope matters. These are three frontier models of similar strength, and all three harnesses were built for writing code. A much weaker model would change the picture, because the model would then be the bottleneck.
 
@@ -335,22 +334,6 @@ That turns an old argument into an experiment. When does a robot still need a le
 ### Back to the fish
 
 The same model "finished talking" after three minutes in one harness and put the fish on the cutting board after 27 in another. The difference was the layer in between: whether it gave the model drivers, kept its state, scheduled its time, kept the world safe while it stalled, and judged completion by the state of the world. We hope the next model asked to fetch that fish will not have to start by reading source code.
-
-<SectionHead n="09" id="related">Related work</SectionHead>
-
-Robo-Pi is one of many systems that put a language or vision-language model in charge of a robot. They differ most in what the model emits and in what sits between the model and the actuator.
-
-**The model writes robot code.** [Code as Policies](https://arxiv.org/abs/2209.07753) has a code-writing model compose perception and control-primitive APIs into policy code, including feedback loops. [ProgPrompt](https://arxiv.org/abs/2209.11302) prompts with program-like lists of the available actions and objects. [VoxPoser](https://arxiv.org/abs/2307.05973) has the model write code that builds 3D value maps for a motion planner. Robo-Pi's model also writes code, but it does so cell by cell through the episode, in one session whose variables survive between calls.
-
-**The model picks from fixed skills.** [SayCan](https://arxiv.org/abs/2204.01691) grounds the model's next step in the value functions of pretrained skills. [Inner Monologue](https://arxiv.org/abs/2207.05608) feeds success detection and scene descriptions back to the model as language. In [Gemini Robotics 1.5](https://arxiv.org/abs/2510.03342), an embodied-reasoning model plans the steps and a VLA carries out each one. In Robo-Pi, a learned policy is one optional Tool the model may call, and the actions it returns pass the same gate as the model's own.
-
-**The model calls a menu of tools.** [ROSA](https://github.com/nasa-jpl/rosa) from NASA JPL and [RAI](https://github.com/RobotecAI/rai) from Robotec.ai give an agent tools over ROS. The [ROS-MCP server](https://github.com/robotmcp/ros-mcp-server) exposes topics, services and actions to any MCP client, and [DimOS](https://github.com/dimensionalOS/dimos) exposes robot skills over MCP. Robo-Pi gives the model a single tool, a Python session, and gates whatever actions the code sends. Policy stacks such as [LeRobot](https://github.com/huggingface/lerobot) sit on the other side of that boundary, as candidate Tools.
-
-**A coding agent is the policy.** Two 2026 papers come closest on the model side. In [Agent as Policy](https://arxiv.org/abs/2609.12541), a general coding agent requests observations, writes and runs its own code, and revises it from feedback on real robots; reusing saved programs shortened repeated trials. [ALRM](https://arxiv.org/abs/2601.19510) compares a code mode with a tool mode across ten LLMs on a 56-task simulation benchmark. On the runtime side, [The Harness](https://www.lmms-lab.com/posts/the_harness/) from LMMs-Lab is closest: it splits layers by speed and checks every command in a safety layer. Robo-Pi differs in method. It starts from Pi's minimal core and keeps a part only when a paired ablation shows the model cannot write that part back. In coding, the closest design is [Unharnessed](https://unharnessed.dev/en), whose only tool is a persistent Python kernel.
-
-<div class="wide">
-	<RelatedWork />
-</div>
 
 <p class="next-reads">Read next: the <a href="/skills/">Skill Atlas</a>, 21 <a href="/moments/">Moments</a> from the runs, and <a href="/methods/">Methods &amp; Data</a>.</p>
 

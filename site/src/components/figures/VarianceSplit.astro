@@ -8,7 +8,7 @@ const bars = [
 	{ k: "Effort", v: s.shares.effort, tone: "small" },
 	{ k: "Model", v: s.shares.model, tone: "model" },
 	{ k: "Pairs of factors", v: s.shares.interactions, tone: "pairs" },
-	{ k: "Left over, mostly run-to-run luck", v: s.shares.residual, tone: "rest" },
+	{ k: "Unexplained", v: s.shares.residual, tone: "rest" },
 ];
 const NAMES: Record<string, string> = { codex: "Codex", "claude-code": "Claude Code", pi: "Generic Pi", sol: "Sol", gemini: "Gemini", opus: "Opus" };
 const groups = [
@@ -59,6 +59,7 @@ const MAX = 10;
 			))
 		}
 	</ul>
+	<p class="vs-gloss"><b>Pairs of factors</b> are the combinations: {Object.entries(s.pairs).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.replace(" x ", " × ") + " " + v + "%").join(", ")}. <b>Unexplained</b> is what the factors don't account for, including run-to-run randomness; each configuration ran once, so we can't separate the two.</p>
 </div>
 
 <style>
@@ -191,6 +192,18 @@ const MAX = 10;
 		font-family: var(--font-mono);
 		font-size: 12px;
 		color: var(--tone-ink, var(--ink));
+	}
+
+	.vs-gloss {
+		margin: 0.9rem 0 0;
+		font-size: 12.5px;
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.vs-gloss b {
+		font-weight: 650;
+		color: var(--ink-2);
 	}
 
 	@media (max-width: 40rem) {

@@ -31,9 +31,11 @@ const totals = Object.fromEntries(HARNESSES.map(([h]) => [h, cells.filter((c) =>
 		{
 			MODELS.map(([m, label]) => {
 				const efforts = EFFORTS.filter((e) => find(m, "codex", e));
+				const sums = HARNESSES.map(([h, hl]) => [hl, efforts.reduce((a, e) => a + find(m, h, e)!.successes, 0)] as const).sort((a, b) => b[1] - a[1]);
 				return (
 					<section class="hg-panel" aria-label={label}>
 						<h4>{label}</h4>
+						<p class="hg-best">Most solved: <b>{sums[0][0]}</b>, {sums[0][1]} over {efforts.length} efforts</p>
 						<div class="hg-table" style={`--cols: ${efforts.length}`}>
 							<span />
 							{efforts.map((e) => <span class="hg-col">{e}</span>)}
@@ -233,5 +235,15 @@ const totals = Object.fromEntries(HARNESSES.map(([h]) => [h, cells.filter((c) =>
 		.hg-panels {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+	.hg-best {
+		margin: -0.2rem 0 0.6rem;
+		font-size: 12.5px;
+		color: var(--ink-3);
+	}
+
+	.hg-best b {
+		font-weight: 650;
+		color: var(--ink-2);
 	}
 </style>

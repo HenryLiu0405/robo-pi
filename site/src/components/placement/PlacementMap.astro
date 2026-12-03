@@ -121,7 +121,7 @@ const uid = Math.random().toString(36).slice(2, 7);
 			</div>
 			<div class="forest" aria-hidden="true"></div>
 			<p class="chart-note">
-				Highlighted: the switches that belong to the selected cell. Toggle to drop pairs hit by the slow-provider window and see which losses survive.
+				<b>Green</b>: more tasks solved, beyond the rerun noise. <b>Coral</b>: fewer, beyond it. <b>Open ring</b>: inside the noise. <b>Faint ring</b>: the same switch counted the other way (use the toggle). Bold names belong to the selected cell. <b>Rerun noise</b> is the ± range a rerun of the same 180 tasks moves with nothing changed, simulated from each task's success rate; a difference inside it could be chance.
 			</p>
 			<div class="visually-hidden">
 				<table>

@@ -504,6 +504,36 @@
 			"interactions": 17.31,
 			"residual": 36.55
 		},
+		"pairs": {
+			"task x model": 7.57,
+			"task x harness": 4.5,
+			"task x effort": 4.61,
+			"model x harness": 0.09,
+			"model x effort": 0.51,
+			"harness x effort": 0.04
+		},
+		"pairing": {
+			"lmh": {
+				"pct": 0.09,
+				"p": 0.441791
+			},
+			"opusSol5": {
+				"pct": 0.22,
+				"p": 0.0061727
+			},
+			"totals5": {
+				"opus": {
+					"claude-code": 130,
+					"codex": 117,
+					"pi": 102
+				},
+				"sol": {
+					"claude-code": 117,
+					"codex": 146,
+					"pi": 108
+				}
+			}
+		},
 		"n": 2133
 	},
 	"profile": {

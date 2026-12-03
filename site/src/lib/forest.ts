@@ -1,6 +1,6 @@
 import { type Ablation, type CellKey, ablations, noiseBand } from "../data/ablations";
 import { delta } from "./phrase";
-import { baseConfig, baseLayout, DOT, loadPlotly, onThemeChange, type Palette, palette, shift } from "./plotly-theme";
+import { baseConfig, baseLayout, connectors, DOT, loadPlotly, onThemeChange, type Palette, palette, shift } from "./plotly-theme";
 import { bindPlotlyTip } from "./tip";
 
 export type Filter = "all" | "clean";
@@ -19,36 +19,30 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 			? `<b>${a.label}</b><br>solves ${delta(a.all.net, a.all.pairs)}<br>${a.all.gains} gained, ${a.all.losses} lost, p = ${a.all.p}`
 			: `<b>${a.label}</b><br>solves ${delta(a.clean.net, a.clean.pairs)} outside the slow window<br>${a.clean.gains} gained, ${a.clean.losses} lost, p = ${a.clean.p}`;
 
+	const RANGE: [number, number] = [-31, 15];
+
 	const build = (c: Palette) => {
 		const on = (a: Ablation) => a.cell === state.cell;
-		const stat = (a: Ablation) => (state.filter === "all" ? a.all : a.clean);
-		const sig = (a: Ablation) => stat(a).p < 0.05;
 		const xs = rows.map((a) => value(a, state.filter));
 		const ghost = rows.map((a) => value(a, state.filter === "all" ? "clean" : "all"));
-		const segX: (number | null)[] = [];
-		const segY: (string | null)[] = [];
-		rows.forEach((a, i) => {
-			segX.push(xs[i], ghost[i], null);
-			segY.push(a.label, a.label, null);
-		});
-		const hue = (a: Ablation, i: number) => (sig(a) ? shift(c, xs[i]) : c.ink3);
+		const beyond = (x: number) => x < noiseBand.lo || x > noiseBand.hi;
+		const seg = connectors(el, RANGE, rows.map((a, i) => ({ a: ghost[i], b: xs[i], y: a.label })));
 		const data = [
-			{ type: "scatter", mode: "lines", x: segX, y: segY, line: { color: c.ruleStrong, width: 1.5 }, hoverinfo: "skip" },
-			{ type: "scatter", mode: "markers", x: ghost, y: labels, marker: { size: DOT, color: "rgba(0,0,0,0)", line: { color: c.ruleStrong, width: 1.5 } }, hoverinfo: "skip" },
+			{ type: "scatter", mode: "lines", x: seg.x, y: seg.y, line: { color: c.rule, width: 1.5 }, hoverinfo: "skip" },
+			{ type: "scatter", mode: "markers", x: ghost, y: labels, marker: { size: DOT, color: "rgba(0,0,0,0)", line: { color: c.ruleStrong, width: 1.25 } }, hoverinfo: "skip" },
 			{
 				type: "scatter",
 				mode: "markers+text",
 				x: xs,
 				y: labels,
-				text: rows.map((a, i) => (on(a) ? (xs[i] < 0 ? `${Math.abs(xs[i])} fewer` : xs[i] > 0 ? `${xs[i]} more` : "same") : "")),
+				text: rows.map((a, i) => (on(a) ? (xs[i] < 0 ? Math.abs(xs[i]) + " fewer" : xs[i] > 0 ? xs[i] + " more" : "same") : "")),
 				textposition: "top center",
 				textfont: { family: c.sans, size: 12, color: c.ink2 },
 				cliponaxis: false,
 				marker: {
 					size: DOT,
-					opacity: rows.map((a) => (on(a) ? 1 : 0.35)),
-					color: rows.map((a, i) => (sig(a) ? hue(a, i) : c.bg)),
-					line: { color: rows.map(hue), width: rows.map((a) => (sig(a) ? 0 : 1.75)) },
+					color: xs.map((x) => (beyond(x) ? shift(c, x) : c.bg)),
+					line: { color: xs.map((x) => (beyond(x) ? shift(c, x) : c.ink3)), width: xs.map((x) => (beyond(x) ? 0 : 1.75)) },
 				},
 				customdata: rows.map((a) => hover(a, state.filter)),
 				hoverinfo: "none",
@@ -61,7 +55,7 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 			margin: { l: 8, r: 14, t: 26, b: 44 },
 			xaxis: {
 				...base.xaxis,
-				range: [-31, 15],
+				range: RANGE,
 				tickvals: [-30, -20, -10, 0, 10],
 				ticktext: ["−30", "−20", "−10", "0", "+10"],
 				title: { text: "Change in tasks solved, against the full harness", font: { size: 11, color: c.ink3 }, standoff: 10 },
@@ -70,6 +64,8 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 				...base.yaxis,
 				categoryorder: "array",
 				categoryarray: labels,
+				tickvals: labels,
+				ticktext: rows.map((a) => (on(a) ? "<b>" + a.label + "</b>" : a.label)),
 				tickfont: {
 					size: 12,
 					color: c.ink2,
@@ -105,7 +101,13 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 		return Plotly.react(el, next.data, next.layout, baseConfig);
 	};
 
+	await render();
 	onThemeChange(render);
+	let frame = 0;
+	addEventListener("resize", () => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(() => void render());
+	});
 
 	return {
 		set(next: Partial<typeof state>) {
