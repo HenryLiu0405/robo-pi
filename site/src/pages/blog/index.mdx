@@ -31,6 +31,8 @@ import { copy } from "../../data/copy";
 import methodsData from "../../data/methods.json";
 export const ms = methodsData.sol;
 import cs from "../../data/cutting-station.json";
+import ablations from "../../data/ablations.json";
+import { delta } from "../../lib/phrase";
 export const mins = (sec) => (sec / 60).toFixed(1);
 
 <HeroHead eyebrow="Robo-Pi · research">
@@ -60,13 +62,15 @@ Those are jobs an operating system does for a new device: it supplies the driver
 
 ### How other harnesses split the work
 
-Every agent that touches the world answers the same four questions, whether or not it says so. Here is how the harnesses we measured answer them, next to The Harness from LMMs-Lab and two approaches from robotics.
+Every agent that touches the world answers the same four questions, whether or not it says so. Here is how the harnesses we measured answer them, next to Unharnessed, The Harness from LMMs-Lab and two approaches from robotics.
 
 <div class="wide">
 	<Survey />
 </div>
 
 The Harness is the closest in spirit: it separates layers by speed and puts a safety layer in front of every command. Our difference is method. We start from Pi's minimal core and add a part only when a controlled ablation shows the model cannot write it back itself, so Robo-Pi's core is what the measurements left, not a design chosen up front.
+
+In coding, the closest design is [Unharnessed](https://unharnessed.dev/en). Its only tool is a persistent Python kernel, and it reports Terminal-Bench results. Robo-Pi gives the model the same kind of tool. The difference is on the actuator side: a robot also needs a runtime that executes, gates and receipts each action, and without its execution helpers Robo-Pi solves {delta(ablations.arms.action_helpers_off.all.net, ablations.arms.action_helpers_off.all.pairs)}.
 
 ### {copy.whyPi.title}
 
@@ -155,7 +159,7 @@ The model decides what to do. The harness decides how the plan runs. That is the
 	</ol>
 </Summary>
 
-<SectionHead n="03" id="assumptions">The physical world breaks four things coding harnesses take for granted</SectionHead>
+<SectionHead n="03" id="assumptions">A robot breaks four things coding harnesses take for granted</SectionHead>
 
 <TLDR>Coding harnesses assume the environment waits, mistakes can be undone, someone checks "done", and retries are free. On a robot, all four are false.</TLDR>
 
@@ -228,11 +232,11 @@ Both helpers are a few hundred lines of Python, so size and difficulty don't exp
 
 **That gives a placement rule with two questions.** It is the operating-system answer to an old question, *put in the kernel only what programs cannot do, or can do only at high cost*, with the two dimensions that a robot adds.
 
-<Figure n={7} width="wide" id="fig-placement" claim="The placement rule, and the ablations that test it." caption="Ochre cells belong to the core, violet ones to the model or to extensions. Choose a cell to see what happens when its features are switched off. Each point is the net change in solved tasks over 180 paired tasks with Gemini 4 Argon; the shaded band is how far a rerun moves with nothing changed.">
+<Figure n={7} width="wide" id="fig-placement" claim="The placement rule, and the ablations that test it." caption="Sky cells belong to the core, violet ones to the model or to extensions. Choose a cell to see what happens when its features are switched off. Each point is the net change in solved tasks over 180 paired tasks with Gemini 4 Argon; the shaded band is how far a rerun moves with nothing changed.">
 	<PlacementMap />
 </Figure>
 
-The rule is testable, because each cell predicts what an ablation should do. Switch off something from the green cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large and survive every way of counting. Both predictions hold.
+The rule is testable, because each cell predicts what an ablation should do. Switch off something from the slow, reversible cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large and survive every way of counting. Both predictions hold.
 
 ### One number nearly fooled us
 
@@ -268,7 +272,7 @@ The slow, irreversible cell has no ablation, because none of the coding harnesse
 
 A skill is a short method note: when to use it, which feedback to read, and how to continue given the result. "After lifting, read the gripper width to confirm the grasp" is a typical line. The model reads one with `read_method` before it acts, and the 35 are organised by the situation the robot is in.
 
-<Figure n={8} id="fig-skills" claim="35 skills, sorted by what the robot is facing." caption="Open a situation to see its methods. The Skill Atlas shows what each one asks the model to check and replays real runs through the tree.">
+<Figure n={8} id="fig-skills" claim="35 skills, sorted by what the robot is facing." caption="Open a situation to see its methods. The Skill Atlas shows what each one asks the model to check and replays recorded runs through the tree.">
 	<SkillTree />
 </Figure>
 

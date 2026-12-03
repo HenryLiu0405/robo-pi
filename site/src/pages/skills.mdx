@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Post.astro
 title: "Skill Atlas: what each of Robo-Pi's 35 skills asks the model to check"
-description: "Removing all 35 skills costs 15 of 180 tasks. Browse every skill by the situation that calls for it, see the check it asks for and how often it was read, and replay real trials through the tree."
+description: "Removing all 35 skills costs 15 of 180 tasks. Browse every skill by the situation that calls for it, see the check it asks for and how often it was read, and replay recorded trials through the tree."
 ---
 
 import HeroHead from "../components/HeroHead.astro";
@@ -33,7 +33,7 @@ export const rare = data.methods.filter((m) => m.full9.read > 0 && m.full9.read 
 
 <HeroHead eyebrow="Robo-Pi · Skill Atlas">
 	<Fragment slot="title">A skill is worth the check it asks for.</Fragment>
-	<Fragment slot="dek">Robo-Pi ships 35 skills, sorted by the situation a robot is in. Open the tree to see what each one asks the model to verify and how often it was read, or replay a real trial through it.</Fragment>
+	<Fragment slot="dek">Robo-Pi ships 35 skills, sorted by the situation a robot is in. Open the tree to see what each one asks the model to verify and how often it was read, or replay a recorded trial through it.</Fragment>
 </HeroHead>
 
 <TLDR>Without its 35 skills, Robo-Pi solves {delta(ns.net, ns.pairs)} (p = {p2(ns.p)}), and almost half of that loss came from one skill: the one that tells a humanoid to read its pelvis height before sitting any lower.</TLDR>
@@ -55,7 +55,7 @@ The pattern holds across the sitting tasks. With skills, the model called `recal
 />
 </div>
 
-<Figure n={1} width="wide" id="fig-atlas" claim="Every skill, sorted by the situation that calls for it." caption={"Open a situation, then a method, to see when it triggers, what it asks the model to check, how often it was read and what removing skills did on the tasks it led. Switch to Replay to follow a real trial cell by cell. Read counts cover the nine full-harness runs (" + data.full9Trials.toLocaleString("en-US") + " trials, Gemini 4 Argon); success rates are correlations, because the model picks the method to fit the task."}>
+<Figure n={1} width="wide" id="fig-atlas" claim="Every skill, sorted by the situation that calls for it." caption={"Open a situation, then a method, to see when it triggers, what it asks the model to check, how often it was read and what removing skills did on the tasks it led. Switch to Replay to follow a recorded trial cell by cell. Read counts cover the nine full-harness runs (" + data.full9Trials.toLocaleString("en-US") + " trials, Gemini 4 Argon); success rates are correlations, because the model picks the method to fit the task."}>
 	<SkillAtlas />
 </Figure>
 

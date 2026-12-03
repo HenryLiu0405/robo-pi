@@ -3,6 +3,7 @@ const rows = [
 	{ name: "Claude Code", kind: "coding agent", fast: "Scripts the model writes", gate: "Shell permission prompts", core: "Full coding agent", model: "All robot logic" },
 	{ name: "Codex", kind: "coding agent", fast: "Scripts the model writes", gate: "Sandbox and approvals", core: "Full coding agent", model: "All robot logic" },
 	{ name: "Pi", kind: "coding agent", fast: "Scripts the model writes", gate: "None", core: "Minimal: four tools", model: "All robot logic" },
+	{ name: "Unharnessed", kind: "coding agent, Terminal-Bench", href: "https://unharnessed.dev/en", fast: "Scripts the model writes", gate: "None: no permission prompts", core: "One persistent Python kernel", model: "All robot logic" },
 	{ name: "The Harness (LMMs-Lab)", kind: "agent runtime", href: "https://www.lmms-lab.com/posts/the_harness/", fast: "Reactive layer, every tick", gate: "Safety layer on every command", core: "Four layers and a learning library", model: "Plans and programs at decision points" },
 	{ name: "ROS-style stack", kind: "robotics middleware", fast: "Engineered controllers", gate: "Limits and an e-stop", core: "Large middleware", model: "Little or nothing" },
 	{ name: "VLA-only policy", kind: "learned policy", fast: "The policy itself", gate: "Outside the policy", core: "Weights only", model: "Everything, learned" },

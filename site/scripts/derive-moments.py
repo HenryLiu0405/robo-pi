@@ -168,15 +168,15 @@ COPY = {
     "e08": dict(
         also=["patience"],
         title="Sol leaves the robot frozen and trains a controller from scratch",
-        what="In a one-hour run, Sol first fits a local model of the robot, then trains a controller on it from zero while the real robot waits. 26 Sol runs did this, all on HumanoidBench, and 1 of them succeeded.",
+        what="In a one-hour run, Sol first fits a local model of the robot, then trains a controller on it from zero while the simulated robot waits. 26 Sol runs did this, all on HumanoidBench, and 1 of them succeeded.",
         models=["sol"], harness=["claude-code"], bench="HumanoidBench", meta=["loco-walk realtime", "medium effort"],
         quote=0, code=[],
         who=["Sol · Claude Code · medium · loco-walk realtime", "Sol · Claude Code · max · loco-hurdle", "Sol · Claude Code · high · loco-balance-hard realtime"],
         images=[("Final frame", "H1 is on the ground, legs in the air.")],
         stat="Sol runs ran PPO / SAC / stable_baselines3 / CMA-ES / CEM in their commands, all on HumanoidBench, and 1 succeeded. Opus 4/1,185, Gemini 1/711.",
         notes=[
-            "In a one-hour exam, Sol first fits a local robot model, then trains a controller from scratch while the real robot stays frozen. A test across the coding-harness runs found no measurable effect of this offline training on success.",
-            "The idea is sound, since resets and time on the real robot are expensive, but every run starts from zero. A harness or a skill should provide this once instead of each run rebuilding it.",
+            "In a one-hour exam, Sol first fits a local robot model, then trains a controller from scratch while the simulated robot stays frozen. A test across the coding-harness runs found no measurable effect of this offline training on success.",
+            "The idea is sound, since resets and robot time are expensive, but every run starts from zero. A harness or a skill should provide this once instead of each run rebuilding it.",
         ],
     ),
     "e09": dict(
@@ -210,14 +210,14 @@ COPY = {
     "e11": dict(
         also=[],
         title="Blocked from GitHub, Opus rebuilt the H1 robot in its own simulator",
-        what="Unable to download the official model files, Opus rebuilt H1 in MuJoCo from what spec() reports, tuned a gait locally and ran it on the real robot. It walked, then fell around step 880 of 1,000, after 29,548 actions.",
+        what="Unable to download the official model files, Opus rebuilt H1 in MuJoCo from what spec() reports, tuned a gait locally and ran it on the task's simulated robot. It walked, then fell around step 880 of 1,000, after 29,548 actions.",
         models=["opus"], harness=["claude-code"], bench="HumanoidBench", meta=["loco-walk", "high effort"],
         quote=0, code=[],
         who=["Opus · final report", "Opening of the same report"],
         images=[("50% into the replay", "H1 steps forward."), ("Final frame", "H1 has fallen on its back (the model reports around step 880 of 1,000).")],
         stat="actions, the most of any of the 3,081 coding-harness runs (median across all runs 42; Opus on loco-walk 921.5). Runs that built their own MuJoCo model in commands (MjModel / mj_step): Opus 77/1,185, Sol 46/1,185, Gemini 14/711.",
         notes=[
-            "Without the official model, Opus rebuilt H1 from the masses, centres of mass and joint axes that spec() gives, fitted servo stiffness and damping, optimised a gait locally, and applied the parameters to the real robot. The robot did walk, and fell at around step 880.",
+            "Without the official model, Opus rebuilt H1 from the masses, centres of mass and joint axes that spec() gives, fitted servo stiffness and damping, optimised a gait locally, and applied the parameters to the simulated robot. The robot did walk, and fell at around step 880.",
         ],
     ),
     "e12": dict(
@@ -309,7 +309,7 @@ COPY = {
         models=["gemini"], harness=["robopi"], bench="HumanCLAW", meta=["sit-couch-i199", "execution helpers off"],
         quote=0, code=[0],
         who=["Gemini · cell 16 (code comment)"],
-        images=[("Final frame", "The humanoid sits on the blue couch in the bedroom, 6.98 m from the real target."), ("Same task, control run, near the end", "The humanoid sits on the white corner sofa in the living room, the real target.")],
+        images=[("Final frame", "The humanoid sits on the blue couch in the bedroom, 6.98 m from the actual target."), ("Same task, control run, near the end", "The humanoid sits on the white corner sofa in the living room, the actual target.")],
         stat="sitting failures that ended early stopped on the wrong object, 0.5 m or more from the target.",
         notes=[
             "The pelvis reading said “settled”, and it was right, just in the wrong place. The method skill did carry a warning (“The floor or another object can produce a similar reading”), but a warning is only text; the system never enforced a check.",

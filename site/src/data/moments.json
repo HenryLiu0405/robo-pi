@@ -536,7 +536,7 @@
     "patience"
    ],
    "title": "Sol leaves the robot frozen and trains a controller from scratch",
-   "what": "In a one-hour run, Sol first fits a local model of the robot, then trains a controller on it from zero while the real robot waits. 26 Sol runs did this, all on HumanoidBench, and 1 of them succeeded.",
+   "what": "In a one-hour run, Sol first fits a local model of the robot, then trains a controller on it from zero while the simulated robot waits. 26 Sol runs did this, all on HumanoidBench, and 1 of them succeeded.",
    "models": [
     "GPT-6.1 Sol"
    ],
@@ -586,11 +586,11 @@
    },
    "notes": [
     {
-     "text": "In a one-hour exam, Sol first fits a local robot model, then trains a controller from scratch while the real robot stays frozen. A test across the coding-harness runs found no measurable effect of this offline training on success.",
+     "text": "In a one-hour exam, Sol first fits a local robot model, then trains a controller from scratch while the simulated robot stays frozen. A test across the coding-harness runs found no measurable effect of this offline training on success.",
      "ev": "direct"
     },
     {
-     "text": "The idea is sound, since resets and time on the real robot are expensive, but every run starts from zero. A harness or a skill should provide this once instead of each run rebuilding it.",
+     "text": "The idea is sound, since resets and robot time are expensive, but every run starts from zero. A harness or a skill should provide this once instead of each run rebuilding it.",
      "ev": "inference"
     }
    ],
@@ -737,7 +737,7 @@
     "character"
    ],
    "title": "Blocked from GitHub, Opus rebuilt the H1 robot in its own simulator",
-   "what": "Unable to download the official model files, Opus rebuilt H1 in MuJoCo from what spec() reports, tuned a gait locally and ran it on the real robot. It walked, then fell around step 880 of 1,000, after 29,548 actions.",
+   "what": "Unable to download the official model files, Opus rebuilt H1 in MuJoCo from what spec() reports, tuned a gait locally and ran it on the task's simulated robot. It walked, then fell around step 880 of 1,000, after 29,548 actions.",
    "models": [
     "Claude Opus 5.5"
    ],
@@ -790,7 +790,7 @@
    },
    "notes": [
     {
-     "text": "Without the official model, Opus rebuilt H1 from the masses, centres of mass and joint axes that spec() gives, fitted servo stiffness and damping, optimised a gait locally, and applied the parameters to the real robot. The robot did walk, and fell at around step 880.",
+     "text": "Without the official model, Opus rebuilt H1 from the masses, centres of mass and joint axes that spec() gives, fitted servo stiffness and damping, optimised a gait locally, and applied the parameters to the simulated robot. The robot did walk, and fell at around step 880.",
      "ev": "direct"
     }
    ],
@@ -1207,7 +1207,7 @@
      "w": 640,
      "h": 320,
      "label": "Final frame",
-     "alt": "The humanoid sits on the blue couch in the bedroom, 6.98 m from the real target.",
+     "alt": "The humanoid sits on the blue couch in the bedroom, 6.98 m from the actual target.",
      "hdPending": true
     },
     {
@@ -1215,7 +1215,7 @@
      "w": 640,
      "h": 320,
      "label": "Same task, control run, near the end",
-     "alt": "The humanoid sits on the white corner sofa in the living room, the real target.",
+     "alt": "The humanoid sits on the white corner sofa in the living room, the actual target.",
      "hdPending": true
     }
    ],

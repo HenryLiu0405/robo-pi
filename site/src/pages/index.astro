@@ -9,7 +9,6 @@ import Paths from "../components/home/Paths.astro";
 import { fishTrial } from "../data/fish-trial";
 import replay from "../data/fish-replay.json";
 import post from "../data/post.json";
-import skills from "../data/skills.json";
 import { copy } from "../data/copy";
 
 const [cc, rp] = fishTrial.runs;
@@ -136,7 +135,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		<div class="how-head">
 			<p class="eyebrow">Skills</p>
 			<h2 id="skills-h">Method notes, not knowledge.</h2>
-			<p>Skills teach the model what to check after each step. With its 35 skills, Robo-Pi solves <strong>{Math.abs(skills.noSkills.net)} more of {skills.noSkills.pairs} tasks</strong> than without them. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay real runs through them.</p>
+			<p>Skills are 35 method notes the model opens when a step needs one. Each says what to check after acting. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay recorded runs through them.</p>
 		</div>
 		<SkillsTeaser />
 	</section>

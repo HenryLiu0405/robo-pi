@@ -11,6 +11,6 @@ export const copy = {
 	},
 	whyPi: {
 		title: "Why build on Pi?",
-		lede: "Pi keeps its core minimal on purpose, and that is the thesis here too. Robo-Pi leaves Pi's packages untouched and adds only what our ablations say a model cannot write for itself; skills and robot tools are optional.",
+		lede: "Pi keeps its core minimal on purpose, and that is the thesis here too. Robo-Pi leaves Pi's packages untouched and adds only the fast, irreversible part a model cannot write for itself; skills and robot tools are optional.",
 	},
 };
