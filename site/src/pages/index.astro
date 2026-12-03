@@ -99,13 +99,8 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 			<p class="cc-note">Mean input tokens per attempt and tasks solved of 237. Gemini 4 Argon on the same 79 tasks at low, medium and high effort.</p>
 		</article>
 
-		<article class="bare">
-			<span class="b-v">{Math.abs(skills.noSkills.net)} fewer<span class="b-u">of {skills.noSkills.pairs} tasks</span></span>
-			<span class="b-l">solved when Robo-Pi runs without its 35 skills (p = {skills.noSkills.p.toFixed(3)}).</span>
-		</article>
-
-		<article class="bare">
-			<span class="b-v">1<span class="b-u">tool</span></span>
+		<article class="bare wide-card side">
+			<span class="b-v">1<span class="b-u">{" "}tool</span></span>{" "}
 			<span class="b-l">for the model: a Python REPL that stays connected to the robot and keeps its state between calls.</span>
 		</article>
 		<p class="n-src">Every number is from the <a href="/methods/">published tables</a>.</p>
@@ -141,7 +136,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		<div class="how-head">
 			<p class="eyebrow">Skills</p>
 			<h2 id="skills-h">Method notes, not knowledge.</h2>
-			<p>Skills teach the model what to check after each step. Without them, Robo-Pi solves <strong>{Math.abs(skills.noSkills.net)} fewer of {skills.noSkills.pairs} tasks</strong>. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay real runs through them.</p>
+			<p>Skills teach the model what to check after each step. With its 35 skills, Robo-Pi solves <strong>{Math.abs(skills.noSkills.net)} more of {skills.noSkills.pairs} tasks</strong> than without them. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay real runs through them.</p>
 		</div>
 		<SkillsTeaser />
 	</section>
@@ -477,6 +472,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		border-top: 2px solid var(--hue);
 	}
 
+	[data-hue="blue"] { --hue: var(--h-sky); --hue-ink: var(--h-sky-ink); --hue-wash: var(--h-sky-wash); }
 	[data-hue="coral"] { --hue: var(--c-coral); --hue-ink: var(--c-coral-ink); --hue-wash: var(--c-coral-wash); }
 	[data-hue="violet"] { --hue: var(--c-violet); --hue-ink: var(--c-violet-ink); --hue-wash: var(--c-violet-wash); }
 	[data-hue="teal"] { --hue: var(--c-teal); --hue-ink: var(--c-teal-ink); --hue-wash: var(--c-teal-wash); }
@@ -593,7 +589,6 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.b-u {
-		margin-left: 0.2em;
 		font-size: 0.4em;
 		font-weight: 650;
 		letter-spacing: 0;
@@ -615,6 +610,23 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 	.n-src {
 		grid-column: 1 / -1;
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.bare.side {
+		grid-template-columns: auto minmax(0, 34rem);
+		justify-content: start;
+		align-items: end;
+		column-gap: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	@media (max-width: 40rem) {
+		.bare.side {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	.pc-src {
