@@ -32,7 +32,7 @@ ARMS = [
     "embodied_prompt",
     "effort_high",
 ]
-FRAME_STRIDE = 2
+FRAME_STEPS = 20
 FRAME_WIDTH = 960
 
 
@@ -107,22 +107,24 @@ def fish(data):
     hd_rp = glob.glob(os.path.join(hd, "v05_*"))[0]
     hd_cc = glob.glob(os.path.join(hd, "claude_code_*"))[0]
     assert json.load(open(os.path.join(hd_rp, "timeline.json")))["meta"]["control_steps"] == total_steps
-    frames = sorted(glob.glob(os.path.join(hd_rp, "png_2fps/hero/f*.png")))
-    n = len(frames)
+    hero = os.path.join(hd_rp, "hero.mp4")
     dest = os.path.join(SITE, "public/img/fish")
     shutil.rmtree(dest, ignore_errors=True)
     os.makedirs(dest)
     out_frames = []
-    for i, f in enumerate(frames):
-        if i % FRAME_STRIDE and i != n - 1:
+    for step in [*range(0, total_steps + 1, FRAME_STEPS), total_steps]:
+        if out_frames and out_frames[-1]["step"] == step:
             continue
-        step = min(int(re.search(r"f(\d+)\.png$", f).group(1)), total_steps)
         name = f"rp-{step:04d}.jpg"
-        jpeg(f, os.path.join(dest, name))
-        out_frames.append({"t": round(wall(step), 1), "src": f"/img/fish/{name}"})
-    jpeg(os.path.join(hd_cc, "stills/end_hero.png"), os.path.join(dest, "cc-end.jpg"))
-    jpeg(os.path.join(hd_rp, "stills/end_hero.png"), os.path.join(dest, "rp-end.jpg"), 1280)
-    jpeg(os.path.join(hd_cc, "stills/end_hero.png"), os.path.join(dest, "cc-end-1280.jpg"), 1280)
+        subprocess.run(
+            [shutil.which("ffmpeg"), "-v", "error", "-y", "-i", hero, "-vf", f"select=eq(n\\,{step}),scale={FRAME_WIDTH}:-2", "-frames:v", "1", "-q:v", "4", os.path.join(dest, name)],
+            check=True,
+        )
+        out_frames.append({"step": step, "t": round(wall(step), 1), "src": f"/img/fish/{name}"})
+    out_frames = [{"t": x["t"], "src": x["src"]} for x in out_frames]
+    jpeg(os.path.join(hd_cc, "stills/end_hero.jpg"), os.path.join(dest, "cc-end.jpg"))
+    jpeg(os.path.join(hd_rp, "stills/end_hero.jpg"), os.path.join(dest, "rp-end.jpg"), 1280)
+    jpeg(os.path.join(hd_cc, "stills/end_hero.jpg"), os.path.join(dest, "cc-end-1280.jpg"), 1280)
     shutil.copy(os.path.join(hd_rp, "hero_loop.mp4"), os.path.join(dest, "rp-loop.mp4"))
 
     requests = sum(1 for _ in open(os.path.join(rp, "trial/agent/pi-embodied/model-requests.jsonl")))
@@ -253,6 +255,30 @@ def post(data):
     }
 
 
+def cutting_station(data):
+    """c2_3a: RoboCasa365 set-up-cutting-station, Gemini 4 Argon medium. Robo-Pi v0.5 (success) vs generic Pi (timeout)."""
+    hd = os.path.join(data, "hd/c2_3a")
+    sides = {"roboPi": glob.glob(os.path.join(hd, "v05_*"))[0], "pi": glob.glob(os.path.join(hd, "pi_*"))[0]}
+    dest = os.path.join(SITE, "public/img/cases")
+    out = {"source": "hd/c2_3a/*/timeline.json and replay_check.json (replayed final state hash matches the recorded one)"}
+    for key, d in sides.items():
+        t = json.load(open(os.path.join(d, "timeline.json")))
+        check = json.load(open(os.path.join(d, "replay_check.json")))
+        assert check["render_final_sha"] == check["final_sha"]
+        calls = t["calls"]
+        out[key] = {
+            "success": bool(t["meta"]["success"]),
+            "firstAction": round(calls[0]["begin_s"], 1),
+            "lastAction": round(calls[-1]["end_s"], 1),
+            "end": round(t["episode_wall_s"], 1),
+            "actionCalls": len(calls),
+            "controlSteps": t["meta"]["control_steps"],
+        }
+        jpeg(os.path.join(d, "stills/end_hero.jpg"), os.path.join(dest, f"c2_3a-{key}-end.jpg"), 1280)
+    shutil.copy(os.path.join(sides["roboPi"], "hero_loop.mp4"), os.path.join(dest, "c2_3a-roboPi-loop.mp4"))
+    return out
+
+
 def main():
     data = sys.argv[1]
     with open(os.path.join(SITE, "src/data/ablations.json"), "w") as f:
@@ -260,6 +286,9 @@ def main():
         f.write("\n")
     with open(os.path.join(SITE, "src/data/fish-replay.json"), "w") as f:
         json.dump(fish(data), f, indent="\t")
+        f.write("\n")
+    with open(os.path.join(SITE, "src/data/cutting-station.json"), "w") as f:
+        json.dump(cutting_station(data), f, indent="\t")
         f.write("\n")
     with open(os.path.join(SITE, "src/data/post.json"), "w") as f:
         json.dump(post(data), f, indent="\t")

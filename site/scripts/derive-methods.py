@@ -5,11 +5,12 @@ Usage: python3 -I site/scripts/derive-methods.py <trial-data dir> [<old-site img
 Writes src/data/methods.json. Reads only aggregated tables under tables/.
 With the optional second argument, copies the two voided-attempt frames from
 the old site into public/img/methods/. Numbers that no table carries (the
-GPT-6.1 Sol run accounting and the voided-attempt count) are listed in CITED
+voided-attempt count) are listed in CITED
 with the file they come from, so the page never mixes them up with derived ones.
 """
 
 import csv
+from math import comb
 import gzip
 import json
 import os
@@ -42,23 +43,6 @@ HARNESSES = [
     ("native-pi", "Generic Pi"),
 ]
 CITED = {
-    "sol": {
-        "source": "osblog/en/site/index.html section 7 (no per-run table in the handoff)",
-        "verdict": 233,
-        "success": 99,
-        "usageCap": 126,
-        "neverLaunched": 107,
-        "running": 9,
-        "simFailures": 6,
-        "requests": 25275,
-        "codexOnVerdict": 92,
-        "onlyRoboPi": 31,
-        "onlyCodex": 24,
-        "mcnemarP": 0.42,
-        "easierP": 0.012,
-        "costPerAttempt": 2.00,
-        "costPerSuccess": 4.70,
-    },
     "voided": {"source": "tables/A_v05/FINDINGS.md item 1", "attempts": 24, "draftRobodojoPct": 5.6},
     "voidedCase": {"source": "osblog/en/site/index.html figure 15", "firstAttempt503": 13, "firstAttemptRequests": 43},
     "cache": {"source": "tables/B_crossharness/FINDINGS.md item 5", "roboPiHit": 0.36, "relayHitLo": 0.83, "relayHitHi": 0.88, "equalCacheCost": 1.87},
@@ -277,6 +261,44 @@ def inventory(data):
     return out
 
 
+def sol(data):
+    """GPT-6.1 Sol on Robo-Pi, 481-task EFE Standard core (PR #18). Counted attempts only."""
+    rel = "P1_pr18_failures"
+    every = rows(data, rel + "/attempt_classification.csv")
+    counted = [r for r in every if r["counted_attempt"] == "True"]
+    by = {}
+    for r in counted:
+        by[r["root_cause"]] = by.get(r["root_cause"], 0) + 1
+    scored = [r for r in counted if r["root_cause"] == "scored_outcome"]
+    paired = rows(data, rel + "/paired_vs_codex.csv")
+    only_rp = sum(r["robopi_success"] == "1" and r["codex_sol_success"] == "0" for r in paired)
+    only_cx = sum(r["robopi_success"] == "0" and r["codex_sol_success"] == "1" for r in paired)
+    n = only_rp + only_cx
+    tail = sum(comb(n, k) for k in range(min(only_rp, only_cx) + 1)) / 2**n
+    usd = [float(r["usd_est"] or 0) for r in scored]
+    successes = sum(r["success"] == "1" for r in scored)
+    return {
+        "source": "tables/P1_pr18_failures/attempt_classification.csv (counted_attempt == True), paired_vs_codex.csv",
+        "counted": len(counted),
+        "verdict": len(scored),
+        "success": successes,
+        "cooldown": by.get("quota_429_cooldown_exceeds_deadline", 0),
+        "neverLaunched": by.get("not_launched", 0),
+        "running": by.get("still_running", 0),
+        "infraVerifier": by.get("verifier_infra_flag", 0),
+        "infraNoResult": by.get("trial_infra_no_harness_result", 0),
+        "requests": sum(int(r["n_requests"] or 0) for r in every),
+        "codexOnVerdict": sum(r["codex_sol_success"] == "1" for r in paired),
+        "onlyRoboPi": only_rp,
+        "onlyCodex": only_cx,
+        "mcnemarP": round(min(1.0, 2 * tail), 2),
+        "easierP": 0.012,
+        "easierSource": "tables/P1_pr18_failures/FINDINGS.md, selection bias (Fisher exact)",
+        "costPerAttempt": round(sum(usd) / len(usd), 2),
+        "costPerSuccess": round(sum(usd) / successes, 2),
+    }
+
+
 def main():
     data = sys.argv[1]
     out = {
@@ -295,6 +317,7 @@ def main():
         "versions": {r["harness"]: r["harness_version"] for r in rows(data, "B_crossharness/pr8_trials_tidy.csv")},
         "costs": costs(data),
         "inventory": inventory(data),
+        "sol": sol(data),
         "cited": CITED,
     }
     with open(os.path.join(SITE, "src/data/methods.json"), "w") as f:

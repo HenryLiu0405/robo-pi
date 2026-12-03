@@ -27,6 +27,10 @@ import Survey from "../../components/Survey.astro";
 import HdLoop from "../../components/HdLoop.astro";
 import PiCompare from "../../components/PiCompare.astro";
 import { copy } from "../../data/copy";
+import methodsData from "../../data/methods.json";
+export const ms = methodsData.sol;
+import cs from "../../data/cutting-station.json";
+export const mins = (sec) => (sec / 60).toFixed(1);
 
 <HeroHead eyebrow="Robo-Pi · research">
 	<Fragment slot="title">{copy.blog.title}</Fragment>
@@ -132,6 +136,13 @@ We expected the difference to be in the plan. It was not. We took 60 pairs where
 </Figure>
 
 The differences sat in four things around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts. Robo-Pi takes its first action later, at minute 9.5 against 3.5 to 4.9, and still uses fewer turns. Its persistent REPL does not pack more actions into a turn; every harness submits about one action per turn. It skips the turns spent reconnecting and rebuilding state: 90% of Robo-Pi cells reuse something defined earlier.
+
+One cutting-station task shows the trade. Robo-Pi takes its first action at minute {mins(cs.roboPi.firstAction)}, {Math.round((cs.roboPi.firstAction - cs.pi.firstAction) / 60)} minutes after generic Pi, and has the knife and the drumstick on the board by minute {mins(cs.roboPi.lastAction)}. Generic Pi is still working when its hour runs out, with the board empty.
+
+<Shots>
+	<HdLoop src="/img/cases/c2_3a-roboPi-loop.mp4" poster="/img/cases/c2_3a-roboPi-end.jpg" label={`Robo-Pi: first action at minute ${mins(cs.roboPi.firstAction)}, done by minute ${mins(cs.roboPi.lastAction)}. Last 8 seconds, real time.`} alt="The last seconds of Robo-Pi's run: the knife and the drumstick lie on the cutting board on the kitchen island." />
+	<Shot hd="ready" src="/img/cases/c2_3a-pi-end.jpg" alt="Generic Pi's last frame: the cutting board is empty and the drumstick is still on its plate." label={`Generic Pi: first action at minute ${mins(cs.pi.firstAction)}; at minute ${Math.floor(cs.pi.end / 60)} the board is still empty.`} />
+</Shots>
 
 The model decides what to do. The harness decides how the plan runs. That is the job description of an operating system.
 
@@ -284,11 +295,11 @@ The failure mode is just as instructive. One attempt copied the sitting method's
 
 Everything so far came from Gemini. To see what travels, we ran GPT-6.1 Sol at high effort on the 481-task EFE Standard core, which adds dexterous hands, a household safety exam, robot sports and musculoskeletal control.
 
-<Figure n={10} width="wide" id="fig-sol" claim="Half the runs never reached the model." caption="Each square is one task. Provider usage caps stopped 126 runs, and 107 were never launched. We compare only the 233 tasks with a verdict.">
+<Figure n={10} width="wide" id="fig-sol" claim="Half the runs never reached the model." caption={`Each square is one task. ${ms.cooldown} runs hit a 429 cooldown past the deadline and ${ms.neverLaunched} were never launched. We compare only the ${ms.verdict} scored tasks.`}>
 	<SolAccounting />
 </Figure>
 
-Those 233 tasks are easier than the rest, so the 42.5% headline overstates Sol's rate on the full set; we estimate about 37%. On the same 233 tasks, Sol solves 99 in Robo-Pi and 92 in Codex. Only Robo-Pi succeeds on 31 and only Codex on 24, which is a tie (p = 0.42). The efficiency signal repeats: 82 requests per attempt against 109 to 125 in coding harnesses, and 3 of 233 attempts installed a package.
+Those {ms.verdict} tasks are easier than the rest, so the {(100 * ms.success / ms.verdict).toFixed(1)}% headline overstates Sol's rate on the full set; we estimate about 37%. On the same {ms.verdict} tasks, Sol solves {ms.success} in Robo-Pi and {ms.codexOnVerdict} in Codex. Only Robo-Pi succeeds on {ms.onlyRoboPi} and only Codex on {ms.onlyCodex}, which is a tie (p = {ms.mcnemarP}). The efficiency signal repeats: 82 requests per attempt against 109 to 125 in coding harnesses, and 3 of 233 attempts installed a package.
 
 The closed loop shows up in Sol's best runs. In a foosball match against a scripted opponent, Sol wrapped its controller in a background thread and watched the score from the outer loop. Down 1–4, it swapped new controller versions into the running object without stopping play, from `Controller8` to `Controller13`, and won 5–4. Sol in Codex lost this match.
 

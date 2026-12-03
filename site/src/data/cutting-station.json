@@ -1,0 +1,19 @@
+{
+	"source": "hd/c2_3a/*/timeline.json and replay_check.json (replayed final state hash matches the recorded one)",
+	"roboPi": {
+		"success": true,
+		"firstAction": 507.7,
+		"lastAction": 2804.3,
+		"end": 3117.7,
+		"actionCalls": 27,
+		"controlSteps": 2039
+	},
+	"pi": {
+		"success": false,
+		"firstAction": 206.0,
+		"lastAction": 3198.5,
+		"end": 3682.8,
+		"actionCalls": 19,
+		"controlSteps": 825
+	}
+}

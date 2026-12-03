@@ -1,12 +1,14 @@
 ---
-// Run accounting for GPT-6.1 Sol on the 481-task EFE Standard core. Counts are from the run's accounting (see /methods/#sol-accounting).
+import methods from "../../data/methods.json";
+
+const s = methods.sol;
 const parts = [
-	{ key: "ok", label: "Succeeded", n: 99 },
-	{ key: "fail", label: "Failed, with a verdict", n: 134 },
-	{ key: "cap", label: "Stopped by provider usage caps", n: 126 },
-	{ key: "never", label: "Never launched", n: 107 },
-	{ key: "run", label: "Still running", n: 9 },
-	{ key: "sim", label: "Simulator or environment failure", n: 6 },
+	{ key: "ok", label: "Scored: success", n: s.success },
+	{ key: "fail", label: "Scored: failure", n: s.verdict - s.success },
+	{ key: "cap", label: "429 cooldown past the deadline", n: s.cooldown },
+	{ key: "never", label: "Never launched", n: s.neverLaunched },
+	{ key: "run", label: "Still running", n: s.running },
+	{ key: "sim", label: `Infra failure (${s.infraVerifier} verifier, ${s.infraNoResult} no harness result)`, n: s.infraVerifier + s.infraNoResult },
 ];
 const total = parts.reduce((a, p) => a + p.n, 0);
 const cells = parts.flatMap((p) => Array.from({ length: p.n }, () => p.key));
@@ -28,7 +30,7 @@ const cells = parts.flatMap((p) => Array.from({ length: p.n }, () => p.key));
 		}
 	</ul>
 	<p class="sa-note">{total} tasks. Only the {parts[0].n + parts[1].n} with a verdict are compared; none of the unscored runs traces to a Robo-Pi request.</p>
-	<p class="src">source: tables/P3_pr18_cases/FINDINGS.md (233 scored, 99 successes); unscored-run counts from the Robo-Pi run log, as published in the original post</p>
+	<p class="src">source: tables/P1_pr18_failures/attempt_classification.csv, counted attempts by root_cause</p>
 </div>
 
 <style>

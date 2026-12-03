@@ -72,9 +72,7 @@ svg {
 	grid-column: full;
 }
 
-.prose p,
-.prose ul,
-.prose ol {
+.prose :where(p, ul, ol) {
 	margin: 0;
 	hanging-punctuation: first;
 }

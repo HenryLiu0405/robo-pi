@@ -2183,24 +2183,27 @@
 			"what": "Per coding-harness trial: behaviour features (sub-agents, notes, polling, acknowledgement of failure)."
 		}
 	],
+	"sol": {
+		"source": "tables/P1_pr18_failures/attempt_classification.csv (counted_attempt == True), paired_vs_codex.csv",
+		"counted": 481,
+		"verdict": 233,
+		"success": 99,
+		"cooldown": 126,
+		"neverLaunched": 107,
+		"running": 9,
+		"infraVerifier": 4,
+		"infraNoResult": 2,
+		"requests": 25275,
+		"codexOnVerdict": 92,
+		"onlyRoboPi": 31,
+		"onlyCodex": 24,
+		"mcnemarP": 0.42,
+		"easierP": 0.012,
+		"easierSource": "tables/P1_pr18_failures/FINDINGS.md, selection bias (Fisher exact)",
+		"costPerAttempt": 2.0,
+		"costPerSuccess": 4.7
+	},
 	"cited": {
-		"sol": {
-			"source": "osblog/en/site/index.html section 7 (no per-run table in the handoff)",
-			"verdict": 233,
-			"success": 99,
-			"usageCap": 126,
-			"neverLaunched": 107,
-			"running": 9,
-			"simFailures": 6,
-			"requests": 25275,
-			"codexOnVerdict": 92,
-			"onlyRoboPi": 31,
-			"onlyCodex": 24,
-			"mcnemarP": 0.42,
-			"easierP": 0.012,
-			"costPerAttempt": 2.0,
-			"costPerSuccess": 4.7
-		},
 		"voided": {
 			"source": "tables/A_v05/FINDINGS.md item 1",
 			"attempts": 24,

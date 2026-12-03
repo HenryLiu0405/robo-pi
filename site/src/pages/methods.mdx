@@ -35,7 +35,7 @@ export const coding = m.profile.slice(1);
 export const range = (xs, d = 0) => Math.min(...xs).toFixed(d) + "–" + Math.max(...xs).toFixed(d);
 export const usd = (xs) => "$" + Math.min(...xs).toFixed(2) + "–" + Math.max(...xs).toFixed(2);
 export const anova = Object.fromEntries(m.anova.map((r) => [r.term, r]));
-export const sol = m.cited.sol;
+export const sol = m.sol;
 export const c = m.corrections;
 export const sp = m.spatial;
 export const rest = m.taskSets.sol.total - sol.verdict;
@@ -245,11 +245,11 @@ The harness term is small, {anova.harness.pct}% (p = 3e-5), but it is four times
 
 <TLDR>Usage caps and scheduling, not the harness, kept {rest} tasks from finishing; the {sol.verdict} that did are easier than the rest, so the raw success rate overstates Sol.</TLDR>
 
-{sol.usageCap} runs stopped because the subscription accounts serving the model hit their usage caps: the proxy answered every request with "usage cap reached" and a cooldown longer than the time left in the episode. Choose an outcome to highlight it.
+{sol.cooldown} runs hit a 429 cooldown past the deadline: every subscription account serving the model was capped, and the proxy asked for a cooldown longer than the time left in the episode. {sol.neverLaunched} were never launched, {sol.running} were still running when the run was packed, and {sol.infraVerifier + sol.infraNoResult} were infra failures ({sol.infraVerifier} verifier, {sol.infraNoResult} no harness result). Choose an outcome to highlight it.
 
 <Figure n="M4" width="wide" id="fig-sol" claim={"Where the " + m.taskSets.sol.total + " tasks of the GPT-6.1 Sol run ended up."} caption="One square per task, filled column by column.">
 	<SolWaffle />
-	<Source note="no per-run table in the analysis handoff yet">GPT-6.1 Sol run report, as quoted in the earlier English post, section 7; total from tables/F_cases/leaderboard_runs.csv (standard_n)</Source>
+	<Source note="counted_attempt == True, grouped by root_cause">tables/P1_pr18_failures/attempt_classification.csv; method in tables/P1_pr18_failures/FINDINGS.md</Source>
 </Figure>
 
 Across {sol.requests.toLocaleString("en-US")} model requests we found no failure caused by Robo-Pi: no context-length, request-size, malformed-request or content-filter errors. So we compare on the {sol.verdict} tasks with a verdict.
@@ -258,7 +258,7 @@ Those tasks are easier than the rest. Sol in Codex, scored on the same tasks on 
 
 On the shared {sol.verdict} tasks, Sol solves {sol.success} in Robo-Pi and {sol.codexOnVerdict} in Codex. Only Robo-Pi succeeds on {sol.onlyRoboPi}, only Codex on {sol.onlyCodex} (exact McNemar p = {sol.mcnemarP}). Level again, as with Gemini.
 
-<Source>Codex totals: tables/F_cases/leaderboard_runs.csv ({m.taskSets.sol.codexSolved} of {m.taskSets.sol.total}); split by verdict: GPT-6.1 Sol run report</Source>
+<Source>Codex totals: tables/F_cases/leaderboard_runs.csv ({m.taskSets.sol.codexSolved} of {m.taskSets.sol.total}); paired split: tables/P1_pr18_failures/paired_vs_codex.csv</Source>
 
 <SectionHead n="10" id="cost">Count tokens and requests; dollars depend on the route</SectionHead>
 

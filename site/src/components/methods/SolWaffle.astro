@@ -1,15 +1,15 @@
 ---
 import data from "../../data/methods.json";
 
-const s = data.cited.sol;
+const s = data.sol;
 const total = data.taskSets.sol.total;
 const cats = [
-	{ key: "pass", label: "Verdict: success", n: s.success },
-	{ key: "fail", label: "Verdict: failure", n: s.verdict - s.success },
-	{ key: "cap", label: "Stopped by usage cap", n: s.usageCap },
+	{ key: "pass", label: "Scored: success", n: s.success },
+	{ key: "fail", label: "Scored: failure", n: s.verdict - s.success },
+	{ key: "cap", label: "429 cooldown past the deadline", n: s.cooldown },
 	{ key: "unlaunched", label: "Never launched", n: s.neverLaunched },
 	{ key: "running", label: "Still running", n: s.running },
-	{ key: "sim", label: "Simulator failure", n: s.simFailures },
+	{ key: "sim", label: `Infra failure (${s.infraVerifier} verifier, ${s.infraNoResult} no harness result)`, n: s.infraVerifier + s.infraNoResult },
 ];
 const sum = cats.reduce((a, c) => a + c.n, 0);
 if (sum !== total) throw new Error(`Sol accounting adds to ${sum}, not ${total}`);
