@@ -128,7 +128,7 @@ function startRow(theme: Theme, workspace: Workspace, id: StartId, index: number
 	const { doctor } = workspace;
 	const report = doctor.status === "ready" ? doctor.value : null;
 	const titles: Record<StartId, string> = {
-		replay: "Replay the bundled real trial",
+		replay: "Replay a recorded trial",
 		local: "Run your Tool on a recording",
 		doctor: "Check this machine",
 		live: "Run a live EFE task",
@@ -292,7 +292,7 @@ function replayPreview(
 	context: ScreenContext,
 ): Preview {
 	const demo = workspace.demo;
-	const rows = [theme.bold(theme.fg("text", "Replay the bundled real trial"))];
+	const rows = [theme.bold(theme.fg("text", "Replay a recorded trial"))];
 	if (!demo) {
 		rows.push(...wrap(theme.fg("error", "The bundled trial is missing from fixtures/trials."), width));
 		return { rows };
@@ -597,7 +597,7 @@ function card(theme: Theme, width: number): string[] {
 	const inner = width - 4;
 	const lines = [
 		`${theme.fg("accent", "◆")} ${theme.bold(theme.fg("text", PRODUCT))}${theme.fg("muted", ` — ${PRODUCT_LINE}`)}`,
-		`  ${theme.bold(theme.fg("accent", "Plug your model in"))}${theme.fg("muted", ": wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.")}`,
+		`  ${theme.bold(theme.fg("accent", "Plug your model in"))}${theme.fg("muted", ": wrap it as a Tool, test it on a recording, then let a model use it on a simulated task.")}`,
 	];
 	return [
 		border(`╭${"─".repeat(width - 2)}╮`),

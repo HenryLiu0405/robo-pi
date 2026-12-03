@@ -8,7 +8,7 @@ import type { Frame } from "./trial.ts";
 /** A value that arrives after the first frame: Home and Library render each state explicitly. */
 export type Loadable<T> = { status: "loading" } | { status: "ready"; value: T } | { status: "error"; error: string };
 
-/** The bundled real trial Home offers first, with two of its camera frames for the preview. */
+/** The bundled recorded trial Home offers first, with two of its camera frames for the preview. */
 export interface DemoTrial {
 	name: string;
 	/** Path shown in commands, relative to the repository root. */
