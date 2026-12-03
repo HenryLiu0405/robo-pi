@@ -222,11 +222,11 @@ def terminal_checks():
         color = check("truecolor", "Truecolor", WARN, "256 colors · camera frames show as text",
                       cause="COLORTERM does not announce 24-bit color.", fix=["export COLORTERM=truecolor"])
     if protocol:
-        image = check("images", "Image protocol", OK, f"{protocol} · real camera frames")
+        image = check("images", "Image protocol", OK, f"{protocol} · full camera frames")
     else:
         image = check("images", "Image protocol", SKIP,
                       "none · half-block thumbnails" if truecolor else "none · text placeholders",
-                      note="Kitty, Ghostty, WezTerm and iTerm2 draw real frames.")
+                      note="Kitty, Ghostty, WezTerm and iTerm2 draw full camera frames.")
     return [color, image]
 
 

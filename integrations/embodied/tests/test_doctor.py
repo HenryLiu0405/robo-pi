@@ -68,7 +68,7 @@ def test_terminal_row_names_the_image_protocol(monkeypatch):
     monkeypatch.setenv("COLORTERM", "truecolor")
     color, image = doctor.terminal_checks()
     assert color["status"] == doctor.OK
-    assert (image["status"], image["detail"]) == (doctor.OK, "kitty · real camera frames")
+    assert (image["status"], image["detail"]) == (doctor.OK, "kitty · full camera frames")
     monkeypatch.setenv("TERM_PROGRAM", "Apple_Terminal")
     monkeypatch.delenv("COLORTERM")
     color, image = doctor.terminal_checks()
