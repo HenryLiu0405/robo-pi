@@ -161,8 +161,10 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 			<h2>{copy.whyPi.title}</h2>
 			<p>{copy.whyPi.lede}</p>
 		</div>
-		<PiCompare />
-		<p class="n-src">Checked against the repository: <code>integrations/embodied/extension.ts</code>, <code>integrations/embodied/pi_embodied/</code> and an empty diff of <code>packages/</code> against upstream Pi.</p>
+		<div class="pc-wrap">
+			<PiCompare />
+			<p class="pc-src">Checked against the repository: <code>integrations/embodied/extension.ts</code>, <code>integrations/embodied/pi_embodied/</code> and an empty diff of <code>packages/</code> against upstream Pi.</p>
+		</div>
 	</section>
 </Post>
 
@@ -596,8 +598,24 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		color: var(--ink-2);
 	}
 
+	.pc-wrap {
+		display: grid;
+		row-gap: var(--flow-block);
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+
 	.n-src {
 		grid-column: 1 / -1;
+	}
+
+	.pc-src {
+		contain: inline-size;
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
 	}
 
 	.block {

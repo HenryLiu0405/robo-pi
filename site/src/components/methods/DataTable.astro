@@ -8,15 +8,29 @@ interface Props {
 const { label, wide = false, minWidth = "0" } = Astro.props;
 ---
 
-<div class:list={["dt", { wide }]} role="region" aria-label={label} tabindex="0" style={`--min:${minWidth}`}>
-	<slot />
+<div class:list={["dt-wrap", { wide }]}>
+	<div class:list={["dt", { wide }]} role="region" aria-label={label} tabindex="0" style={`--min:${minWidth}`}>
+		<slot />
+	</div>
+	<slot name="source" />
 </div>
 
 <style>
-	.dt {
+	.dt-wrap {
+		display: grid;
+		row-gap: var(--flow-block);
 		width: fit-content;
 		max-width: 100%;
 		margin-inline: auto;
+	}
+
+	.dt-wrap > :global(.source) {
+		margin: 0;
+		contain: inline-size;
+	}
+
+	.dt {
+		min-width: 0;
 		overflow-x: auto;
 		border: 1px solid var(--rule);
 		border-radius: var(--radius);
@@ -36,7 +50,7 @@ const { label, wide = false, minWidth = "0" } = Astro.props;
 		min-width: var(--min);
 	}
 
-	.dt.wide :global(thead th) {
+	.wide .dt :global(thead th) {
 		min-width: 4.5rem;
 	}
 
