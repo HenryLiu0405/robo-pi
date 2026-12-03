@@ -1,19 +1,20 @@
 ---
 import post from "../../data/post.json";
+import { skillHueStyle } from "../../lib/skill-hues";
 
 const groups = Object.entries(post.skillGroups).map(([k, list]) => ({
+	key: k,
 	label: k.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()),
 	list: list as { name: string; num: number }[],
 }));
 const total = groups.reduce((a, g) => a + g.list.length, 0);
-const hues = ["rose"];
 ---
 
 <div class="st" data-reveal>
 	<ul class="st-groups" role="list">
 		{
 			groups.map((g, i) => (
-				<li style={`--hue: var(--h-${hues[i % hues.length]}); --hue-ink: var(--h-${hues[i % hues.length]}-ink); --hue-wash: var(--h-${hues[i % hues.length]}-wash); --d: ${i * 70}ms`}>
+				<li style={skillHueStyle(g.key) + `--d: ${i * 70}ms`}>
 					<span class="st-n">{g.list.length}</span>
 					<span class="st-l">{g.label}</span>
 					<span class="st-eg">{g.list.slice(0, 2).map((s) => s.name.replace(/-/g, " ")).join(" · ")}</span>
@@ -47,7 +48,7 @@ const hues = ["rose"];
 		margin: 0;
 		padding: 1.15rem 1.3rem;
 		border-radius: 12px;
-		background: var(--hue-wash);
+		background: var(--hue-skill-wash);
 		opacity: 0;
 		transform: translateY(6px);
 		transition: opacity 500ms var(--ease-out) var(--d), transform 500ms var(--ease-out) var(--d);
@@ -63,7 +64,7 @@ const hues = ["rose"];
 		font-size: 1.8rem;
 		font-weight: 800;
 		line-height: 1;
-		color: var(--hue-ink);
+		color: var(--hue-skill-ink);
 		font-variant-numeric: tabular-nums;
 	}
 

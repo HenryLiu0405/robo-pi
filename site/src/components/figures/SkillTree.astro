@@ -1,5 +1,6 @@
 ---
 import post from "../../data/post.json";
+import { skillHueStyle } from "../../lib/skill-hues";
 
 const GROUPS: [string, string, string][] = [
 	["perception-localization", "Can't find or tell things apart", "Perception and localisation"],
@@ -20,7 +21,7 @@ const human = (s: string) => s.replace(/-/g, " ");
 	<ul class="st-groups">
 		{
 			GROUPS.map(([key, situation, title]) => (
-				<li>
+				<li style={skillHueStyle(key)}>
 					<details>
 						<summary>
 							<span class="st-sit">{situation}</span>
@@ -74,12 +75,12 @@ const human = (s: string) => s.replace(/-/g, " ");
 
 	details {
 		border-radius: 10px;
-		background: var(--surface);
-		box-shadow: 0 0 0 1px var(--rule);
+		background: color-mix(in srgb, var(--hue-skill-wash) 60%, var(--surface));
+		box-shadow: inset 3px 0 0 var(--hue-skill), 0 0 0 1px var(--rule);
 	}
 
 	details[open] {
-		box-shadow: 0 0 0 1px var(--hue-skill);
+		box-shadow: inset 3px 0 0 var(--hue-skill), 0 0 0 1px var(--hue-skill);
 	}
 
 	summary {
