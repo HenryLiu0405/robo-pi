@@ -16,7 +16,7 @@ import { resolveThemeChoice, type ThemeChoice } from "./theme/detect.ts";
 export const TUI_DIRECTORY = new URL(".", import.meta.url).pathname;
 export const EMBODIED_DIRECTORY = resolve(TUI_DIRECTORY, "..");
 export const REPOSITORY_ROOT = resolve(EMBODIED_DIRECTORY, "../..");
-/** The real trial Home offers first, and the recorded run of its "Run your Tool on a recording" command. */
+/** The recorded trial Home offers first, and the recorded run of its "Run your Tool on a recording" command. */
 const DEMO_TRIAL = "fixtures/trials/c3_3a-retrieve-meat";
 const LOCAL_DEMO = "fixtures/trials/local-demo-rl";
 

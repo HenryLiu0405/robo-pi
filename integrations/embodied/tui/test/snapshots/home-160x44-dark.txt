@@ -2,12 +2,12 @@
 
  ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
  │ ◆ Robo-Pi — The minimal harness for robots                                                                                                                 │
- │   Plug your model in: wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.                                             │
+ │   Plug your model in: wrap it as a Tool, test it on a recording, then let a model use it on a simulated task.                                              │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-  START HERE                                                                     Replay the bundled real trial
+  START HERE                                                                     Replay a recorded trial
                                                                                  gemini-4-argon works the robocasa365-retrieve-meat-i00-standard task in a
- ▌ 1  Replay the bundled real trial  30 s · no install                           simulated kitchen: 66 Python cells, and the verifier passed it. Step through
+ ▌ 1  Replay a recorded trial        30 s · no install                           simulated kitchen: 66 Python cells, and the verifier passed it. Step through
    2  Run your Tool on a recording   2 min · Python 3.12                         what it thought, the Python it ran, the Tools it called and what the simulator
    3  Check this machine (doctor)    10 s · Python 3.12                          measured after each action.
    4  Run a live EFE task            4 blockers · CLI only
@@ -48,12 +48,12 @@
 {- -}                                                                                                                                                                
 {- -} {faint -}╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮{- -} 
 {- -} {faint -}│{- -} {accent -}◆{- -} {text - bold}Robo-Pi{muted -} — The minimal harness for robots{- -}                                                                                                                 {faint -}│{- -} 
-{- -} {faint -}│{- -}   {accent - bold}Plug your model in{muted -}: wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.{- -}                                             {faint -}│{- -} 
+{- -} {faint -}│{- -}   {accent - bold}Plug your model in{muted -}: wrap it as a Tool, test it on a recording, then let a model use it on a simulated task.{- -}                                              {faint -}│{- -} 
 {- -} {faint -}╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯{- -} 
 {- -}                                                                                                                                                                
-{- -}  {dim -}START HERE{- -}                                                                     {text - bold}Replay the bundled real trial{- -}                                                  
+{- -}  {dim -}START HERE{- -}                                                                     {text - bold}Replay a recorded trial{- -}                                                        
 {- -}                                                                                 {muted -}gemini-4-argon works the robocasa365-retrieve-meat-i00-standard task in a      
-{- -} {accent selection}▌{dim selection} 1  {text selection}Replay the bundled real trial{- selection}  {text selection}30 s{dim selection} · no install{- selection}                       {- -}    {muted -}simulated kitchen: 66 Python cells, and the verifier passed it. Step through   
+{- -} {accent selection}▌{dim selection} 1  {text selection}Replay a recorded trial{- selection}        {text selection}30 s{dim selection} · no install{- selection}                       {- -}    {muted -}simulated kitchen: 66 Python cells, and the verifier passed it. Step through   
 {- -}  {dim -} 2  {text -}Run your Tool on a recording{- -}   {text -}2 min{dim -} · Python 3.12{- -}                         {muted -}what it thought, the Python it ran, the Tools it called and what the simulator 
 {- -}  {dim -} 3  {text -}Check this machine{dim -} (doctor){- -}    {text -}10 s{dim -} · Python 3.12{- -}                          {muted -}measured after each action.{- -}                                                    
 {- -}  {dim -} 4  Run a live EFE task{- -}            {skill -}4 blockers{dim -} · CLI only{- -}                                                                                                      
