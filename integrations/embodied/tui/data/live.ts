@@ -58,7 +58,7 @@ export interface LiveView {
 	budgets: LiveBudgets;
 }
 
-/** What a live screen reads from: a watcher on a real trial, or one fed by the fixture player in dev mode. */
+/** What a live screen reads from: a watcher on a running trial, or one fed by the fixture player in dev mode. */
 export interface LiveFeed {
 	/** Read what changed. Returns a new view when anything did, undefined otherwise. Throws when the directory is gone. */
 	refresh(): LiveView | undefined;
