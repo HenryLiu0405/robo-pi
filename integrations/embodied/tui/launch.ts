@@ -21,7 +21,7 @@ const DEMO_TRIAL = "fixtures/trials/c3_3a-retrieve-meat";
 const LOCAL_DEMO = "fixtures/trials/local-demo-rl";
 
 export const USAGE = [
-	"Robo-Pi — a Control OS for robots",
+	"Robo-Pi — The minimal harness for robots",
 	"",
 	"Usage:",
 	"  robo-pi                       Home: ways in, the library at a glance, recent runs",

@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  library › skills                             selection applies to the next run
+ ◆ Robo-Pi — The minimal harness for robots  │  library › skills                      selection applies to the next run
 
   Skills 36    Tools 26    Models 4    Runs 3       / filter skills…
 
@@ -36,7 +36,7 @@
  tab next tab  ·  ↑↓ move  ·  space include/exclude  ·  enter read  ·  / filter  ·  q back     36 readable · 0 excluded
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}library{faint surface} › {text surface}skills{- surface}                             {dim surface}selection applies to the next run{- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}library{faint surface} › {text surface}skills{- surface}                      {dim surface}selection applies to the next run{- surface} 
 {- -}                                                                                                                        
 {- -} {text selection bold} Skills {accent selection}36 {- -}  {muted -} Tools 26 {- -}  {muted -} Models 4 {- -}  {muted -} Runs 3 {- -}      {dim -}/ filter skills…{- -}                                                    
 {- -}                                                                                                                        

@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  doctor                              Leonardo的MacBook Pro · macOS 27.2 · arm64
+ ◆ Robo-Pi — The minimal harness for robots  │  doctor                       Leonardo的MacBook Pro · macOS 27.2 · arm64
 
 ╭─ Checks ───────────────────────────────────────────── 17 checks · 0.1 s ─╮ ╭─ Next step ─────────────────────────────╮
 │  RECORDED  no simulator, no model                                  ready │ │ You can start now                       │
@@ -36,7 +36,7 @@
  ↑↓ move  ·  r re-check  ·  g glossary  ·  ? keys  ·  q quit                         also: python -m pi_embodied doctor
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {text surface}doctor{- surface}                              {dim surface}Leonardo的MacBook Pro · macOS 27.2 · arm64{- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {text surface}doctor{- surface}                       {dim surface}Leonardo的MacBook Pro · macOS 27.2 · arm64{- surface} 
 {- -}                                                                                                                        
 {accent -}╭─{- -} {text - bold}Checks{- -} {accent -}─────────────────────────────────────────────{- -} {dim -}17 checks · 0.1 s{- -} {accent -}─╮{- -} {faint -}╭─{- -} {muted -}Next step{- -} {faint -}─────────────────────────────╮
 {accent -}│{- -}  {muted - bold}RECORDED{- -}  {dim -}no simulator, no model{- -}                                  {ok -}ready{- -} {accent -}│{- -} {faint -}│{- -} {ok -}You can start now{- -}                       {faint -}│

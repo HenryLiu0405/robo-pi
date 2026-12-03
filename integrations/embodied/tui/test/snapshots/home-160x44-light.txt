@@ -1,7 +1,7 @@
- ◆ Robo-Pi — a Control OS for robots  │  home                                                                                                         ~/robo-pi
+ ◆ Robo-Pi — The minimal harness for robots  │  home                                                                                                  ~/robo-pi
 
  ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
- │ ◆ Robo-Pi — a Control OS for robots                                                                                                                        │
+ │ ◆ Robo-Pi — The minimal harness for robots                                                                                                                 │
  │   Plug your model in: wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.                                             │
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -44,10 +44,10 @@
  ↑↓ move  ·  enter replay  ·  d doctor  ·  ? keys  ·  q quit                                                            python ✓  node ✓  docker ✗  model key ✗
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {text surface}home{- surface}                                                                                                         {dim surface}~/robo-pi{- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {text surface}home{- surface}                                                                                                  {dim surface}~/robo-pi{- surface} 
 {- -}                                                                                                                                                                
 {- -} {faint -}╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮{- -} 
-{- -} {faint -}│{- -} {accent -}◆{- -} {text - bold}Robo-Pi{muted -} — a Control OS for robots{- -}                                                                                                                        {faint -}│{- -} 
+{- -} {faint -}│{- -} {accent -}◆{- -} {text - bold}Robo-Pi{muted -} — The minimal harness for robots{- -}                                                                                                                 {faint -}│{- -} 
 {- -} {faint -}│{- -}   {accent - bold}Plug your model in{muted -}: wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.{- -}                                             {faint -}│{- -} 
 {- -} {faint -}╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯{- -} 
 {- -}                                                                                                                                                                
