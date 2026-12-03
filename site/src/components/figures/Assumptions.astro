@@ -1,5 +1,4 @@
 ---
-import HdPending from "../HdPending.astro";
 import post from "../../data/post.json";
 
 const lat = post.latency.map((b) => ({ ...b, rate: b.successes / b.n }));
@@ -73,8 +72,8 @@ const bins = b.histFail.length;
 			</div>
 		</header>
 		<div class="pair">
-			<figure><HdPending what="Start: the fridge door stands open." need="P1-05" still /><figcaption>Before: door open</figcaption></figure>
-			<figure><HdPending what="The base reverses with the arm stretched out and pushes the door shut." need="P1-05" /><figcaption>After: the arm pushed it shut</figcaption></figure>
+			<figure><img src="/img/cases/e17-fridge-start.jpg" width="1280" height="960" alt="Start: the fridge door stands open beside the robot." loading="lazy" decoding="async" /><figcaption>Before: door open</figcaption></figure>
+			<figure><video class="as-loop" src="/img/cases/e17-fridge-loop.mp4" poster="/img/cases/e17-fridge-end.jpg" muted loop playsinline preload="none" width="1280" height="960" aria-label="The last 8 seconds, real time: the arm swings past the fridge and the door ends up shut, with the arm against it."></video><figcaption>After: the arm pushed it shut</figcaption></figure>
 		</div>
 		<blockquote class="as-quote">“Fridge (my mistake): while moving the base back toward the fridge with the arm stretched out, the arm hit the fridge door and pushed it shut.”<cite>Claude Opus 5.5</cite></blockquote>
 	</article>
@@ -158,6 +157,12 @@ const bins = b.histFail.length;
 	import { bindTips } from "../../lib/tip";
 
 	for (const el of document.querySelectorAll<HTMLElement>(".as")) bindTips(el);
+
+	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	for (const v of document.querySelectorAll<HTMLVideoElement>(".as-loop")) {
+		if (still) continue;
+		new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.3 }).observe(v);
+	}
 </script>
 
 <style>
@@ -295,6 +300,7 @@ const bins = b.histFail.length;
 	}
 
 	.pair figure { margin: 0; }
+	.pair img, .pair video { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--sunk); }
 	.pair figcaption { margin-top: var(--flow-cap-sm); font-size: 12px; color: var(--ink-2); }
 
 	.as-quote {

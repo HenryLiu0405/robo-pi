@@ -330,8 +330,20 @@ def cutting_station(data):
     return out
 
 
+def fridge(data):
+    """e17: RoboCasa365 microwave-defrost-meat, Codex with Claude Opus 5.5 max (fail). Blog Fig 5, card 2."""
+    d = os.path.join(data, "hd/e17/codex_max__seCrEHr")
+    check = json.load(open(os.path.join(d, "replay_check.json")))
+    assert check["render_final_sha"] == check["final_sha"]
+    dest = os.path.join(SITE, "public/img/cases")
+    jpeg(os.path.join(d, "stills/start_hero.jpg"), os.path.join(dest, "e17-fridge-start.jpg"), 1280)
+    jpeg(os.path.join(d, "stills/end_hero.jpg"), os.path.join(dest, "e17-fridge-end.jpg"), 1280)
+    shutil.copy(os.path.join(d, "hero_loop.mp4"), os.path.join(dest, "e17-fridge-loop.mp4"))
+
+
 def main():
     data = sys.argv[1]
+    fridge(data)
     with open(os.path.join(SITE, "src/data/ablations.json"), "w") as f:
         json.dump(ablations(data), f, indent="\t")
         f.write("\n")

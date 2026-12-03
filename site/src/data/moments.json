@@ -215,12 +215,12 @@
    "outcome": null,
    "images": [
     {
-     "src": "/img/moments/e03_bev_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e03-wTQn9Dr-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "Opus · Codex · low · beverage-sorting, final frame",
      "alt": "The arm stops beside a wooden crate on the counter. Less than 15 minutes after the “Ugh”, the run timed out as a failure.",
-     "hdPending": true
+     "hdPending": false
     }
    ],
    "quotes": [
@@ -1005,12 +1005,12 @@
    "outcome": null,
    "images": [
     {
-     "src": "/img/moments/e15_sit_end.jpg",
-     "w": 256,
-     "h": 256,
+     "src": "/img/moments/e15-tfvjzpv-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "Opus · Codex · low · sit-simple, final frame (passed, 23.2 s)",
      "alt": "H1 sits upright on a wooden chair.",
-     "hdPending": true
+     "hdPending": false
     },
     {
      "src": "/img/moments/e15_hurdle_end.jpg",
@@ -1135,20 +1135,20 @@
    "outcome": "timed out",
    "images": [
     {
-     "src": "/img/moments/e17_fridge_start.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e17-seCrEHr-start_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "Start",
      "alt": "The fridge door is open; the container with the meat is on a shelf inside.",
-     "hdPending": true
+     "hdPending": false
     },
     {
-     "src": "/img/moments/e17_fridge_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e17-seCrEHr-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "Final frame",
      "alt": "The arm rests against the fridge door, now closed; the microwave door on the right is open.",
-     "hdPending": true
+     "hdPending": false
     }
    ],
    "quotes": [

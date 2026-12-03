@@ -47,7 +47,13 @@ HD = {
     "e12": {0: ("pi_max__8DWPdZu", "end_hero.jpg")},
     "e14": {1: ("pi_medium__LqRH7oL", "end_hero.jpg")},
     "e19": {0: ("cc_low__Peix9SV", "end_hero.jpg"), 1: ("cc_max__omXxHhc", "end_hero.jpg")},
+    "e03": {0: ("codex_low__wTQn9Dr", "end_hero.jpg")},
+    "e15": {0: ("codex_low__tfvjzpv", "end_hero.jpg")},
+    "e17": {0: ("codex_max__seCrEHr", "start_hero.jpg"), 1: ("codex_max__seCrEHr", "end_hero.jpg")},
 }
+
+# Low-res frames from another trial whose HD side is still rendering; they stay as stand-ins.
+HD_KEEP = {"e15": {1}}
 
 # Extra HD frames with no low-res source: (exhibit, side, still, label, alt).
 HD_EXTRA = [
@@ -456,14 +462,16 @@ def main(handoffs):
                 name = os.path.basename(im["file"])
                 shutil.copyfile(os.path.join(img_src, name), os.path.join(img_out, name))
             w, h = jpeg_size(os.path.join(img_out, name))
-            images.append({"src": f"/img/moments/{name}", "w": w, "h": h, "label": label, "alt": caption, "hdPending": i not in HD.get(eid, {})})
+            images.append({"src": f"/img/moments/{name}", "w": w, "h": h, "label": label, "alt": caption, "hdPending": i not in HD.get(eid, {}), "keep": i in HD_KEEP.get(eid, set())})
         for xid, side, still, label, caption in HD_EXTRA:
             if xid == eid:
                 name = hd_still(side, still)
                 w, h = jpeg_size(os.path.join(img_out, name))
                 images.append({"src": f"/img/moments/{name}", "w": w, "h": h, "label": label, "alt": caption, "hdPending": False})
         if eid in HD:
-            images = [im for im in images if not im["hdPending"]]
+            images = [im for im in images if not im["hdPending"] or im["keep"]]
+        for im in images:
+            im.pop("keep", None)
 
         stat = None
         if ex["stat"]:
