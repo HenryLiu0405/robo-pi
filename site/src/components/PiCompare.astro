@@ -2,10 +2,10 @@
 const rows: { what: string; status: "same" | "added" | "optional"; note: string }[] = [
 	{ what: "Agent loop, providers, TUI", status: "same", note: "All 11 packages, byte for byte" },
 	{ what: "Tools the model sees", status: "added", note: "python(code) only; built-ins off" },
-	{ what: "Python REPL", status: "added", note: "Keeps state; timeouts, interrupt" },
+	{ what: "Python REPL", status: "added", note: "Keeps state across cells; bounded by the trial deadline" },
 	{ what: "Action receipts", status: "added", note: "One per robot action" },
-	{ what: "Action gate", status: "added", note: "Read a skill before moving" },
-	{ what: "Background controller", status: "added", note: "Runs at robot rate; model can stop it" },
+	{ what: "Action gate", status: "added", note: "First action waits until a method's text reaches the model" },
+	{ what: "Background controller", status: "added", note: "Realtime tasks: runs between turns; model can stop it" },
 	{ what: "Deadline", status: "added", note: "Wall clock and image cap" },
 	{ what: "35 skills", status: "optional", note: "read_method(); --skill-reading off" },
 	{ what: "Robot tools (IK, pixel_to_world)", status: "optional", note: "--official-tools off" },

@@ -3,7 +3,7 @@ export const copy = {
 	home: {
 		tagline: "The minimal harness for robots",
 		lede: "Plug any model into a robot.",
-		support: "Robo-Pi is Pi plus a small runtime for the part a model cannot do for itself: the fast, irreversible part. The model gets one tool: a Python REPL that stays connected to the robot. The runtime executes and gates every action, returns a receipt for it, and runs a controller at the robot's speed.",
+		support: "Robo-Pi is Pi plus a small runtime for the part a model cannot do for itself: the fast, irreversible part. The model gets one tool: a Python REPL that stays connected to the robot. The runtime executes and gates every action, returns a receipt for it, and runs the model's controllers at the robot's rate.",
 	},
 	blog: {
 		title: "How much harness does a robot need?",

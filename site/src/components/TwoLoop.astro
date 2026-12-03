@@ -23,10 +23,10 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 				<span class="node-v">any model, any provider</span>
 			</div>
 			<span class="edge left">Python code</span>
-			<span class="edge right">output + receipts</span>
+			<span class="edge right">output + receipts, when the cell ends</span>
 			<div class="node bottom">
 				<span class="node-k">Python cell</span>
-				<span class="node-v">state survives between calls</span>
+				<span class="node-v">state survives between cells</span>
 			</div>
 		</div>
 		<ul class="chips" role="list">
@@ -39,7 +39,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 	<div class="gate" aria-label="Between the loops">
 		<div class="gate-box">
 			<span class="gate-k">Action gate</span>
-			<span class="gate-v">no movement before a skill is read; one owner of the robot at a time</span>
+			<span class="gate-v">first action waits until a method's full text has reached the model; a running controller owns movement</span>
 		</div>
 		<div class="wire" aria-hidden="true">
 			<span class="pulse act"></span>
@@ -60,7 +60,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 			</svg>
 			<div class="node top">
 				<span class="node-k">Controller</span>
-				<span class="node-v">runs in the background</span>
+				<span class="node-v">inside a cell, or in the background in realtime tasks</span>
 			</div>
 			<span class="edge left">command</span>
 			<span class="edge right">observation</span>
@@ -70,7 +70,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 			</div>
 		</div>
 		<ul class="chips" role="list">
-			<li><b>Stop</b> the model can halt it any time</li>
+			<li><b>Stop</b> the model can stop a background controller</li>
 		</ul>
 		<p class="meter"><span class="meter-n" data-count="fast">1</span> control steps</p>
 	</section>
