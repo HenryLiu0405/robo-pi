@@ -48,9 +48,7 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 					<li class="m-card" id={`m-${e.n}`} data-tags={e.filters.join(" ")}>
 						<article aria-labelledby={`m-${e.n}-t`}>
 							<div class:list={["m-plate", { solo: imgs.length === 1, empty: !imgs.length }]}>
-								{imgs.map((im) => (
-									<HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} />
-								))}
+								{imgs.map((im) => (im.hdPending ? <HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} /> : <img src={im.src} alt={im.alt} width={im.w} height={im.h} loading="lazy" decoding="async" />))}
 								{!imgs.length && noHd[e.id] && <span class="m-plate-stat tabular" data-hd-slot={noHd[e.id].slots}>{noHd[e.id].plate}</span>}
 								{!imgs.length && !noHd[e.id] && e.stat && <span class="m-plate-stat tabular">{e.stat.value}</span>}
 								<span class="m-no tabular" aria-hidden="true">{e.n}</span>
@@ -135,7 +133,7 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 							{e.images.map((im) => (
 								<figure>
 									<div class="d-img">
-										<HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} />
+										{im.hdPending ? <HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} /> : <img src={im.src} alt={im.alt} width={im.w} height={im.h} loading="lazy" decoding="async" />}
 									</div>
 									<figcaption>
 										<span class="d-fig-label">{im.label}</span> {im.alt}

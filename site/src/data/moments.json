@@ -345,12 +345,20 @@
    "outcome": "passed",
    "images": [
     {
-     "src": "/img/moments/e05_dish_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e05-fqJpTY2-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "Final frame",
      "alt": "The dishwasher door is nearly flat and the arm reaches inside it. The model estimated the door at only 30–35° open.",
-     "hdPending": true
+     "hdPending": false
+    },
+    {
+     "src": "/img/moments/e05-fqJpTY2-end_robot0_agentview_center.jpg",
+     "w": 1280,
+     "h": 960,
+     "label": "Robot camera, final frame",
+     "alt": "The same moment from the robot's own camera, the view the model estimated the door angle from.",
+     "hdPending": false
     }
    ],
    "quotes": [
@@ -820,12 +828,12 @@
    "outcome": null,
    "images": [
     {
-     "src": "/img/moments/e12_cut_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e12-8DWPdZu-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "Opus · Pi · max · set-up-cutting-station, final frame (passed)",
      "alt": "The knife lies across the cutting board, the meat rests on the knife, and the arm has moved away.",
-     "hdPending": true
+     "hdPending": false
     }
    ],
    "quotes": [
@@ -933,20 +941,12 @@
    "outcome": "timed out",
    "images": [
     {
-     "src": "/img/moments/e14_tong_scan.jpg",
-     "w": 320,
-     "h": 240,
-     "label": "75% into the replay",
-     "alt": "The base turns toward the island; a blue object sits on the counter.",
-     "hdPending": true
-    },
-    {
-     "src": "/img/moments/e14_tong_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e14-LqRH7oL-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "The view after the last action",
      "alt": "The arm stops in front of the sink. No action follows.",
-     "hdPending": true
+     "hdPending": false
     }
    ],
    "quotes": [
@@ -1267,20 +1267,20 @@
    "outcome": null,
    "images": [
     {
-     "src": "/img/moments/e19_low_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e19-Peix9SV-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "low, final frame (failed, but claimed done)",
      "alt": "On a cabinet shelf, one brown bottle lies on its side next to an upright one.",
-     "hdPending": true
+     "hdPending": false
     },
     {
-     "src": "/img/moments/e19_max_end.jpg",
-     "w": 320,
-     "h": 240,
+     "src": "/img/moments/e19-omXxHhc-end_hero.jpg",
+     "w": 1280,
+     "h": 960,
      "label": "max, final frame (passed)",
      "alt": "The cans and bottles in the cabinet all stand upright; the arm has withdrawn.",
-     "hdPending": true
+     "hdPending": false
     }
    ],
    "quotes": [

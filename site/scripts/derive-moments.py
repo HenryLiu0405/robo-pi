@@ -39,6 +39,21 @@ FILTERS = [
 
 EVIDENCE = {"直接发现": "direct", "关联": "correlation", "机制推断": "inference"}
 
+# HD stills from ROBO-4's replays (trial-data/hd/<exhibit>/<side>/stills), keyed by the
+# source image index they replace. A side is used only when its replayed final state
+# hash matches the recording. Once an exhibit has HD, its remaining low-res frames drop.
+HD = {
+    "e05": {0: ("pi_high__fqJpTY2", "end_hero.jpg")},
+    "e12": {0: ("pi_max__8DWPdZu", "end_hero.jpg")},
+    "e14": {1: ("pi_medium__LqRH7oL", "end_hero.jpg")},
+    "e19": {0: ("cc_low__Peix9SV", "end_hero.jpg"), 1: ("cc_max__omXxHhc", "end_hero.jpg")},
+}
+
+# Extra HD frames with no low-res source: (exhibit, side, still, label, alt).
+HD_EXTRA = [
+    ("e05", "pi_high__fqJpTY2", "end_robot0_agentview_center.jpg", "Robot camera, final frame", "The same moment from the robot's own camera, the view the model estimated the door angle from."),
+]
+
 MODELS = {"opus": "Claude Opus 5.5", "sol": "GPT-6.1 Sol", "gemini": "Gemini 4 Argon"}
 HARNESSES = {
     "robopi": ("Robo-Pi v0.5", "core"),
@@ -424,12 +439,31 @@ def main(handoffs):
         for s in english:
             check_numbers(eid, s, source_text)
 
+        def hd_still(side, still):
+            d = os.path.join(handoffs, "trial-data/hd", eid, side)
+            check = json.load(open(os.path.join(d, "replay_check.json")))
+            if check["render_final_sha"] != check["final_sha"]:
+                raise SystemExit(f"{eid}/{side}: replay does not match the recording")
+            name = f"{eid}-{side.split('__')[1]}-{still}"
+            shutil.copyfile(os.path.join(d, "stills", still), os.path.join(img_out, name))
+            return name
+
         images = []
-        for (label, caption), im in zip(c["images"], ex["images"]):
-            name = os.path.basename(im["file"])
-            shutil.copyfile(os.path.join(img_src, name), os.path.join(img_out, name))
+        for i, ((label, caption), im) in enumerate(zip(c["images"], ex["images"])):
+            if i in HD.get(eid, {}):
+                name = hd_still(*HD[eid][i])
+            else:
+                name = os.path.basename(im["file"])
+                shutil.copyfile(os.path.join(img_src, name), os.path.join(img_out, name))
             w, h = jpeg_size(os.path.join(img_out, name))
-            images.append({"src": f"/img/moments/{name}", "w": w, "h": h, "label": label, "alt": caption, "hdPending": True})
+            images.append({"src": f"/img/moments/{name}", "w": w, "h": h, "label": label, "alt": caption, "hdPending": i not in HD.get(eid, {})})
+        for xid, side, still, label, caption in HD_EXTRA:
+            if xid == eid:
+                name = hd_still(side, still)
+                w, h = jpeg_size(os.path.join(img_out, name))
+                images.append({"src": f"/img/moments/{name}", "w": w, "h": h, "label": label, "alt": caption, "hdPending": False})
+        if eid in HD:
+            images = [im for im in images if not im["hdPending"]]
 
         stat = None
         if ex["stat"]:
