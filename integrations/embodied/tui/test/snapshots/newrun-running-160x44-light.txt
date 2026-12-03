@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  runs › new › running                                                        recorded cell · no simulator, model or key
+ ◆ Robo-Pi — The minimal harness for robots  │  runs › new › running                                                 recorded cell · no simulator, model or key
 
 ╭─ Run ────────────────────────────────────────────────────╮ ╭─ Output ───────────────────────────────────────────────────────────────────── ⠼ running · 0:03 ─╮
 │ STEPS                                                    │ │ {'action_type': 'ee_delta', 'actions': [[0.8, 1.0, -0.7999999999999999, 0.0]]}                  │
@@ -44,7 +44,7 @@
  ctrl+c stop  ·  ↑↓ scroll
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}runs{faint surface} › {muted surface}new{faint surface} › {text surface}running{- surface}                                                        {dim surface}recorded cell · no simulator, model or key{- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}runs{faint surface} › {muted surface}new{faint surface} › {text surface}running{- surface}                                                 {dim surface}recorded cell · no simulator, model or key{- surface} 
 {- -}                                                                                                                                                                
 {faint -}╭─{- -} {muted -}Run{- -} {faint -}────────────────────────────────────────────────────╮{- -} {accent -}╭─{- -} {text - bold}Output{- -} {accent -}─────────────────────────────────────────────────────────────────────{- -} {skill -}⠼ running · 0:03{- -} {accent -}─╮
 {faint -}│{- -} {dim -}STEPS{- -}                                                    {faint -}│{- -} {accent -}│{- -} {muted -}{'action_type': 'ee_delta', 'actions': [[0.8, 1.0, -0.7999999999999999, 0.0]]}{- -}                  {accent -}│

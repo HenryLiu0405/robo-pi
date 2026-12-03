@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  runs › new                                                0 tasks · evaluation
+ ◆ Robo-Pi — The minimal harness for robots  │  runs › new                                         0 tasks · evaluation
 
 ╭─ New run ──────────────────────────────────────────────────╮ ╭─ Command ─────────────── 1–31 of 49 · from ~/robo-pi ─╮
 │  TASK                                                      │ │  $ python -m pi_embodied prepare \                    │
@@ -36,7 +36,7 @@
  ↑↓ field  ·  ←→ choose  ·  enter run  ·  p prepare only  ·  tab command  ·  q back                          7 blockers
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}runs{faint surface} › {text surface}new{- surface}                                                {dim surface}0 tasks · evaluation{- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}runs{faint surface} › {text surface}new{- surface}                                         {dim surface}0 tasks · evaluation{- surface} 
 {- -}                                                                                                                        
 {accent -}╭─{- -} {text - bold}New run{- -} {accent -}──────────────────────────────────────────────────╮{- -} {faint -}╭─{- -} {muted -}Command{- -} {faint -}───────────────{- -} {dim -}1–31 of 49 · from ~/robo-pi{- -} {faint -}─╮
 {accent -}│{- -}  {dim -}TASK{- -}                                                      {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}python -m pi_embodied prepare \{- surface}                   {- -} {faint -}│

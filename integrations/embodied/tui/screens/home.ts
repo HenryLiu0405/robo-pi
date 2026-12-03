@@ -1,7 +1,7 @@
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
 import type { ImagePlacement } from "../components/camera.ts";
 import { camera } from "../components/camera.ts";
-import { footer, header, hintKey, type KeyHint } from "../components/chrome.ts";
+import { footer, header, hintKey, type KeyHint, PRODUCT, PRODUCT_LINE } from "../components/chrome.ts";
 import { label, selectRow } from "../components/panel.ts";
 import { columns, fit, frameRows, spread, visibleWidth, wrap } from "../components/text.ts";
 import type { CheckStatus, DoctorReport } from "../data/doctor.ts";
@@ -596,7 +596,7 @@ function card(theme: Theme, width: number): string[] {
 	const border = (text: string) => theme.fg("faint", text);
 	const inner = width - 4;
 	const lines = [
-		`${theme.fg("accent", "◆")} ${theme.bold(theme.fg("text", "Robo-Pi"))}${theme.fg("muted", " — a Control OS for robots")}`,
+		`${theme.fg("accent", "◆")} ${theme.bold(theme.fg("text", PRODUCT))}${theme.fg("muted", ` — ${PRODUCT_LINE}`)}`,
 		`  ${theme.bold(theme.fg("accent", "Plug your model in"))}${theme.fg("muted", ": wrap it as a Tool, test it on a recording, then let a model use it on a live robot task.")}`,
 	];
 	return [

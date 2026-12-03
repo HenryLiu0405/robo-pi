@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  runs › new                          recorded cell · no simulator, model or key
+ ◆ Robo-Pi — The minimal harness for robots  │  runs › new                   recorded cell · no simulator, model or key
 
 ╭─ New run ──────────────────────────────────────────────────╮ ╭─ Command ──────────────────────────── from ~/robo-pi ─╮
 │  TASK                                                      │ │  $ python -m pi_embodied local \                      │
@@ -36,7 +36,7 @@
  ↑↓ field  ·  e edit  ·  enter run  ·  tab command  ·  q back                                        ready · enter runs
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}runs{faint surface} › {text surface}new{- surface}                          {dim surface}recorded cell · no simulator, model or key{- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}runs{faint surface} › {text surface}new{- surface}                   {dim surface}recorded cell · no simulator, model or key{- surface} 
 {- -}                                                                                                                        
 {accent -}╭─{- -} {text - bold}New run{- -} {accent -}──────────────────────────────────────────────────╮{- -} {faint -}╭─{- -} {muted -}Command{- -} {faint -}────────────────────────────{- -} {dim -}from ~/robo-pi{- -} {faint -}─╮
 {accent -}│{- -}  {dim -}TASK{- -}                                                      {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}python -m pi_embodied local \{- surface}                     {- -} {faint -}│
