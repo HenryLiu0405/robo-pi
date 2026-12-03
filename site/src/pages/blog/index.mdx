@@ -25,6 +25,7 @@ import Shot from "../../components/Shot.astro";
 import Shots from "../../components/Shots.astro";
 import TwoLoop from "../../components/TwoLoop.astro";
 import Survey from "../../components/Survey.astro";
+import HdLoop from "../../components/HdLoop.astro";
 import PiCompare from "../../components/PiCompare.astro";
 import { copy } from "../../data/copy";
 
@@ -192,6 +193,8 @@ The control half adds scheduling across timescales, an action gate, world state 
 </Figure>
 
 The only success in Realtime mode, where the simulator never pauses, is this pattern found by hand. The model spent 26 cells deriving the humanoid's kinematics, wrote a controller to a file, started it once in the background, and the humanoid sat down 11.8 minutes in. Failed Realtime attempts loop instead: write a controller, fall, read logs, tune.<Ev k="direct" /> Robo-Pi turns that pattern into a service, so the next model does not have to discover it.
+
+<HdLoop src="/img/cases/c3_2b-sit-loop.mp4" poster="/img/cases/c3_2b-sit-end.jpg" label="The only Realtime success: the controller the model wrote, running in the background, lowers the Unitree H1 onto the chair about 12 minutes in. Last 8 seconds, real time." alt="A Unitree H1 humanoid lowers itself onto a wooden chair while its background controller runs, in real time." />
 
 <Summary>
 	<ol>

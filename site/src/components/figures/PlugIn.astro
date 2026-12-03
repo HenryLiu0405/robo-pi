@@ -23,10 +23,10 @@ const nodes = [
 	<pre class="pl-code"><code><span class="c"># tools.py: register your model as a Tool</span>
 <span class="k">def</span> register(add):
     add(Tool(<span class="s">"my_policy"</span>, <span class="s">"Propose one ee_delta row from position and goal."</span>,
-             obj({<span class="s">"position"</span>: XYZ, <span class="s">"goal"</span>: XYZ}, <span class="s">"position"</span>, <span class="s">"goal"</span>), infer))
+             obj(&#123;<span class="s">"position"</span>: XYZ, <span class="s">"goal"</span>: XYZ&#125;, <span class="s">"position"</span>, <span class="s">"goal"</span>), infer))
 
 <span class="c"># in the model's python(code) cell</span>
-proposal = robot.call(<span class="s">"my_policy"</span>, {<span class="s">"position"</span>: obs[<span class="s">"position"</span>], <span class="s">"goal"</span>: obs[<span class="s">"goal"</span>]})</code></pre>
+proposal = robot.call(<span class="s">"my_policy"</span>, &#123;<span class="s">"position"</span>: obs[<span class="s">"position"</span>], <span class="s">"goal"</span>: obs[<span class="s">"goal"</span>]&#125;)</code></pre>
 </div>
 
 <style>

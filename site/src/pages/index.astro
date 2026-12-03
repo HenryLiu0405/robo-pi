@@ -2,6 +2,10 @@
 import Post from "../layouts/Post.astro";
 import TwoLoop from "../components/TwoLoop.astro";
 import PiCompare from "../components/PiCompare.astro";
+import PlugCode from "../components/home/PlugCode.astro";
+import SkillsTeaser from "../components/home/SkillsTeaser.astro";
+import TuiTeaser from "../components/home/TuiTeaser.astro";
+import Paths from "../components/home/Paths.astro";
 import { fishTrial } from "../data/fish-trial";
 import replay from "../data/fish-replay.json";
 import post from "../data/post.json";
@@ -124,6 +128,14 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		<p class="n-src">Every number is from the <a href="/methods/">published tables</a>.</p>
 	</section>
 
+	<section class="block wide" id="start" aria-labelledby="start-h">
+		<div class="how-head">
+			<p class="eyebrow">Start here</p>
+			<h2 id="start-h">Two ways in.</h2>
+		</div>
+		<Paths />
+	</section>
+
 	<section class="how wide" id="how">
 		<div class="how-head">
 			<p class="eyebrow">How it works</p>
@@ -131,6 +143,33 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 			<p>The model works in the <strong>slow loop</strong>: it writes Python into a cell that keeps its state, reads skills and calls tools. The robot lives in the <strong>fast loop</strong>, where a controller can act every control step while the model thinks. Between them sits the <strong>action gate</strong>, and every action that crosses it comes back as a <strong>receipt</strong>.</p>
 		</div>
 		<TwoLoop />
+	</section>
+
+	<section class="block wide" id="plug-in" aria-labelledby="plug-h">
+		<div class="how-head">
+			<p class="eyebrow">Plug your model in</p>
+			<h2 id="plug-h">Your model becomes a Tool the language model can call.</h2>
+			<p>A Tool is a plain Python function or an HTTP call to your inference service. The language model decides when to use it, from inside its own cell, and gets back what your model returned.</p>
+		</div>
+		<PlugCode />
+	</section>
+
+	<section class="block wide" id="skills" aria-labelledby="skills-h">
+		<div class="how-head">
+			<p class="eyebrow">Skills</p>
+			<h2 id="skills-h">Method notes, not knowledge.</h2>
+			<p>Skills teach the model what to check after each step. Removing all of them costs <strong>{`${skills.noSkills.net}`.replace("-", "−")} tasks</strong> over {skills.noSkills.pairs} paired tasks. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay real runs through them.</p>
+		</div>
+		<SkillsTeaser />
+	</section>
+
+	<section class="block wide" id="tui" aria-labelledby="tui-h">
+		<div class="how-head">
+			<p class="eyebrow">Terminal UI</p>
+			<h2 id="tui-h">Watch a trial as it runs, then replay it.</h2>
+			<p>A terminal interface built on Pi's own TUI: start a run, follow the model's cells, Tool calls and receipts live, and step back through any finished trial. It is in review now.</p>
+		</div>
+		<TuiTeaser />
 	</section>
 
 	<section class="why wide" id="why-pi">
@@ -571,6 +610,11 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 	.n-src {
 		grid-column: 1 / -1;
+	}
+
+	.block {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+		font-family: var(--font-sans);
 	}
 
 	.why {

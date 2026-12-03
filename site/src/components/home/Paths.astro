@@ -1,0 +1,86 @@
+---
+const readme = "https://github.com/HenryLiu0405/robo-pi#";
+---
+
+<div class="paths">
+	<article data-hue="orange">
+		<p class="who">You build robot models</p>
+		<h3>VLA, world-action model, VLN or RL policy</h3>
+		<p>Wrap it as a Tool and let a language model decide when to call it. Robo-Pi schedules it, gates its actions and records a receipt for each, and EFE scores the run with the same verifier as every number on this site.</p>
+		<a class="go" href={readme + "run-a-custom-tool-on-a-recorded-observation"}>Run your Tool on a recording →</a>
+	</article>
+	<article data-hue="violet">
+		<p class="who">You build agents or language models</p>
+		<h3>Any model, one tool, a real robot task</h3>
+		<p>Point a model profile at Robo-Pi and it drives simulated robots through <code>python(code)</code>. Compare it on the same tasks the coding harnesses ran, with skills on or off.</p>
+		<a class="go" href={readme + "run-an-external-skill-and-tool-on-an-efe-task"}>Run a live EFE task →</a>
+	</article>
+</div>
+
+<style>
+	.paths {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+		font-family: var(--font-sans);
+	}
+
+	article {
+		--hue: var(--c-orange);
+		--hue-ink: var(--c-orange-ink);
+		--hue-wash: var(--c-orange-wash);
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1.4rem 1.5rem 1.5rem;
+		border-radius: 16px;
+		background: var(--hue-wash);
+	}
+
+	article[data-hue="violet"] {
+		--hue: var(--c-violet);
+		--hue-ink: var(--c-violet-ink);
+		--hue-wash: var(--c-violet-wash);
+	}
+
+	.who {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--hue-ink);
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 1.3rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+
+	article p:not(.who) {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+		flex: 1;
+	}
+
+	.go {
+		align-self: flex-start;
+		margin-top: 0.4rem;
+		font-weight: 800;
+		color: var(--hue-ink);
+		text-decoration: none;
+	}
+
+	.go:hover {
+		text-decoration: underline;
+	}
+
+	@media (max-width: 48rem) {
+		.paths { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

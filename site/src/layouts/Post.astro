@@ -67,7 +67,24 @@ const links = [
 			</main>
 		</div>
 		<footer class="site-foot flow">
-			<p>Robo-Pi team · December 2026. Every number comes from raw trajectories and analysis tables; quoted code and model output are verbatim.</p>
+			<div class="foot-grid">
+				<div class="foot-brand">
+					<span class="foot-name">Robo-Pi</span>
+					<span class="foot-tag">The minimal harness for robots. Open source, built on Pi.</span>
+				</div>
+				<nav aria-label="Product">
+					<p>Product</p>
+					<a href="https://github.com/henryliu0405/robo-pi#get-started">Quickstart</a>
+					<a href="https://github.com/henryliu0405/robo-pi#run-a-custom-tool-on-a-recorded-observation">Plug in a Tool</a>
+					<a href="https://github.com/henryliu0405/robo-pi#model-profiles">Model profiles</a>
+					<a href="https://github.com/henryliu0405/robo-pi">GitHub</a>
+				</nav>
+				<nav aria-label="Research">
+					<p>Research</p>
+					{links.map((l) => <a href={l.href}>{l.href === "/blog/" ? "Research post" : l.label}</a>)}
+				</nav>
+			</div>
+			<p class="foot-note">Robo-Pi team · December 2026. Every number comes from raw trajectories and analysis tables; quoted code and model output are verbatim.</p>
 		</footer>
 		<script>
 			import "../scripts/hovercard.ts";
@@ -157,5 +174,63 @@ const links = [
 		font-family: var(--font-sans);
 		font-size: var(--text-sm);
 		color: var(--ink-3);
+	}
+
+	.foot-grid {
+		grid-column: wide;
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+		gap: var(--space-5);
+	}
+
+	.foot-brand {
+		display: grid;
+		gap: 0.3rem;
+		align-content: start;
+	}
+
+	.foot-name {
+		font-weight: 800;
+		font-size: 1.1rem;
+		color: var(--ink);
+	}
+
+	.site-foot nav {
+		display: grid;
+		gap: 0.35rem;
+		align-content: start;
+	}
+
+	.site-foot nav p {
+		margin: 0 0 0.2rem;
+		font-size: var(--text-xs);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.site-foot nav a {
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+
+	.site-foot nav a:hover {
+		color: var(--accent-ink);
+	}
+
+	.foot-note {
+		grid-column: wide;
+		margin: var(--space-6) 0 0;
+		font-size: 12.5px;
+	}
+
+	@media (max-width: 40rem) {
+		.foot-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.foot-brand {
+			grid-column: 1 / -1;
+		}
 	}
 </style>
