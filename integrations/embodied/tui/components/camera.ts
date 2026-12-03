@@ -170,7 +170,7 @@ export function camera(
 			rows: placeholder(
 				theme,
 				`frame · ${frame.camera}${size}`,
-				"real frames need Kitty, Ghostty, WezTerm, iTerm2 or truecolor",
+				"camera frames need Kitty, Ghostty, WezTerm, iTerm2 or truecolor",
 				width,
 				height,
 			),

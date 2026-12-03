@@ -145,7 +145,7 @@
           "id": "images",
           "label": "Image protocol",
           "status": "ok",
-          "detail": "kitty · Robo-Pi draws real camera frames"
+          "detail": "kitty · Robo-Pi draws full camera frames"
         }
       ]
     }

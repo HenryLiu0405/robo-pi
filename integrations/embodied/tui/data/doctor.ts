@@ -109,8 +109,8 @@ export function withTerminalChecks(
 				fix: ["export COLORTERM=truecolor"],
 			};
 	const drawn = {
-		kitty: "real camera frames",
-		iterm2: "real camera frames",
+		kitty: "full camera frames",
+		iterm2: "full camera frames",
 		halfblock: "half-block thumbnails",
 		text: "text placeholders",
 	}[images];
@@ -126,7 +126,7 @@ export function withTerminalChecks(
 				label: "Image protocol",
 				status: "skip",
 				detail: `none · ${drawn}`,
-				note: "Kitty, Ghostty, WezTerm and iTerm2 draw real camera frames.",
+				note: "Kitty, Ghostty, WezTerm and iTerm2 draw full camera frames.",
 			};
 	const terminal: DoctorGroup = {
 		id: "terminal",

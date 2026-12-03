@@ -94,7 +94,7 @@ function nextStepPane(theme: Theme, report: DoctorReport, selected: number, widt
 	const rows: string[] = [];
 	if (report.summary.recorded_ready) {
 		rows.push(theme.fg("ok", "You can start now"), theme.fg("muted", "Everything for recorded runs passed."), "");
-		rows.push(`  ${theme.fg("dim", "1  ")}${theme.fg("text", "Replay a real EFE trial")}`);
+		rows.push(`  ${theme.fg("dim", "1  ")}${theme.fg("text", "Replay a recorded EFE trial")}`);
 		rows.push(...wrap(theme.fg("dim", REPLAY_COMMAND), width - 5).map((row) => `     ${row}`));
 		rows.push(`  ${theme.fg("dim", "2  ")}${theme.fg("text", "Run demo_rl on a recording")}`);
 		rows.push(`     ${theme.fg("dim", "see Quickstart A in README.md")}`);
