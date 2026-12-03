@@ -2,7 +2,7 @@
 
 ## Robo-Pi extensions
 
-Use the root [Robo-Pi README](README.md) for both quickstarts and the [Skill and Tool selection options](README.md#select-skills-and-tools). When contributing a Tool, follow [Helping Robo-Pi use your Tool](README.md#helping-robo-pi-use-your-tool).
+Use the root [Robo-Pi README](README.md) for both quickstarts and the [Skill and Tool selection options](integrations/embodied/GUIDE.md#select-skills-and-tools). When contributing a Tool, follow [Helping Robo-Pi use your Tool](integrations/embodied/GUIDE.md#helping-robo-pi-use-your-tool).
 
 ## Conversational Style
 
