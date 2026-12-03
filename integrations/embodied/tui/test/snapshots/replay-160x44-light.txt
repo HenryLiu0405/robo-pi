@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  replay › c3_3a-retrieve-meat                            gemini-4-argon   66 cells · 15 actions · 3587.3k tok   PASSED
+ ◆ Robo-Pi — The minimal harness for robots  │  replay › c3_3a-retrieve-meat                     gemini-4-argon   66 cells · 15 actions · 3587.3k tok   PASSED
 
 ╭─ Trial ────────────────────────────╮ ╭─ Transcript ───────────────────────────────────────── cell 28 of 66 ─╮ ╭─ Evidence ───────────────────────────────────╮
 │ ✓ verifier passed            26:43 │ │ ◇ Analyzing Spatial Discrepancies                                    │ │ robot0_agentview_center · step 60   1/2 cams │
@@ -44,7 +44,7 @@
  space play  ·  ↑↓ cell  ·  ←→ step  ·  tab pane  ·  g glossary  ·  ? keys  ·  q quit                                              replay · c3_3a-retrieve-meat
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}replay{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                            {dim surface}gemini-4-argon   66 cells · 15 actions · 3587.3k tok{- surface}  {ok okBg} PASSED {- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}replay{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                     {dim surface}gemini-4-argon   66 cells · 15 actions · 3587.3k tok{- surface}  {ok okBg} PASSED {- surface} 
 {- -}                                                                                                                                                                
 {accent -}╭─{- -} {text - bold}Trial{- -} {accent -}────────────────────────────╮{- -} {faint -}╭─{- -} {muted -}Transcript{- -} {faint -}─────────────────────────────────────────{- -} {dim -}cell 28 of 66{- -} {faint -}─╮{- -} {faint -}╭─{- -} {muted -}Evidence{- -} {faint -}───────────────────────────────────╮
 {accent -}│{- -} {ok -}✓ verifier passed{- -}            {dim -}26:43{- -} {accent -}│{- -} {faint -}│{- -} {accent -}◇ {muted -}Analyzing Spatial Discrepancies{- -}                                    {faint -}│{- -} {faint -}│{- -} {muted -}robot0_agentview_center{dim -} · step 60{- -}   {dim -}1/2 cams{- -} {faint -}│

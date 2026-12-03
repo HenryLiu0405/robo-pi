@@ -10,7 +10,7 @@ export const TUI_DIRECTORY = new URL(".", import.meta.url).pathname;
 export const EMBODIED_DIRECTORY = resolve(TUI_DIRECTORY, "..");
 
 export const USAGE = [
-	"Robo-Pi — a Control OS for robots",
+	"Robo-Pi — The minimal harness for robots",
 	"",
 	"Usage:",
 	"  robo-pi replay DIR            Replay a trial directory (Harbor trial, agent/pi-embodied, or local --output)",

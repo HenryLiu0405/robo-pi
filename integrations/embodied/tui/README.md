@@ -1,6 +1,6 @@
 # Robo-Pi TUI
 
-Terminal screens for Robo-Pi — a Control OS for robots. `replay` walks through a recorded trial step by step:
+Terminal screens for Robo-Pi — The minimal harness for robots. `replay` walks through a recorded trial step by step:
 what the model thought, the Python cell it ran, the Tools it called, the actions it sent and what the simulator
 measured afterwards. `doctor` checks what this machine can run and names the next fix.
 
@@ -55,11 +55,16 @@ npm run robo:dev -- replay fixtures/trials/c3_3a-retrieve-meat --print --width 1
 
 `--print` writes one frame of ANSI to stdout and exits.
 
-Camera frames are PNG or JPEG files and follow `--images`. `auto`, the default, sends the real file when pi-tui
-detects Kitty graphics (Kitty, Ghostty, WezTerm, Warp, `TERM=xterm-kitty`) or iTerm2 inline images
-(`--images kitty`, `--images iterm2`). The image gets at most as many cells as its own pixels fill, so the
-terminal only ever scales it down. Other truecolor terminals get a half-block thumbnail (`--images halfblock`),
-area-averaged in linear light, and `--images text` replaces frames with a caption.
+Camera frames are PNG or JPEG files and follow `--images`. Use a terminal with a graphics protocol: Ghostty,
+Kitty, WezTerm or iTerm2 (Warp works too). There `auto`, the default, sends the real frame file through the Kitty
+graphics protocol or iTerm2 inline images (`--images kitty`, `--images iterm2`; `TERM=xterm-kitty` also counts
+as Kitty). The image gets at most as many cells as its own pixels fill, so the terminal only ever scales it down.
+
+The block-character thumbnail (`--images halfblock`) is a low-resolution fallback for truecolor terminals without
+a graphics protocol, such as Alacritty, VS Code's terminal or anything inside tmux. It averages the frame down to
+two samples per cell, so it shows where things are, not what they look like. Terminals without truecolor, like
+Apple Terminal, get a caption instead (`--images text`). The `/robo` command inside Pi always uses the fallback,
+because Pi's overlays do not place images.
 
 ## Theme rules
 
