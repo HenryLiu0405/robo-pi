@@ -1,4 +1,5 @@
 ---
+import HdPending from "../HdPending.astro";
 import { cells } from "../../data/placement";
 
 const order = ["fast-rev", "fast-irr", "slow-rev", "slow-irr"] as const;
@@ -72,20 +73,20 @@ const uid = Math.random().toString(36).slice(2, 7);
 						</ul>
 						{c.key === "fast-irr" && (
 							<div class="pair">
-								<figure class="hd-pending">
-									<img src="/img/sweep-exec-off-end.jpg" alt="Execution helpers removed: the three blocks are still on the table, the arm never moved." width="320" height="240" loading="lazy" decoding="async" />
+								<figure>
+<HdPending what="Execution helpers removed: the three blocks are still on the table and the arm never moved." need="P1-10" still />
 									<figcaption>No execution helpers: 0 actions</figcaption>
 								</figure>
-								<figure class="hd-pending">
-									<img src="/img/sweep-full-end.jpg" alt="Full harness: the blocks are in the dustpan." width="320" height="240" loading="lazy" decoding="async" />
+								<figure>
+<HdPending what="Full harness: the third block is swept into the dustpan." need="P1-11" />
 									<figcaption>Full harness: blocks in the dustpan</figcaption>
 								</figure>
 							</div>
 						)}
 						{c.key === "slow-rev" && (
 							<div class="pair one">
-								<figure class="hd-pending">
-									<img src="/img/projection-off-end.jpg" alt="Projection helper removed: the task still succeeds." width="320" height="240" loading="lazy" decoding="async" />
+								<figure>
+<HdPending what="Projection helper removed: three blocks lined up along the ruler, task solved." need="P1-12" still />
 									<figcaption>No projection helper: it wrote its own and succeeded</figcaption>
 								</figure>
 								<pre class="snippet"><code><span class="k">def</span> <span class="f">pixel_to_world</span>(u, v, d, K):{"\n"}  z = d[v, u]{"\n"}  x = (u-K[0,2])*z/K[0,0]{"\n"}  y = (v-K[1,2])*z/K[1,1]{"\n"}  <span class="k">return</span> x, y, z</code></pre>

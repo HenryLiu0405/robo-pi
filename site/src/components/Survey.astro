@@ -1,0 +1,104 @@
+---
+const rows = [
+	{ name: "Claude Code", kind: "coding agent", fast: "Scripts the model writes and runs through Bash", gate: "Permission prompts for tools and shell commands; nothing knows a command moves a robot", core: "A full coding agent: file, shell, web and sub-agent tools", model: "Everything robot-specific: the driver, IK, the checks and when to stop" },
+	{ name: "Codex", kind: "coding agent", fast: "Scripts the model writes and runs in a shell", gate: "Sandbox and approval modes for commands; none robot-aware", core: "A full coding agent", model: "Everything robot-specific" },
+	{ name: "Pi", kind: "coding agent", fast: "Scripts the model writes", gate: "None robot-aware", core: "Minimal on purpose: a few tools, extensions for the rest", model: "Everything robot-specific" },
+	{ name: "The Harness (LMMs-Lab)", kind: "agent runtime", href: "https://www.lmms-lab.com/posts/the_harness/", fast: "A reactive layer that runs every tick (guards, reflexes, event handlers), with programs and learned policies between model calls", gate: "A safety layer checks every command at the worker boundary; sensitive steps wait for the user", core: "Four layers, a tick, environment packages and a learning library", model: "Plans and writes programs at decision points; learned notes, skills and rules go to a tested library" },
+	{ name: "ROS-style stack", kind: "robotics middleware", fast: "Real-time controllers written by engineers", gate: "Engineered limits, safety controllers and an e-stop", core: "Large: middleware, drivers, planners, perception", model: "Usually little; a model, if any, picks the next task" },
+	{ name: "VLA-only policy", kind: "learned policy", fast: "The policy itself, from images and an instruction to actions", gate: "None inside the policy; safety comes from outside it", core: "The weights; no harness", model: "Everything, end to end, learned from data" },
+	{ name: "Robo-Pi", kind: "this work", us: true, fast: "A background controller the model writes and the runtime runs; the model can stop it", gate: "An action gate (a skill read first, one owner of the robot) and a receipt for every action", core: "Pi unmodified, one python(code) tool, a Python runtime", model: "Planning, perception, geometry and IK code, and when to hand control to a policy" },
+];
+const cols = [
+	["fast", "Who runs the fast loop"],
+	["gate", "Who gates irreversible actions"],
+	["core", "How big the core is"],
+	["model", "What is left to the model"],
+] as const;
+---
+
+<div class="sv" role="region" aria-label="How harnesses split the work" tabindex="0">
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Harness</th>
+				{cols.map(([, l]) => <th scope="col">{l}</th>)}
+			</tr>
+		</thead>
+		<tbody>
+			{
+				rows.map((r) => (
+					<tr class:list={{ us: r.us }}>
+						<th scope="row">
+							{r.href ? <a href={r.href}>{r.name}</a> : r.name}
+							<span class="sv-kind">{r.kind}</span>
+						</th>
+						{cols.map(([k]) => <td>{r[k]}</td>)}
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.sv {
+		overflow-x: auto;
+		font-family: var(--font-sans);
+		font-size: 13.5px;
+		line-height: 1.45;
+	}
+
+	table {
+		width: 100%;
+		min-width: 52rem;
+		border-collapse: collapse;
+	}
+
+	th, td {
+		padding: 0.7rem 0.9rem 0.7rem 0;
+		text-align: left;
+		vertical-align: top;
+		border-top: 1px solid var(--rule);
+	}
+
+	thead th {
+		border-top: 0;
+		font-size: var(--text-xs);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	tbody th {
+		width: 11rem;
+		font-weight: 800;
+	}
+
+	td {
+		color: var(--ink-2);
+	}
+
+	.sv-kind {
+		display: block;
+		margin-top: 2px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 400;
+		color: var(--ink-3);
+	}
+
+	tr.us th, tr.us td {
+		border-top: 2px solid var(--c-blue);
+		background: linear-gradient(var(--c-blue-wash), var(--c-blue-wash));
+	}
+
+	tr.us th {
+		padding-left: 0.6rem;
+		color: var(--accent-ink);
+	}
+
+	tr.us td {
+		color: var(--ink);
+	}
+</style>

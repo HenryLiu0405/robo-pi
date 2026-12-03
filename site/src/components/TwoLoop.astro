@@ -1,0 +1,421 @@
+---
+interface Props {
+	compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 14 82 14 Z";
+---
+
+<div class:list={["tl", { compact }]} data-reveal>
+	<section class="loop slow" aria-labelledby="tl-slow">
+		<header class="loop-h">
+			<h3 id="tl-slow">Slow loop</h3>
+			<p>The model thinks. <b>Seconds to minutes</b> per turn.</p>
+		</header>
+		<div class="ring">
+			<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+				<path class="track" d={ring} pathLength="100" vector-effect="non-scaling-stroke" />
+				<path class="comet" d={ring} pathLength="100" vector-effect="non-scaling-stroke" />
+			</svg>
+			<div class="node top">
+				<span class="node-k">Language model</span>
+				<span class="node-v">any model, any provider</span>
+			</div>
+			<span class="edge left">python(code)</span>
+			<span class="edge right">output + receipts</span>
+			<div class="node bottom">
+				<span class="node-k">Python cell</span>
+				<span class="node-v">state survives between calls</span>
+			</div>
+		</div>
+		<ul class="chips" role="list">
+			<li><b>Skills</b> read_method(name)</li>
+			<li><b>Tools</b> IK, pixel_to_world, your policy</li>
+		</ul>
+		<p class="meter"><span class="meter-n" data-count="slow">1</span> model turn</p>
+	</section>
+
+	<div class="gate" aria-label="Between the loops">
+		<div class="gate-box">
+			<span class="gate-k">Action gate</span>
+			<span class="gate-v">no movement before a skill is read; one owner of the robot at a time</span>
+		</div>
+		<div class="wire" aria-hidden="true">
+			<span class="pulse act"></span>
+			<span class="pulse rcpt"></span>
+		</div>
+		<div class="wire-l"><span class="to">actions, controller start/stop →</span><span class="from">← a receipt for every action</span></div>
+	</div>
+
+	<section class="loop fast" aria-labelledby="tl-fast">
+		<header class="loop-h">
+			<h3 id="tl-fast">Fast loop</h3>
+			<p>The robot moves. <b>Milliseconds</b> per step.</p>
+		</header>
+		<div class="ring">
+			<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+				<path class="track" d={ring} pathLength="100" vector-effect="non-scaling-stroke" />
+				<path class="comet" d={ring} pathLength="100" vector-effect="non-scaling-stroke" />
+			</svg>
+			<div class="node top">
+				<span class="node-k">Controller</span>
+				<span class="node-v">runs in the background</span>
+			</div>
+			<span class="edge left">command</span>
+			<span class="edge right">observation</span>
+			<div class="node bottom">
+				<span class="node-k">Robot</span>
+				<span class="node-v">sim or hardware</span>
+			</div>
+		</div>
+		<ul class="chips" role="list">
+			<li><b>Stop</b> the model can halt it any time</li>
+		</ul>
+		<p class="meter"><span class="meter-n" data-count="fast">1</span> control steps</p>
+	</section>
+</div>
+
+<script>
+	for (const el of document.querySelectorAll<HTMLElement>(".tl")) {
+		const slow = el.querySelector<HTMLElement>('[data-count="slow"]');
+		const fast = el.querySelector<HTMLElement>('[data-count="fast"]');
+		if (!slow || !fast || matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+		let timer = 0;
+		let t0 = 0;
+		const tick = () => {
+			const s = (performance.now() - t0) / 1000;
+			slow.textContent = String(1 + Math.floor(s / 9));
+			fast.textContent = String(1 + Math.floor(s * 20)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+		};
+		new IntersectionObserver(([e]) => {
+			if (e.isIntersecting && !timer) {
+				t0 = performance.now();
+				timer = window.setInterval(tick, 50);
+			} else if (!e.isIntersecting && timer) {
+				clearInterval(timer);
+				timer = 0;
+			}
+		}).observe(el);
+	}
+</script>
+
+<style>
+	.tl {
+		--slow: var(--c-violet);
+		--slow-ink: var(--c-violet-ink);
+		--slow-wash: var(--c-violet-wash);
+		--fast: var(--c-blue);
+		--fast-ink: var(--c-blue-ink);
+		--fast-wash: var(--c-blue-wash);
+		--gate: var(--c-amber);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 13rem minmax(0, 1fr);
+		align-items: stretch;
+		gap: 0;
+		font-family: var(--font-sans);
+	}
+
+	.loop {
+		--hue: var(--slow);
+		--hue-ink: var(--slow-ink);
+		--hue-wash: var(--slow-wash);
+		--lap: 9s;
+		display: grid;
+		grid-template-rows: auto 1fr auto auto;
+		gap: 1rem;
+		min-width: 0;
+	}
+
+	.loop.fast {
+		--hue: var(--fast);
+		--hue-ink: var(--fast-ink);
+		--hue-wash: var(--fast-wash);
+		--lap: 0.9s;
+	}
+
+	.loop-h h3 {
+		margin: 0;
+		font-size: 1.15rem;
+		font-weight: 800;
+		letter-spacing: -0.015em;
+		color: var(--hue-ink);
+	}
+
+	.loop-h p {
+		margin: 0.2rem 0 0;
+		font-size: 14px;
+		color: var(--ink-2);
+	}
+
+	.loop-h b {
+		color: var(--ink);
+	}
+
+	.ring {
+		position: relative;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		min-height: 15rem;
+	}
+
+	.ring svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.track {
+		fill: none;
+		stroke: color-mix(in srgb, var(--hue) 30%, var(--rule));
+		stroke-width: 2;
+	}
+
+	.comet {
+		fill: none;
+		stroke: var(--hue);
+		stroke-width: 4;
+		stroke-linecap: round;
+		stroke-dasharray: 7 93;
+		stroke-dashoffset: 0;
+	}
+
+	.tl.in .comet {
+		animation: lap var(--lap) linear infinite;
+	}
+
+	@keyframes lap {
+		to { stroke-dashoffset: -100; }
+	}
+
+	.node {
+		position: relative;
+		z-index: 1;
+		justify-self: center;
+		display: grid;
+		gap: 2px;
+		width: min(15rem, 80%);
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
+		background: var(--bg);
+		box-shadow: inset 0 0 0 1.5px var(--hue);
+		text-align: center;
+	}
+
+	.node.bottom {
+		background: var(--hue-wash);
+	}
+
+	.node-k {
+		font-weight: 800;
+		font-size: 1rem;
+	}
+
+	.node-v {
+		font-size: 12.5px;
+		color: var(--ink-2);
+	}
+
+	.edge {
+		position: absolute;
+		top: 50%;
+		z-index: 1;
+		padding: 2px 6px;
+		border-radius: 5px;
+		background: var(--bg);
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		color: var(--hue-ink);
+		white-space: nowrap;
+	}
+
+	.edge.left {
+		left: 10%;
+		transform: translate(-50%, -50%) rotate(-90deg);
+	}
+
+	.edge.right {
+		left: 90%;
+		transform: translate(-50%, -50%) rotate(90deg);
+	}
+
+	.node.top { grid-row: 1; }
+	.node.bottom { grid-row: 3; }
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chips li {
+		margin: 0;
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: var(--sunk);
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		color: var(--ink-2);
+	}
+
+	.chips b {
+		font-family: var(--font-sans);
+		color: var(--hue-ink);
+		margin-right: 4px;
+	}
+
+	.meter {
+		margin: 0;
+		text-align: center;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--ink-3);
+	}
+
+	.meter-n {
+		display: inline-block;
+		min-width: 4ch;
+		text-align: right;
+		font-size: 1.35rem;
+		font-weight: 600;
+		color: var(--hue-ink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.gate {
+		position: relative;
+		display: grid;
+		grid-template-rows: 1fr auto auto 1fr;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0 0.75rem;
+	}
+
+	.gate-box {
+		grid-row: 2;
+		display: grid;
+		gap: 3px;
+		padding: 0.7rem 0.8rem;
+		border-radius: 10px;
+		background: var(--c-amber-wash);
+		box-shadow: inset 0 0 0 1.5px var(--gate);
+		text-align: center;
+	}
+
+	.gate-k {
+		font-weight: 800;
+		color: var(--c-amber-ink);
+	}
+
+	.gate-v {
+		font-size: 12px;
+		line-height: 1.35;
+		color: var(--ink-2);
+	}
+
+	.wire {
+		grid-row: 3;
+		position: relative;
+		height: 14px;
+		background: linear-gradient(var(--rule-strong), var(--rule-strong)) 0 50% / 100% 2px no-repeat;
+	}
+
+	.pulse {
+		position: absolute;
+		top: 2px;
+		width: 10px;
+		height: 10px;
+		margin-left: -5px;
+		border-radius: 50%;
+		opacity: 0;
+	}
+
+	.pulse.act { background: var(--slow); left: 0; }
+	.pulse.rcpt { background: var(--c-green); left: 100%; }
+
+	.tl.in .pulse.act { animation: act 9s var(--ease-in-out) infinite; }
+	.tl.in .pulse.rcpt { animation: rcpt 9s var(--ease-in-out) infinite; }
+
+	@keyframes act {
+		0%, 46% { left: 0; opacity: 0; }
+		48% { opacity: 1; }
+		58% { left: 100%; opacity: 1; }
+		60%, 100% { left: 100%; opacity: 0; }
+	}
+
+	@keyframes rcpt {
+		0%, 62% { left: 100%; opacity: 0; }
+		64% { opacity: 1; }
+		74% { left: 0; opacity: 1; }
+		76%, 100% { left: 0; opacity: 0; }
+	}
+
+	.wire-l {
+		grid-row: 4;
+		align-self: start;
+		display: grid;
+		gap: 4px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		line-height: 1.35;
+		text-align: center;
+	}
+
+	.wire-l .to { color: var(--slow-ink); }
+	.wire-l .from { color: var(--c-green-ink); }
+
+	@media (max-width: 52rem) {
+		.tl {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.25rem;
+		}
+
+		.gate {
+			grid-template-rows: auto auto auto;
+			padding: 0;
+		}
+
+		.gate-box { grid-row: 1; }
+		.wire {
+			grid-row: 2;
+			justify-self: center;
+			width: 14px;
+			height: 4.5rem;
+			background: linear-gradient(var(--rule-strong), var(--rule-strong)) 50% 0 / 2px 100% no-repeat;
+		}
+		.wire-l { grid-row: 3; }
+		.pulse { left: 2px !important; margin-left: 0; }
+		.pulse.act, .pulse.rcpt { top: 0; }
+
+		.tl.in .pulse.act { animation-name: act-v; }
+		.tl.in .pulse.rcpt { animation-name: rcpt-v; }
+
+		@keyframes act-v {
+			0%, 46% { top: 0; opacity: 0; }
+			48% { opacity: 1; }
+			58% { top: calc(100% - 10px); opacity: 1; }
+			60%, 100% { opacity: 0; }
+		}
+
+		@keyframes rcpt-v {
+			0%, 62% { top: calc(100% - 10px); opacity: 0; }
+			64% { opacity: 1; }
+			74% { top: 0; opacity: 1; }
+			76%, 100% { opacity: 0; }
+		}
+
+		.ring { min-height: 13rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tl.in .comet, .tl.in .pulse { animation: none; }
+		.pulse { opacity: 1; }
+		.loop.fast .comet { stroke-dasharray: 3 3; }
+	}
+</style>

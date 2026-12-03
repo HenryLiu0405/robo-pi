@@ -39,13 +39,14 @@ const totals = Object.fromEntries(HARNESSES.map(([h]) => [h, cells.filter((c) =>
 							{efforts.map((e) => <span class="hg-col">{e}</span>)}
 							{HARNESSES.map(([h, hl]) => (
 								<>
-									<span class="hg-row">{hl}</span>
+									<span class="hg-row" data-h={h}>{hl}</span>
 									{efforts.map((e) => {
 										const c = find(m, h, e)!;
 										return (
 											<button
 												type="button"
 												class="hg-cell"
+												data-h={h}
 												style={`--s: ${Math.round((c.successes / maxS) * 100)}%; --t: ${Math.round((c.tokensM / maxT) * 100)}%`}
 												data-read={`${label} in ${hl}, ${e} effort: ${c.successes} of ${c.n} solved, ${c.tokensM} M input tokens per attempt, ${c.requests} requests, ${c.timeouts} timeouts, ${c.noAction} runs with no action.`}
 											>
@@ -197,9 +198,16 @@ const totals = Object.fromEntries(HARNESSES.map(([h]) => [h, cells.filter((c) =>
 		box-shadow: 0 0 0 2px var(--ink);
 	}
 
+	.hg-cell[data-h="codex"] { --hue: var(--hue-codex); }
+	.hg-cell[data-h="claude-code"] { --hue: var(--hue-cc); }
+	.hg-cell[data-h="pi"] { --hue: var(--hue-pi); }
+	.hg-row[data-h="codex"] { color: var(--c-teal-ink); }
+	.hg-row[data-h="claude-code"] { color: var(--c-orange-ink); }
+	.hg-row[data-h="pi"] { color: var(--c-peri-ink); }
+
 	.hg[data-metric="tokens"] .hg-cell {
 		--fill: var(--t);
-		--hue: var(--warn);
+		--hue: var(--hue-gate);
 	}
 
 	.hg-cell .v-t,

@@ -1,0 +1,98 @@
+---
+const rows: { what: string; status: "same" | "added" | "optional"; note: string }[] = [
+	{ what: "Pi's packages (agent loop, providers, TUI)", status: "same", note: "All 11 packages match upstream Pi byte for byte; Pi runs unmodified as a subprocess." },
+	{ what: "Tools the model sees", status: "added", note: "One: python(code), registered by a 98-line extension. Pi's built-in tools are switched off." },
+	{ what: "Python cell that keeps its state", status: "added", note: "A persistent kernel with timeouts and interrupt." },
+	{ what: "Action execution and receipts", status: "added", note: "Every robot action is executed by the runtime and recorded as a receipt tied to the cell that sent it." },
+	{ what: "Action gate", status: "added", note: "No movement until a skill has been read; one owner of the robot at a time." },
+	{ what: "Background controller and stop", status: "added", note: "Runs at the robot's rate in realtime tasks; the model can stop it." },
+	{ what: "Deadline", status: "added", note: "A wall-clock deadline and an image cap. Token use is logged, not capped." },
+	{ what: "35 general skills", status: "optional", note: "Method notes the model opens with read_method(); --skill-reading off removes them and the gate." },
+	{ what: "Robot tools (IK, pixel_to_world)", status: "optional", note: "Callable from Python; --official-tools off removes them." },
+];
+const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
+---
+
+<div class="pc" role="table" aria-label="What Robo-Pi keeps from Pi, adds, and makes optional">
+	<div class="pc-row pc-head" role="row">
+		<span role="columnheader">Part</span>
+		<span role="columnheader">Status</span>
+		<span role="columnheader">What the code does</span>
+	</div>
+	{
+		rows.map((r) => (
+			<div class="pc-row" role="row" data-s={r.status}>
+				<span class="pc-what" role="cell">{r.what}</span>
+				<span role="cell"><span class="pc-tag">{label[r.status]}</span></span>
+				<span class="pc-note" role="cell">{r.note}</span>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.pc {
+		display: grid;
+		font-family: var(--font-sans);
+		font-size: 14px;
+	}
+
+	.pc-row {
+		--hue: var(--c-slate);
+		--hue-wash: color-mix(in srgb, var(--c-slate) 16%, transparent);
+		--hue-ink: var(--ink-2);
+		display: grid;
+		grid-template-columns: minmax(0, 13rem) 7rem minmax(0, 1fr);
+		gap: 0.4rem 1rem;
+		align-items: baseline;
+		padding: 0.65rem 0;
+		border-top: 1px solid var(--rule);
+	}
+
+	.pc-row[data-s="added"] { --hue: var(--c-blue); --hue-wash: var(--c-blue-wash); --hue-ink: var(--accent-ink); }
+	.pc-row[data-s="optional"] { --hue: var(--c-violet); --hue-wash: var(--c-violet-wash); --hue-ink: var(--c-violet-ink); }
+
+	.pc-head {
+		border-top: 0;
+		padding-top: 0;
+		font-size: var(--text-xs);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.pc-what {
+		font-weight: 700;
+	}
+
+	.pc-tag {
+		display: inline-block;
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--hue-ink);
+		background: var(--hue-wash);
+		white-space: nowrap;
+	}
+
+	.pc-note {
+		color: var(--ink-2);
+		line-height: 1.45;
+	}
+
+	@media (max-width: 40rem) {
+		.pc-row {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.pc-note {
+			grid-column: 1 / -1;
+		}
+
+		.pc-head span:last-child {
+			display: none;
+		}
+	}
+</style>

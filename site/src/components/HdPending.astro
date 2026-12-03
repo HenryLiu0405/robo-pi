@@ -1,0 +1,15 @@
+---
+interface Props {
+	what: string;
+	need?: string;
+	ratio?: string;
+	still?: boolean;
+}
+
+const { what, need, ratio = "4 / 3", still = false } = Astro.props;
+---
+
+<div class="hd-ph" role="img" aria-label={`HD render pending: ${what}`} style={`aspect-ratio: ${ratio}`}>
+	<span class="hd-ph-tag">{still ? "HD still" : "HD loop"} pending{need && <> · {need}</>}</span>
+	<span class="hd-ph-what">{what}</span>
+</div>

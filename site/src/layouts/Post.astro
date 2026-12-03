@@ -2,14 +2,16 @@
 import "../styles/global.css";
 import "../styles/hovercard.css";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import Toc from "../components/Toc.astro";
 
 interface Props {
 	title?: string;
 	description?: string;
-	frontmatter?: { title: string; description: string };
+	toc?: boolean;
+	frontmatter?: { title: string; description: string; toc?: boolean };
 }
 
-const { title, description } = Astro.props.frontmatter ?? (Astro.props as { title: string; description: string });
+const { title, description, toc = false } = Astro.props.frontmatter ?? (Astro.props as { title: string; description: string; toc?: boolean });
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const links = [
 	{ href: "/blog/", label: "Blog" },
@@ -58,11 +60,14 @@ const links = [
 				<ThemeToggle />
 			</nav>
 		</header>
-		<main class="flow prose">
-			<slot />
-		</main>
+		<div class:list={["page", { "has-toc": toc }]}>
+			{toc && <Toc />}
+			<main class="flow prose">
+				<slot />
+			</main>
+		</div>
 		<footer class="site-foot flow">
-			<p>Robo-Pi team · December 2026. Every number comes from raw trajectories and analysis tables; quoted code and model output are verbatim. <a href="/design/">Design system</a>.</p>
+			<p>Robo-Pi team · December 2026. Every number comes from raw trajectories and analysis tables; quoted code and model output are verbatim.</p>
 		</footer>
 		<script>
 			import "../scripts/hovercard.ts";
@@ -72,6 +77,19 @@ const links = [
 </html>
 
 <style>
+	@media (min-width: 76rem) {
+		.page.has-toc {
+			display: grid;
+			grid-template-columns: 14rem minmax(0, 1fr);
+			column-gap: 1rem;
+			padding-left: var(--gutter);
+		}
+
+		.page.has-toc > main {
+			grid-column: 2;
+		}
+	}
+
 	.site-bar {
 		position: sticky;
 		top: 0;

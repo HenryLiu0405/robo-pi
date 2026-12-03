@@ -1,18 +1,28 @@
 ---
+import HdPending from "./HdPending.astro";
+
 interface Props {
 	src: string;
 	alt: string;
 	label?: string;
+	need?: string;
+	still?: boolean;
 	hd?: "pending" | "ready";
 }
 
-const { src, alt, label, hd = "pending" } = Astro.props;
+const { src, alt, label, need, still, hd = "pending" } = Astro.props;
 ---
 
 <figure class="shot">
-	<div class:list={["shot-frame", { "hd-pending": hd === "pending" }]}>
-		<img src={src} alt={alt} loading="lazy" decoding="async" />
-	</div>
+	{
+		hd === "pending" ? (
+			<HdPending what={alt} need={need} still={still} />
+		) : (
+			<div class="shot-frame">
+				<img src={src} alt={alt} loading="lazy" decoding="async" />
+			</div>
+		)
+	}
 	{label && <figcaption>{label}</figcaption>}
 </figure>
 
@@ -25,8 +35,6 @@ const { src, alt, label, hd = "pending" } = Astro.props;
 	.shot-frame {
 		overflow: hidden;
 		border-radius: 8px;
-		box-shadow: 0 0 0 1px var(--rule-strong);
-		background: var(--sunk);
 		aspect-ratio: 4 / 3;
 	}
 

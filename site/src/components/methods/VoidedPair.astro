@@ -1,4 +1,5 @@
 ---
+import HdPending from "../HdPending.astro";
 import data from "../../data/methods.json";
 
 const c = data.voidedCase;
@@ -7,17 +8,11 @@ const cited = data.cited.voidedCase;
 
 <div class="vp">
 	<figure class="vp-side bad">
-		<div class="vp-img">
-			<img src="/img/methods/c3_4a_a1.jpg" alt="First attempt: the blocks have not been stacked; the arm stalled while the provider returned errors." width="640" height="480" loading="lazy" decoding="async" />
-			<span class="hd">HD pending</span>
-		</div>
+		<HdPending what="Attempt 1 stalled: the gripper holds the yellow block in the air; blue and orange are still on the table." need="P2-03" still />
 		<figcaption><span class="vp-tag">Attempt 1 · voided</span>{cited.firstAttempt503} of {cited.firstAttemptRequests} requests returned HTTP 503</figcaption>
 	</figure>
 	<figure class="vp-side good">
-		<div class="vp-img">
-			<img src="/img/methods/c3_4a_a2.jpg" alt="Rerun: the blocks are stacked in the order the instruction asked for." width="640" height="480" loading="lazy" decoding="async" />
-			<span class="hd">HD pending</span>
-		</div>
+		<HdPending what="The rerun stacks blue, yellow and orange in the order the instruction asked for." need="P2-04" />
 		<figcaption><span class="vp-tag">Attempt {c.attempt} · kept</span>{c.requests} requests, {c.non200} errors, solved in {c.agentMin} min</figcaption>
 	</figure>
 </div>

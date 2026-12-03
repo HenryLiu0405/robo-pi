@@ -15,9 +15,25 @@ export function loadPlotly(): Promise<PlotlyModule> {
 	return plotly;
 }
 
+const probe = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+
+function rgba(color: string): string {
+	if (!probe || !color) return color;
+	probe.clearRect(0, 0, 1, 1);
+	probe.fillStyle = "#000";
+	probe.fillStyle = color;
+	probe.fillRect(0, 0, 1, 1);
+	const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+	return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+}
+
+// Site colors are OKLCH and color-mix(); Plotly only parses sRGB, so every color is resolved through a canvas pixel.
 export function palette(scope: Element = document.documentElement) {
 	const css = getComputedStyle(scope);
-	const v = (name: string) => css.getPropertyValue(name).trim();
+	const v = (name: string) => {
+		const raw = css.getPropertyValue(name).trim();
+		return name.startsWith("--font") ? raw : rgba(raw);
+	};
 	return {
 		ink: v("--ink"),
 		ink2: v("--ink-2"),
@@ -29,6 +45,9 @@ export function palette(scope: Element = document.documentElement) {
 		accent: v("--accent"),
 		accentInk: v("--accent-ink"),
 		model: v("--model"),
+		ok: v("--hue-ok"),
+		fail: v("--hue-fail"),
+		gate: v("--hue-gate"),
 		band: v("--band"),
 		sans: v("--font-sans"),
 		mono: v("--font-mono"),

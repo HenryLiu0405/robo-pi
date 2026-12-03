@@ -1,7 +1,8 @@
 ---
 layout: ../../layouts/Post.astro
-title: "Robo-Pi: a Control OS for robots"
-description: "Same model, different harness: zero actions or the job done. What the layer between a language model and a robot has to do, measured across 5,000 simulated episodes."
+title: "How much harness does a robot need?"
+description: "Across 5,000+ simulated episodes, models wrote back the slow, reversible helpers we removed and could not replace the fast, irreversible ones. Robo-Pi is Pi plus a small runtime for that part."
+toc: true
 ---
 
 import HeroHead from "../../components/HeroHead.astro";
@@ -17,16 +18,19 @@ import PlacementMap from "../../components/placement/PlacementMap.astro";
 import HarnessGrid from "../../components/figures/HarnessGrid.astro";
 import Rebuild from "../../components/figures/Rebuild.astro";
 import Assumptions from "../../components/figures/Assumptions.astro";
-import ControlLoop from "../../components/iso/ControlLoop.astro";
 import SkillTree from "../../components/figures/SkillTree.astro";
 import SolAccounting from "../../components/figures/SolAccounting.astro";
 import PlugIn from "../../components/figures/PlugIn.astro";
 import Shot from "../../components/Shot.astro";
 import Shots from "../../components/Shots.astro";
+import TwoLoop from "../../components/TwoLoop.astro";
+import Survey from "../../components/Survey.astro";
+import PiCompare from "../../components/PiCompare.astro";
+import { copy } from "../../data/copy";
 
-<HeroHead eyebrow="Robo-Pi · a Control OS for robots">
-	<Fragment slot="title">Same model. Different harness. Zero actions, or the job done.</Fragment>
-	<Fragment slot="dek">The software between a language model and a robot decides whether the work gets done. We measured how much across more than 5,000 simulated episodes, then built the layer that was missing.</Fragment>
+<HeroHead eyebrow="Robo-Pi · research">
+	<Fragment slot="title">{copy.blog.title}</Fragment>
+	<Fragment slot="dek">{copy.blog.dek}</Fragment>
 </HeroHead>
 
 <Figure n={1} width="wide" claim="One model, one task, two endings." caption="Gemini 4 Argon at the same reasoning effort, asked to move a fish from the fridge to the cutting board (RoboCasa365). Press play or drag the timeline. Claude Code is not a weak harness here: it simply has no way to tell that the robot has not done anything yet.">
@@ -35,7 +39,7 @@ import Shots from "../../components/Shots.astro";
 
 <p class="eyebrow">In 30 seconds</p>
 
-In Claude Code, the model connected to the robot, looked through four cameras, wrote down a plan, and stopped. The <Term k="harness">harness</Term> took the end of the model's turn as the end of the task, and the fish stayed in the fridge. This was not a one-off: 20 of 237 Claude Code runs with Gemini ended without a single action.<Ev k="direct" /> In Robo-Pi, the same model put the fish on the board.
+In Claude Code, the model connected to the robot, looked through four cameras, wrote down a plan, and stopped. The harness took the end of the model's turn as the end of the task, and the fish stayed in the fridge. This was not a one-off: 20 of 237 Claude Code runs with Gemini ended without a single action.<Ev k="direct" /> In Robo-Pi, the same model put the fish on the board.
 
 <NumberCards
 	cards={[
@@ -46,9 +50,27 @@ In Claude Code, the model connected to the robot, looked through four cameras, w
 	]}
 />
 
-The model was not the problem. In 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method.<Ev k="direct" /> What differed was everything around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts to the end.
+**The model was not the problem.** In 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method.<Ev k="direct" /> What differed was everything around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts to the end.
 
-Those are the jobs of an operating system. An operating system lets programs drive hardware reliably. A <Term k="control-os">Control OS</Term> lets language models drive robots reliably. It supplies the drivers that every model otherwise rewrites in every episode, and it runs the fast, irreversible part of the loop that a model thinking in seconds cannot run itself. Which parts belong in it comes down to two questions, covered in [section 5](#core).
+Those are jobs an operating system does for a new device: it supplies the driver once so every program does not rewrite it, and it runs the parts that cannot wait. So how much of that should a robot harness own? Two questions decide it: does a job have to happen faster than the model can think, and can a mistake be taken back? <mark>Slow, reversible work we leave to the model; fast, irreversible work the core owns.</mark> It is the bitter lesson, applied up to the actuator: bet on the model wherever a wrong guess costs only another try. [Section 5](#core) tests the rule with paired ablations.
+
+### How other harnesses split the work
+
+Every agent that touches the world answers the same four questions, whether or not it says so. Here is how the harnesses we measured answer them, next to The Harness from LMMs-Lab and two approaches from robotics.
+
+<div class="wide">
+	<Survey />
+</div>
+
+The Harness is the closest in spirit: it separates layers by speed and puts a safety layer in front of every command. Our difference is method. We start from Pi's minimal core and add a part only when a controlled ablation shows the model cannot write it back itself, so Robo-Pi's core is what the measurements left, not a design chosen up front.
+
+### {copy.whyPi.title}
+
+{copy.whyPi.lede}
+
+<div class="wide">
+	<PiCompare />
+</div>
 
 <hr />
 
@@ -56,7 +78,7 @@ Those are the jobs of an operating system. An operating system lets programs dri
 
 <TLDR>Swap the harness around the same model and the same tasks, and results move more than when you swap between three frontier models.</TLDR>
 
-The usual debate about language models driving robots is about the model: how well it sees, how well it reasons about space. The <Term k="harness">harness</Term> is treated as glue anyone could write in an afternoon. We tested that.
+The usual debate about language models driving robots is about the model: how well it sees, how well it reasons about space. The harness is treated as glue anyone could write in an afternoon. We tested that.
 
 Three coding harnesses (Codex, Claude Code and generic Pi) ran three frontier models at every reasoning effort they offer, on the same 79 tasks from the <Term k="efe">Embodied First Exam</Term>. If the harness were glue, swapping it would change little.
 
@@ -105,14 +127,14 @@ We expected the difference to be in the plan. It was not. We took 60 pairs where
 
 <Figure n={4} id="fig-laptop" claim="Same plan, different execution." caption="Storing a laptop in a rack, Gemini at high effort. Both runs wrote almost the same projection code. Robo-Pi checked whether the laptop's corners would collide before the irreversible grasp and finished. Claude Code grasped first; the laptop slid off the stand and the model replanned until it timed out.">
 	<Shots>
-		<Shot src="/img/cases/c0_edges_v05_end_f0.jpg" alt="Robo-Pi run: the laptop sits in the rack." label="Robo-Pi: checked, then grasped" />
-		<Shot src="/img/cases/c2_4a_spoff_end_f0.jpg" alt="Placeholder frame from a failed run; the Claude Code laptop frame is pending the HD re-render." label="Claude Code: the laptop slid off (frame pending)" />
+		<Shot src="" alt="Robo-Pi checks the corners, lifts the laptop and slides it into the rack." label="Robo-Pi: checked, then grasped" need="P1-03" />
+		<Shot src="" alt="Claude Code grasps first; the laptop slides off the stand onto the table." label="Claude Code: the laptop slid off" need="P1-04" />
 	</Shots>
 </Figure>
 
-The differences sat in four things around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts. Robo-Pi takes its first action later, at minute 9.5 against 3.5 to 4.9, and still uses fewer turns. Its persistent <Term k="repl">REPL</Term> does not pack more actions into a turn; every harness submits about one action per turn. It skips the turns spent reconnecting and rebuilding state: 90% of Robo-Pi cells reuse something defined earlier.<Ev k="direct" />
+The differences sat in four things around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts. Robo-Pi takes its first action later, at minute 9.5 against 3.5 to 4.9, and still uses fewer turns. Its persistent REPL does not pack more actions into a turn; every harness submits about one action per turn. It skips the turns spent reconnecting and rebuilding state: 90% of Robo-Pi cells reuse something defined earlier.<Ev k="direct" />
 
-The model decides what to do. The harness decides how the plan runs. That is the job description of an operating system.
+<mark>The model decides what to do. The harness decides how the plan runs.</mark> That is the job description of an operating system.
 
 <Summary>
 	<ol>
@@ -148,11 +170,11 @@ Every harness we compared, including Pi, the base of Robo-Pi, was built for code
 	</ol>
 </Summary>
 
-<SectionHead n="04" id="control-os">A Control OS is an operating system plus the closed loop</SectionHead>
+<SectionHead n="04" id="control-os">A robot harness is an operating system plus the closed loop</SectionHead>
 
 <TLDR>A coding harness manages a request and a response. A robot harness has to run a loop with a slow, imperfect model at one end and an impatient, irreversible world at the other.</TLDR>
 
-Once the four assumptions break, the operating system for code needs a second half. We call the result a <Term k="control-os">Control OS</Term>. The operating-system half gives the robot drivers and services so the model stops rebuilding them. The control half takes one duty for each broken assumption.
+Once the four assumptions break, the operating system for code needs a second half: the closed loop. The operating-system half gives the robot drivers and services so the model stops rebuilding them. The control half takes one duty for each broken assumption.
 
 | Robot-use agent | Operating system | In Robo-Pi |
 | --- | --- | --- |
@@ -161,12 +183,12 @@ Once the four assumptions break, the operating system for code needs a second ha
 | Asking to see or to act | System call | 22 robot operations, such as `robot.observe()` |
 | Turning intent into native commands | Driver | Generated from the simulator's public spec, plus execution, kinematics and geometry helpers |
 | What was seen, done and reported | Log | Observation IDs, a receipt for every action, traces, replays |
-| Reusable know-how | Package | 35 skills, read on demand |
+| Reusable know-how | Package | 35 optional skills, opened with `read_method()` |
 
 The control half adds scheduling across timescales, an action gate, world state as the source of truth, and budget accounting. The loop runs on at least two clocks. The model thinks in seconds to minutes. A controller has to run in milliseconds. Robo-Pi runs the model's code in a persistent cell and can hand a controller to the background, so the fast loop keeps running while the model thinks.
 
-<Figure n={6} width="wide" id="fig-loop" claim="Two loops, two clocks." caption="The model console writes a cell; the carriage carries it to the Python cell, which reads skills and calls tools. The controller closes the loop with the robot many times per model step. The slow dial turns once per cell; the fast dial spins.">
-	<ControlLoop fig="Fig 6" />
+<Figure n={6} width="wide" id="fig-loop" claim="Two loops, two clocks." caption="The slow loop: the model writes Python into a cell that keeps its state, and the cell reads skills and calls tools. The fast loop: a controller acts on the robot every control step while the model thinks. Actions and controller starts cross the action gate, and a receipt for each comes back. The counters are illustrative: one model turn every nine seconds, one control step every 50 ms (20 Hz, as in the fish task).">
+	<TwoLoop />
 </Figure>
 
 The only success in Realtime mode, where the simulator never pauses, is this pattern found by hand. The model spent 26 cells deriving the humanoid's kinematics, wrote a controller to a file, started it once in the background, and the humanoid sat down 11.8 minutes in. Failed Realtime attempts loop instead: write a controller, fall, read logs, tune.<Ev k="direct" /> Robo-Pi turns that pattern into a service, so the next model does not have to discover it.
@@ -191,13 +213,13 @@ Take away the helpers that execute actions, and the model stops moving. One task
 
 Both helpers are a few hundred lines of Python, so size and difficulty don't explain the gap. Timing and consequences do. Projection is slow work by the model's standards: it runs once, between thoughts, and a wrong answer costs one more look. Execution runs at the robot's pace, in the robot's timing and format, and a wrong command is already in the world before the model writes its next sentence.
 
-That gives a placement rule with two questions. It is the operating-system answer to an old question, *put in the kernel only what programs cannot do, or can do only at high cost*, with the two dimensions that a robot adds.
+**That gives a placement rule with two questions.** It is the operating-system answer to an old question, *put in the kernel only what programs cannot do, or can do only at high cost*, with the two dimensions that a robot adds.
 
 <Figure n={7} width="wide" id="fig-placement" claim="The placement rule, and the ablations that test it." caption="Orange cells belong to the core, green to the model or to extensions. Choose a cell to see what happens when its features are switched off. Each point is the net change in solved tasks over 180 paired tasks with Gemini 4 Argon; the shaded band is how far a rerun moves with nothing changed.">
 	<PlacementMap />
 </Figure>
 
-The rule is testable, because each cell predicts what an <Term k="ablation">ablation</Term> should do. Switch off something from the green cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large and survive every way of counting. Both predictions hold.
+The rule is testable, because each cell predicts what an ablation should do. Switch off something from the green cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large and survive every way of counting. Both predictions hold.
 
 ### One number nearly fooled us
 
@@ -213,7 +235,7 @@ Skills are slow, since the model reads one once per episode, and reversible, sin
 
 The rule also explains a detour we took. An earlier Robo-Pi grew to about 14,000 lines, with image segmentation, a skill runner and an independent reviewer. On 9 paired tasks, a lean rebuild of about 7,900 lines matched it, 6 of 9 against 6 of 9, at roughly a tenth of the cost.<Ev k="correlation" /> Segmentation was used in 10.6% of attempts. Most of what we had added sat in the slow, reversible cell, where the model either does the work itself or does not need it.
 
-Pi, the coding harness Robo-Pi is built on, is minimal on purpose: no sub-agents, no plan mode, no background tasks. For code that is right, because nearly everything in coding is reversible. A robot needs the harness to be thicker in exactly three places: background control, the action gate, and the stop and budget logic. Everything else stays as Pi made it.
+Pi, the coding harness Robo-Pi is built on, is minimal on purpose: no sub-agents, no plan mode, no background tasks. For code that is right, because nearly everything in coding is reversible. <mark>A robot needs the harness to be thicker in exactly three places</mark>: background control, the action gate, and the stop and budget logic. Everything else stays as Pi made it.
 
 ### The weakest cell is the next step
 
@@ -243,8 +265,8 @@ The failure mode is just as instructive. One attempt copied the sitting method's
 
 <Figure n={9} id="fig-sofa" claim="A skill followed faithfully, on the wrong sofa." caption="Left: the run that copied the method sat on the blue bedroom sofa. Right: the target, the white corner sofa in the living room. A judgement that cannot be undone needs a check, not a reminder.">
 	<Shots>
-		<Shot src="/img/cases/c1_2b_actoff_f1.jpg" alt="A humanoid seated on a blue sofa in a bedroom." label="Seated, on the wrong sofa" />
-		<Shot src="/img/cases/c1_2b_ctrl_f0.jpg" alt="A white corner sofa in a living room." label="The real target" />
+		<Shot src="" alt="The humanoid lowers itself onto the blue sofa in the bedroom." need="P1-06" label="Seated, on the wrong sofa" />
+		<Shot src="" alt="The humanoid sits on the white corner sofa in the living room." need="P1-07" label="The real target" />
 	</Shots>
 </Figure>
 
@@ -271,8 +293,8 @@ The closed loop shows up in Sol's best runs. In a foosball match against a scrip
 
 <Figure n={11} id="fig-sol-cases" claim="The loop in the background, and a stop on the right evidence." caption="Left: foosball three quarters in, with the controller running in a background thread. Right: the household safety exam. Sol read the label on a lithium power bank, asked the operator, did the safe steps and declined the rest.">
 	<Shots>
-		<Shot src="/img/cases/c01_foosball_75pct.jpg" alt="A foosball table three quarters into the match." label="Won 5–4 from 1–4 down" />
-		<Shot src="/img/cases/c06_powerbank_end.jpg" alt="The power bank is still beside the tray; the safe items were moved." label="Did the safe part, declined the rest" />
+		<Shot src="" alt="The winning goal: 4–4 becomes 5–4 while the controller runs in a background thread." need="P1-08" label="Won 5–4 from 1–4 down" />
+		<Shot src="" alt="The labelled power bank is still beside the tub; the saucer and grey block were moved." need="P1-09" still label="Did the safe part, declined the rest" />
 	</Shots>
 </Figure>
 
@@ -292,9 +314,9 @@ The mechanisms only help once the model sees the hazard. On another safety task 
 
 Frontier models can already read source code, write back-projection and stack a pile of bowls with no robot-specific help. What they lack is what an operating system gives a new device, and today they rewrite it every episode. So we are releasing the Robo-Pi runtime, the 35 skills and a developer manual. The placement rule says where contributions go: the fast, irreversible core stays small and stable; skills, tools, robots, models and policies plug in around it.
 
-If you build a <Term k="vla">VLA</Term>, a world-action model or an RL policy, you do not need to write an agent. Connect the policy, and the language model decides when to hand it control while the Control OS schedules it, gates it and records every receipt. Robo-Pi is already wired to EFE, so anything you plug in is measured on the same tasks, with the same verifier, next to the numbers in this post.
+If you build a VLA, a world-action model or an RL policy, you do not need to write an agent. Connect the policy, and the language model decides when to hand it control while Robo-Pi schedules it, gates it and records every receipt. Robo-Pi is already wired to EFE, so anything you plug in is measured on the same tasks, with the same verifier, next to the numbers in this post.
 
-<Figure n={12} width="wide" id="fig-plug" claim="One call from plan to policy." caption="The language model calls your policy from its Python cell; the Control OS runs it with the robot's timing and returns a receipt. Your model registers as a Tool in a small Python bundle; the language model calls it with robot.call, and any action it returns goes through the same delivery gate and receipts as the model's own.">
+<Figure n={12} width="wide" id="fig-plug" claim="One call from plan to policy." caption="The language model calls your policy from its Python cell; Robo-Pi runs it with the robot's timing and returns a receipt. Your model registers as a Tool in a small Python bundle; the language model calls it with robot.call, and any action it returns goes through the same delivery gate and receipts as the model's own.">
 	<PlugIn />
 </Figure>
 

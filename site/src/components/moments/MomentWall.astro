@@ -1,4 +1,5 @@
 ---
+import HdPending from "../HdPending.astro";
 import Ev from "../Ev.astro";
 import moments from "../../data/moments.json";
 
@@ -43,11 +44,11 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 						<article aria-labelledby={`m-${e.n}-t`}>
 							<div class:list={["m-plate", { solo: imgs.length === 1, empty: !imgs.length }]}>
 								{imgs.map((im) => (
-									<img src={im.src} width={im.w} height={im.h} alt={im.alt} loading="lazy" decoding="async" />
+									<HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} />
 								))}
 								{!imgs.length && e.stat && <span class="m-plate-stat tabular">{e.stat.value}</span>}
 								<span class="m-no tabular" aria-hidden="true">{e.n}</span>
-								{imgs.length > 0 && <span class="m-hd">HD pending</span>}
+								
 							</div>
 							<div class="m-body">
 								<p class="m-kick">
@@ -126,8 +127,7 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 							{e.images.map((im) => (
 								<figure>
 									<div class="d-img">
-										<img src={im.src} width={im.w} height={im.h} alt={im.alt} loading="lazy" decoding="async" />
-										<span class="m-hd">HD pending</span>
+										<HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} />
 									</div>
 									<figcaption>
 										<span class="d-fig-label">{im.label}</span> {im.alt}

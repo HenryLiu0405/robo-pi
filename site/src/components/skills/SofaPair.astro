@@ -1,20 +1,14 @@
 ---
-// Two end-of-run frames from the old site. Low resolution until the HD re-renders land, so each carries a visible "HD pending" label.
+import HdPending from "../HdPending.astro";
 ---
 
 <div class="sofa">
 	<figure>
-		<div class="shot">
-			<img src="/img/skills/wrong-sofa-end.jpg" alt="End of the action-helpers-off run: the humanoid sits on a blue sofa in a bedroom." width="640" height="320" loading="lazy" decoding="async" />
-			<span class="hd">HD pending</span>
-		</div>
+		<HdPending what="The humanoid lowers itself onto the blue sofa in the bedroom." need="P1-06" />
 		<figcaption><b class="bad">Followed the skill</b> Seated and settled, on a blue sofa in the bedroom.</figcaption>
 	</figure>
 	<figure>
-		<div class="shot">
-			<img src="/img/skills/right-sofa-control.jpg" alt="Near the end of the control run: the humanoid at the white corner sofa in the living room, the target." width="640" height="320" loading="lazy" decoding="async" />
-			<span class="hd">HD pending</span>
-		</div>
+		<HdPending what="The humanoid sits on the white corner sofa in the living room, the one the task named." need="P1-07" />
 		<figcaption><b class="good">Control run, same task</b> The white corner sofa in the living room, the one the task named.</figcaption>
 	</figure>
 </div>
