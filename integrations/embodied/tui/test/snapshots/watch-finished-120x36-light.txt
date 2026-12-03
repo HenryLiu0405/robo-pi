@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  watch › c3_3a-retrieve-meat   gemini-4-argon   66 cells · 15 actions   PASSED
+ ◆ Robo-Pi  │  watch › c3_3a-retrieve-meat                             gemini-4-argon   66 cells · 15 actions   PASSED
 
 ╭─ Trial ───────────────────╮ ╭─ Transcript ──────────────────── step 126 of 126 ─╮ ╭─ Evidence ───────────────────────╮
 │ ✓ verifier passed   26:43 │ │ ✓ verifier reward 1.00                            │ │ robot0_agentview_cente… 1/2 cams │
@@ -36,7 +36,7 @@
  o open in replay  ·  ←→ step  ·  ↑↓ cell  ·  tab pane  ·  g glossary  ·  ? keys  ·  q quit                    finished
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}   {dim surface}gemini-4-argon   66 cells · 15 actions{- surface}  {ok okBg} PASSED {- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                             {dim surface}gemini-4-argon   66 cells · 15 actions{- surface}  {ok okBg} PASSED {- surface} 
 {- -}                                                                                                                        
 {accent -}╭─{- -} {text - bold}Trial{- -} {accent -}───────────────────╮{- -} {faint -}╭─{- -} {muted -}Transcript{- -} {faint -}────────────────────{- -} {dim -}step 126 of 126{- -} {faint -}─╮{- -} {faint -}╭─{- -} {muted -}Evidence{- -} {faint -}───────────────────────╮
 {accent -}│{- -} {ok -}✓ verifier passed{- -}   {dim -}26:43{- -} {accent -}│{- -} {faint -}│{- -} {ok -}✓ verifier reward 1.00{- -}                            {faint -}│{- -} {faint -}│{- -} {muted -}robot0_agentview_cente{- -}… {dim -}1/2 cams{- -} {faint -}│

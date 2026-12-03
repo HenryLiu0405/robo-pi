@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  watch › c3_3a-retrieve-meat                                         ○ WAITING
+ ◆ Robo-Pi — The minimal harness for robots  │  watch › c3_3a-retrieve-meat                                  ○ WAITING
 
 ╭─ Live trial ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ⠋ waiting for the trial to start writing evidence                                                                    │
@@ -36,7 +36,7 @@
  g glossary  ·  ? keys  ·  esc/ctrl+c stop watching                                                             waiting
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                                        {dim surface} ○ WAITING {- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                                 {dim surface} ○ WAITING {- surface} 
 {- -}                                                                                                                        
 {accent -}╭─{- -} {text - bold}Live trial{- -} {accent -}─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 {accent -}│{- -} {skill -}⠋ waiting for the trial to start writing evidence{- -}                                                                    {accent -}│

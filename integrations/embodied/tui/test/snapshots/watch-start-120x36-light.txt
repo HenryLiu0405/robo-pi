@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  watch › c3_3a-retrieve-meat     gemini-4-argon   2 cells · 0 actions   ● LIVE
+ ◆ Robo-Pi  │  watch › c3_3a-retrieve-meat                               gemini-4-argon   2 cells · 0 actions   ● LIVE
 
 ╭─ Trial ───────────────────╮ ╭─ Transcript ─────────────────── ⠋ cell 2 running ─╮ ╭─ Evidence ───────────────────────╮
 │ ⠋ cell 2 running     0:26 │ │ ▸ python  cell 2                 ⠋ running <0.1 s │ │ camera                           │
@@ -36,7 +36,7 @@
  f following  ·  ↑↓ cell  ·  tab pane  ·  g glossary  ·  ? keys  ·  esc/ctrl+c stop watching                  read-only
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}     {dim surface}gemini-4-argon   2 cells · 0 actions{- surface}  {error errorBg} ● LIVE {- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                               {dim surface}gemini-4-argon   2 cells · 0 actions{- surface}  {error errorBg} ● LIVE {- surface} 
 {- -}                                                                                                                        
 {accent -}╭─{- -} {text - bold}Trial{- -} {accent -}───────────────────╮{- -} {faint -}╭─{- -} {muted -}Transcript{- -} {faint -}───────────────────{- -} {skill -}⠋ cell 2 running{- -} {faint -}─╮{- -} {faint -}╭─{- -} {muted -}Evidence{- -} {faint -}───────────────────────╮
 {accent -}│{- -} {skill -}⠋ cell 2 running{- -}     {dim -}0:26{- -} {accent -}│{- -} {faint -}│{- -} {cell -}▸ {text - bold}python{dim -}  cell 2{- -}                 {skill -}⠋ running <0.1 s{- -} {faint -}│{- -} {faint -}│{- -} {muted -}camera{- -}                           {faint -}│

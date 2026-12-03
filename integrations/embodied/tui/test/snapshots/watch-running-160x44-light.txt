@@ -1,4 +1,4 @@
- ◆ Robo-Pi — a Control OS for robots  │  watch › c3_3a-retrieve-meat                                            gemini-4-argon   34 cells · 2 actions   ● LIVE
+ ◆ Robo-Pi — The minimal harness for robots  │  watch › c3_3a-retrieve-meat                                     gemini-4-argon   34 cells · 2 actions   ● LIVE
 
 ╭─ Trial ────────────────────────────╮ ╭─ Transcript ───────────────────────────────────── ⠋ cell 34 running ─╮ ╭─ Evidence ───────────────────────────────────╮
 │ ⠋ cell 34 running            11:17 │ │ ◇ Analyzing the Discrepancy                                          │ │ robot0_agentview_center · step 185  1/2 cams │
@@ -44,7 +44,7 @@
  f following  ·  ↑↓ cell  ·  tab pane  ·  g glossary  ·  ? keys  ·  esc/ctrl+c stop watching                                                          read-only
 
 --- colors ---
-{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — a Control OS for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                                            {dim surface}gemini-4-argon   34 cells · 2 actions{- surface}  {error errorBg} ● LIVE {- surface} 
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                                     {dim surface}gemini-4-argon   34 cells · 2 actions{- surface}  {error errorBg} ● LIVE {- surface} 
 {- -}                                                                                                                                                                
 {accent -}╭─{- -} {text - bold}Trial{- -} {accent -}────────────────────────────╮{- -} {faint -}╭─{- -} {muted -}Transcript{- -} {faint -}─────────────────────────────────────{- -} {skill -}⠋ cell 34 running{- -} {faint -}─╮{- -} {faint -}╭─{- -} {muted -}Evidence{- -} {faint -}───────────────────────────────────╮
 {accent -}│{- -} {skill -}⠋ cell 34 running{- -}            {dim -}11:17{- -} {accent -}│{- -} {faint -}│{- -} {accent -}◇ {muted -}Analyzing the Discrepancy{- -}                                          {faint -}│{- -} {faint -}│{- -} {muted -}robot0_agentview_center{dim -} · step 185{- -}  {dim -}1/2 cams{- -} {faint -}│

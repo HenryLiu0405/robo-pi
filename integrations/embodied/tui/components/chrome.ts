@@ -3,7 +3,7 @@ import type { Theme } from "../theme/palette.ts";
 import { fit, spread, visibleWidth } from "./text.ts";
 
 export const PRODUCT = "Robo-Pi";
-export const PRODUCT_LINE = "a Control OS for robots";
+export const PRODUCT_LINE = "The minimal harness for robots";
 
 const KEY_NAMES: Record<string, string> = {
 	up: "↑",
