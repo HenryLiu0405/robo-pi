@@ -1,8 +1,9 @@
 ---
 const repo = "https://github.com/HenryLiu0405/robo-pi/pull/";
 const screens = [
-	{ key: "home", title: "Home and library", pr: 4, h: 1092, alt: "Robo-Pi TUI home: start-here actions, skills, tools, models and recent runs, with a replay preview of the bundled fish trial." },
-	{ key: "newrun", title: "New run", pr: 5, h: 1092, alt: "Robo-Pi TUI new-run screen: a form for a local, batch or EFE run with a live command preview." },
+	{ key: "home", title: "Home and library", pr: 4, h: 1002, alt: "Robo-Pi TUI home: start-here actions, skills, tools, models and recent runs, with a replay preview of the bundled fish trial." },
+	{ key: "skills", title: "Skills library", pr: 4, h: 1002, alt: "Robo-Pi TUI skills library: the general skills grouped by family, with what each method covers and when to read it." },
+	{ key: "newrun", title: "New run", pr: 5, h: 1002, alt: "Robo-Pi TUI new-run screen: a step-by-step form for a local, batch or EFE run with a live command preview." },
 	{ key: "watch", title: "Live trial view", pr: 3, h: 1002, alt: "Robo-Pi TUI watch screen: the trial timeline, the model's transcript and the evidence pane with budgets and the latest receipt." },
 	{ key: "replay", title: "Replay and doctor", pr: 2, h: 1002, alt: "Robo-Pi TUI replay screen: step through what the model thought, the Python it ran, the Tools it called and what the simulator measured." },
 ];
@@ -94,7 +95,7 @@ const screens = [
 	:global(:root[data-theme="light"]) .on-dark { display: none; }
 
 	figcaption {
-		margin-top: 0.8rem;
+		margin-top: var(--flow-cap-sm);
 		font-size: var(--text-sm);
 		color: var(--ink-2);
 	}

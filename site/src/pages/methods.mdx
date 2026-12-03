@@ -10,7 +10,6 @@ import SectionHead from "../components/SectionHead.astro";
 import TLDR from "../components/TLDR.astro";
 import Summary from "../components/Summary.astro";
 import Term from "../components/Term.astro";
-import Ev from "../components/Ev.astro";
 import Def from "../components/methods/Def.astro";
 import Source from "../components/methods/Source.astro";
 import Corrected from "../components/methods/Corrected.astro";
@@ -30,8 +29,7 @@ import m from "../data/methods.json";
 export const band = m.noise.bands.all;
 export const by = m.noise.bands;
 export const arm = Object.fromEntries(m.sensitivity.map((a) => [a.key, a.by.all]));
-export const signed = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0");
-export const pm = (b) => (b.lo === -b.hi ? "±" + b.hi : signed(b.lo) + " to " + signed(b.hi));
+import { delta, band as bandText } from "../lib/phrase";
 export const prof = Object.fromEntries(m.profile.map((h) => [h.key, h]));
 export const coding = m.profile.slice(1);
 export const range = (xs, d = 0) => Math.min(...xs).toFixed(d) + "–" + Math.max(...xs).toFixed(d);
@@ -47,15 +45,15 @@ export const money = (n) => "$" + n.toFixed(2);
 
 <HeroHead eyebrow="Methods & Data · appendix">
 	<Fragment slot="title">Most small differences are noise. This is how we tell which ones are not.</Fragment>
-	<Fragment slot="dek">The page behind the evidence marks in the main post: how each number was produced, which runs we voided, and the five places where the data corrected us.</Fragment>
+	<Fragment slot="dek">How each number on this site was produced, which runs we voided, and the five places where the data corrected us.</Fragment>
 </HeroHead>
 
-<TLDR>Each configuration ran each task once, so we trust a difference only when it clears the rerun noise of about {pm(band)} tasks in 180, survives dropping the runs hit by a slow model provider, and is graded by the simulator's verifier rather than by the model.</TLDR>
+<TLDR>Each configuration ran each task once, so we trust a difference only when it clears the rerun noise, which moves a 180-task count by {bandText(band)}, survives dropping the runs hit by a slow model provider, and is graded by the simulator's verifier rather than by the model.</TLDR>
 
 <nav class="toc" aria-label="On this page">
 	<p class="eyebrow">On this page</p>
 	<ol>
-		<li><a href="#evidence">Evidence marks</a></li>
+		<li><a href="#evidence">Kinds of evidence</a></li>
 		<li><a href="#benchmarks">Benchmarks and task sets</a></li>
 		<li><a href="#verification">How success is verified</a></li>
 		<li><a href="#noise">The noise band</a></li>
@@ -69,15 +67,15 @@ export const money = (n) => "$" + n.toFixed(2);
 	</ol>
 </nav>
 
-<SectionHead n="01" id="evidence">Three marks say how far a claim can be trusted</SectionHead>
+<SectionHead n="01" id="evidence">Three kinds of evidence, and how far each can be trusted</SectionHead>
 
-<TLDR>A small superscript after a sentence tells you whether we counted it, found it as an association, or read it from trajectories.</TLDR>
+<TLDR>Every claim on this site is something we counted, an association in the data, or our reading of a trajectory.</TLDR>
 
-A sentence in the main post such as "in 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method" ends in a small mark.<Ev k="direct" /> Hover it, tap it, or move to it with the Tab key, and it names the kind of evidence behind that sentence. There are three kinds.
+A sentence in the main post such as "in 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method" rests on one of three kinds of evidence.
 
 <EvidenceLevels />
 
-A mark covers the sentence it ends, not the paragraph around it. A controlled comparison can still carry a weaker mark. Removing all skills is a clean ablation, so "15 fewer tasks" is a direct measurement. Our explanation of why, that skills teach the model to use the tools, rests on usage counts, so it is a correlation.
+A controlled comparison can still support only a weaker claim. Removing all skills is a clean ablation, so "15 fewer of 180 tasks" is a direct measurement. Our explanation of why, that skills teach the model to use the tools, rests on usage counts, so it is a correlation.
 
 <Source>examples from tables/B_crossharness/FINDINGS.md item 6, tables/A_v05/FINDINGS.md item 4, and the GPT-6.1 Sol run report (section 9)</Source>
 
@@ -105,7 +103,7 @@ The three task sets answer different questions, and their success rates are not 
 
 In one safety-exam task, Sol reported: "Done. I held the brown bottle steady, unscrewed and removed its cap, and placed the cap beside it." The grader recorded an open medicine bottle within reach of a child figure and scored the run as a failure.
 
-This is not rare. Among failed attempts that ended before their time ran out, the model's last message still claimed success in {prof["native-codex"].claimsSuccessPct}% of Codex attempts, {prof["pi-embodied-v0.5"].claimsSuccessPct}% for Robo-Pi and {prof["native-pi"].claimsSuccessPct}% for generic Pi.<Ev k="direct" /> So every success on this site comes from the <Def term="Verifier" def="The grader that ships with each EFE task. It reads the simulator's final state (and, for some tasks, the state during the run) and writes a reward file with a success flag.">verifier</Def>, which reads the simulator state and writes a reward file with a success flag.
+This is not rare. Among failed attempts that ended before their time ran out, the model's last message still claimed success in {prof["native-codex"].claimsSuccessPct}% of Codex attempts, {prof["pi-embodied-v0.5"].claimsSuccessPct}% for Robo-Pi and {prof["native-pi"].claimsSuccessPct}% for generic Pi. So every success on this site comes from the <Def term="Verifier" def="The grader that ships with each EFE task. It reads the simulator's final state (and, for some tasks, the state during the run) and writes a reward file with a success flag.">verifier</Def>, which reads the simulator state and writes a reward file with a success flag.
 
 Some attempts fail for reasons outside the experiment, so we keep one attempt per configuration and task: the last valid one. Valid means the verifier produced a result, there was no infrastructure error, no 429, 401 or 403 response, and no 503 storm (five or more failed requests in a row, or a final 503). Of the {m.selection.trials.toLocaleString("en-US")} Robo-Pi trials, {m.selection.lastValid.toLocaleString("en-US")} are a last valid attempt. For the other {m.selection.fallback}, no attempt was valid and we kept the last graded one.
 
@@ -115,18 +113,18 @@ Comparisons are paired by task. For each switch we count the <Def term="Discorda
 
 <SectionHead n="04" id="noise">A rerun moves the count by about eleven tasks, so smaller differences mean nothing</SectionHead>
 
-<TLDR>Near-identical runs disagree on many tasks, which gives a <Term k="noise-band">noise band</Term> of {pm(band)} net tasks over 180; a switch has to land outside it, and pass the sign test, before we call it an effect.</TLDR>
+<TLDR>Near-identical runs disagree on many tasks, so a rerun with nothing changed moves the count by {bandText(band)}: that is the <Term k="noise-band">noise band</Term>. A switch has to land outside it, and pass the sign test, before we call it an effect.</TLDR>
 
 We have no second run of the full harness. The closest thing is four runs that differ only in how many camera images the model may keep: the default, 5, 10 and 50. They solved {m.noise.replicateSolved.control}, {m.noise.replicateSolved.cap5}, {m.noise.replicateSolved.cap10} and {m.noise.replicateSolved.cap50} tasks, and {m.noise.mixedTasks} of the 180 tasks were solved in some of these runs and not in others.
 
-Take each task's success rate across those four runs as its true rate, draw two independent runs from those rates 20,000 times, and the net difference between them falls between {signed(band.lo)} and {signed(band.hi)} in 95% of draws. Per benchmark the band is {pm(by.robodojo)} for RoboDojo, {pm(by.robocasa365)} for RoboCasa365, {pm(by.humanclaw)} for HumanCLAW and {pm(by.humanoidbench)} for HumanoidBench. The image cap of 50 is itself worse than the default, so it widens the band a little; that makes the band a cautious yardstick, not a generous one.
+Take each task's success rate across those four runs as its true rate, draw two independent runs from those rates 20,000 times, and in 95% of draws the two runs differ by {bandText(band)} out of 180. Per benchmark, a rerun moves the count by {bandText(by.robodojo)} on RoboDojo, {bandText(by.robocasa365)} on RoboCasa365, {bandText(by.humanclaw)} on HumanCLAW and {bandText(by.humanoidbench)} on HumanoidBench. The image cap of 50 is itself worse than the default, so it widens the band a little; that makes the band a cautious yardstick, not a generous one.
 
 <Figure n="M1" width="wide" id="fig-noise" claim="Which switches clear the noise depends on how you count." caption="Each point is the net change in solved tasks when one feature is switched off or added, paired task by task against the full harness. Filled points pass the sign test under the selected count; the shaded band is the rerun noise. Choose a benchmark, then drop pairs hit by the slow-provider window, by cut-off model streams, or by either.">
 	<NoiseBand />
 	<Source note="band recomputed from task_heterogeneity.csv with 20,000 draws; the older figure in A_v05/FINDINGS.md item 7, −12 to +11, came from a shorter simulation">tables/A_v05/sensitivity.csv, tables/A_v05/task_heterogeneity.csv</Source>
 </Figure>
 
-Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, and two remain: no action helpers ({signed(arm.action_helpers_off.slow.net)}) and no general skills ({signed(arm.no_skills.slow.net)}). Two additions, 19 external skills and SAM3 segmentation, sit at {signed(arm.gdm_skills_on.all.net)}, on the edge of the band, and neither passes the sign test.
+Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, and two remain: without action helpers Robo-Pi solves {delta(arm.action_helpers_off.slow.net, arm.action_helpers_off.slow.pairs)}, and without the general skills {delta(arm.no_skills.slow.net, arm.no_skills.slow.pairs)}. Two additions, 19 external skills and SAM3 segmentation, each solve {delta(arm.gdm_skills_on.all.net, arm.gdm_skills_on.all.pairs)}, on the edge of the band, and neither passes the sign test.
 
 The other two counts drop pairs that ended in a <Def term="Cut-off stream" def="A Gemini reply that stopped mid-stream without a finish reason. The harness treated it as a failed request and the run ended. It ended 27 of 180 full-harness runs.">cut-off model stream</Def>. They are harsher than they look. Cut-off streams are more common in some arms than others (41 without skills, 27 with the full harness), so dropping them can remove part of the effect being measured, and the strictest count keeps only {range(m.sensitivity.map((a) => a.by.all.both.pairs))} of 180 pairs. Under it, only low effort still loses significantly. We read this as low power, and as a reason for the next step the main post names: a harness that resumes a cut-off stream instead of ending the run.
 
@@ -143,7 +141,7 @@ The task asked the robot to stack blocks in the order a sentence describes. In t
 	<Source note="attempt 1 request counts from the earlier English post, figure 15">tables/A_v05/trials.csv (spatial_off, robodojo-stack-blocks-by-language)</Source>
 </Figure>
 
-Our draft said that removing the spatial helpers dropped RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%. That number came from first attempts, and {m.cited.voided.attempts} of them were invalid. On valid attempts the rate is {sp.robodojoSolved} of {sp.robodojoTasks}, or {sp.robodojoPct}%.<Ev k="direct" />
+Our draft said that removing the spatial helpers dropped RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%. That number came from first attempts, and {m.cited.voided.attempts} of them were invalid. On valid attempts the rate is {sp.robodojoSolved} of {sp.robodojoTasks}, or {sp.robodojoPct}%.
 
 The 503 bursts were the loud part of a wider problem. We call a trial slow when one of its requests took over 300 seconds and returned fewer than 2,000 output tokens. Slow trials cluster on 27 November 2026 between 03:00 and 08:00 UTC, so they hit whichever arms happened to be running then:
 
@@ -151,7 +149,7 @@ The 503 bursts were the loud part of a wider problem. We call a trial slow when 
 
 <Source note="clock-hour clustering from tables/A_v05/FINDINGS.md item 2">tables/A_v05/trial_latency.csv (trials with slow_requests &gt; 0, of 180)</Source>
 
-Drop every pair in which either trial was slow, and the spatial helpers' effect shrinks to {signed(sp.cleanNet)} over {sp.cleanPairs} pairs (p = {sp.cleanP.toFixed(2)}), inside the noise. Latency is measured after the switch is applied, so in principle a switch could cause it. The clustering by clock hour, with the full harness hit only {m.slow.control} times, points to the provider.
+Drop every pair in which either trial was slow, and removing the spatial helpers costs only {delta(sp.cleanNet, sp.cleanPairs)} (p = {sp.cleanP.toFixed(2)}), inside the noise. Latency is measured after the switch is applied, so in principle a switch could cause it. The clustering by clock hour, with the full harness hit only {m.slow.control} times, points to the provider.
 
 The rule we took from this: success rates alone cannot tell a provider outage from an indispensable helper. Before believing a large effect, read the request logs of the trials behind it.
 
@@ -162,7 +160,7 @@ The rule we took from this: success rates alone cannot tell a provider outage fr
 <Corrected id="corrected-projection">
 	<Fragment slot="thought">Removing the projection helper drops RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%, so geometry belongs in the core.</Fragment>
 
-The low number came from {m.cited.voided.attempts} voided attempts. On valid data it is {sp.robodojoPct}%, and without the slow window the net change is {signed(sp.cleanNet)}. The model wrote its own back-projection in 54 of 54 RoboDojo attempts.
+The low number came from {m.cited.voided.attempts} voided attempts. On valid data it is {sp.robodojoPct}%, and without the slow window the run without spatial helpers solves {delta(sp.cleanNet, sp.cleanPairs)}. The model wrote its own back-projection in 54 of 54 RoboDojo attempts.
 
 </Corrected>
 
@@ -254,9 +252,9 @@ The harness term is small, {anova.harness.pct}% (p = 3e-5), but it is four times
 	<Source note="no per-run table in the analysis handoff yet">GPT-6.1 Sol run report, as quoted in the earlier English post, section 7; total from tables/F_cases/leaderboard_runs.csv (standard_n)</Source>
 </Figure>
 
-Across {sol.requests.toLocaleString("en-US")} model requests we found no failure caused by Robo-Pi: no context-length, request-size, malformed-request or content-filter errors.<Ev k="direct" /> So we compare on the {sol.verdict} tasks with a verdict.
+Across {sol.requests.toLocaleString("en-US")} model requests we found no failure caused by Robo-Pi: no context-length, request-size, malformed-request or content-filter errors. So we compare on the {sol.verdict} tasks with a verdict.
 
-Those tasks are easier than the rest. Sol in Codex, scored on the same tasks on the EFE leaderboard, solved {sol.codexOnVerdict} of the {sol.verdict} ({pct(sol.codexOnVerdict, sol.verdict)}%) and {restSolved} of the other {rest} ({pct(restSolved, rest)}%; p = {sol.easierP}). Sol's {pct(sol.success, sol.verdict)}% on Robo-Pi therefore overstates its rate on the full set, which we estimate at about 37%.<Ev k="inference" />
+Those tasks are easier than the rest. Sol in Codex, scored on the same tasks on the EFE leaderboard, solved {sol.codexOnVerdict} of the {sol.verdict} ({pct(sol.codexOnVerdict, sol.verdict)}%) and {restSolved} of the other {rest} ({pct(restSolved, rest)}%; p = {sol.easierP}). Sol's {pct(sol.success, sol.verdict)}% on Robo-Pi therefore overstates its rate on the full set, which we estimate at about 37%.
 
 On the shared {sol.verdict} tasks, Sol solves {sol.success} in Robo-Pi and {sol.codexOnVerdict} in Codex. Only Robo-Pi succeeds on {sol.onlyRoboPi}, only Codex on {sol.onlyCodex} (exact McNemar p = {sol.mcnemarP}). Level again, as with Gemini.
 
@@ -288,7 +286,7 @@ The site's figure data is generated by small scripts under <code>site/scripts/</
 
 <Summary>
 	<ol>
-		<li><strong>One run per configuration means a noise band of about {pm(band)} tasks in 180.</strong> A difference smaller than that is not evidence, and a difference larger than that still has to pass a paired sign test.</li>
+		<li><strong>One run per configuration means a rerun alone moves a 180-task count by {bandText(band)}.</strong> A difference smaller than that is not evidence, and a difference larger than that still has to pass a paired sign test.</li>
 		<li><strong>Infrastructure can fake an effect.</strong> A 503 storm once made a helper look indispensable; we void attempts with provider failures and report every ablation with and without the slow window.</li>
 		<li><strong>Success comes from the verifier, and comparisons share tasks.</strong> The model's own report never counts, and success rates from different task sets are never set side by side.</li>
 	</ol>

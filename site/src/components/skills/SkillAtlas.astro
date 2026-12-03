@@ -182,7 +182,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 												On the {m.removal.tasks} {m.removal.tasks === 1 ? "task" : "tasks"} where the control run opened with it: {m.removal.control} solved with skills,{" "}
 												{m.removal.without} without{" "}
 												<span class:list={["delta tabular", { neg: m.removal.losses > m.removal.gains, pos: m.removal.gains > m.removal.losses }]}>
-													(+{m.removal.gains} / −{m.removal.losses})
+													({m.removal.gains} gained, {m.removal.losses} lost)
 												</span>
 												.
 											</>

@@ -1,6 +1,5 @@
 ---
 import HdPending from "../HdPending.astro";
-import Ev from "../Ev.astro";
 import moments from "../../data/moments.json";
 
 type Exhibit = (typeof moments.exhibits)[number];
@@ -183,7 +182,6 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 						{e.notes.map((n) => (
 							<p>
 								{n.text}
-								<Ev k={n.ev as "direct" | "correlation" | "inference"} />
 							</p>
 						))}
 					</div>
@@ -357,7 +355,7 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 <style>
 	.mw {
 		display: block;
-		margin: var(--space-6) 0 var(--space-7);
+		margin: 0;
 		font-family: var(--font-sans);
 	}
 
@@ -939,7 +937,7 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 	}
 
 	.d-figs figcaption {
-		margin-top: 0.45rem;
+		margin-top: var(--flow-cap-sm);
 		font-size: var(--text-xs);
 		line-height: 1.5;
 		color: var(--ink-2);

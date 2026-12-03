@@ -2,6 +2,7 @@
 @import "@fontsource-variable/red-hat-mono/index.css";
 @import "./tokens.css";
 @import "./theme.css";
+@import "./chart-tip.css";
 
 *,
 *::before,
@@ -74,8 +75,45 @@ svg {
 .prose p,
 .prose ul,
 .prose ol {
-	margin: 0 0 1.05em;
+	margin: 0;
 	hanging-punctuation: first;
+}
+
+/* The rhythm lives here, between siblings, so components never carry their own outer margins. */
+.prose > * {
+	margin-block: 0;
+}
+
+.prose > * + * {
+	margin-top: var(--flow-text);
+}
+
+.prose > * + :not(p, ul, ol, h3, h4),
+.prose > :not(p, ul, ol, h2, h3, h4) + *,
+.prose > * + .tldr,
+.prose > .tldr + * {
+	margin-top: var(--flow-block);
+}
+
+.prose > * + h3 {
+	margin-top: var(--flow-sub);
+}
+
+.prose > * + :is(h2, .section-head) {
+	margin-top: var(--flow-section);
+}
+
+.prose > * + hr,
+.prose > hr + * {
+	margin-top: var(--space-8);
+}
+
+.prose > :is(h2, h3, h4, .section-head) + * {
+	margin-top: var(--flow-head);
+}
+
+.prose li > p + p {
+	margin-top: var(--flow-text);
 }
 
 .prose p {
@@ -109,7 +147,6 @@ svg {
 	line-height: 1.12;
 	letter-spacing: -0.025em;
 	text-wrap: balance;
-	margin: var(--space-9) 0 var(--space-4);
 }
 
 .prose h3 {
@@ -118,7 +155,6 @@ svg {
 	line-height: 1.3;
 	letter-spacing: -0.005em;
 	text-wrap: balance;
-	margin: var(--space-7) 0 var(--space-3);
 }
 
 .prose ul,
@@ -153,7 +189,6 @@ svg {
 	border-radius: var(--radius);
 	padding: var(--space-4) var(--space-5);
 	overflow-x: auto;
-	margin: var(--space-5) 0;
 }
 
 .prose pre code {
@@ -164,7 +199,6 @@ svg {
 }
 
 .prose blockquote {
-	margin: var(--space-5) 0;
 	padding: 0 0 0 var(--space-5);
 	border-left: 2px solid var(--rule-strong);
 	color: var(--ink-2);
@@ -175,7 +209,6 @@ svg {
 	border: 0;
 	height: 1px;
 	background: var(--rule);
-	margin: var(--space-8) 0;
 }
 
 .sans {

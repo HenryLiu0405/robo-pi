@@ -1,12 +1,12 @@
 ---
 const rows = [
-	{ name: "Claude Code", kind: "coding agent", fast: "Scripts the model writes and runs through Bash", gate: "Permission prompts for tools and shell commands; nothing knows a command moves a robot", core: "A full coding agent: file, shell, web and sub-agent tools", model: "Everything robot-specific: the driver, IK, the checks and when to stop" },
-	{ name: "Codex", kind: "coding agent", fast: "Scripts the model writes and runs in a shell", gate: "Sandbox and approval modes for commands; none robot-aware", core: "A full coding agent", model: "Everything robot-specific" },
-	{ name: "Pi", kind: "coding agent", fast: "Scripts the model writes", gate: "None robot-aware", core: "Minimal on purpose: a few tools, extensions for the rest", model: "Everything robot-specific" },
-	{ name: "The Harness (LMMs-Lab)", kind: "agent runtime", href: "https://www.lmms-lab.com/posts/the_harness/", fast: "A reactive layer that runs every tick (guards, reflexes, event handlers), with programs and learned policies between model calls", gate: "A safety layer checks every command at the worker boundary; sensitive steps wait for the user", core: "Four layers, a tick, environment packages and a learning library", model: "Plans and writes programs at decision points; learned notes, skills and rules go to a tested library" },
-	{ name: "ROS-style stack", kind: "robotics middleware", fast: "Real-time controllers written by engineers", gate: "Engineered limits, safety controllers and an e-stop", core: "Large: middleware, drivers, planners, perception", model: "Usually little; a model, if any, picks the next task" },
-	{ name: "VLA-only policy", kind: "learned policy", fast: "The policy itself, from images and an instruction to actions", gate: "None inside the policy; safety comes from outside it", core: "The weights; no harness", model: "Everything, end to end, learned from data" },
-	{ name: "Robo-Pi", kind: "this work", us: true, fast: "A background controller the model writes and the runtime runs; the model can stop it", gate: "An action gate (a skill read first, one owner of the robot) and a receipt for every action", core: "Pi unmodified, one python(code) tool, a Python runtime", model: "Planning, perception, geometry and IK code, and when to hand control to a policy" },
+	{ name: "Claude Code", kind: "coding agent", fast: "Scripts the model writes", gate: "Shell permission prompts", core: "Full coding agent", model: "All robot logic" },
+	{ name: "Codex", kind: "coding agent", fast: "Scripts the model writes", gate: "Sandbox and approvals", core: "Full coding agent", model: "All robot logic" },
+	{ name: "Pi", kind: "coding agent", fast: "Scripts the model writes", gate: "None", core: "Minimal: four tools", model: "All robot logic" },
+	{ name: "The Harness (LMMs-Lab)", kind: "agent runtime", href: "https://www.lmms-lab.com/posts/the_harness/", fast: "Reactive layer, every tick", gate: "Safety layer on every command", core: "Four layers and a learning library", model: "Plans and programs at decision points" },
+	{ name: "ROS-style stack", kind: "robotics middleware", fast: "Engineered controllers", gate: "Limits and an e-stop", core: "Large middleware", model: "Little or nothing" },
+	{ name: "VLA-only policy", kind: "learned policy", fast: "The policy itself", gate: "Outside the policy", core: "Weights only", model: "Everything, learned" },
+	{ name: "Robo-Pi", kind: "this work", us: true, fast: "Model-written controller, run by the runtime", gate: "Skill-read gate, receipt per action", core: "Pi and one Python REPL", model: "Planning, perception, geometry" },
 ];
 const cols = [
 	["fast", "Who runs the fast loop"],
@@ -89,8 +89,8 @@ const cols = [
 	}
 
 	tr.us th, tr.us td {
-		border-top: 2px solid var(--c-blue);
-		background: linear-gradient(var(--c-blue-wash), var(--c-blue-wash));
+		border-top: 1.5px solid var(--ink);
+		color: var(--ink);
 	}
 
 	tr.us th {

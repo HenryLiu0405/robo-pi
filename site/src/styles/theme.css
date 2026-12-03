@@ -194,7 +194,6 @@
 
 .prose > table {
 	width: 100%;
-	margin: var(--space-6) 0;
 	border-collapse: collapse;
 	font-size: var(--text-sm);
 	line-height: 1.45;

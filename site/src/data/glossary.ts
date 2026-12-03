@@ -1,7 +1,7 @@
 export const glossary: Record<string, { term: string; def: string }> = {
 	"noise-band": {
 		term: "Noise band",
-		def: "How much the result moves when nothing changes. Rerunning the same 180 tasks shifts the count by about −11 to +11 tasks, so smaller differences are not evidence of anything.",
+		def: "How much the result moves when nothing changes. Rerunning the same 180 tasks moves the count by up to about 11 tasks either way, so smaller differences are not evidence of anything.",
 	},
 	"slow-window": {
 		term: "Slow-provider window",

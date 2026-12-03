@@ -45,6 +45,10 @@ export function palette(scope: Element = document.documentElement) {
 		accent: v("--accent"),
 		accentInk: v("--accent-ink"),
 		model: v("--model"),
+		robopi: v("--hue-robopi"),
+		cc: v("--hue-cc"),
+		codex: v("--hue-codex"),
+		pi: v("--hue-pi"),
 		ok: v("--hue-ok"),
 		fail: v("--hue-fail"),
 		gate: v("--hue-gate"),
@@ -55,6 +59,17 @@ export function palette(scope: Element = document.documentElement) {
 }
 
 export type Palette = ReturnType<typeof palette>;
+
+// Every dot on the site has one size. A filled dot is a result that clears the noise, colored by
+// meaning (green more tasks, coral fewer, or the harness's own hue); a ring is a result inside the
+// noise; a faint ring is the comparison value.
+export const DOT = 10;
+export const dot = {
+	filled: (color: string) => ({ size: DOT, color, line: { color, width: 0 } }),
+	ring: (color: string, bg: string) => ({ size: DOT, color: bg, line: { color, width: 1.75 } }),
+	ghost: (c: Palette) => ({ size: DOT, color: "rgba(0,0,0,0)", line: { color: c.ruleStrong, width: 1.5 } }),
+};
+export const shift = (c: Palette, net: number) => (net < 0 ? c.fail : c.ok);
 
 export function baseLayout(c: Palette) {
 	return {

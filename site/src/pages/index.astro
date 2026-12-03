@@ -29,8 +29,6 @@ const HARNESS = [
 const m = post.matched;
 const tokMax = Math.max(...HARNESS.map(([h]) => m[h].pooled.inputM));
 const ratios = (["codex", "claude-code", "pi"] as const).map((h) => Math.round((100 * m["robo-pi"].pooled.inputM) / m[h].pooled.inputM));
-const pr = post.profile;
-const scriptShares = (["codex", "claude-code", "pi"] as const).map((h) => Math.round(pr[h].writesScript * 100));
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 ---
 
@@ -83,8 +81,9 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	</section>
 
 	<section class="numbers wide" aria-label="Headline results" data-reveal>
-		<article class="chart-card" data-hue="blue">
-			<h3><mark>{Math.min(...ratios)}–{Math.max(...ratios)}%</mark> of the input tokens, same success</h3>
+		<article class="chart-card wide-card">
+			<h3><span class="big">{ratios[0]}%</span> of Codex's input tokens per attempt, at the same success rate</h3>
+			<p class="cc-lede">Coding harnesses rebuild a robot client in every episode: they read the client source and write their own control script. Robo-Pi ships that runtime once. Against Claude Code and generic Pi, which solved fewer tasks, it uses {Math.min(...ratios.slice(1))}–{Math.max(...ratios.slice(1))}% of their input tokens.</p>
 			<div class="hbars" role="img" aria-label={HARNESS.map(([h, l]) => `${l}: ${m[h].pooled.inputM}M tokens, ${m[h].pooled.successes} of ${m[h].pooled.n} solved`).join("; ")}>
 				{
 					HARNESS.map(([h, l, hue]) => (
@@ -97,33 +96,17 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 					))
 				}
 			</div>
-			<p class="cc-note">Mean input tokens per attempt and tasks solved, Gemini 4 Argon on the same 79 tasks at three efforts.</p>
+			<p class="cc-note">Mean input tokens per attempt and tasks solved of 237. Gemini 4 Argon on the same 79 tasks at low, medium and high effort.</p>
 		</article>
 
-		<article class="chart-card" data-hue="coral">
-			<h3><mark>{Math.min(...scriptShares)}–{Math.max(...scriptShares)}%</mark> of coding-harness attempts write their own robot control script. Robo-Pi: {pct(pr["robo-pi"].writesScript)}</h3>
-			<div class="hbars" role="img" aria-label={HARNESS.map(([h, l]) => `${l}: ${pct(pr[h].writesScript)}`).join("; ")}>
-				{
-					HARNESS.map(([h, l, hue]) => (
-						<div class="hb-row" data-hue={hue}>
-							<span class="hb-l">{l}</span>
-							<span class="hb-track"><span class="hb-fill" style={`--w: ${pr[h].writesScript}`} /></span>
-							<span class="hb-v">{pct(pr[h].writesScript)}</span>
-						</div>
-					))
-				}
-			</div>
-			<p class="cc-note">Share of {pr["robo-pi"].n} attempts per harness, Gemini 4 Argon. The model rebuilds a driver every episode unless the harness provides one.</p>
+		<article class="bare">
+			<span class="b-v">{Math.abs(skills.noSkills.net)} fewer<span class="b-u">of {skills.noSkills.pairs} tasks</span></span>
+			<span class="b-l">solved when Robo-Pi runs without its 35 skills (p = {skills.noSkills.p.toFixed(3)}).</span>
 		</article>
 
-		<article class="bare" data-hue="violet">
-			<span class="b-v">{`${skills.noSkills.net}`.replace("-", "−")}<span class="b-u">tasks</span></span>
-			<span class="b-l">when the 35 skills are removed, over {skills.noSkills.pairs} paired tasks (p = {skills.noSkills.p.toFixed(3)}).</span>
-		</article>
-
-		<article class="bare" data-hue="blue">
+		<article class="bare">
 			<span class="b-v">1<span class="b-u">tool</span></span>
-			<span class="b-l">for the model: <code>python(code)</code>, in a cell that keeps its state between calls.</span>
+			<span class="b-l">for the model: a Python REPL that stays connected to the robot and keeps its state between calls.</span>
 		</article>
 		<p class="n-src">Every number is from the <a href="/methods/">published tables</a>.</p>
 	</section>
@@ -158,7 +141,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		<div class="how-head">
 			<p class="eyebrow">Skills</p>
 			<h2 id="skills-h">Method notes, not knowledge.</h2>
-			<p>Skills teach the model what to check after each step. Removing all of them costs <strong>{`${skills.noSkills.net}`.replace("-", "−")} tasks</strong> over {skills.noSkills.pairs} paired tasks. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay real runs through them.</p>
+			<p>Skills teach the model what to check after each step. Without them, Robo-Pi solves <strong>{Math.abs(skills.noSkills.net)} fewer of {skills.noSkills.pairs} tasks</strong>. <a href="/skills/">Open the Skill Atlas</a> to read every one and replay real runs through them.</p>
 		</div>
 		<SkillsTeaser />
 	</section>
@@ -484,9 +467,9 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.chart-card, .bare {
-		--hue: var(--c-blue);
-		--hue-ink: var(--accent-ink);
-		--hue-wash: var(--c-blue-wash);
+		--hue: var(--ink);
+		--hue-ink: var(--ink);
+		--hue-wash: var(--accent-wash);
 		display: grid;
 		align-content: start;
 		gap: 0.9rem;
@@ -508,10 +491,25 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		text-wrap: balance;
 	}
 
-	.chart-card mark {
+	.wide-card {
+		grid-column: 1 / -1;
+	}
+
+	.wide-card .hbars {
+		max-width: 44rem;
+	}
+
+	.cc-lede {
+		margin: 0;
+		max-width: 40rem;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.chart-card .big {
 		display: block;
 		margin-bottom: 0.2rem;
-		background: none;
 		font-size: clamp(2.2rem, 4vw, 3rem);
 		font-weight: 800;
 		line-height: 1;

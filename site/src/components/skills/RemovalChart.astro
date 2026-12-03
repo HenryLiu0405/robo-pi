@@ -29,13 +29,14 @@ const { noSkills } = data;
 	</table>
 	</div>
 	<p class="rc-note tabular">
-		All {noSkills.pairs} pairs: +{noSkills.gains} / −{noSkills.losses}, net −{Math.abs(noSkills.net)}. Methods whose tasks did not change are left out.
+		Over all {noSkills.pairs} tasks, removing skills lost {noSkills.losses} and gained {noSkills.gains}: {Math.abs(noSkills.net)} fewer solved. Methods whose tasks did not change are left out.
 	</p>
 </removal-chart>
 
 <script>
 	import { inView } from "motion";
 	import { baseConfig, baseLayout, loadPlotly, onThemeChange, palette } from "../../lib/plotly-theme";
+	import { bindPlotlyTip } from "../../lib/tip";
 
 	type Row = { slug: string; tasks: number; control: number; without: number; gains: number; losses: number };
 
@@ -53,7 +54,7 @@ const { noSkills } = data;
 			const wide = el.clientWidth >= 520;
 			const labels = rows.map((r) => r.slug + (wide ? "  ·  " : " · ") + r.tasks);
 			const hover = rows.map(
-				(r) => "<b>" + r.slug + "</b><br>control opened with it on " + r.tasks + (r.tasks === 1 ? " task" : " tasks") + "<br>solved " + r.control + " with skills, " + r.without + " without<extra></extra>",
+				(r) => "<b>" + r.slug + "</b><br>control opened with it on " + r.tasks + (r.tasks === 1 ? " task" : " tasks") + "<br>solved " + r.control + " with skills, " + r.without + " without",
 			);
 			const build = () => {
 				const c = palette(el);
@@ -68,11 +69,12 @@ const { noSkills } = data;
 						y: labels,
 						x: rows.map((r) => -r.losses),
 						marker: { color: model, line: { width: 0 } },
-						text: rows.map((r) => (r.losses ? "−" + r.losses : "")),
+						text: rows.map((r) => (r.losses ? String(r.losses) : "")),
 						textposition: "outside",
 						textfont: { family: c.mono, size: 11, color: c.ink2 },
 						cliponaxis: false,
-						hovertemplate: hover,
+						customdata: hover,
+						hoverinfo: "none",
 						width: 0.62,
 					},
 					{
@@ -81,11 +83,12 @@ const { noSkills } = data;
 						y: labels,
 						x: rows.map((r) => r.gains),
 						marker: { color: c.ink3, line: { width: 0 } },
-						text: rows.map((r) => (r.gains ? "+" + r.gains : "")),
+						text: rows.map((r) => (r.gains ? String(r.gains) : "")),
 						textposition: "outside",
 						textfont: { family: c.mono, size: 11, color: c.ink2 },
 						cliponaxis: false,
-						hovertemplate: hover,
+						customdata: hover,
+						hoverinfo: "none",
 						width: 0.62,
 					},
 				];
@@ -98,7 +101,7 @@ const { noSkills } = data;
 						...base.xaxis,
 						range: narrow ? [-10, 7.5] : [-8.6, 6],
 						tickvals: narrow ? [-8, -4, 0, 4] : [-8, -6, -4, -2, 0, 2, 4],
-						ticktext: narrow ? ["−8", "−4", "0", "+4"] : ["−8", "−6", "−4", "−2", "0", "+2", "+4"],
+						ticktext: narrow ? ["8", "4", "0", "4"] : ["8", "6", "4", "2", "0", "2", "4"],
 						title: { text: narrow ? "lost · gained" : "Tasks lost (left) and gained (right) when skills are removed", font: { size: 11, color: c.ink3 }, standoff: 8 },
 					},
 					yaxis: { ...base.yaxis, tickfont: { family: c.mono, size: narrow ? 9.5 : 11, color: c.ink2 } },
@@ -108,6 +111,7 @@ const { noSkills } = data;
 			};
 			const first = build();
 			await Plotly.newPlot(el, first.data, first.layout, baseConfig);
+			bindPlotlyTip(el);
 			onThemeChange(() => {
 				const next = build();
 				Plotly.react(el, next.data, next.layout, baseConfig);

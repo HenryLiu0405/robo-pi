@@ -1,13 +1,10 @@
 ---
-import Ev from "./Ev.astro";
-import type { EvidenceKind } from "../data/glossary";
 
 interface Card {
 	value: string;
 	unit?: string;
 	label: string;
 	tone?: "accent" | "other" | "model" | "ink";
-	ev?: EvidenceKind;
 	href?: string;
 }
 
@@ -38,7 +35,6 @@ const { cards } = Astro.props;
 						</span>
 						<span class="label">
 							{c.label}
-							{c.ev && <Ev k={c.ev} />}
 						</span>
 					</div>
 				)}
@@ -50,7 +46,7 @@ const { cards } = Astro.props;
 <style>
 	.cards {
 		list-style: none;
-		margin: var(--space-6) 0 var(--space-7);
+		margin: 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));

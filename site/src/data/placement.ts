@@ -27,8 +27,8 @@ export const cells: Cell[] = [
 		teaser: "Tunable: all three image caps land inside the noise band",
 		verdict: "Efficiency settings are tunable, not load-bearing.",
 		points: [
-			"Capping the images sent to the model at 5 or 10 per request moves results by −6 and −5 tasks, inside run-to-run noise.",
-			"The cap of 50 looks worse (−16), but most of that loss sits in the slow-provider window: without those pairs it is −7.",
+			"Capping the images sent to the model at 5 or 10 per request solves 6 and 5 fewer of 180 tasks, inside run-to-run noise.",
+			"The cap of 50 looks worse, 16 fewer, but most of that loss sits in the slow-provider window: without those pairs it is 7 fewer.",
 			"So the core provides these to save time and tokens, and the exact setting is a dial, not a wall.",
 		],
 	},
@@ -41,10 +41,10 @@ export const cells: Cell[] = [
 		title: "Own the control",
 		rule: "It must run at the robot's pace, and a mistake cannot be taken back.",
 		items: ["action execution", "low-level controllers", "balance", "the action gate"],
-		teaser: "−26 tasks without action helpers; 18 runs never moved",
+		teaser: "26 fewer of 180 tasks without action helpers; 18 runs never moved",
 		verdict: "Take execution away and the model plans forever.",
 		points: [
-			"Removing the action execution helpers costs 26 tasks, and still 15 after dropping slow-provider pairs.",
+			"Without the action execution helpers, Robo-Pi solves 26 fewer of 180 tasks, and still 15 fewer after dropping slow-provider pairs.",
 			"On RoboDojo, attempts that never sent a single action rose from 4 to 18.",
 			"Sweeping blocks into a dustpan, the model located all three blocks, solved IK and wrote its own interpolation, and at cell 24 was still analysing orientations. The full harness was moving by cell 26.",
 		],
@@ -62,8 +62,8 @@ export const cells: Cell[] = [
 		verdict: "Remove the geometry helpers and the model writes them back.",
 		points: [
 			"Without the pixel-to-world helper, the model wrote its own back-projection in 54 of 54 RoboDojo attempts; 40 named the function pixel_to_world.",
-			"The −17 for spatial helpers shrinks to −5, inside the noise, once slow-provider pairs are dropped. The same happens to optional helpers (−20 to −9).",
-			"Skills are the one entry that holds at −15 either way. They are packages that teach the model to use the core, which is why they ship as extensions and still matter.",
+			"Without spatial helpers Robo-Pi solves 17 fewer, but only 5 fewer, inside the noise, once slow-provider pairs are dropped. Optional helpers go the same way, from 20 fewer to 9.",
+			"Skills are the one entry that holds either way: 15 fewer of 180 without them. They are packages that teach the model to use the core, which is why they ship as extensions and still matter.",
 		],
 	},
 	{

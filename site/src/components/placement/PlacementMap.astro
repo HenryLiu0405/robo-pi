@@ -137,6 +137,7 @@ const uid = Math.random().toString(36).slice(2, 7);
 <script>
 	import { animate, inView } from "motion";
 	import { ablations } from "../../data/ablations";
+	import { delta } from "../../lib/phrase";
 	import type { CellKey } from "../../data/ablations";
 	import { type Filter, mountForest } from "../../lib/forest";
 
@@ -148,7 +149,7 @@ const uid = Math.random().toString(36).slice(2, 7);
 
 		connectedCallback() {
 			const tbody = this.querySelector(".pm-table")!;
-			tbody.innerHTML = ablations.map((a) => `<tr><td>${a.label}</td><td>${a.all.net}</td><td>${a.clean.net}</td></tr>`).join("");
+			tbody.innerHTML = ablations.map((a) => `<tr><td>${a.label}</td><td>${delta(a.all.net, a.all.pairs)}</td><td>${delta(a.clean.net, a.clean.pairs)}</td></tr>`).join("");
 
 			for (const cell of this.querySelectorAll<HTMLButtonElement>(".cell")) {
 				cell.addEventListener("click", () => this.select(cell.dataset.key as CellKey));
@@ -488,7 +489,7 @@ const uid = Math.random().toString(36).slice(2, 7);
 	}
 
 	.pair figcaption {
-		margin-top: 0.4rem;
+		margin-top: var(--flow-cap-sm);
 		font-size: var(--text-xs);
 		color: var(--ink-2);
 		line-height: 1.4;

@@ -20,12 +20,12 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 <div class="rb" data-reveal>
 	<section class="rb-panel" aria-label="What gets rebuilt">
-		<h4>What the model builds for itself, share of attempts</h4>
+		<h4>What the model rebuilds in a coding harness, share of attempts</h4>
 		{
 			rows.map((r) => (
 				<div class="rb-group">
 					<p class="rb-q">{r.label}</p>
-					{H.map(([h, label], i) => (
+					{H.slice(1).map(([h, label], i) => (
 						<div class="rb-row" data-h={h} style={`--d: ${i * 90}ms`}>
 							<span class="rb-name">{label}</span>
 							<span class="rb-track">
@@ -37,6 +37,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 				</div>
 			))
 		}
+		<p class="rb-note">Robo-Pi ships the robot client, so there is no script to write; {pct(p["robo-pi"].readClientSrc)} of its attempts still read the client source.</p>
 	</section>
 	<section class="rb-panel" aria-label="Success and cost">
 		<h4>Same success, fewer tokens</h4>

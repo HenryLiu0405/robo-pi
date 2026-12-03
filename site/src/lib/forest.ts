@@ -1,10 +1,11 @@
 import { type Ablation, type CellKey, ablations, noiseBand } from "../data/ablations";
-import { baseConfig, baseLayout, loadPlotly, onThemeChange, type Palette, palette } from "./plotly-theme";
+import { delta } from "./phrase";
+import { baseConfig, baseLayout, DOT, loadPlotly, onThemeChange, type Palette, palette, shift } from "./plotly-theme";
+import { bindPlotlyTip } from "./tip";
 
 export type Filter = "all" | "clean";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const signed = (n: number) => (n > 0 ? `+${n}` : n === 0 ? "0" : `−${Math.abs(n)}`);
 const value = (a: Ablation, f: Filter) => (f === "all" ? a.all.net : a.clean.net);
 
 export async function mountForest(el: HTMLElement, initial: { cell: CellKey; filter: Filter }) {
@@ -15,12 +16,13 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 
 	const hover = (a: Ablation, f: Filter) =>
 		f === "all"
-			? `<b>${a.label}</b><br>${signed(a.all.net)} tasks (+${a.all.gains} / −${a.all.losses}), p = ${a.all.p}<br>all ${a.all.pairs} pairs<extra></extra>`
-			: `<b>${a.label}</b><br>${signed(a.clean.net)} tasks (+${a.clean.gains} / −${a.clean.losses}), p = ${a.clean.p}<br>${a.clean.pairs} pairs outside the slow window<extra></extra>`;
+			? `<b>${a.label}</b><br>solves ${delta(a.all.net, a.all.pairs)}<br>${a.all.gains} gained, ${a.all.losses} lost, p = ${a.all.p}`
+			: `<b>${a.label}</b><br>solves ${delta(a.clean.net, a.clean.pairs)} outside the slow window<br>${a.clean.gains} gained, ${a.clean.losses} lost, p = ${a.clean.p}`;
 
 	const build = (c: Palette) => {
 		const on = (a: Ablation) => a.cell === state.cell;
-		const color = (a: Ablation) => (on(a) ? c.accent : c.ink3);
+		const stat = (a: Ablation) => (state.filter === "all" ? a.all : a.clean);
+		const sig = (a: Ablation) => stat(a).p < 0.05;
 		const xs = rows.map((a) => value(a, state.filter));
 		const ghost = rows.map((a) => value(a, state.filter === "all" ? "clean" : "all"));
 		const segX: (number | null)[] = [];
@@ -29,38 +31,27 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 			segX.push(xs[i], ghost[i], null);
 			segY.push(a.label, a.label, null);
 		});
+		const hue = (a: Ablation, i: number) => (sig(a) ? shift(c, xs[i]) : c.ink3);
 		const data = [
-			{
-				type: "scatter",
-				mode: "lines",
-				x: segX,
-				y: segY,
-				line: { color: c.ruleStrong, width: 1.5 },
-				hoverinfo: "skip",
-			},
-			{
-				type: "scatter",
-				mode: "markers",
-				x: ghost,
-				y: labels,
-				marker: { size: 7, color: "rgba(0,0,0,0)", line: { color: c.ruleStrong, width: 1.25 } },
-				hoverinfo: "skip",
-			},
+			{ type: "scatter", mode: "lines", x: segX, y: segY, line: { color: c.ruleStrong, width: 1.5 }, hoverinfo: "skip" },
+			{ type: "scatter", mode: "markers", x: ghost, y: labels, marker: { size: DOT, color: "rgba(0,0,0,0)", line: { color: c.ruleStrong, width: 1.5 } }, hoverinfo: "skip" },
 			{
 				type: "scatter",
 				mode: "markers+text",
 				x: xs,
 				y: labels,
-				text: rows.map((a, i) => (on(a) ? signed(xs[i]) : "")),
+				text: rows.map((a, i) => (on(a) ? (xs[i] < 0 ? `${Math.abs(xs[i])} fewer` : xs[i] > 0 ? `${xs[i]} more` : "same") : "")),
 				textposition: "top center",
-				textfont: { family: c.sans, size: 12, color: c.accentInk },
+				textfont: { family: c.sans, size: 12, color: c.ink2 },
 				cliponaxis: false,
 				marker: {
-					size: rows.map((a) => (on(a) ? 13 : 10)),
-					color: rows.map((a) => (state.filter === "all" ? color(a) : c.bg)),
-					line: { color: rows.map(color), width: rows.map((a) => (state.filter === "all" ? 0 : on(a) ? 2.5 : 2)) },
+					size: DOT,
+					opacity: rows.map((a) => (on(a) ? 1 : 0.35)),
+					color: rows.map((a, i) => (sig(a) ? hue(a, i) : c.bg)),
+					line: { color: rows.map(hue), width: rows.map((a) => (sig(a) ? 0 : 1.75)) },
 				},
-				hovertemplate: rows.map((a) => hover(a, state.filter)),
+				customdata: rows.map((a) => hover(a, state.filter)),
+				hoverinfo: "none",
 			},
 		];
 		const base = baseLayout(c);
@@ -73,7 +64,7 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 				range: [-31, 15],
 				tickvals: [-30, -20, -10, 0, 10],
 				ticktext: ["−30", "−20", "−10", "0", "+10"],
-				title: { text: "Net tasks gained or lost vs. full harness", font: { size: 11, color: c.ink3 }, standoff: 10 },
+				title: { text: "Change in tasks solved, against the full harness", font: { size: 11, color: c.ink3 }, standoff: 10 },
 			},
 			yaxis: {
 				...base.yaxis,
@@ -107,6 +98,7 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 
 	const first = build(palette(el));
 	await Plotly.newPlot(el, first.data, first.layout, baseConfig);
+	bindPlotlyTip(el);
 
 	const render = () => {
 		const next = build(palette(el));

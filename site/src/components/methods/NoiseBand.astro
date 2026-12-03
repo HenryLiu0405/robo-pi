@@ -1,5 +1,6 @@
 ---
 import data from "../../data/methods.json";
+import { band as bandText } from "../../lib/phrase";
 
 const benches = [
 	{ key: "all", label: "All 180" },
@@ -49,21 +50,22 @@ const band = data.noise.bands.all;
 	<p class="nb-readout" aria-live="polite">
 		<span class="nb-stat"><b class="tabular nb-out">–</b> of 12 outside the band</span>
 		<span class="nb-stat"><b class="tabular nb-sig">–</b> significant at p &lt; 0.05</span>
-		<span class="nb-stat nb-band-text">band <b class="tabular nb-band">−{Math.abs(band.lo)} to +{band.hi}</b></span>
+		<span class="nb-stat nb-band-text">noise: <b class="tabular nb-band">{bandText(band)}</b></span>
 	</p>
 
 	<div class="nb-plot" aria-hidden="true"></div>
 
 	<ul class="nb-legend" aria-hidden="true">
-		<li><span class="lg-dot sig"></span>Significant under this count</li>
-		<li><span class="lg-dot ns"></span>Not significant</li>
+		<li><span class="lg-dot fewer"></span>Significantly fewer tasks</li>
+		<li><span class="lg-dot more"></span>Significantly more tasks</li>
+		<li><span class="lg-dot ns"></span>Inside the noise</li>
 		<li><span class="lg-dot ghost"></span>All pairs, for comparison</li>
 		<li><span class="lg-band"></span>Rerun noise</li>
 	</ul>
 
 	<div class="visually-hidden"><table>
 		<caption>Net tasks gained or lost against the full harness, for the selected tasks and pairs</caption>
-		<thead><tr><th>Switch</th><th>Net</th><th>Gains</th><th>Losses</th><th>Pairs</th><th>p</th></tr></thead>
+		<thead><tr><th>Switch</th><th>Tasks solved</th><th>Gains</th><th>Losses</th><th>Pairs</th><th>p</th></tr></thead>
 		<tbody class="nb-table"></tbody>
 	</table></div>
 </noise-band>
@@ -71,7 +73,9 @@ const band = data.noise.bands.all;
 <script>
 	import { inView } from "motion";
 	import data from "../../data/methods.json";
-	import { baseConfig, baseLayout, loadPlotly, onThemeChange, type Palette, palette } from "../../lib/plotly-theme";
+	import { band as bandText, delta } from "../../lib/phrase";
+	import { baseConfig, baseLayout, dot, loadPlotly, onThemeChange, type Palette, palette, shift } from "../../lib/plotly-theme";
+	import { bindPlotlyTip } from "../../lib/tip";
 
 	type Bench = keyof typeof data.noise.bands;
 	type Filter = "all" | "slow" | "mrf" | "both";
@@ -82,7 +86,7 @@ const band = data.noise.bands.all;
 	const rows = [...arms].reverse();
 	const labels = rows.map((a) => a.label);
 	const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const signed = (n: number) => (n > 0 ? `+${n}` : n === 0 ? "0" : `−${Math.abs(n)}`);
+	const signed = (n: number) => (n > 0 ? "+" + n : n === 0 ? "0" : "−" + Math.abs(n));
 	const fmtP = (p: number) => (p < 0.001 ? p.toExponential(0).replace("e-", "e−") : p.toFixed(p < 0.01 ? 3 : 2));
 
 	class NoiseBand extends HTMLElement {
@@ -140,11 +144,11 @@ const band = data.noise.bands.all;
 			const cells = arms.map((a) => this.cell(a));
 			this.querySelector(".nb-out")!.textContent = String(cells.filter((c) => c.net < band.lo || c.net > band.hi).length);
 			this.querySelector(".nb-sig")!.textContent = String(cells.filter((c) => c.p < 0.05).length);
-			this.querySelector(".nb-band")!.textContent = `${signed(band.lo)} to ${signed(band.hi)}`;
+			this.querySelector(".nb-band")!.textContent = bandText(band);
 			this.querySelector(".nb-table")!.innerHTML = arms
 				.map((a) => {
 					const c = this.cell(a);
-					return `<tr><td>${a.label}</td><td>${signed(c.net)}</td><td>${c.gains}</td><td>${c.losses}</td><td>${c.pairs}</td><td>${fmtP(c.p)}</td></tr>`;
+					return `<tr><td>${a.label}</td><td>${delta(c.net, c.pairs)}</td><td>${c.gains}</td><td>${c.losses}</td><td>${c.pairs}</td><td>${fmtP(c.p)}</td></tr>`;
 				})
 				.join("");
 		}
@@ -166,7 +170,7 @@ const band = data.noise.bands.all;
 			});
 			const hover = rows.map((a, i) => {
 				const x = cur[i];
-				return `<b>${a.label}</b><br>${signed(x.net)} tasks (+${x.gains} / −${x.losses})<br>${x.pairs} pairs, p = ${fmtP(x.p)}<extra></extra>`;
+				return `<b>${a.label}</b><br>solves ${delta(x.net, x.pairs)}<br>${x.gains} gained, ${x.losses} lost, p = ${fmtP(x.p)}`;
 			});
 			const data_ = [
 				{ type: "scatter", mode: "lines", x: showRef ? segX : [], y: showRef ? segY : [], line: { color: c.ruleStrong, width: 1.5 }, hoverinfo: "skip" },
@@ -175,7 +179,7 @@ const band = data.noise.bands.all;
 					mode: "markers",
 					x: showRef ? ref.map((x) => x.net) : [],
 					y: showRef ? labels : [],
-					marker: { size: 6, color: c.ruleStrong },
+					marker: dot.ghost(c),
 					hoverinfo: "skip",
 				},
 				{
@@ -183,16 +187,17 @@ const band = data.noise.bands.all;
 					mode: "markers+text",
 					x: cur.map((x) => x.net),
 					y: labels,
-					text: cur.map((x, i) => (sig[i] ? signed(x.net) : "")),
+					text: cur.map((x, i) => (sig[i] ? (x.net < 0 ? `${-x.net} fewer` : `${x.net} more`) : "")),
 					textposition: "top center",
-					textfont: { family: c.mono, size: 11, color: c.accentInk },
+					textfont: { family: c.mono, size: 11, color: c.ink2 },
 					cliponaxis: false,
 					marker: {
-						size: 11,
-						color: sig.map((s) => (s ? c.accent : c.bg)),
-						line: { color: sig.map((s) => (s ? c.accent : c.ink3)), width: sig.map((s) => (s ? 0 : 1.75)) },
+						size: dot.filled(c.ink).size,
+						color: cur.map((x, i) => (sig[i] ? shift(c, x.net) : c.bg)),
+						line: { color: cur.map((x, i) => (sig[i] ? shift(c, x.net) : c.ink3)), width: sig.map((s) => (s ? 0 : 1.75)) },
 					},
-					hovertemplate: hover,
+					customdata: hover,
+					hoverinfo: "none",
 				},
 			];
 			const base = baseLayout(c);
@@ -209,7 +214,7 @@ const band = data.noise.bands.all;
 					tickvals: ticks,
 					ticktext: ticks.map(signed),
 					tickfont: { family: c.mono, size: 10.5, color: c.ink3 },
-					title: { text: "Net tasks vs. full harness", font: { size: 11, color: c.ink3 }, standoff: 10 },
+					title: { text: "Change in tasks solved, against the full harness", font: { size: 11, color: c.ink3 }, standoff: 10 },
 				},
 				yaxis: { ...base.yaxis, categoryorder: "array", categoryarray: labels, tickfont: { size: narrow ? 11 : 12, color: c.ink2 } },
 				shapes: [
@@ -228,7 +233,10 @@ const band = data.noise.bands.all;
 			if (!this.plot) return;
 			const Plotly = await loadPlotly();
 			const next = this.build(palette(this));
-			if (first) await Plotly.newPlot(this.plot, next.data, next.layout, baseConfig);
+			if (first) {
+				await Plotly.newPlot(this.plot, next.data, next.layout, baseConfig);
+				bindPlotlyTip(this.plot);
+			}
 			else await Plotly.react(this.plot, next.data, next.layout, baseConfig);
 		}
 	}
@@ -340,23 +348,26 @@ const band = data.noise.bands.all;
 	}
 
 	.lg-dot {
-		width: 0.6rem;
-		height: 0.6rem;
+		width: 10px;
+		height: 10px;
+		box-sizing: border-box;
 		border-radius: 50%;
 	}
 
-	.lg-dot.sig {
-		background: var(--accent);
+	.lg-dot.fewer {
+		background: var(--hue-fail);
+	}
+
+	.lg-dot.more {
+		background: var(--hue-ok);
 	}
 
 	.lg-dot.ns {
-		border: 1.5px solid var(--ink-3);
+		border: 1.75px solid var(--ink-3);
 	}
 
 	.lg-dot.ghost {
-		width: 0.4rem;
-		height: 0.4rem;
-		background: var(--rule-strong);
+		border: 1.5px solid var(--rule-strong);
 	}
 
 	.lg-band {

@@ -1,14 +1,14 @@
 ---
 const rows: { what: string; status: "same" | "added" | "optional"; note: string }[] = [
-	{ what: "Pi's packages (agent loop, providers, TUI)", status: "same", note: "All 11 packages match upstream Pi byte for byte; Pi runs unmodified as a subprocess." },
-	{ what: "Tools the model sees", status: "added", note: "One: python(code), registered by a 98-line extension. Pi's built-in tools are switched off." },
-	{ what: "Python cell that keeps its state", status: "added", note: "A persistent kernel with timeouts and interrupt." },
-	{ what: "Action execution and receipts", status: "added", note: "Every robot action is executed by the runtime and recorded as a receipt tied to the cell that sent it." },
-	{ what: "Action gate", status: "added", note: "No movement until a skill has been read; one owner of the robot at a time." },
-	{ what: "Background controller and stop", status: "added", note: "Runs at the robot's rate in realtime tasks; the model can stop it." },
-	{ what: "Deadline", status: "added", note: "A wall-clock deadline and an image cap. Token use is logged, not capped." },
-	{ what: "35 general skills", status: "optional", note: "Method notes the model opens with read_method(); --skill-reading off removes them and the gate." },
-	{ what: "Robot tools (IK, pixel_to_world)", status: "optional", note: "Callable from Python; --official-tools off removes them." },
+	{ what: "Agent loop, providers, TUI", status: "same", note: "All 11 packages, byte for byte" },
+	{ what: "Tools the model sees", status: "added", note: "python(code) only; built-ins off" },
+	{ what: "Python REPL", status: "added", note: "Keeps state; timeouts, interrupt" },
+	{ what: "Action receipts", status: "added", note: "One per robot action" },
+	{ what: "Action gate", status: "added", note: "Read a skill before moving" },
+	{ what: "Background controller", status: "added", note: "Runs at robot rate; model can stop it" },
+	{ what: "Deadline", status: "added", note: "Wall clock and image cap" },
+	{ what: "35 skills", status: "optional", note: "read_method(); --skill-reading off" },
+	{ what: "Robot tools (IK, pixel_to_world)", status: "optional", note: "--official-tools off" },
 ];
 const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 ---
@@ -17,7 +17,7 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 	<div class="pc-row pc-head" role="row">
 		<span role="columnheader">Part</span>
 		<span role="columnheader">Status</span>
-		<span role="columnheader">What the code does</span>
+		<span role="columnheader">In the code</span>
 	</div>
 	{
 		rows.map((r) => (
@@ -49,7 +49,7 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 		border-top: 1px solid var(--rule);
 	}
 
-	.pc-row[data-s="added"] { --hue: var(--c-blue); --hue-wash: var(--c-blue-wash); --hue-ink: var(--accent-ink); }
+	.pc-row[data-s="added"] { --hue: var(--h-ochre); --hue-wash: var(--h-ochre-wash); --hue-ink: var(--h-ochre-ink); }
 	.pc-row[data-s="optional"] { --hue: var(--c-violet); --hue-wash: var(--c-violet-wash); --hue-ink: var(--c-violet-ink); }
 
 	.pc-head {

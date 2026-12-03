@@ -1,0 +1,29 @@
+.chart-tip {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 60;
+	max-width: 16rem;
+	padding: 0.45rem 0.6rem 0.5rem;
+	border: 1px solid var(--rule-strong);
+	border-radius: 6px;
+	background: var(--surface);
+	box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.35);
+	font-family: var(--font-sans);
+	font-size: 0.75rem;
+	line-height: 1.45;
+	color: var(--ink-2);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.chart-tip[data-open] {
+	opacity: 1;
+}
+
+.chart-tip b {
+	display: block;
+	font-weight: 650;
+	color: var(--ink);
+}
