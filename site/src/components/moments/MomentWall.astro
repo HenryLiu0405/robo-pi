@@ -1,5 +1,7 @@
 ---
 import HdPending from "../HdPending.astro";
+import Monologue from "../Monologue.astro";
+import WrongCouch from "../WrongCouch.astro";
 import moments from "../../data/moments.json";
 
 type Exhibit = (typeof moments.exhibits)[number];
@@ -8,9 +10,13 @@ type Image = Exhibit["images"][number];
 const labels = Object.fromEntries(moments.filters.map((f) => [f.key, f.label]));
 const uid = Math.random().toString(36).slice(2, 7);
 
+const noHd: Record<string, { plate: string; slots: string }> = {
+	e02: { plate: "666 lines", slots: "P3-02" },
+	e18: { plate: "6.98 m", slots: "P3-17" },
+};
 const wide = (im: Image) => im.w / im.h > 1.6;
 const cardImages = (e: Exhibit) => {
-	if (!e.images.length) return [];
+	if (!e.images.length || noHd[e.id]) return [];
 	if (!wide(e.images[0])) return e.images.slice(0, 2);
 	return [e.images.find((im) => im.label.startsWith("Final")) ?? e.images[0]];
 };
@@ -45,7 +51,8 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 								{imgs.map((im) => (
 									<HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} />
 								))}
-								{!imgs.length && e.stat && <span class="m-plate-stat tabular">{e.stat.value}</span>}
+								{!imgs.length && noHd[e.id] && <span class="m-plate-stat tabular" data-hd-slot={noHd[e.id].slots}>{noHd[e.id].plate}</span>}
+								{!imgs.length && !noHd[e.id] && e.stat && <span class="m-plate-stat tabular">{e.stat.value}</span>}
 								<span class="m-no tabular" aria-hidden="true">{e.n}</span>
 								
 							</div>
@@ -121,7 +128,9 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 					</p>
 					<h2 class="d-title">{e.title}</h2>
 					<p class="d-what">{e.what}</p>
-					{e.images.length > 0 && (
+					{e.id === "e02" && <Monologue slots="P3-02" />}
+					{e.id === "e18" && <WrongCouch slots="P3-17" />}
+					{e.images.length > 0 && !noHd[e.id] && (
 						<div class:list={["d-figs", { one: e.images.length === 1 || wide(e.images[0]) }]}>
 							{e.images.map((im) => (
 								<figure>

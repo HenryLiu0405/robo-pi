@@ -1,0 +1,27 @@
+---
+interface Props {
+	slots: string;
+}
+
+const { slots } = Astro.props;
+---
+
+<div class="nohd" data-hd-slot={slots}>
+	<div>
+		<p class="eyebrow">The skill line</p>
+		<p class="nohd-quote">“The floor or another object can produce a similar reading.”</p>
+		<p class="nohd-who">seat-and-settle. The run copied the check and stopped when it passed.</p>
+		<p class="eyebrow">What the model wrote</p>
+		<pre class="nohd-code"># delta_cm = -1.66 cm (&lt; 2.0 cm noise threshold), meaning the pelvis has completely settled on the seat cushion of the blue couch</pre>
+	</div>
+	<div>
+		<p class="eyebrow">What the run measured</p>
+		<dl class="nohd-facts">
+			<div><dt>Pelvis</dt><dd>Settled: moved 1.66 cm, under the 2.0 cm threshold</dd></div>
+			<div><dt>Seat</dt><dd>The blue couch in the bedroom</dd></div>
+			<div><dt>Target</dt><dd>The white corner sofa in the living room, 6.98 m away</dd></div>
+			<div><dt>Verifier</dt><dd class="nohd-fail">Failed</dd></div>
+		</dl>
+		<p class="nohd-who">Control run, same task: sat on the white corner sofa.</p>
+	</div>
+</div>

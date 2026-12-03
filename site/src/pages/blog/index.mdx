@@ -25,6 +25,7 @@ import Shots from "../../components/Shots.astro";
 import TwoLoop from "../../components/TwoLoop.astro";
 import Survey from "../../components/Survey.astro";
 import HdLoop from "../../components/HdLoop.astro";
+import WrongCouch from "../../components/WrongCouch.astro";
 import PiCompare from "../../components/PiCompare.astro";
 import { copy } from "../../data/copy";
 import methodsData from "../../data/methods.json";
@@ -275,11 +276,8 @@ Skills change the shape of the code. With them, the model writes conditional cel
 
 The failure mode is just as instructive. One attempt copied the sitting method's check cell word for word, read the pelvis height, concluded it was seated, and stopped. It was seated, on a different sofa 6.98 m from the target. The method had warned that "the floor or another object can produce a similar reading". The warning was text, and nothing checked it.
 
-<Figure n={9} id="fig-sofa" claim="A skill followed faithfully, on the wrong sofa." caption="Left: the run that copied the method sat on the blue bedroom sofa. Right: the target, the white corner sofa in the living room. A judgement that cannot be undone needs a check, not a reminder.">
-	<Shots>
-		<Shot src="" alt="The humanoid lowers itself onto the blue sofa in the bedroom." need="P1-06" label="Seated, on the wrong sofa" />
-		<Shot src="" alt="The humanoid sits on the white corner sofa in the living room." need="P1-07" label="The real target" />
-	</Shots>
+<Figure n={9} id="fig-sofa" claim="A skill followed faithfully, on the wrong sofa." caption="What the skill said, and what the run measured. A judgement that cannot be undone needs a check, not a reminder.">
+	<WrongCouch slots="P1-06 P1-07" />
 </Figure>
 
 <Summary>

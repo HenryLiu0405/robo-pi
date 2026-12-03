@@ -1,0 +1,22 @@
+---
+import moments from "../data/moments.json";
+
+interface Props {
+	slots: string;
+}
+
+const { slots } = Astro.props;
+const e = moments.exhibits.find((x) => x.id === "e02")!;
+const head = e.quotes[0].text.split("\n").slice(0, 4);
+const total = 666;
+---
+
+<div class="nohd" data-hd-slot={slots}>
+	<div>
+		<p class="eyebrow">Cell 45, the run's last cell</p>
+		<pre class="nohd-code">{head.join("\n")}</pre>
+		<p class="nohd-who">{head.length} of {total} comment lines. Then the cell ran one line of code:</p>
+		<pre class="nohd-code">{e.quotes[1].text}</pre>
+		<p class="nohd-who">Actions 99 and 100 of 100. The verifier passed.</p>
+	</div>
+</div>

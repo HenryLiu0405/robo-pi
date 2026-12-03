@@ -268,3 +268,86 @@ main.prose {
 	color: var(--ink-2);
 	text-wrap: pretty;
 }
+
+/* Text stand-in for a sim slot that will not get an HD render (HumanCLAW replays are not deterministic).
+   data-hd-slot keeps the hd-needed ids so HD can replace it later. Same box as Key points. */
+.nohd {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: var(--space-4) var(--space-6);
+	padding: var(--space-5) var(--space-5) var(--space-4);
+	border-top: 2px solid var(--ink);
+	background: linear-gradient(var(--sunk), transparent 85%);
+	border-radius: 0 0 var(--radius) var(--radius);
+	font-family: var(--font-sans);
+}
+
+.nohd > div {
+	min-width: 0;
+}
+
+.nohd .eyebrow {
+	margin: 0 0 var(--space-2);
+}
+
+.nohd * + .eyebrow {
+	margin-top: var(--space-4);
+}
+
+.nohd-quote {
+	margin: 0;
+	font-size: var(--text-ui);
+	font-style: italic;
+	line-height: 1.5;
+	color: var(--ink);
+}
+
+.nohd-who {
+	margin: var(--space-2) 0 0;
+	font-size: var(--text-sm);
+	line-height: 1.45;
+	color: var(--ink-2);
+}
+
+.nohd .nohd-code {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	overflow: visible;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	line-height: 1.55;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--ink-2);
+}
+
+.nohd-facts {
+	display: grid;
+	gap: var(--space-2);
+	margin: 0;
+}
+
+.nohd-facts > div {
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 1fr);
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	line-height: 1.45;
+}
+
+.nohd-facts dt {
+	color: var(--ink-3);
+}
+
+.nohd-facts dd {
+	margin: 0;
+	color: var(--ink);
+}
+
+.nohd-fail {
+	font-weight: 700;
+	color: var(--h-coral-ink) !important;
+}
