@@ -1,17 +1,9 @@
 ---
 import post from "../../data/post.json";
+import { groupCopy } from "../../data/skills-copy";
 import { skillHueStyle } from "../../lib/skill-hues";
 
-const GROUPS: [string, string, string][] = [
-	["perception-localization", "Can't find or tell things apart", "Perception and localisation"],
-	["grasp-transport", "Has to pick it up and carry it", "Grasp and transport"],
-	["alignment-placement", "Has to place it exactly or fit it in", "Alignment and placement"],
-	["articulated-controls", "Doors, buttons, drawers, rails", "Articulated objects and controls"],
-	["tool-material-use", "Wiping, stirring, pouring", "Tools and materials"],
-	["dynamic-sequences", "Things move, or order matters", "Dynamics and sequences"],
-	["navigation-support", "Walk over, sit down", "Navigation and body support"],
-	["whole-body-realtime", "Whole humanoid body, in real time", "Whole body and real time"],
-];
+const GROUPS = ["perception-localization", "grasp-transport", "alignment-placement", "articulated-controls", "tool-material-use", "dynamic-sequences", "navigation-support", "whole-body-realtime"];
 const groups = post.skillGroups as Record<string, { name: string; num: number }[]>;
 const human = (s: string) => s.replace(/-/g, " ");
 ---
@@ -20,12 +12,12 @@ const human = (s: string) => s.replace(/-/g, " ");
 	<p class="st-root">What is the robot facing?</p>
 	<ul class="st-groups">
 		{
-			GROUPS.map(([key, situation, title]) => (
+			GROUPS.map((key) => (
 				<li style={skillHueStyle(key)}>
 					<details>
 						<summary>
-							<span class="st-sit">{situation}</span>
-							<span class="st-title">{title}</span>
+							<span class="st-sit">{groupCopy[key].situation}</span>
+							<span class="st-title">{groupCopy[key].name}</span>
 							<span class="st-range">
 								{String(groups[key][0].num).padStart(2, "0")}–{String(groups[key][groups[key].length - 1].num).padStart(2, "0")}
 							</span>

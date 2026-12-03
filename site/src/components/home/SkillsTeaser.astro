@@ -1,10 +1,11 @@
 ---
 import post from "../../data/post.json";
+import { groupCopy } from "../../data/skills-copy";
 import { skillHueStyle } from "../../lib/skill-hues";
 
 const groups = Object.entries(post.skillGroups).map(([k, list]) => ({
 	key: k,
-	label: k.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()),
+	label: groupCopy[k].name,
 	list: list as { name: string; num: number }[],
 }));
 const total = groups.reduce((a, g) => a + g.list.length, 0);
