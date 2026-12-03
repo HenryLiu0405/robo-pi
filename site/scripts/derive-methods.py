@@ -299,6 +299,16 @@ def sol(data):
     }
 
 
+def repl(data):
+    ctrl = [r for r in rows(data, "A_v05/mech_trials.csv") if r["arm"] == "control"]
+    return {
+        "source": "tables/A_v05/mech_trials.csv (arm control)",
+        "trials": len(ctrl),
+        "trialsCallingOwnFunctions": sum(1 for r in ctrl if float(r["cells_func_reuse"] or 0) > 0),
+        "cellsReusingShare": round(sum(float(r["cells_reuse"] or 0) for r in ctrl) / sum(float(r["n_cells"] or 0) for r in ctrl), 4),
+    }
+
+
 def main():
     data = sys.argv[1]
     out = {
@@ -310,6 +320,7 @@ def main():
         "spatial": spatial(data),
         "taskSets": task_sets(data),
         "profile": profile(data),
+        "repl": repl(data),
         "anova": anova(data),
         "corrections": corrections(data),
         "taskSpread": task_spread(data),

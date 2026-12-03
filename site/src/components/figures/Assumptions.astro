@@ -58,7 +58,7 @@ const bins = b.histFail.length;
 				}
 			</svg>
 		</div>
-		<p class="src">source: {post.sources.latency} ({lat.reduce((a, x) => a + x.n, 0).toLocaleString("en-US")} Robo-Pi attempts)</p>
+		<p class="src">{lat.reduce((a, x) => a + x.n, 0).toLocaleString("en-US")} Robo-Pi attempts, grouped by their median wait per model request; each point is the share that succeeded.</p>
 	</article>
 
 	<article class="as-card" data-hue="coral">
@@ -110,7 +110,7 @@ const bins = b.histFail.length;
 			</div>
 		</div>
 		<p class="dot-key"><span><i style="background: var(--hue-cc)"></i>Claude Code</span><span><i style="background: var(--hue-codex)"></i>Codex</span><span><i style="background: var(--hue-pi)"></i>generic Pi</span></p>
-		<p class="src">source: {post.sources.ack}</p>
+		<p class="src">Failed coding-harness attempts that ended on their own; each dot is one model in one harness.</p>
 	</article>
 
 	<article class="as-card" data-hue="amber">
@@ -147,7 +147,7 @@ const bins = b.histFail.length;
 			</svg>
 			<p class="h-key"><span class="k ok" />succeeded ({b.nSuccess}) <span class="k fail" />failed ({b.nFail})</p>
 		</div>
-		<p class="src">source: {post.sources.budget} ({b.nSuccess + b.nFail} attempts)</p>
+		<p class="src">{b.nSuccess + b.nFail} Robo-Pi attempts at the HumanCLAW sit tasks, counted by robot actions used.</p>
 	</article>
 </div>
 

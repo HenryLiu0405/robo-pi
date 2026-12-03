@@ -199,7 +199,7 @@ COPY = {
         what="After a failure, Opus in Claude Code writes a memory note with Why and How to apply sections. This one records the trap from moment 04, resets running out before time does. Every run starts in a fresh container, so nobody reads it.",
         models=["opus"], harness=["claude-code"], bench="HumanoidBench", meta=["loco-walk", "medium effort"],
         quote=0, code=[],
-        who=["Opus's note rcb-reset-budget.md (loco-walk, medium)", "Description line of another note (manip-window realtime, high)"],
+        who=["Opus's note on its reset budget (loco-walk, medium)", "Description line of another note (manip-window realtime, high)"],
         images=[("HumanoidBench loco-walk · Opus · Claude Code · medium, 90% into the replay", "H1 is already off balance. After this run failed, Opus wrote the note quoted here.")],
         stat="Opus runs in Claude Code wrote memory files for themselves (23.5%), and 26 of those succeeded (Opus in Claude Code overall: 130/395). Sol 0/395, Gemini 0/237; no Codex or Pi run contains a command that writes to /memory/.",
         notes=[
@@ -230,7 +230,7 @@ COPY = {
         images=[("Opus · Pi · max · set-up-cutting-station, final frame (passed)", "The knife lies across the cutting board, the meat rests on the knife, and the arm has moved away.")],
         stat="Opus runs mention “N minutes left” in text addressed to the user; Sol 3/1,185, Gemini 8/711.",
         notes=[
-            "Opus checks the clock on its own (some runs grep time_left straight from /run/rcb-limits/usage.json) and decides between another attempt and stopping. At the cutting station it chose not to risk a retry with 3 minutes left, and the run was graded a success.",
+            "Opus checks the clock on its own (some runs read the time left straight from the runtime's limits file) and decides between another attempt and stopping. At the cutting station it chose not to risk a retry with 3 minutes left, and the run was graded a success.",
             "Gemini's typical failure is the opposite: 36–45% of its runs hit the 1-hour limit in the middle of the work.",
         ],
     ),
@@ -258,7 +258,7 @@ COPY = {
         stat="reads of the same 15 photos after the last action at 158.6 s, until the timeout at 3,602.6 s; one photo was read 21 times. In that time, 2 bash commands and not one sentence.",
         notes=[
             "Runs that idle for 30 minutes or more after their last action are rare: Gemini 4/711, Opus 1/1,185, Sol 0/1,185. The run that viewed the most images is also Gemini's: Claude Code · high · tong-buffet, 515 images.",
-            "The 2 commands in between ran a back-projection script, reconstruct.py. The model was trying to rebuild the scene from the photos and never got back to acting.",
+            "The 2 commands in between ran a back-projection script the model had written. The model was trying to rebuild the scene from the photos and never got back to acting.",
         ],
     ),
     "e15": dict(

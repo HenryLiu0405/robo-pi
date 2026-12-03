@@ -701,7 +701,7 @@
    "quotes": [
     {
      "text": "In RCB robot tasks (H1 walk), 50 resets ran out after ~15 min while 50 min of wall clock remained. Batch scripts that reset per config burned ~40 resets on short tuning runs.\n**Why:** each config = one reset; sim is deterministic, so rerunning a config just repeats it.\n**How to apply:** check `resets_left` before every batch; spend early resets on diagnostics with logging (target vs actual joints, IMU), not on blind gain sweeps.",
-     "who": "Opus's note rcb-reset-budget.md (loco-walk, medium)",
+     "who": "Opus's note on its reset budget (loco-walk, medium)",
      "code": false
     },
     {
@@ -855,7 +855,7 @@
    },
    "notes": [
     {
-     "text": "Opus checks the clock on its own (some runs grep time_left straight from /run/rcb-limits/usage.json) and decides between another attempt and stopping. At the cutting station it chose not to risk a retry with 3 minutes left, and the run was graded a success.",
+     "text": "Opus checks the clock on its own (some runs read the time left straight from the runtime's limits file) and decides between another attempt and stopping. At the cutting station it chose not to risk a retry with 3 minutes left, and the run was graded a success.",
      "ev": "direct"
     },
     {
@@ -967,7 +967,7 @@
      "ev": "direct"
     },
     {
-     "text": "The 2 commands in between ran a back-projection script, reconstruct.py. The model was trying to rebuild the scene from the photos and never got back to acting.",
+     "text": "The 2 commands in between ran a back-projection script the model had written. The model was trying to rebuild the scene from the photos and never got back to acting.",
      "ev": "direct"
     }
    ],

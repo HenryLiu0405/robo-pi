@@ -6,6 +6,7 @@ import PlugCode from "../components/home/PlugCode.astro";
 import SkillsTeaser from "../components/home/SkillsTeaser.astro";
 import TuiTeaser from "../components/home/TuiTeaser.astro";
 import Paths from "../components/home/Paths.astro";
+import ReplWhy from "../components/home/ReplWhy.astro";
 import { fishTrial } from "../data/fish-trial";
 import replay from "../data/fish-replay.json";
 import post from "../data/post.json";
@@ -122,6 +123,15 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		<TwoLoop />
 	</section>
 
+	<section class="block wide" id="repl" aria-labelledby="repl-h">
+		<div class="how-head">
+			<p class="eyebrow">Why one Python REPL</p>
+			<h2 id="repl-h">The episode builds on itself.</h2>
+			<p>The model's one tool is a Python session that stays open, and stays connected to the robot, for the whole episode. Whatever a cell computes is still there for the next one.</p>
+		</div>
+		<ReplWhy />
+	</section>
+
 	<section class="block wide" id="plug-in" aria-labelledby="plug-h">
 		<div class="how-head">
 			<p class="eyebrow">Plug your model in</p>
@@ -157,7 +167,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		</div>
 		<div class="pc-wrap">
 			<PiCompare />
-			<p class="pc-src">Checked against the repository: <code>integrations/embodied/extension.ts</code>, <code>integrations/embodied/pi_embodied/</code> and an empty diff of <code>packages/</code> against upstream Pi.</p>
+			<p class="pc-src">Checked against the Robo-Pi repository: the embodied integration adds the runtime, and Pi's own packages are unchanged from upstream.</p>
 		</div>
 	</section>
 </Post>
@@ -302,6 +312,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 	#start { --eyebrow: var(--h-green-ink); }
 	#how { --eyebrow: var(--h-ochre-ink); }
+	#repl { --eyebrow: var(--h-orange-ink); }
 	#plug-in { --eyebrow: var(--h-violet-ink); }
 	#skills { --eyebrow: var(--h-rose-ink); }
 	#tui { --eyebrow: var(--h-teal-ink); }

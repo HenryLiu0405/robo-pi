@@ -66,7 +66,6 @@ const totals = Object.fromEntries(HARNESSES.map(([h]) => [h, cells.filter((c) =>
 	<p class="hg-foot">
 		Summed over every cell: Codex {totals.codex}, Claude Code {totals["claude-code"]}, generic Pi {totals.pi}. Variance in success: task {post.anova.task.pct}%, harness {post.anova.harness.pct}%, model {post.anova.model.pct}%.
 	</p>
-	<p class="src">source: {post.sources.grid}; {post.sources.anova}</p>
 </harness-grid>
 
 <script>

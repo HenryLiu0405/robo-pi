@@ -2034,6 +2034,12 @@
 			"tokenRatio": 0.68
 		}
 	],
+	"repl": {
+		"source": "tables/A_v05/mech_trials.csv (arm control)",
+		"trials": 180,
+		"trialsCallingOwnFunctions": 125,
+		"cellsReusingShare": 0.8952
+	},
 	"anova": [
 		{
 			"term": "task",

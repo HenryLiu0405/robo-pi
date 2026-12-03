@@ -177,6 +177,48 @@ def post(data):
         for r in table(data, "B_crossharness/pr8_anova.csv")
         if r["design"] == "all3models_lmh" and r["term"] in ("task", "model", "harness")
     }
+    lmh = {(r["model"], r["harness"], r["effort"]): int(r["successes"]) for r in table(data, "B_crossharness/pr8_config_summary.csv") if r["effort"] in ("low", "medium", "high")}
+    models = sorted({k[0] for k in lmh})
+    harnesses = sorted({k[1] for k in lmh})
+    efforts = ("low", "medium", "high")
+    settings = [(m, e) for m in models for e in efforts]
+    last = sum(1 for m, e in settings if min(lmh[m, h, e] for h in harnesses) == lmh[m, "pi", e] and sorted(lmh[m, h, e] for h in harnesses)[1] > lmh[m, "pi", e])
+    tied = sum(1 for m, e in settings if len({lmh[m, h, e] for h in harnesses}) == 1)
+    swing = {
+        "tasks": 79,
+        "efforts": list(efforts),
+        "settings": len(settings),
+        "harnessMean": {h: round(sum(lmh[m, h, e] for m, e in settings) / len(settings), 1) for h in harnesses},
+        "modelMean": {m: round(sum(lmh[m, h, e] for h in harnesses for e in efforts) / (len(harnesses) * len(efforts)), 1) for m in models},
+        "harnessCellSwing": round(sum(max(lmh[m, h, e] for h in harnesses) - min(lmh[m, h, e] for h in harnesses) for m, e in settings) / len(settings), 1),
+        "modelCellSwing": round(sum(max(lmh[m, h, e] for m in models) - min(lmh[m, h, e] for m in models) for h in harnesses for e in efforts) / (len(harnesses) * len(efforts)), 1),
+        "piLast": last,
+        "allTied": tied,
+    }
+    tot = lambda m, h: sum(lmh[m, h, e] for e in efforts)
+    swing["harnessGap"] = {m: round((max(tot(m, h) for h in harnesses) - min(tot(m, h) for h in harnesses)) / len(efforts), 1) for m in models}
+    swing["modelGap"] = {h: round((max(tot(m, h) for m in models) - min(tot(m, h) for m in models)) / len(efforts), 1) for h in harnesses}
+    swing["harnessGapMean"] = round(sum(swing["harnessGap"].values()) / len(models), 1)
+    swing["modelGapMean"] = round(sum(swing["modelGap"].values()) / len(harnesses), 1)
+    all5 = {(r["model"], r["harness"], r["effort"]): int(r["successes"]) for r in table(data, "B_crossharness/pr8_config_summary.csv") if r["model"] in ("opus", "sol")}
+    e5 = sorted({k[2] for k in all5})
+    t5 = lambda m, h: sum(all5[m, h, e] for e in e5)
+    swing["five"] = {
+        "efforts": len(e5),
+        "harnessGapMean": round(sum((max(t5(m, h) for h in harnesses) - min(t5(m, h) for h in harnesses)) / len(e5) for m in ("opus", "sol")) / 2, 1),
+        "modelGapMean": round(sum(abs(t5("sol", h) - t5("opus", h)) / len(e5) for h in harnesses) / len(harnesses), 1),
+        "solAhead": sum(1 for h in harnesses if t5("sol", h) > t5("opus", h)),
+    }
+    shares = {r["term"]: float(r["pct_of_total"]) for r in table(data, "B_crossharness/pr8_anova.csv") if r["design"] == "all3models_lmh"}
+    swing["shares"] = {
+        "task": round(shares["task"], 2),
+        "harness": round(shares["harness"], 2),
+        "model": round(shares["model"], 2),
+        "effort": round(shares["effort"], 2),
+        "interactions": round(sum(v for k, v in shares.items() if " x " in k), 2),
+        "residual": round(next(v for k, v in shares.items() if k.startswith("residual")), 2),
+    }
+    swing["n"] = next(int(r["n"]) for r in table(data, "B_crossharness/pr8_anova.csv") if r["design"] == "all3models_lmh")
     profile = {
         HARNESS[r["harness"]]: {
             "n": int(r["n"]),
@@ -235,6 +277,7 @@ def post(data):
         "sources": {
             "grid": "tables/B_crossharness/pr8_config_summary.csv",
             "anova": "tables/B_crossharness/pr8_anova.csv (all3models_lmh)",
+            "swing": "tables/B_crossharness/pr8_config_summary.csv (low, medium, high) and pr8_anova.csv (all3models_lmh)",
             "profile": "tables/F_cases/figures_data/harness_behaviour_profile_gemini79.csv",
             "matched": "tables/B_crossharness/gemini_harness_summary_79.csv",
             "twin": "tables/D_native_behavior/figures_data/fig9_digital_twin.csv (robocasa365)",
@@ -245,6 +288,7 @@ def post(data):
         },
         "grid": grid,
         "anova": anova,
+        "swing": swing,
         "profile": profile,
         "matched": matched,
         "twin": twin,
