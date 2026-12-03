@@ -58,8 +58,6 @@ const { noSkills } = data;
 			);
 			const build = () => {
 				const c = palette(el);
-				const css = getComputedStyle(el);
-				const model = css.getPropertyValue("--model").trim();
 				const narrow = !wide;
 				const base = baseLayout(c);
 				const data = [
@@ -68,7 +66,7 @@ const { noSkills } = data;
 						orientation: "h",
 						y: labels,
 						x: rows.map((r) => -r.losses),
-						marker: { color: model, line: { width: 0 } },
+						marker: { color: c.fail, line: { width: 0 } },
 						text: rows.map((r) => (r.losses ? String(r.losses) : "")),
 						textposition: "outside",
 						textfont: { family: c.mono, size: 11, color: c.ink2 },
@@ -82,7 +80,7 @@ const { noSkills } = data;
 						orientation: "h",
 						y: labels,
 						x: rows.map((r) => r.gains),
-						marker: { color: c.accent, line: { width: 0 } },
+						marker: { color: c.ok, line: { width: 0 } },
 						text: rows.map((r) => (r.gains ? String(r.gains) : "")),
 						textposition: "outside",
 						textfont: { family: c.mono, size: 11, color: c.ink2 },

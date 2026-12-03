@@ -231,13 +231,13 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.cta.primary {
-		background: var(--accent-wash);
-		border-color: var(--chrome-rule);
-		color: var(--accent-ink);
+		background: var(--h-green-wash);
+		border-color: color-mix(in srgb, var(--h-green) 55%, var(--rule));
+		color: var(--h-green-ink);
 	}
 
 	.cta.primary:hover {
-		background: color-mix(in srgb, var(--h-ochre) 30%, var(--accent-wash));
+		background: color-mix(in srgb, var(--h-green) 30%, var(--h-green-wash));
 	}
 
 	.cta.quiet {
@@ -297,13 +297,21 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 	.how-head {
 		max-width: 40rem;
+		margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
 		font-family: var(--font-sans);
 	}
 
 	.how-head .eyebrow {
 		margin: 0 0 0.9rem;
-		color: var(--accent-ink);
+		color: var(--eyebrow, var(--accent-ink));
 	}
+
+	#start { --eyebrow: var(--h-green-ink); }
+	#how { --eyebrow: var(--h-ochre-ink); }
+	#plug-in { --eyebrow: var(--h-violet-ink); }
+	#skills { --eyebrow: var(--h-rose-ink); }
+	#tui { --eyebrow: var(--h-teal-ink); }
+	#why-pi { --eyebrow: var(--h-peri-ink); }
 
 	.how-head h2 {
 		margin: 0;
@@ -315,7 +323,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.how-head p:last-child {
-		margin: 1.1rem 0 clamp(1rem, 3vw, 2rem);
+		margin: 1.1rem 0 0;
 		color: var(--ink-2);
 		line-height: 1.6;
 	}
@@ -341,7 +349,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		font-size: clamp(1.35rem, 2.6vw, 1.9rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
-		color: var(--accent-ink);
+		color: var(--h-sky-ink);
 	}
 
 	.lede strong {
@@ -603,7 +611,6 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		row-gap: var(--flow-block);
 		width: fit-content;
 		max-width: 100%;
-		margin-inline: auto;
 	}
 
 	.n-src {

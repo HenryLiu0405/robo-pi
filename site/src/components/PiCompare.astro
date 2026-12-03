@@ -43,9 +43,9 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 	}
 
 	.pc-row {
-		--hue: var(--c-slate);
-		--hue-wash: color-mix(in srgb, var(--c-slate) 16%, transparent);
-		--hue-ink: var(--ink-2);
+		--hue: var(--h-peri);
+		--hue-wash: var(--h-peri-wash);
+		--hue-ink: var(--h-peri-ink);
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
@@ -55,8 +55,8 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 		border-top: 1px solid var(--rule);
 	}
 
-	.pc-row[data-s="added"] { --hue: var(--h-ochre); --hue-wash: var(--h-ochre-wash); --hue-ink: var(--h-ochre-ink); }
-	.pc-row[data-s="optional"] { --hue: var(--c-violet); --hue-wash: var(--c-violet-wash); --hue-ink: var(--c-violet-ink); }
+	.pc-row[data-s="added"] { --hue: var(--h-sky); --hue-wash: var(--h-sky-wash); --hue-ink: var(--h-sky-ink); }
+	.pc-row[data-s="optional"] { --hue: var(--hue-skill); --hue-wash: var(--hue-skill-wash); --hue-ink: var(--hue-skill-ink); }
 
 	.pc-head {
 		border-top: 0;

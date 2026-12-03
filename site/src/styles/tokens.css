@@ -20,7 +20,7 @@
 	--other-wash: #f4f4f5;
 	--c-slate: #8a8a93;
 
-	/* Eight hues from Leo's reference at matched OKLCH lightness and chroma. Roles: sky = Robo-Pi and the core, orange = Claude Code, teal = Codex, periwinkle = generic Pi, violet = the language model, ochre = gate and budget, green = success and receipts, coral = failure and irreversible. */
+	/* Nine hues from Leo's reference at matched OKLCH lightness and chroma. Roles: sky = Robo-Pi and the core, orange = Claude Code, teal = Codex, periwinkle = generic Pi, violet = the language model, ochre = gate and budget, green = success and receipts, coral = failure and irreversible, rose = skills and robot Tools. Chrome (buttons, eyebrows, TOC, boxes) takes soft tints and spreads them so no hue dominates a section. */
 	--h-coral: oklch(0.680 0.140 19.8);
 	--h-coral-ink: oklch(0.500 0.120 19.8);
 	--h-coral-wash: oklch(0.960 0.019 19.8);
@@ -45,6 +45,9 @@
 	--h-violet: oklch(0.680 0.140 319.0);
 	--h-violet-ink: oklch(0.500 0.120 319.0);
 	--h-violet-wash: oklch(0.960 0.028 319.0);
+	--h-rose: oklch(0.680 0.140 352.0);
+	--h-rose-ink: oklch(0.500 0.120 352.0);
+	--h-rose-wash: oklch(0.960 0.024 352.0);
 
 	--accent: var(--h-ochre);
 	--accent-ink: var(--h-ochre-ink);
@@ -62,6 +65,9 @@
 	--hue-pi: var(--h-peri);
 	--hue-model: var(--h-violet);
 	--hue-gate: var(--h-ochre);
+	--hue-skill: var(--h-rose);
+	--hue-skill-ink: var(--h-rose-ink);
+	--hue-skill-wash: var(--h-rose-wash);
 	--hue-ok: var(--h-green);
 	--hue-fail: var(--h-coral);
 
@@ -180,6 +186,9 @@
 	--h-violet: oklch(0.750 0.130 319.0);
 	--h-violet-ink: oklch(0.840 0.090 319.0);
 	--h-violet-wash: oklch(0.290 0.050 319.0);
+	--h-rose: oklch(0.750 0.130 352.0);
+	--h-rose-ink: oklch(0.840 0.090 352.0);
+	--h-rose-wash: oklch(0.290 0.050 352.0);
 
 	--accent: var(--h-ochre);
 	--accent-ink: var(--h-ochre-ink);
@@ -197,6 +206,9 @@
 	--hue-pi: var(--h-peri);
 	--hue-model: var(--h-violet);
 	--hue-gate: var(--h-ochre);
+	--hue-skill: var(--h-rose);
+	--hue-skill-ink: var(--h-rose-ink);
+	--hue-skill-wash: var(--h-rose-wash);
 	--hue-ok: var(--h-green);
 	--hue-fail: var(--h-coral);
 

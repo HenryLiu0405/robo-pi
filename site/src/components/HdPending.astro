@@ -6,10 +6,23 @@ interface Props {
 	still?: boolean;
 }
 
-const { what, need, ratio = "4 / 3", still = false } = Astro.props;
+const { what, need } = Astro.props;
 ---
 
-<div class="hd-ph" role="img" aria-label={`HD render pending: ${what}`} style={`aspect-ratio: ${ratio}`}>
-	<span class="hd-ph-tag">{still ? "HD still" : "HD loop"} pending{need && <> · {need}</>}</span>
-	<span class="hd-ph-what">{what}</span>
+<div class="nohd sim-standin" data-hd-slot={need}>
+	<p>{what}</p>
 </div>
+
+<style>
+	.sim-standin {
+		display: block;
+		padding: var(--space-4) var(--space-5);
+	}
+
+	.sim-standin p {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+</style>

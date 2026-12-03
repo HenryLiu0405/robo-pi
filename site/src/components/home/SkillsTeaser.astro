@@ -6,7 +6,7 @@ const groups = Object.entries(post.skillGroups).map(([k, list]) => ({
 	list: list as { name: string; num: number }[],
 }));
 const total = groups.reduce((a, g) => a + g.list.length, 0);
-const hues = ["sky", "violet", "teal", "orange", "green", "peri", "ochre", "coral"];
+const hues = ["rose"];
 ---
 
 <div class="st" data-reveal>
@@ -45,7 +45,7 @@ const hues = ["sky", "violet", "teal", "orange", "green", "peri", "ochre", "cora
 		column-gap: 0.7rem;
 		align-items: baseline;
 		margin: 0;
-		padding: 0.85rem 0.95rem;
+		padding: 1.15rem 1.3rem;
 		border-radius: 12px;
 		background: var(--hue-wash);
 		opacity: 0;

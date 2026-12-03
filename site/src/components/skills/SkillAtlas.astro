@@ -561,7 +561,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.sw.read {
-		background: var(--model);
+		background: var(--hue-skill);
 	}
 
 	.sw.act,
@@ -790,8 +790,8 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.leaf[aria-pressed="true"] {
-		background: var(--model-wash);
-		border-color: color-mix(in srgb, var(--model) 45%, transparent);
+		background: var(--hue-skill-wash);
+		border-color: color-mix(in srgb, var(--hue-skill) 45%, transparent);
 	}
 
 	.leaf.unread .l-name {
@@ -814,7 +814,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	.l-tag {
 		font-family: var(--font-mono);
 		font-size: 0.66rem;
-		color: var(--model-ink);
+		color: var(--hue-skill-ink);
 		white-space: nowrap;
 	}
 
@@ -829,7 +829,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.atlas[data-tracing] .group[data-lit] .g-head .g-sit {
-		color: var(--model-ink);
+		color: var(--hue-skill-ink);
 	}
 
 	.atlas[data-tracing] .group[data-lit]::before {
@@ -840,7 +840,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 		bottom: 0.85rem;
 		width: 3px;
 		border-radius: 3px;
-		background: var(--model);
+		background: var(--hue-skill);
 	}
 
 	.atlas[data-tracing] .leaf:not([data-lit]) {
@@ -848,16 +848,16 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.atlas[data-tracing] .leaf[data-lit] {
-		background: var(--model-wash);
-		border-color: color-mix(in srgb, var(--model) 55%, transparent);
+		background: var(--hue-skill-wash);
+		border-color: color-mix(in srgb, var(--hue-skill) 55%, transparent);
 	}
 
 	.atlas[data-tracing] .leaf[data-lit] .meter > span {
-		background: var(--model);
+		background: var(--hue-skill);
 	}
 
 	.atlas[data-tracing] .group[data-lit] .leaves {
-		border-left-color: var(--model);
+		border-left-color: var(--hue-skill);
 	}
 
 	.leaf[data-fresh] {
@@ -866,10 +866,10 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 
 	@keyframes ping {
 		from {
-			box-shadow: 0 0 0 0 color-mix(in srgb, var(--model) 55%, transparent);
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--hue-skill) 55%, transparent);
 		}
 		to {
-			box-shadow: 0 0 0 10px color-mix(in srgb, var(--model) 0%, transparent);
+			box-shadow: 0 0 0 10px color-mix(in srgb, var(--hue-skill) 0%, transparent);
 		}
 	}
 
@@ -889,8 +889,8 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	:root[data-theme="dark"] .panel {
-		background: color-mix(in srgb, var(--model) 4%, var(--surface));
-		border-color: color-mix(in srgb, var(--model) 14%, var(--rule));
+		background: color-mix(in srgb, var(--hue-skill) 4%, var(--surface));
+		border-color: color-mix(in srgb, var(--hue-skill) 14%, var(--rule));
 		border-radius: 16px;
 	}
 
@@ -939,7 +939,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.quick-btn:hover {
-		border-color: var(--model);
+		border-color: var(--hue-skill);
 	}
 
 	.quick-why {
@@ -965,7 +965,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 		margin: 0.3rem 0 1rem;
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		color: var(--model-ink);
+		color: var(--hue-skill-ink);
 	}
 
 	.facts {
@@ -993,8 +993,8 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 
 	.fact.check dd {
 		padding: 0.6rem 0.75rem;
-		border-left: 2px solid var(--model);
-		background: var(--model-wash);
+		border-left: 2px solid var(--hue-skill);
+		background: var(--hue-skill-wash);
 		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 		color: var(--ink);
 		font-weight: 500;
@@ -1071,7 +1071,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.delta.neg {
-		color: var(--model-ink);
+		color: var(--h-coral-ink);
 	}
 
 	.cell {
@@ -1248,7 +1248,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 		height: 0.5rem;
 		margin-left: -0.25rem;
 		border-radius: 50%;
-		background: var(--model);
+		background: var(--hue-skill);
 		opacity: 0.35;
 	}
 
@@ -1379,7 +1379,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 	}
 
 	.log :global(.ev-read) {
-		color: var(--model-ink);
+		color: var(--hue-skill-ink);
 	}
 
 	.log :global(.ev-act) {

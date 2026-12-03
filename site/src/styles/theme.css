@@ -1,26 +1,3 @@
-/* Robot imagery awaiting the HD re-render carries a visible mono badge until it is replaced. */
-.hd-pending {
-	position: relative;
-}
-
-.hd-pending::after {
-	content: "HD pending";
-	position: absolute;
-	top: 8px;
-	right: 8px;
-	z-index: 2;
-	padding: 3px 7px;
-	border-radius: 5px;
-	font-family: var(--font-mono);
-	font-size: 10px;
-	font-weight: 500;
-	letter-spacing: 0.04em;
-	line-height: 1.2;
-	color: #fff;
-	background: rgba(9, 9, 11, 0.62);
-	pointer-events: none;
-}
-
 .src {
 	margin: 0.6rem 0 0;
 	font-family: var(--font-mono);
@@ -102,7 +79,7 @@
 :root {
 	--d-radius: 10px;
 	--d-slow: var(--model);
-	--d-fast: var(--accent);
+	--d-fast: var(--h-sky);
 }
 
 .fig-body {
@@ -233,53 +210,16 @@ main.prose {
 	overflow-x: clip;
 }
 
-/* Sim imagery without an HD render yet: a visible slot, never a low-resolution frame. */
-.hd-ph {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-end;
-	gap: 0.35rem;
-	width: 100%;
-	padding: 0.9rem 1rem;
-	border-radius: 8px;
-	background:
-		repeating-linear-gradient(135deg, transparent 0 11px, color-mix(in srgb, var(--ink) 5%, transparent) 11px 12px),
-		var(--sunk);
-	box-shadow: inset 0 0 0 1px var(--rule-strong);
-	font-family: var(--font-sans);
-	overflow: hidden;
-}
 
-.hd-ph-tag {
-	position: absolute;
-	top: 0.7rem;
-	left: 0.8rem;
-	padding: 3px 7px;
-	border-radius: 5px;
-	font-family: var(--font-mono);
-	font-size: 10px;
-	letter-spacing: 0.04em;
-	color: var(--c-amber-ink);
-	background: var(--c-amber-wash);
-}
-
-.hd-ph-what {
-	font-size: 12.5px;
-	line-height: 1.35;
-	color: var(--ink-2);
-	text-wrap: pretty;
-}
-
-/* Text stand-in for a sim slot that will not get an HD render (HumanCLAW replays are not deterministic).
-   data-hd-slot keeps the hd-needed ids so HD can replace it later. Same box as Key points. */
+/* Text stand-in for a sim slot without an HD render yet. Neutral so it carries no series meaning.
+   data-hd-slot keeps the hd-needed ids so HD can replace it later. */
 .nohd {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 	gap: var(--space-4) var(--space-6);
 	padding: var(--space-5) var(--space-5) var(--space-4);
-	border-top: 2px solid color-mix(in srgb, var(--h-violet) 55%, var(--rule));
-	background: linear-gradient(color-mix(in srgb, var(--h-violet-wash) 70%, transparent), transparent 85%);
+	border-top: 2px solid var(--rule-strong);
+	background: var(--sunk);
 	border-radius: 0 0 var(--radius) var(--radius);
 	font-family: var(--font-sans);
 }
