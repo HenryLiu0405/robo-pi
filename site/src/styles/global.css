@@ -77,36 +77,36 @@ svg {
 	hanging-punctuation: first;
 }
 
-/* The rhythm lives here, between siblings, so components never carry their own outer margins. */
-.prose > * {
+/* The rhythm lives here, between siblings. The doubled class outranks component-scoped margins. */
+main.prose.prose > * {
 	margin-block: 0;
 }
 
-.prose > * + * {
+main.prose.prose > * + * {
 	margin-top: var(--flow-text);
 }
 
-.prose > * + :not(p, ul, ol, h3, h4),
-.prose > :not(p, ul, ol, h2, h3, h4) + *,
-.prose > * + .tldr,
-.prose > .tldr + * {
+main.prose.prose > * + :not(p, ul, ol, h3, h4),
+main.prose.prose > :not(p, ul, ol, h2, h3, h4) + *,
+main.prose.prose > * + .tldr,
+main.prose.prose > .tldr + * {
 	margin-top: var(--flow-block);
 }
 
-.prose > * + h3 {
+main.prose.prose > * + h3 {
 	margin-top: var(--flow-sub);
 }
 
-.prose > * + :is(h2, .section-head) {
+main.prose.prose > * + :is(h2, .section-head) {
 	margin-top: var(--flow-section);
 }
 
-.prose > * + hr,
-.prose > hr + * {
+main.prose.prose > * + hr,
+main.prose.prose > hr + * {
 	margin-top: var(--space-8);
 }
 
-.prose > :is(h2, h3, h4, .section-head) + * {
+main.prose.prose > :is(h2, h3, h4, .section-head) + * {
 	margin-top: var(--flow-head);
 }
 

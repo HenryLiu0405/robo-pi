@@ -33,6 +33,11 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 <style>
 	.pc {
 		display: grid;
+		grid-template-columns: max-content max-content minmax(0, max-content);
+		column-gap: 1.5rem;
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
 		font-family: var(--font-sans);
 		font-size: 14px;
 	}
@@ -42,8 +47,9 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 		--hue-wash: color-mix(in srgb, var(--c-slate) 16%, transparent);
 		--hue-ink: var(--ink-2);
 		display: grid;
-		grid-template-columns: minmax(0, 13rem) 7rem minmax(0, 1fr);
-		gap: 0.4rem 1rem;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		row-gap: 0.4rem;
 		align-items: baseline;
 		padding: 0.65rem 0;
 		border-top: 1px solid var(--rule);
@@ -83,8 +89,13 @@ const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
 	}
 
 	@media (max-width: 40rem) {
-		.pc-row {
+		.pc {
 			grid-template-columns: minmax(0, 1fr) auto;
+			width: auto;
+		}
+
+		.pc-row {
+			grid-template-columns: subgrid;
 		}
 
 		.pc-note {

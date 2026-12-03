@@ -57,8 +57,8 @@ const cells = cats.flatMap((c) => Array.from({ length: c.n }, () => c.key));
 
 <style>
 	.sw {
-		--pass: var(--accent);
-		--fail: color-mix(in srgb, var(--accent) 28%, var(--surface));
+		--pass: var(--hue-ok);
+		--fail: color-mix(in srgb, var(--hue-ok) 28%, var(--surface));
 		--cap: var(--warn);
 		--unlaunched: color-mix(in srgb, var(--ink) 15%, var(--surface));
 		--running: var(--ink-3);

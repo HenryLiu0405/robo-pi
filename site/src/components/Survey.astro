@@ -49,9 +49,15 @@ const cols = [
 	}
 
 	table {
-		width: 100%;
-		min-width: 52rem;
+		width: max-content;
+		min-width: 40rem;
+		max-width: none;
+		margin-inline: auto;
 		border-collapse: collapse;
+	}
+
+	td {
+		max-width: 12rem;
 	}
 
 	th, td {
@@ -71,7 +77,7 @@ const cols = [
 	}
 
 	tbody th {
-		width: 11rem;
+		max-width: 11rem;
 		font-weight: 800;
 	}
 
@@ -89,13 +95,13 @@ const cols = [
 	}
 
 	tr.us th, tr.us td {
-		border-top: 1.5px solid var(--ink);
+		border-top: 1.5px solid var(--hue-robopi);
 		color: var(--ink);
 	}
 
 	tr.us th {
 		padding-left: 0.6rem;
-		color: var(--accent-ink);
+		color: var(--h-sky-ink);
 	}
 
 	tr.us td {

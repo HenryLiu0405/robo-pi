@@ -409,9 +409,9 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 	}
 
 	.mw-f[aria-pressed="true"] {
-		color: var(--bg);
-		background: var(--ink);
-		border-color: var(--ink);
+		color: var(--accent-ink);
+		background: var(--accent-wash);
+		border-color: var(--chrome-rule);
 	}
 
 	.mw-count {
@@ -963,8 +963,8 @@ const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean)
 		align-items: baseline;
 		gap: 0.4rem 1.1rem;
 		padding: 1rem 1.1rem;
-		border-top: 2px solid var(--ink);
-		background: linear-gradient(var(--sunk), transparent 120%);
+		border-top: 2px solid var(--chrome-rule);
+		background: linear-gradient(var(--chrome-fill), transparent 120%);
 		border-radius: 0 0 var(--radius) var(--radius);
 	}
 

@@ -14,7 +14,9 @@ const { label, wide = false, minWidth = "0" } = Astro.props;
 
 <style>
 	.dt {
-		margin: 0;
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
 		overflow-x: auto;
 		border: 1px solid var(--rule);
 		border-radius: var(--radius);
@@ -24,7 +26,7 @@ const { label, wide = false, minWidth = "0" } = Astro.props;
 	}
 
 	.dt :global(table) {
-		width: 100%;
+		width: auto;
 		border-collapse: collapse;
 		font-size: var(--text-sm);
 		line-height: 1.45;

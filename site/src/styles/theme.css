@@ -193,7 +193,9 @@
 }
 
 .prose > table {
-	width: 100%;
+	width: auto;
+	max-width: 100%;
+	margin-inline: auto;
 	border-collapse: collapse;
 	font-size: var(--text-sm);
 	line-height: 1.45;
@@ -201,7 +203,7 @@
 
 .prose > table th {
 	padding: 0 0.9rem 0.6rem 0;
-	border-bottom: 1px solid var(--ink);
+	border-bottom: 1px solid var(--chrome-rule);
 	font-weight: 750;
 	text-align: left;
 	vertical-align: bottom;
@@ -276,8 +278,8 @@ main.prose {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 	gap: var(--space-4) var(--space-6);
 	padding: var(--space-5) var(--space-5) var(--space-4);
-	border-top: 2px solid var(--ink);
-	background: linear-gradient(var(--sunk), transparent 85%);
+	border-top: 2px solid color-mix(in srgb, var(--h-violet) 55%, var(--rule));
+	background: linear-gradient(color-mix(in srgb, var(--h-violet-wash) 70%, transparent), transparent 85%);
 	border-radius: 0 0 var(--radius) var(--radius);
 	font-family: var(--font-sans);
 }
@@ -350,4 +352,11 @@ main.prose {
 .nohd-fail {
 	font-weight: 700;
 	color: var(--h-coral-ink) !important;
+}
+
+/* Tables size to their content and sit centred in the column; wide ones scroll inside their wrapper. */
+main.prose table:not(.visually-hidden table) {
+	width: auto;
+	max-width: 100%;
+	margin-inline: auto;
 }

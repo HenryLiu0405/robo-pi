@@ -9,7 +9,7 @@
 	--bg: #fafafa;
 	--surface: #ffffff;
 	--sunk: #f4f4f5;
-	--ink: #09090b;
+	--ink: #26272b;
 	--ink-2: #52525b;
 	--ink-3: #8a8a93;
 	--rule: #e4e4e7;
@@ -46,9 +46,9 @@
 	--h-violet-ink: oklch(0.500 0.120 319.0);
 	--h-violet-wash: oklch(0.960 0.028 319.0);
 
-	--accent: var(--ink);
-	--accent-ink: var(--ink);
-	--accent-wash: color-mix(in srgb, var(--ink) 6%, transparent);
+	--accent: var(--h-ochre);
+	--accent-ink: var(--h-ochre-ink);
+	--accent-wash: var(--h-ochre-wash);
 	--model: var(--h-violet);
 	--model-ink: var(--h-violet-ink);
 	--model-wash: var(--h-violet-wash);
@@ -113,15 +113,19 @@
 	--space-8: 4.5rem;
 	--space-9: 7rem;
 
+	/* Soft chrome: rules and fills for boxes, buttons and markers. Never solid ink, never all one hue. */
+	--chrome-rule: color-mix(in srgb, var(--h-ochre) 55%, var(--rule));
+	--chrome-fill: color-mix(in srgb, var(--h-ochre-wash) 70%, transparent);
+
 	/* Vertical rhythm. One scale for every page: text to text, text to a block (figure, table,
 	   callout), figure to its caption, heading to text, and section breaks. */
 	--flow-text: 1.15rem;
-	--flow-block: 2.5rem;
-	--flow-cap: 0.75rem;
-	--flow-cap-sm: 0.5rem;
-	--flow-head: 1rem;
-	--flow-sub: 3rem;
-	--flow-section: 7rem;
+	--flow-block: 4rem;
+	--flow-cap: 1.25rem;
+	--flow-cap-sm: 0.75rem;
+	--flow-head: 1.25rem;
+	--flow-sub: 3.5rem;
+	--flow-section: 7.5rem;
 
 	--radius-sm: 6px;
 	--radius: 12px;
@@ -177,9 +181,9 @@
 	--h-violet-ink: oklch(0.840 0.090 319.0);
 	--h-violet-wash: oklch(0.290 0.050 319.0);
 
-	--accent: var(--ink);
-	--accent-ink: var(--ink);
-	--accent-wash: color-mix(in srgb, var(--ink) 6%, transparent);
+	--accent: var(--h-ochre);
+	--accent-ink: var(--h-ochre-ink);
+	--accent-wash: var(--h-ochre-wash);
 	--model: var(--h-violet);
 	--model-ink: var(--h-violet-ink);
 	--model-wash: var(--h-violet-wash);

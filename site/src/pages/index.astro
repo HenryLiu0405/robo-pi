@@ -225,23 +225,17 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.cta:hover {
-		border-color: var(--ink);
+		border-color: var(--chrome-rule);
 	}
 
 	.cta.primary {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--bg);
-	}
-
-	:global(:root[data-theme="light"]) .cta.primary {
-		color: #fff;
-		background: var(--accent-ink);
-		border-color: var(--accent-ink);
+		background: var(--accent-wash);
+		border-color: var(--chrome-rule);
+		color: var(--accent-ink);
 	}
 
 	.cta.primary:hover {
-		background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+		background: color-mix(in srgb, var(--h-ochre) 30%, var(--accent-wash));
 	}
 
 	.cta.quiet {
@@ -386,7 +380,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.fish-run[data-tone="accent"] .who {
-		color: var(--accent-ink);
+		color: var(--h-sky-ink);
 	}
 
 	.fish-metrics {
@@ -423,7 +417,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.fm-cc { color: var(--c-orange-ink); --bar: var(--hue-cc); }
-	.fm-rp { color: var(--accent-ink); --bar: var(--accent); }
+	.fm-rp { color: var(--h-sky-ink); --bar: var(--hue-robopi); }
 
 	.fm-bar {
 		flex: 0 1 auto;
@@ -463,7 +457,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.chart-card, .bare {
-		--hue: var(--ink);
+		--hue: var(--chrome-rule);
 		--hue-ink: var(--ink);
 		--hue-wash: var(--accent-wash);
 		display: grid;

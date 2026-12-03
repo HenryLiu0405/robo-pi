@@ -3,6 +3,7 @@ import data from "../../data/methods.json";
 
 const rows = data.profile;
 const tone = (k: string) => (k === "pi-embodied-v0.5" ? "core" : "coding");
+const hue: Record<string, string> = { "pi-embodied-v0.5": "--hue-robopi", "native-codex": "--hue-codex", "native-claude-code": "--hue-cc", "native-pi": "--hue-pi" };
 ---
 
 <div class="profile-scroll">
@@ -27,7 +28,7 @@ const tone = (k: string) => (k === "pi-embodied-v0.5" ? "core" : "coding");
 			rows.map((h) => (
 				<tr class={tone(h.key)}>
 					<th scope="row">
-						<span class="sw" aria-hidden="true" />
+						<span class="sw" aria-hidden="true" style={"background: var(" + (hue[h.key] ?? "--other") + ")"} />
 						{h.label}
 					</th>
 					<td class="num">{h.solved}</td>
@@ -61,16 +62,12 @@ const tone = (k: string) => (k === "pi-embodied-v0.5" ? "core" : "coding");
 		background: var(--other);
 	}
 
-	.profile .core .sw {
-		background: var(--accent);
-	}
-
 	.profile .core th,
 	.profile .core td {
-		background: color-mix(in srgb, var(--accent-wash) 60%, transparent);
+		background: color-mix(in srgb, var(--h-sky-wash) 60%, transparent);
 	}
 
 	.profile .core th {
-		color: var(--accent-ink);
+		color: var(--h-sky-ink);
 	}
 </style>

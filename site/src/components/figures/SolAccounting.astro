@@ -61,9 +61,9 @@ const cells = parts.flatMap((p) => Array.from({ length: p.n }, () => p.key));
 	}
 
 	[data-k="ok"] .sw,
-	.c[data-k="ok"] { background: var(--accent); }
+	.c[data-k="ok"] { background: var(--hue-ok); }
 	[data-k="fail"] .sw,
-	.c[data-k="fail"] { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+	.c[data-k="fail"] { background: color-mix(in srgb, var(--hue-ok) 28%, var(--surface)); }
 	[data-k="cap"] .sw,
 	.c[data-k="cap"] { background: var(--warn); }
 	[data-k="never"] .sw,

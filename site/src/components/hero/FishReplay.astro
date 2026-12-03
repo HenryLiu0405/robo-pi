@@ -284,15 +284,15 @@ const ticks = [0, 5, 10, 15, 20, 25];
 	}
 
 	.accent {
-		--tone: var(--accent);
-		--tone-ink: var(--accent-ink);
-		--tone-wash: var(--accent-wash);
+		--tone: var(--hue-robopi);
+		--tone-ink: var(--h-sky-ink);
+		--tone-wash: var(--h-sky-wash);
 	}
 
 	.other {
-		--tone: var(--other);
-		--tone-ink: var(--other-ink);
-		--tone-wash: var(--other-wash);
+		--tone: var(--hue-cc);
+		--tone-ink: var(--h-orange-ink);
+		--tone-wash: var(--h-orange-wash);
 	}
 
 	.view {
@@ -376,8 +376,8 @@ const ticks = [0, 5, 10, 15, 20, 25];
 		gap: 0.3rem;
 		padding: 0.22rem 0.55rem 0.22rem 0.45rem;
 		border-radius: 999px;
-		background: var(--accent);
-		color: #fff;
+		background: var(--tone-wash);
+		color: var(--tone-ink);
 		font-size: 0.72rem;
 		font-weight: 600;
 		opacity: 0;
@@ -598,7 +598,7 @@ const ticks = [0, 5, 10, 15, 20, 25];
 		top: -0.55rem;
 		bottom: 1.35rem;
 		width: 0;
-		border-left: 1.5px solid var(--ink);
+		border-left: 1.5px solid var(--accent);
 		pointer-events: none;
 	}
 
@@ -609,7 +609,7 @@ const ticks = [0, 5, 10, 15, 20, 25];
 		width: 0.8rem;
 		height: 0.8rem;
 		border-radius: 50%;
-		background: var(--ink);
+		background: var(--accent);
 		box-shadow: 0 0 0 3px var(--bg);
 		transition: transform var(--dur-1) var(--ease-out);
 	}
