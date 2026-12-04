@@ -72,13 +72,13 @@ export function formatSeconds(seconds: number): string {
 	return whole < 60 ? `${whole} s` : formatClock(whole);
 }
 
-/** m:ss, or h:mm:ss from an hour on. */
-export function formatClock(seconds: number): string {
+/** m:ss, or h:mm:ss from an hour on when the display has room for hours. */
+export function formatClock(seconds: number, largestUnit: "hours" | "minutes" = "hours"): string {
 	const whole = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));
-	const hours = Math.floor(whole / 3600);
-	const minutes = Math.floor((whole % 3600) / 60);
+	const minutes = Math.floor(whole / 60);
 	const rest = String(whole % 60).padStart(2, "0");
-	return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
+	if (largestUnit === "minutes" || minutes < 60) return `${minutes}:${rest}`;
+	return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${rest}`;
 }
 
 export function formatNumber(value: number, digits = 3): string {

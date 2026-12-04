@@ -161,4 +161,34 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
 		definition:
 			"One attempt at one task: the model's transcript, every cell, call and receipt, and the verifier's score.",
 	},
+	{
+		term: "Live trial",
+		definition:
+			"A trial watched while it runs with robo-pi watch DIR. It reads the same files as replay as they grow, and watching never changes the run.",
+	},
+	{
+		term: "Evaluation trial",
+		definition:
+			"A scored run of a task. Nobody may steer it while it runs, because help from outside would change its score, so the live view is read-only.",
+	},
+	{
+		term: "Budgets",
+		definition:
+			"The limits a trial runs under: control steps, images per model request, input tokens per request, wall-clock time and resets. Shown as bars in the live view.",
+	},
+	{
+		term: "Input tokens",
+		definition:
+			"The size of what one model request sends: instructions, transcript and images. The model profile caps it with max_input_tokens.",
+	},
+	{
+		term: "Wall clock / cutoff",
+		definition:
+			"Real time since the trial started. When it reaches the cutoff (cutoff_seconds), the harness stops the trial.",
+	},
+	{
+		term: "Reset",
+		definition:
+			"Starting the task's episode over from its first state. A task allows a fixed number; many allow none.",
+	},
 ];

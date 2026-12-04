@@ -27,6 +27,8 @@ export interface KeyHint {
 	/** One binding, or two shown together like ← →. */
 	keys: Keybinding | readonly [Keybinding, Keybinding];
 	action: string;
+	/** Show every key bound to a single binding, joined by "/", as in esc/ctrl+c. */
+	all?: boolean;
 }
 
 export function hintKey(manager: KeybindingsManager, keys: KeyHint["keys"]): string {
@@ -37,7 +39,16 @@ export function hintKey(manager: KeybindingsManager, keys: KeyHint["keys"]): str
 
 export function keyHints(theme: Theme, manager: KeybindingsManager, hints: readonly KeyHint[]): string {
 	return hints
-		.map((hint) => `${theme.bold(theme.fg("text", hintKey(manager, hint.keys)))} ${theme.fg("dim", hint.action)}`)
+		.map((hint) => {
+			const key =
+				hint.all && typeof hint.keys === "string"
+					? manager
+							.getKeys(hint.keys)
+							.map((each) => keyName([each]))
+							.join("/")
+					: hintKey(manager, hint.keys);
+			return `${theme.bold(theme.fg("text", key))} ${theme.fg("dim", hint.action)}`;
+		})
 		.join(theme.fg("faint", "  ·  "));
 }
 

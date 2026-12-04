@@ -2,7 +2,7 @@
 
 Terminal screens for Robo-Pi — The minimal harness for robots. Home lists the ways in, with the time and prerequisite of
 each. `replay` walks through a recorded trial step by step: what the model thought, the Python cell it ran, the
-Tools it called, the actions it sent and what the simulator measured afterwards. `doctor` checks what this machine
+Tools it called, the actions it sent and what the simulator measured afterwards. `watch` shows the same panes and budgets for a running trial. `doctor` checks what this machine
 can run and names the next fix. The Library browses the Skills, Tools, model profiles and runs, and records what
 the next run should include.
 
@@ -11,11 +11,12 @@ bin/robo-pi                                      # Home
 bin/robo-pi skills                               # Library, on the Skills tab (also tools, models, runs)
 npm run robo -- replay integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat
 npm run robo -- replay path/to/harbor/trial      # a Harbor trial, its agent/pi-embodied, or a local --output dir
+npm run robo -- watch path/to/harbor/job-or-trial  # follows a running trial; esc or ctrl+c stops watching only
 npm run robo -- doctor                           # runs python -m pi_embodied doctor --json
 bin/robo-pi doctor --theme light                 # the same launcher without npm
 ```
 
-Inside Pi, `/robo`, `/robo skills`, `/robo replay DIR` and `/robo doctor` open the same screens when Pi loads
+Inside Pi, `/robo`, `/robo skills`, `/robo replay DIR`, `/robo watch DIR` and `/robo doctor` open the same screens when Pi loads
 `integrations/embodied/tui/extension.ts` as an extension (`pi -e integrations/embodied/tui/extension.ts`).
 Press `?` for keys and `g` for the glossary.
 
@@ -29,7 +30,7 @@ Press `?` for keys and `g` for the glossary.
 | `app.ts` | Routing, key handling, the play timer and image placement. |
 | `screens/` | One file per screen. A screen is a pure function of (data, state, context) to `{ lines, images }`. |
 | `components/` | Panes and widgets the screens compose: panel, timeline, transcript, evidence, scrubber, camera, overlays. |
-| `data/` | Loaders. `trial.ts` reads a trial directory, `evidence.ts` links actions to receipts and frames, `doctor.ts` runs or reads a doctor report, `inventory.ts` runs or reads `pi_embodied inventory`, `runs.ts` finds run directories, `selection.ts` holds the next run's selection and `workspace.ts` the data Home and Library share. |
+| `data/` | Loaders. `trial.ts` reads a trial directory, `evidence.ts` links actions to receipts and frames, `live.ts` tails a running trial and reads its budgets, `player.ts` replays a finished trial into a new directory for dev mode, `doctor.ts` runs or reads a doctor report, `inventory.ts` runs or reads `pi_embodied inventory`, `runs.ts` finds run directories, `selection.ts` holds the next run's selection and `workspace.ts` the data Home and Library share. |
 | `theme/` | The palette and dark/light detection. |
 | `keybindings.ts`, `glossary.ts` | Key ids with their defaults, and the glossary terms. |
 | `fixtures/` | Trials and doctor reports for dev mode and tests. Each folder has a README saying where it came from. |
@@ -92,7 +93,15 @@ npm run robo:dev -- home --inventory fixtures/inventory/default.json \
   --doctor-report fixtures/doctor/macbook-pro.json --runs fixtures/trials
 npm run robo:dev -- skills --inventory fixtures/inventory/default.json --select verify-the-lift --print
 npm run robo:dev -- replay fixtures/trials/c3_3a-retrieve-meat --print --width 160 --height 44 --step 49
+npm run robo:dev -- watch fixtures/trials/c3_3a-retrieve-meat --play            # the fixture "runs" again at 30x
+npm run robo:dev -- watch fixtures/trials/c3_3a-retrieve-meat --play --step 60 --print
 ```
+
+`watch --play` writes a finished trial into a temporary directory in the order and at the times its files record,
+then watches that directory, so the live view needs no simulator. `--step N` starts once N steps exist. The
+temporary directory is removed on exit. Budgets come only from recorded fields (receipt feedback, model-requests.jsonl,
+the observation spec, and the profile in config.json, job.json or manifest.json); a field the trial lacks reads
+"unknown".
 
 `--print` writes one frame of ANSI to stdout and exits, after the inventory and doctor have answered. `--select`
 picks the selected item: a Home entry (`replay`, `local`, `doctor`, `live`, a tab or a run name) or a Library row

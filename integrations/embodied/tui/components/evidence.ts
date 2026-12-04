@@ -115,6 +115,7 @@ export function evidencePane(
 	height: number,
 	mode: ImageMode,
 	scroll: number,
+	lead: readonly string[] = [],
 ): EvidenceBlock {
 	const frames: Frame[] = evidence.frames;
 	const frame = frames.length ? frames[cameraIndex % frames.length]! : null;
@@ -140,9 +141,9 @@ export function evidencePane(
 				theme.fg("dim", ` · read in cell ${evidence.skill.cell}`)
 			: `${label(theme, "Skill")}  ${theme.fg("dim", "no method read yet")}`,
 	];
-	const room = Math.max(0, height - cameraHeight - 1);
+	const room = Math.max(0, height - cameraHeight - 1 - lead.length);
 	const offset = Math.max(0, Math.min(scroll, body.length - room));
-	const rows = [spread(where, count, width), ...block.rows, ...body.slice(offset, offset + room)];
+	const rows = [spread(where, count, width), ...block.rows, ...lead, ...body.slice(offset, offset + room)];
 	return {
 		rows,
 		image: block.image ? { ...block.image, row: block.image.row + 1 } : undefined,

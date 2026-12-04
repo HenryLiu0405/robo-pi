@@ -86,7 +86,7 @@ function hints(pane: ReplayPane): KeyHint[] {
 	}
 }
 
-function verdict(theme: Theme, trial: Trial): string {
+export function verdict(theme: Theme, trial: Trial): string {
 	if (trial.reward === null) return theme.bg("surface", theme.fg("dim", " NO SCORE "));
 	return trial.reward >= 1
 		? theme.bg("okBg", theme.fg("ok", " PASSED "))

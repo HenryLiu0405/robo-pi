@@ -1,0 +1,74 @@
+ ◆ Robo-Pi — The minimal harness for robots  │  watch › c3_3a-retrieve-meat                                  ○ WAITING
+
+╭─ Live trial ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ⠋ waiting for the trial to start writing evidence                                                                    │
+│                                                                                                                      │
+│ watching runs/c3_3a-retrieve-meat                                                                                    │
+│ Steps show here once the trial writes agent/pi-embodied/ (Harbor) or resources/ (a local --output run). Starting     │
+│ the container can take a minute.                                                                                     │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+ g glossary  ·  ? keys  ·  esc/ctrl+c stop watching                                                             waiting
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                                 {dim surface} ○ WAITING {- surface} 
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}Live trial{- -} {accent -}─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+{accent -}│{- -} {skill -}⠋ waiting for the trial to start writing evidence{- -}                                                                    {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -} {dim -}watching{- -} {text -}runs/c3_3a-retrieve-meat{- -}                                                                                    {accent -}│
+{accent -}│{- -} {dim -}Steps show here once the trial writes agent/pi-embodied/ (Harbor) or resources/ (a local --output run). Starting     {accent -}│
+{accent -}│{- -} {dim -}the container can take a minute.{- -}                                                                                     {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}│{- -}                                                                                                                      {accent -}│
+{accent -}╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+{- -}                                                                                                                        
+{- -}                                                                                                                        
+{- -}                                                                                                                        
+{- surface} {text surface bold}g{- surface} {dim surface}glossary{faint surface}  ·  {text surface bold}?{- surface} {dim surface}keys{faint surface}  ·  {text surface bold}esc/ctrl+c{- surface} {dim surface}stop watching{- surface}                                                             {dim surface}waiting{- surface} 

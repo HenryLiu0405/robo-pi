@@ -1,0 +1,74 @@
+ ◆ Robo-Pi  │  watch › c3_3a-retrieve-meat                             gemini-4-argon   66 cells · 15 actions   PASSED
+
+╭─ Trial ───────────────────╮ ╭─ Transcript ──────────────────── step 126 of 126 ─╮ ╭─ Evidence ───────────────────────╮
+│ ✓ verifier passed   26:43 │ │ ✓ verifier reward 1.00                            │ │ robot0_agentview_cente… 1/2 cams │
+│ robocasa365-retrieve-mea… │ │   The task's own checker scored the final state.  │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│                           │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│       ⚙ pixel_to_world    │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│  111 ◇ think    Analyzin… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│  112 ▸ cell 60  q_t3 = n… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│  113 ◇ think    Analyzin… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│  114 ▸ cell 61  traj_abo… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│       ⚙ read_propriocept… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│       ⇢ execute_joint_tr… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│  115 ◇ think    Analyzin… │ │                                                   │ │   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+│  116 ▸ cell 62  In Image… │ │                                                   │ │ BUDGETS                          │
+│       ⚙ pixel_to_world    │ │                                                   │ │ control steps ───── 916/unknown  │
+│  117 ◇ think    Analyzin… │ │                                                   │ │ images / req  ───── unknown/20   │
+│  118 ▸ cell 63  eih_ab_p… │ │                                                   │ │ input tokens  ───── 99k/unknown  │
+│       ⚙ pixel_to_world    │ │                                                   │ │ wall clock    ━━─── 26:43/60:00  │
+│  119 ◇ think    Analyzin… │ │                                                   │ │ resets        ───── unknown      │
+│  120 ▸ cell 64  q_above_… │ │                                                   │ │                                  │
+│       ⚙ read_propriocept… │ │                                                   │ │ RECEIPT  7e25…34db               │
+│       ⇢ execute_joint_tr… │ │                                                   │ │   what the simulator measured a… │
+│  121 ◇ think    Observin… │ │                                                   │ │   status         executed        │
+│  122 ▸ cell 65  q_place_… │ │                                                   │ │   action         execute_joint_… │
+│       ⚙ read_propriocept… │ │                                                   │ │   TCP after      2.309 −2.610 1… │
+│       ⇢ execute_joint_tr… │ │                                                   │ │   ee_residual    not recorded    │
+│  123 ◇ think    Analyzin… │ │                                                   │ │   control steps  888 → 916       │
+│  124 ▸ cell 66  Pre-veri… │ │ ↑ 125 earlier steps                               │ │   TCP: tool center point, the g… │
+│  125 ◇ reply    The fish… │ │                                                   │ │                                  │
+│ ▌126 ◉ verifier reward 1… │ │  › Read-only: the trial has ended.                │ │ EVIDENCE CHAIN  call → proposal… │
+╰───────────────────────────╯ ╰───────────────────────────────────────────────────╯ ╰──────────────────────────────────╯
+
+ trial agent settled · verifier reward 1.00 · press o to open it in replay   runs/c3_3a-retrieve-meat/agent/pi-embodied
+
+ o open in replay  ·  ←→ step  ·  ↑↓ cell  ·  tab pane  ·  g glossary  ·  ? keys  ·  q quit                    finished
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{faint surface}  │  {muted surface}watch{faint surface} › {text surface}c3_3a-retrieve-meat{- surface}                             {dim surface}gemini-4-argon   66 cells · 15 actions{- surface}  {ok okBg} PASSED {- surface} 
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}Trial{- -} {accent -}───────────────────╮{- -} {faint -}╭─{- -} {muted -}Transcript{- -} {faint -}────────────────────{- -} {dim -}step 126 of 126{- -} {faint -}─╮{- -} {faint -}╭─{- -} {muted -}Evidence{- -} {faint -}───────────────────────╮
+{accent -}│{- -} {ok -}✓ verifier passed{- -}   {dim -}26:43{- -} {accent -}│{- -} {faint -}│{- -} {ok -}✓ verifier reward 1.00{- -}                            {faint -}│{- -} {faint -}│{- -} {muted -}robot0_agentview_cente{- -}… {dim -}1/2 cams{- -} {faint -}│
+{accent -}│{- -} {dim -}robocasa365-retrieve-mea{- -}… {accent -}│{- -} {faint -}│{- -}   {dim -}The task's own checker scored the final state.{- -}  {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}                           {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} pixel_to_world{- -}    {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}  {dim -}111{- -} {accent -}◇{- -} {muted -}think    {dim -}Analyzin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}  {dim -}112{- -} {cell -}▸{- -} {text -}cell 60  {dim -}q_t3 = n{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}  {dim -}113{- -} {accent -}◇{- -} {muted -}think    {dim -}Analyzin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}  {dim -}114{- -} {cell -}▸{- -} {text -}cell 61  {dim -}traj_abo{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} read_propriocept{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}       {action -}⇢{dim -} execute_joint_tr{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}  {dim -}115{- -} {accent -}◇{- -} {muted -}think    {dim -}Analyzin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    {faint -}│
+{accent -}│{- -}  {dim -}116{- -} {cell -}▸{- -} {text -}cell 62  {dim -}In Image{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}BUDGETS{- -}                          {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} pixel_to_world{- -}    {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}control steps {faint -}─────{- -} {text -}916{dim -}/unknown{- -}  {faint -}│
+{accent -}│{- -}  {dim -}117{- -} {accent -}◇{- -} {muted -}think    {dim -}Analyzin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}images / req  {faint -}─────{- -} {dim -}unknown/{text -}20{- -}   {faint -}│
+{accent -}│{- -}  {dim -}118{- -} {cell -}▸{- -} {text -}cell 63  {dim -}eih_ab_p{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}input tokens  {faint -}─────{- -} {text -}99k{dim -}/unknown{- -}  {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} pixel_to_world{- -}    {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}wall clock    {ok -}━━{faint -}───{- -} {text -}26:43{dim -}/{text -}60:00{- -}  {faint -}│
+{accent -}│{- -}  {dim -}119{- -} {accent -}◇{- -} {muted -}think    {dim -}Analyzin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}resets        {faint -}─────{- -} {dim -}unknown{- -}      {faint -}│
+{accent -}│{- -}  {dim -}120{- -} {cell -}▸{- -} {text -}cell 64  {dim -}q_above_{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} read_propriocept{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -} {dim -}RECEIPT{- -}  {text -}7e25…34db{- -}               {faint -}│
+{accent -}│{- -}       {action -}⇢{dim -} execute_joint_tr{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}what the simulator measured a{- -}… {faint -}│
+{accent -}│{- -}  {dim -}121{- -} {accent -}◇{- -} {muted -}think    {dim -}Observin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}status         {ok -}executed{- -}        {faint -}│
+{accent -}│{- -}  {dim -}122{- -} {cell -}▸{- -} {text -}cell 65  {dim -}q_place_{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}action         {action -}execute_joint_{- -}… {faint -}│
+{accent -}│{- -}       {call -}⚙{dim -} read_propriocept{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}TCP after      {text -}2.309 −2.610 1{- -}… {faint -}│
+{accent -}│{- -}       {action -}⇢{dim -} execute_joint_tr{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}ee_residual    not recorded{- -}    {faint -}│
+{accent -}│{- -}  {dim -}123{- -} {accent -}◇{- -} {muted -}think    {dim -}Analyzin{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}   {dim -}control steps  {text -}888 → 916{- -}       {faint -}│
+{accent -}│{- -}  {dim -}124{- -} {cell -}▸{- -} {text -}cell 66  {dim -}Pre-veri{- -}… {accent -}│{- -} {faint -}│{- -} {dim -}↑ 125 earlier steps{- -}                               {faint -}│{- -} {faint -}│{- -}   {dim -}TCP: tool center point, the g{- -}… {faint -}│
+{accent -}│{- -}  {dim -}125{- -} {accent -}◇{- -} {muted -}reply    {dim -}The fish{- -}… {accent -}│{- -} {faint -}│{- -}                                                   {faint -}│{- -} {faint -}│{- -}                                  {faint -}│
+{accent -}│{- -} {accent selection}▌{dim selection}126{- selection} {ok selection}◉{- selection} {text selection bold}verifier {dim selection}reward 1{- -}… {accent -}│{- -} {faint -}│{- -} {- surface} {faint surface}›{- surface} {dim surface}Read-only: the trial has ended.{- surface}               {- -} {faint -}│{- -} {faint -}│{- -} {dim -}EVIDENCE CHAIN  call → proposal{- -}… {faint -}│
+{accent -}╰───────────────────────────╯{- -} {faint -}╰───────────────────────────────────────────────────╯{- -} {faint -}╰──────────────────────────────────╯
+{- -}                                                                                                                        
+{- -} {text -}trial agent settled{dim -} · {ok -}verifier reward 1.00{dim -} · press {text - bold}o{dim -} to open it in replay{- -}   {dim -}runs/c3_3a-retrieve-meat/agent/pi-embodied{- -} 
+{- -}                                                                                                                        
+{- surface} {text surface bold}o{- surface} {dim surface}open in replay{faint surface}  ·  {text surface bold}←→{- surface} {dim surface}step{faint surface}  ·  {text surface bold}↑↓{- surface} {dim surface}cell{faint surface}  ·  {text surface bold}tab{- surface} {dim surface}pane{faint surface}  ·  {text surface bold}g{- surface} {dim surface}glossary{faint surface}  ·  {text surface bold}?{- surface} {dim surface}keys{faint surface}  ·  {text surface bold}q{- surface} {dim surface}quit{- surface}                    {dim surface}finished{- surface} 
