@@ -14,6 +14,12 @@ export const ROBO_KEYBINDINGS = {
 	"robo.keys": { defaultKeys: "?", description: "Show all keys" },
 	"robo.glossary": { defaultKeys: "g", description: "Explain the robotics terms" },
 	"robo.back": { defaultKeys: ["q", "escape"], description: "Close the overlay, or go back" },
+	"robo.follow": { defaultKeys: "f", description: "Live trial: keep the newest step selected" },
+	"robo.openReplay": { defaultKeys: "o", description: "Live trial: open the finished trial in replay" },
+	"robo.detach": {
+		defaultKeys: ["escape", "ctrl+c"],
+		description: "Live trial: stop watching (the trial keeps running)",
+	},
 } as const satisfies KeybindingDefinitions;
 
 export type RoboKeybinding = keyof typeof ROBO_KEYBINDINGS;

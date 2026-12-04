@@ -25,7 +25,7 @@ async function printFrame(options: LaunchOptions): Promise<void> {
 	const images = resolveImageMode(options.images, capabilities);
 	const appearance: Appearance =
 		options.theme === "auto" ? (appearanceFromColorFgBg(process.env) ?? "dark") : options.theme;
-	const { model } = await openScreen(options, capabilities, images, startDirectory());
+	const { model, feed } = await openScreen(options, capabilities, images, startDirectory());
 	const frame = renderApp(model, {
 		theme: createTheme(appearance, "truecolor"),
 		keys: createKeybindings(),
@@ -34,6 +34,7 @@ async function printFrame(options: LaunchOptions): Promise<void> {
 		images,
 	});
 	const lines = isGraphics(images) ? placeImages(frame, images) : frame.lines;
+	feed?.dispose();
 	process.stdout.write(`${lines.map((line) => `${line}\x1b[0m`).join("\n")}\n`);
 }
 
@@ -58,7 +59,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 		} else {
 			appearance = options.theme;
 		}
-		const { model, recheck } = await openScreen(options, capabilities, images, startDirectory());
+		const { model, recheck, feed } = await openScreen(options, capabilities, images, startDirectory());
 		app = new RoboApp({
 			model,
 			theme: createTheme(appearance, getTerminalColorMode(capabilities)),
@@ -68,6 +69,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 			requestRender: () => tui.requestRender(images === "iterm2"),
 			exit: () => exit(0),
 			recheck,
+			feed,
 		});
 		tui.setLayoutRoot(app);
 		tui.setFocus(app);

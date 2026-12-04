@@ -12,17 +12,21 @@ import { createTheme } from "./theme/palette.ts";
  */
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("robo", {
-		description: "Robo-Pi: /robo replay DIR to replay a trial, /robo doctor to check this machine",
+		description:
+			"Robo-Pi: /robo replay DIR to replay a trial, /robo watch DIR to watch one run, /robo doctor to check this machine",
 		handler: async (args, ctx) => {
 			const [command, target] = args.trim().split(/\s+/).filter(Boolean);
-			if ((command !== "replay" && command !== "doctor") || (command === "replay" && !target)) {
+			if (
+				(command !== "replay" && command !== "doctor" && command !== "watch") ||
+				(command !== "doctor" && !target)
+			) {
 				ctx.ui.notify(USAGE, "info");
 				return;
 			}
 			const capabilities = getCapabilities();
 			const images = resolveImageMode("auto", capabilities) === "text" ? "text" : "halfblock";
 			const screen = await openScreen(
-				{ command, target, dev: false, step: undefined },
+				{ command, target, dev: false, step: undefined, play: false, print: false },
 				capabilities,
 				images,
 				ctx.cwd,
@@ -41,6 +45,7 @@ export default function (pi: ExtensionAPI) {
 						requestRender: () => tui.requestRender(),
 						exit: () => done(undefined),
 						recheck: screen.recheck,
+						feed: screen.feed,
 					});
 				},
 				{ overlay: true, overlayOptions: { width: "100%", maxHeight: "100%", anchor: "top-left" } },
