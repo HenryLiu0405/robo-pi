@@ -1,27 +1,45 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import type { TerminalCapabilities } from "@earendil-works/pi-tui";
-import { type AppModel, doctorModel, replayModel, watchModel } from "./app.ts";
+import { type AppModel, applyDoctor, doctorModel, homeModel, libraryModel, replayModel, watchModel } from "./app.ts";
 import type { ImageMode } from "./components/camera.ts";
 import { type DoctorReport, loadDoctorReport, runDoctor, withTerminalChecks } from "./data/doctor.ts";
+import { type Inventory, loadInventory, runInventory } from "./data/inventory.ts";
 import { type LiveFeed, type LiveView, TrialWatcher } from "./data/live.ts";
 import { TrialPlayer } from "./data/player.ts";
-import { loadTrial } from "./data/trial.ts";
+import { listRuns, summarizeRun } from "./data/runs.ts";
+import { emptySelection } from "./data/selection.ts";
+import { loadTrial, type Trial } from "./data/trial.ts";
+import type { DemoTrial, Loadable, Workspace } from "./data/workspace.ts";
+import { homeItems } from "./screens/home.ts";
+import { LIBRARY_TABS, type LibraryTab } from "./screens/library.ts";
 import { resolveThemeChoice, type ThemeChoice } from "./theme/detect.ts";
 
 export const TUI_DIRECTORY = new URL(".", import.meta.url).pathname;
 export const EMBODIED_DIRECTORY = resolve(TUI_DIRECTORY, "..");
+export const REPOSITORY_ROOT = resolve(EMBODIED_DIRECTORY, "../..");
+/** The recorded trial Home offers first, and the recorded run of its "Run your Tool on a recording" command. */
+const DEMO_TRIAL = "fixtures/trials/c3_3a-retrieve-meat";
+const LOCAL_DEMO = "fixtures/trials/local-demo-rl";
 
 export const USAGE = [
 	"Robo-Pi — The minimal harness for robots",
 	"",
 	"Usage:",
+	"  robo-pi                       Home: ways in, the library at a glance, recent runs",
+	"  robo-pi skills|tools|models|runs",
+	"                                Library: browse and select for the next run",
 	"  robo-pi replay DIR            Replay a trial directory (Harbor trial, agent/pi-embodied, or local --output)",
 	"  robo-pi doctor [REPORT.json]  Check this machine, or show a saved 'doctor --json' report",
 	"  robo-pi watch DIR             Watch a running trial as it writes DIR (read-only; the trial keeps running)",
 	"",
 	"Options:",
+	"  --runs DIR                    Folder searched for runs (default: ROBO_PI_RUNS, else ~/.robo-pi/runs)",
+	"  --skill DIR, --tool DIR       Also list a Skill or Tool bundle in the library (repeatable)",
+	"  --inventory FILE              Use a saved 'inventory --json' instead of running Python",
+	"  --doctor-report FILE          Use a saved 'doctor --json' on Home instead of running the checks",
+	"  --select NAME                 Select an item: a Home entry, method:NAME, tool:NAME or profile:NAME",
 	"  --theme dark|light|auto       Colors (default: ROBO_PI_THEME, else the terminal background)",
 	"  --images auto|kitty|iterm2|halfblock|text",
 	"                                How camera frames are drawn (default: auto)",
@@ -32,9 +50,17 @@ export const USAGE = [
 	"  --dev                         Resolve paths from integrations/embodied/tui, for fixtures",
 ].join("\n");
 
+export type Command = "home" | "replay" | "doctor" | "watch" | LibraryTab;
+
 export interface LaunchOptions {
-	command: "replay" | "doctor" | "watch";
+	command: Command;
 	target: string | undefined;
+	runs: string | undefined;
+	inventory: string | undefined;
+	doctorReport: string | undefined;
+	skills: string[];
+	tools: string[];
+	select: string | undefined;
 	theme: ThemeChoice;
 	images: ImageMode | "auto";
 	print: boolean;
@@ -43,6 +69,10 @@ export interface LaunchOptions {
 	step: number | undefined;
 	dev: boolean;
 	play: boolean;
+}
+
+function isLibraryTab(value: string): value is LibraryTab {
+	return (LIBRARY_TABS as readonly string[]).includes(value);
 }
 
 function choice<T extends string>(name: string, value: string | undefined, allowed: readonly T[]): T {
@@ -67,6 +97,16 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 	let width = 120;
 	let height = 36;
 	let step: number | undefined;
+	let runs: string | undefined;
+	let inventory: string | undefined;
+	let doctorReport: string | undefined;
+	let select: string | undefined;
+	const skills: string[] = [];
+	const tools: string[] = [];
+	const path = (name: string, given: string | undefined) => {
+		if (!given) throw new Error(`${name} takes a path`);
+		return given;
+	};
 	for (let index = 0; index < argv.length; index++) {
 		const arg = argv[index]!;
 		const [flag, inline] =
@@ -83,16 +123,36 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		else if (flag === "--width") width = count("--width", value());
 		else if (flag === "--height") height = count("--height", value());
 		else if (flag === "--step") step = count("--step", value());
+		else if (flag === "--runs") runs = path("--runs", value());
+		else if (flag === "--inventory") inventory = path("--inventory", value());
+		else if (flag === "--doctor-report") doctorReport = path("--doctor-report", value());
+		else if (flag === "--skill") skills.push(path("--skill", value()));
+		else if (flag === "--tool") tools.push(path("--tool", value()));
+		else if (flag === "--select") select = path("--select", value());
 		else if (flag === "--help" || flag === "-h") throw new Error(USAGE);
 		else if (flag.startsWith("-")) throw new Error(`Unknown option ${flag}\n\n${USAGE}`);
 		else positional.push(arg);
 	}
-	const command = positional[0];
-	if (command !== "replay" && command !== "doctor" && command !== "watch") throw new Error(USAGE);
-	if (command !== "doctor" && !positional[1]) throw new Error(`${command} needs a trial directory\n\n${USAGE}`);
+	const command = positional[0] ?? "home";
+	if (
+		command !== "home" &&
+		command !== "replay" &&
+		command !== "doctor" &&
+		command !== "watch" &&
+		!isLibraryTab(command)
+	)
+		throw new Error(`Unknown command ${command}\n\n${USAGE}`);
+	if ((command === "replay" || command === "watch") && !positional[1])
+		throw new Error(`${command} needs a trial directory\n\n${USAGE}`);
 	return {
 		command,
 		target: positional[1],
+		runs,
+		inventory,
+		doctorReport,
+		skills,
+		tools,
+		select,
 		theme: resolveThemeChoice(theme, env),
 		images,
 		print,
@@ -117,8 +177,137 @@ export interface OpenScreen {
 	model: AppModel;
 	/** Run the doctor again; absent when the report came from a file. */
 	recheck?: () => Promise<DoctorReport>;
+	/** Data that arrives after the first frame; print mode waits for it. */
+	loaders?: Promise<(model: AppModel) => AppModel>[];
 	/** The growing trial behind a live screen. The host disposes it on exit. */
 	feed?: LiveFeed;
+}
+
+type ScreenOptions = Pick<LaunchOptions, "command" | "target" | "dev" | "step"> &
+	Partial<
+		Pick<LaunchOptions, "runs" | "inventory" | "doctorReport" | "skills" | "tools" | "select" | "play" | "print">
+	>;
+
+function errorText(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+/** The bundled trial, with its first and last camera frames from the agent view camera when there is one. */
+export function demoTrial(trial: Trial): DemoTrial {
+	const observed = Object.values(trial.observations).filter((observation) => observation.frames.length);
+	const pick = (index: number) => {
+		const frames = observed.at(index)?.frames ?? [];
+		return frames.find((frame) => frame.camera.includes("agentview")) ?? frames[0];
+	};
+	const verdict = trial.reward === null ? "no score" : trial.reward >= 1 ? "verifier passed ✓" : "verifier failed";
+	const frames = [
+		{ frame: pick(0), caption: "start · first frame" },
+		{ frame: pick(-1), caption: `end · ${verdict}` },
+	].filter((each): each is DemoTrial["frames"][number] => each.frame !== undefined);
+	return {
+		name: trial.name,
+		command: `integrations/embodied/tui/${DEMO_TRIAL}`,
+		path: trial.directory,
+		model: trial.model,
+		task: trial.task,
+		cells: trial.cells.length,
+		reward: trial.reward,
+		started: summarizeRun(trial.directory)?.started ?? null,
+		frames,
+	};
+}
+
+/**
+ * Home and Library data. Fixtures (--inventory, --doctor-report) load at once; otherwise Python runs in the
+ * background and the screens show a loading state until it answers.
+ */
+function openWorkspace(
+	options: ScreenOptions,
+	capabilities: TerminalCapabilities,
+	images: ImageMode,
+	path: (target: string) => string,
+	cwd: string,
+): { workspace: Workspace; loaders: Promise<(model: AppModel) => AppModel>[]; recheck?: () => Promise<DoctorReport> } {
+	const loaders: Promise<(model: AppModel) => AppModel>[] = [];
+	let inventory: Loadable<Inventory> = { status: "loading" };
+	if (options.inventory) {
+		try {
+			inventory = { status: "ready", value: loadInventory(path(options.inventory)) };
+		} catch (error) {
+			inventory = { status: "error", error: errorText(error) };
+		}
+	} else {
+		const args = [
+			...(options.skills ?? []).flatMap((dir) => ["--skill", path(dir)]),
+			...(options.tools ?? []).flatMap((dir) => ["--tool", path(dir)]),
+		];
+		loaders.push(
+			runInventory(EMBODIED_DIRECTORY, args).then(
+				(value) => (model: AppModel) => withInventory(model, { status: "ready", value }),
+				(error: unknown) => (model: AppModel) => withInventory(model, { status: "error", error: errorText(error) }),
+			),
+		);
+	}
+	let doctor: Loadable<DoctorReport> = { status: "loading" };
+	let recheck: (() => Promise<DoctorReport>) | undefined;
+	if (options.doctorReport) {
+		try {
+			doctor = { status: "ready", value: loadDoctorReport(path(options.doctorReport)) };
+		} catch (error) {
+			doctor = { status: "error", error: errorText(error) };
+		}
+	} else {
+		recheck = async () => withTerminalChecks(await runDoctor(EMBODIED_DIRECTORY), capabilities, images);
+		loaders.push(
+			recheck().then(
+				(value) => (model: AppModel) => applyDoctor(model, { status: "ready", value }),
+				(error: unknown) => (model: AppModel) => applyDoctor(model, { status: "error", error: errorText(error) }),
+			),
+		);
+	}
+	let demo: DemoTrial | null = null;
+	try {
+		demo = demoTrial(loadTrial(resolve(TUI_DIRECTORY, DEMO_TRIAL)));
+	} catch {
+		demo = null;
+	}
+	const localDemo = resolve(TUI_DIRECTORY, LOCAL_DEMO);
+	const workspace: Workspace = {
+		location: cwd,
+		root: REPOSITORY_ROOT,
+		inventory,
+		doctor,
+		runs: listRuns(options.runs ? path(options.runs) : undefined),
+		demo,
+		localDemo: existsSync(localDemo) ? localDemo : null,
+		selection: emptySelection(),
+	};
+	return { workspace, loaders, recheck };
+}
+
+function withInventory(model: AppModel, inventory: Loadable<Inventory>): AppModel {
+	return model.workspace ? { ...model, workspace: { ...model.workspace, inventory } } : model;
+}
+
+const SELECT_PREFIX: Record<LibraryTab, string> = { skills: "method", tools: "tool", models: "profile", runs: "run" };
+
+/** Apply --select: a Home entry by id, tab or run name, or a Library row by id. */
+function selectItem(model: AppModel, name: string): AppModel {
+	const { route, workspace } = model;
+	if (route.screen === "home" && workspace) {
+		const index = homeItems(workspace).findIndex((item) =>
+			item.kind === "start" ? item.id === name : item.kind === "browse" ? item.tab === name : item.run.name === name,
+		);
+		return index < 0 ? model : { ...model, route: { ...route, state: { ...route.state, selected: index } } };
+	}
+	if (route.screen === "library") {
+		const id = name.includes(":") ? name : `${SELECT_PREFIX[route.state.tab]}:${name}`;
+		return {
+			...model,
+			route: { ...route, state: { ...route.state, selected: { ...route.state.selected, [route.state.tab]: id } } },
+		};
+	}
+	return model;
 }
 
 /** How much faster than the recorded trial the dev player writes it: c3_3a's 27 minutes take about a minute. */
@@ -128,7 +317,7 @@ const PLAYER_SPEED = 30;
  * Open a live trial. With play, a finished trial is written into a temporary directory over time first (dev mode),
  * and --step N starts once N steps exist. Print mode plays it to the end unless --step says where to stop.
  */
-function openWatch(target: string, options: Pick<LaunchOptions, "play" | "print" | "step">): OpenScreen {
+function openWatch(target: string, options: Pick<ScreenOptions, "play" | "print" | "step">): OpenScreen {
 	const temporary = options.play ? mkdtempSync(join(tmpdir(), "robo-pi-watch-")) : undefined;
 	let player: TrialPlayer | undefined;
 	let watcher = new TrialWatcher(target);
@@ -170,13 +359,18 @@ function openWatch(target: string, options: Pick<LaunchOptions, "play" | "print"
  * fixtures work from anywhere. A live doctor run replaces Python's terminal guess with what pi-tui detected.
  */
 export async function openScreen(
-	options: Pick<LaunchOptions, "command" | "target" | "dev" | "step" | "play" | "print">,
+	options: ScreenOptions,
 	capabilities: TerminalCapabilities,
 	images: ImageMode,
 	cwd = process.cwd(),
 ): Promise<OpenScreen> {
 	const path = (target: string) => resolve(options.dev ? TUI_DIRECTORY : cwd, target);
 	if (options.command === "watch") return openWatch(path(options.target ?? "."), options);
+	if (options.command !== "replay" && options.command !== "doctor") {
+		const { workspace, loaders, recheck } = openWorkspace(options, capabilities, images, path, cwd);
+		const opened = options.command === "home" ? homeModel(workspace) : libraryModel(workspace, options.command);
+		return { model: options.select ? selectItem(opened, options.select) : opened, loaders, recheck };
+	}
 	if (options.command === "replay") {
 		const model = replayModel(loadTrial(path(options.target ?? ".")));
 		if (options.step !== undefined && model.route.screen === "replay") {

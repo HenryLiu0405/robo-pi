@@ -16,7 +16,7 @@ export interface ScreenFrame {
 	lines: string[];
 	images: ImagePlacement[];
 	/** How far each scrollable pane could scroll in this frame, so key handling can stop at the end. */
-	scroll?: { transcript: number; evidence: number };
+	scroll?: { transcript: number; evidence: number; detail?: number };
 }
 
 export interface ScreenContext {

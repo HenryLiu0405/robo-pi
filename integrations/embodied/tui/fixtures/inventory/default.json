@@ -1,0 +1,2396 @@
+{
+  "version": 1,
+  "skills": {
+    "library": "integrations/embodied/skills/general",
+    "snapshot": {
+      "path": "integrations/embodied/skills/general/SNAPSHOT.json",
+      "repository": "HumanCLAW",
+      "commit": "7f7bc5ec879feac2c24572de546fc0987be4446a",
+      "source_path": "harnesses/pi-adaptive/skills/general",
+      "methods": 35,
+      "adaptations": {
+        "navigation-support/28-approach-and-detour.md": "Mark observations and note tried routes, obstacles and approach sides at route decisions.",
+        "navigation-support/29-seat-and-settle.md": "Compare the marked seat view with Sit requests and pelvis readings before deciding how to continue.",
+        "perception-localization/01-search-and-reacquire.md": "Use visual candidates from saved landmark views to choose an untested route.",
+        "perception-localization/03-measure-a-feature.md": "Choose depth or synchronized stereo and reuse capture-time calibration through the tool or Python.",
+        "whole-body-realtime/31-adjust-the-step.md": "Decode the native result locally and switch from double support when a foot lifts.",
+        "whole-body-realtime/33-lift-with-support.md": "Reuse the planted support loop while moving the arms and preserving the grasp.",
+        "whole-body-realtime/35-correct-in-hand-orientation.md": "Use stereo evidence to choose wrist or grasp adjustments and record image-backed comparisons.",
+        "whole-body-realtime/SKILL.md": "Advertise supported arm and object motion in Standard and Realtime."
+      }
+    },
+    "selection": {
+      "general_skills": "on",
+      "skill_reading": "required_before_first_action",
+      "include": [],
+      "exclude": []
+    },
+    "groups": [
+      {
+        "name": "perception-localization",
+        "description": "Use when a target leaves view, similar instances are hard to distinguish, a contact feature needs measuring, or movement has made a stored pose stale.",
+        "path": "integrations/embodied/skills/general/perception-localization/SKILL.md",
+        "methods": [
+          {
+            "name": "search-and-reacquire",
+            "number": "01",
+            "title": "Search with a question",
+            "when": "The target left view, is occluded, or has yet to appear.",
+            "path": "integrations/embodied/skills/general/perception-localization/01-search-and-reacquire.md",
+            "sha256": "ae14f8dac14fffc1284bbe185eef32f2a871989be2a523ebdae81a1ebf578c01",
+            "selected": true,
+            "adaptation": "Use visual candidates from saved landmark views to choose an untested route."
+          },
+          {
+            "name": "instance-assignment",
+            "number": "02",
+            "title": "Keep object identities through a move",
+            "when": "Several similar objects or slots must keep distinct identities.",
+            "path": "integrations/embodied/skills/general/perception-localization/02-instance-assignment.md",
+            "sha256": "c4853a821c5a63dda139e7a47705983fac642630059478252f3a9474e3ff11ef",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "measure-a-feature",
+            "number": "03",
+            "title": "Measure the functional geometry",
+            "when": "You see the object but need a hole, tip, edge, or supporting surface.",
+            "path": "integrations/embodied/skills/general/perception-localization/03-measure-a-feature.md",
+            "sha256": "78e29951a719678527a5063fac53e9912ede4cbda33c5f3f346e4f4f58992ead",
+            "selected": true,
+            "adaptation": "Choose depth or synchronized stereo and reuse capture-time calibration through the tool or Python."
+          },
+          {
+            "name": "update-the-frame",
+            "number": "04",
+            "title": "Update a target after motion",
+            "when": "A stored point predates a base, camera or object movement.",
+            "path": "integrations/embodied/skills/general/perception-localization/04-update-the-frame.md",
+            "sha256": "9befcd83e34c4685c8f90a3c68da7b5dad983f21d47ecf3c2bf9b8f6685cf9d5",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "grasp-transport",
+        "description": "Choose or change a grasp when a payload slips, needs a second hand, or must pass through a tight space.",
+        "path": "integrations/embodied/skills/general/grasp-transport/SKILL.md",
+        "methods": [
+          {
+            "name": "choose-a-useful-grasp",
+            "number": "05",
+            "title": "Choose a grasp that leaves the next operation possible",
+            "when": "The intended use constrains where fingers can land.",
+            "path": "integrations/embodied/skills/general/grasp-transport/05-choose-a-useful-grasp.md",
+            "sha256": "02a10b2fd5514415e48e68a233041a8beb1e322d3208f41342fc6a1261869b36",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "verify-the-lift",
+            "number": "06",
+            "title": "Distinguish an empty grasp from slip",
+            "when": "The gripper closed and attachment is still unclear.",
+            "path": "integrations/embodied/skills/general/grasp-transport/06-verify-the-lift.md",
+            "sha256": "59b2bb84b8ce4344ba597856b50bdf764f8d547d07faa839a99282021bd8c295",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "handover",
+            "number": "07",
+            "title": "Transfer a held object between hands",
+            "when": "A second hand needs to take over without losing the object.",
+            "path": "integrations/embodied/skills/general/grasp-transport/07-handover.md",
+            "sha256": "3024f2962b04177f325ef082add847463ad073f49bb2e18cf88ad659ae6bee95",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "share-the-load",
+            "number": "08",
+            "title": "Carry a long part on two supports",
+            "when": "A long or heavy part tilts or follows only one hand.",
+            "path": "integrations/embodied/skills/general/grasp-transport/08-share-the-load.md",
+            "sha256": "c311537f0c442ada08467e8b55142eaf33abf9022003c6912f7f539b978ee8a2",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "carry-through-clearance",
+            "number": "09",
+            "title": "Move the payload through a narrow passage",
+            "when": "The held object's swept volume constrains the route.",
+            "path": "integrations/embodied/skills/general/grasp-transport/09-carry-through-clearance.md",
+            "sha256": "447bf365e22562e60688cbf2d8489ed07e4bfce6d0f0df7fd99d2bf03c0cbe85",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "alignment-placement",
+        "description": "Read when a held feature misses its target, insertion or rotation stalls, or a part slips, tips or turns during placement.",
+        "path": "integrations/embodied/skills/general/alignment-placement/SKILL.md",
+        "methods": [
+          {
+            "name": "target-the-held-feature",
+            "number": "10",
+            "title": "Aim the feature on a held object",
+            "when": "The tool frame is known and a feature on the payload must reach a goal pose.",
+            "path": "integrations/embodied/skills/general/alignment-placement/10-target-the-held-feature.md",
+            "sha256": "ff8ded73ffd52d92b778f2ce47ef3c99fcff630ff71c6e3a0b8ffb55fa5067c9",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "seat-and-unjam",
+            "number": "11",
+            "title": "Engage an opening and recover from a jam",
+            "when": "A feature is near an opening or peg but engagement is uncertain.",
+            "path": "integrations/embodied/skills/general/alignment-placement/11-seat-and-unjam.md",
+            "sha256": "42f63f53912ccd6e20ac1d76004c2ba8dc201f026353285c09026b57a3269dd6",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "turn-about-an-axis",
+            "number": "12",
+            "title": "Rotate without losing the thread or key",
+            "when": "Turning a threaded or keyed part requires maintaining engagement or regrasping.",
+            "path": "integrations/embodied/skills/general/alignment-placement/12-turn-about-an-axis.md",
+            "sha256": "38197a17769555ac0c957b323d83321e8a4029e0e7b63afaae693725df6a57e2",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "transfer-to-support",
+            "number": "13",
+            "title": "Transfer weight before withdrawing",
+            "when": "A payload must remain supported after the hand opens and leaves.",
+            "path": "integrations/embodied/skills/general/alignment-placement/13-transfer-to-support.md",
+            "sha256": "40299874b281ba08f77bded05f9de5c0bb0a07fe108e52efad699352ffc74cbd",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "pack-and-nest",
+            "number": "14",
+            "title": "Orient a part to fit a slot or container",
+            "when": "A part fits a container or slot only in certain orientations.",
+            "path": "integrations/embodied/skills/general/alignment-placement/14-pack-and-nest.md",
+            "sha256": "1dd55e5f93145d4919f645ae97b16d17bfffaee0aa3747f15110431af4d7e5ed",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "push-and-exchange",
+            "number": "15",
+            "title": "Push in-plane or exchange occupied positions",
+            "when": "A part must slide, rotate in-plane, or exchange occupied positions.",
+            "path": "integrations/embodied/skills/general/alignment-placement/15-push-and-exchange.md",
+            "sha256": "14d7951a48a2500ebc0f4ad7e15a84a5c65cb587a78cca618ff944c0f4c82e4f",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "articulated-controls",
+        "description": "Read when a handle moves but its door or drawer may be stuck, a press needs a distinct release, or a setting needs independent confirmation.",
+        "path": "integrations/embodied/skills/general/articulated-controls/SKILL.md",
+        "methods": [
+          {
+            "name": "latch-hinge-and-clear",
+            "number": "16",
+            "title": "Unlatch and follow a hinge",
+            "when": "A door must unlatch, follow its hinge and leave room for passage.",
+            "path": "integrations/embodied/skills/general/articulated-controls/16-latch-hinge-and-clear.md",
+            "sha256": "f51b19c4fd3be6fb0487ceacd03e1da18dee74657a21ec4f93077d4a3a651a4b",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "slide-on-a-rail",
+            "number": "17",
+            "title": "Move a drawer or rack along its rail",
+            "when": "A drawer or rack translates along a constrained axis.",
+            "path": "integrations/embodied/skills/general/articulated-controls/17-slide-on-a-rail.md",
+            "sha256": "cf8953f347c785647a6ff05fa08c0e400b811c0eb40eb854bec1adb2bfcb23c8",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "press-release-and-count",
+            "number": "18",
+            "title": "Produce distinct presses and releases",
+            "when": "A press or tap should cause one distinct event.",
+            "path": "integrations/embodied/skills/general/articulated-controls/18-press-release-and-count.md",
+            "sha256": "d637a8403f9b916163fa02ee7d67c707c086c44519f001271b4f284ad3a6a87c",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "verify-a-setting",
+            "number": "19",
+            "title": "Check the setting the control produced",
+            "when": "A control can turn or toggle but the device's resulting state matters.",
+            "path": "integrations/embodied/skills/general/articulated-controls/19-verify-a-setting.md",
+            "sha256": "d01a09cdb413d3954cb690830f1dfe4ab19e2042fd5e03d81dbd9f5943caeab3",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "tool-material-use",
+        "description": "Use when a stream misses its receiver, a tool tip loses contact or clearance, a stroke leaves residue, or a loaded appliance needs its state checked.",
+        "path": "integrations/embodied/skills/general/tool-material-use/SKILL.md",
+        "methods": [
+          {
+            "name": "pivot-about-the-outlet",
+            "number": "20",
+            "title": "Pour while keeping the outlet over the receiver",
+            "when": "A stream or loose contents must reach an opening while the container rotates.",
+            "path": "integrations/embodied/skills/general/tool-material-use/20-pivot-about-the-outlet.md",
+            "sha256": "1624364614d04562e19de77fbc20df7357c5e71ee7d6cc5485d42912c223bf4a",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "track-a-working-end",
+            "number": "21",
+            "title": "Control the working end of a tool",
+            "when": "A tool is held by its handle and its distant working end needs control.",
+            "path": "integrations/embodied/skills/general/tool-material-use/21-track-a-working-end.md",
+            "sha256": "47f839d884db495fa2965a8727c502bfce9dad5f70c46ee4024e1b35e1e22fab",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "sweep-wipe-or-brush",
+            "number": "22",
+            "title": "Cover a surface with contact strokes",
+            "when": "A contact footprint must cover a surface or move material.",
+            "path": "integrations/embodied/skills/general/tool-material-use/22-sweep-wipe-or-brush.md",
+            "sha256": "71e2fb7c54b97f85f6c2161c5849c3756149dc5280167693ec7251cd90c0dc9a",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "stir-inside-a-vessel",
+            "number": "23",
+            "title": "Stir within the vessel boundary",
+            "when": "A tool must circulate inside a vessel without fouling its rim.",
+            "path": "integrations/embodied/skills/general/tool-material-use/23-stir-inside-a-vessel.md",
+            "sha256": "67bcba5443361d62f76055a4e9c71f89c044fd18abf295c7bc5b8a426b033667",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "sequence-an-appliance",
+            "number": "24",
+            "title": "Sequence loading, activation and retrieval",
+            "when": "Loading, activation, dwell, shutoff or retrieval depend on device state.",
+            "path": "integrations/embodied/skills/general/tool-material-use/24-sequence-an-appliance.md",
+            "sha256": "0a830ef7a4cdeb247378c270f2c3aea9757d063ff0e5a50776f51ba599466fae",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "dynamic-sequences",
+        "description": "Use when a target moves during approach, fabric landmarks separate during a fold, or the next operation depends on an observed event.",
+        "path": "integrations/embodied/skills/general/dynamic-sequences/SKILL.md",
+        "methods": [
+          {
+            "name": "intercept-in-time",
+            "number": "25",
+            "title": "Intercept a target moving through the workspace",
+            "when": "The grasp must meet a target moving during approach.",
+            "path": "integrations/embodied/skills/general/dynamic-sequences/25-intercept-in-time.md",
+            "sha256": "bc2770ce5893ea7ae4cc2755a18a333b88bbb55f768352998b2317d92b6b11a5",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "fold-and-relocate",
+            "number": "26",
+            "title": "Fold flexible material and reacquire its corners",
+            "when": "Folding changes the shape and visibility of the next landmark.",
+            "path": "integrations/embodied/skills/general/dynamic-sequences/26-fold-and-relocate.md",
+            "sha256": "1e6949232317efb6bded695e2f14cea03b4b9fccb363bf6f0a79d3c5fc2b79f7",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "follow-an-event-sequence",
+            "number": "27",
+            "title": "Advance an ordered sequence from observed events",
+            "when": "The next action depends on a demonstration, event, symbol or turn.",
+            "path": "integrations/embodied/skills/general/dynamic-sequences/27-follow-an-event-sequence.md",
+            "sha256": "ff80e4f64d5cd59b82f1545fb0769e9dbb319e2df658f71ec45d7b7e000fd5c5",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "navigation-support",
+        "description": "Use when an approach stalls, a seat is off-centre during descent, or standing support is changing.",
+        "path": "integrations/embodied/skills/general/navigation-support/SKILL.md",
+        "methods": [
+          {
+            "name": "approach-and-detour",
+            "number": "28",
+            "title": "Approach a target, bypass an obstruction and realign",
+            "when": "A target is visible or localized but the final approach stalls or is obstructed.",
+            "path": "integrations/embodied/skills/general/navigation-support/28-approach-and-detour.md",
+            "sha256": "79f5376fdc6fc3a86d4040f80578bf2713d347fe9f1a143224d3594e5dba5ac2",
+            "selected": true,
+            "adaptation": "Mark observations and note tried routes, obstacles and approach sides at route decisions."
+          },
+          {
+            "name": "seat-and-settle",
+            "number": "29",
+            "title": "Align to a seat, transfer weight and check support",
+            "when": "The body must align with a seat, transfer weight and remain supported.",
+            "path": "integrations/embodied/skills/general/navigation-support/29-seat-and-settle.md",
+            "sha256": "cad067c5a91c5fc47672ec2e6ebb26fac264e4069899ed929910c4bf10159998",
+            "selected": true,
+            "adaptation": "Compare the marked seat view with Sit requests and pelvis readings before deciding how to continue."
+          },
+          {
+            "name": "recover-standing-support",
+            "number": "30",
+            "title": "Recover a standing support phase",
+            "when": "A disturbance or transition threatens a standing pose.",
+            "path": "integrations/embodied/skills/general/navigation-support/30-recover-standing-support.md",
+            "sha256": "5d5747c3d165634cf20c583a0cf9082eafee111a3bf7674a2128fc11ca881c0d",
+            "selected": true,
+            "adaptation": null
+          }
+        ]
+      },
+      {
+        "name": "whole-body-realtime",
+        "description": "Use when both feet must stay planted while an arm or held object moves in Standard or Realtime, a step or landing loses support, a plan arrives late, or an object slips during a wrist turn.",
+        "path": "integrations/embodied/skills/general/whole-body-realtime/SKILL.md",
+        "methods": [
+          {
+            "name": "adjust-the-step",
+            "number": "31",
+            "title": "Adjust a step from support and measured progress",
+            "when": "The next foot placement depends on support phase and measured tracking.",
+            "path": "integrations/embodied/skills/general/whole-body-realtime/31-adjust-the-step.md",
+            "sha256": "dae06f2ec54e135458c5afbd20bc59d70c5f95ed93872a385b95ca7024dfba3d",
+            "selected": true,
+            "adaptation": "Decode the native result locally and switch from double support when a foot lifts."
+          },
+          {
+            "name": "clear-and-land",
+            "number": "32",
+            "title": "Clear an obstacle and establish the landing support",
+            "when": "A swing foot must clear an obstacle and find stable landing support.",
+            "path": "integrations/embodied/skills/general/whole-body-realtime/32-clear-and-land.md",
+            "sha256": "9057dd82363d272fac23d403591f344dba7ed9723b05ff13eeaf1ec08f08d206",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "lift-with-support",
+            "number": "33",
+            "title": "Raise and hold a load with whole-body support",
+            "when": "Both feet are planted and stable while the arms or a held load need to move.",
+            "path": "integrations/embodied/skills/general/whole-body-realtime/33-lift-with-support.md",
+            "sha256": "e4c579f78cdc032e293413724ff63af7c1264eb7e41cdc01acb1e2c6e87b9c9b",
+            "selected": true,
+            "adaptation": "Reuse the planted support loop while moving the arms and preserving the grasp."
+          },
+          {
+            "name": "repair-a-late-plan",
+            "number": "34",
+            "title": "Repair a late realtime plan from the current clock",
+            "when": "Realtime control reports a plan cursor, late control steps or a changed control window.",
+            "path": "integrations/embodied/skills/general/whole-body-realtime/34-repair-a-late-plan.md",
+            "sha256": "eb7af30762451d0922a31b232675a62bc02bba5f5debb3df8b6fd0e36d026d31",
+            "selected": true,
+            "adaptation": null
+          },
+          {
+            "name": "correct-in-hand-orientation",
+            "number": "35",
+            "title": "Correct the orientation of a held object from vision",
+            "when": "Hand joints reached their target but the object orientation remains wrong.",
+            "path": "integrations/embodied/skills/general/whole-body-realtime/35-correct-in-hand-orientation.md",
+            "sha256": "c703bb3e8883204fd5a444141300bd3de278f51bd5878988ee75ef522d0fe049",
+            "selected": true,
+            "adaptation": "Use stereo evidence to choose wrist or grasp adjustments and record image-backed comparisons."
+          }
+        ]
+      }
+    ],
+    "bundles": [
+      {
+        "name": "reach-feedback",
+        "description": "Use when an arm has a public target point and accepts normalized Cartesian delta commands.",
+        "path": "integrations/embodied/examples/reach-feedback",
+        "sha256": "62042f8c3461027a531c800af98cee0bd31ee3f27eadb8c34d7e1bf442db9c13",
+        "readable": true,
+        "selected": true
+      }
+    ],
+    "error": null
+  },
+  "tools": {
+    "official_version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+    "selection": {
+      "official_tools": "on",
+      "include": [],
+      "exclude": [],
+      "bundles": []
+    },
+    "items": [
+      {
+        "name": "robot_spec",
+        "description": "Read the public robot specification and available tools.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "refresh": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "robot_spec"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "observe_rgbd",
+        "description": "Capture the current RGB, depth and measured state supported by the environment.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "observe_rgbd"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "read_proprioception",
+        "description": "Read measured state from a saved observation. Use observe_rgbd when a fresh reading is needed. HumanoidBench snapshots include named joint and IMU feedback. Pass one native joint_position_target row to compare in radians.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "group": {
+              "type": "string",
+              "minLength": 1
+            },
+            "now": {
+              "type": "boolean"
+            },
+            "joint_position_target": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "read_proprioception"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "save_observation",
+        "description": "Export a saved observation with an artifact manifest.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "save_observation"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "recall_ego",
+        "description": "Recall a saved ego frame by observation ID or your label, with the latest saved ego and intervening executed skills and body readings. Use sit_attempts to review requested sit heights and saved body samples from a marked seat view. For a route decision, add landmark notes to a label, then use landmarks to compare the current view with earlier marked views. Select images to load only what you need.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "compare",
+                "sit_attempts",
+                "landmarks"
+              ],
+              "description": "Defaults to compare."
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Earlier ego observation ID or label. Sit review defaults to the latest target mark or the first saved ego."
+            },
+            "current": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID or label. Sit review defaults to the latest saved observation and can end at a body-only sample. Other modes default to the latest ego frame."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Remember the referenced frame by this label. Omit reference to mark the latest."
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "target",
+                "landmark"
+              ],
+              "description": "Mark a target to prioritize its frame in skill feedback."
+            },
+            "landmark": {
+              "type": "object",
+              "properties": {
+                "doorway": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tried_exit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "obstacle": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "approach_side": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Landmark candidates to return. Defaults to 3."
+            },
+            "images": {
+              "type": "string",
+              "enum": [
+                "none",
+                "earlier",
+                "both"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "recall_ego"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "pixel_to_world",
+        "description": "Unproject pixel coordinates using z-depth and calibration. Reports invalid points and the output frame.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "depth": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "intrinsic_cv": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "extrinsic_cv": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "cam2world_gl": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "depth_scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "invalid_values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "pixels": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "pixels"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "pixel_to_world"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "stereo_triangulate",
+        "description": "Triangulate matching pixels in two RGB frames from one saved observation. Moving cameras use the capture-time calibration. Read the reported frame and per-point validity.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "left_camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "right_camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "left_pixels": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "right_pixels": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "left_calibration": {
+              "type": "object",
+              "properties": {
+                "intrinsic_cv": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "extrinsic_cv": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "cam2world_gl": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "frame": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Shared metric reference frame for both cameras. Defaults to world."
+                }
+              },
+              "required": [
+                "intrinsic_cv"
+              ],
+              "additionalProperties": false,
+              "description": "Optional calibration for a fixed or rig camera."
+            },
+            "right_calibration": {
+              "type": "object",
+              "properties": {
+                "intrinsic_cv": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "extrinsic_cv": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "cam2world_gl": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "frame": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Shared metric reference frame for both cameras. Defaults to world."
+                }
+              },
+              "required": [
+                "intrinsic_cv"
+              ],
+              "additionalProperties": false,
+              "description": "Optional calibration for a fixed or rig camera."
+            },
+            "min_ray_angle_deg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 90
+            },
+            "max_reprojection_error_px": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "left_camera",
+            "right_camera",
+            "left_pixels",
+            "right_pixels"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "stereo_triangulate"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "depth_to_pointcloud",
+        "description": "Store a depth point cloud and corresponding pixels. Optionally select a mask or subsample with stride.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "depth": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "intrinsic_cv": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "extrinsic_cv": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "cam2world_gl": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "depth_scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "invalid_values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "mask": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "stride": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "depth_to_pointcloud"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "transform_pose",
+        "description": "Apply a parent-frame transform and optional local TCP/tool offset to a pose. Poses are xyz+quaternion or 4x4.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "pose": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "transform": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "inverse": {
+              "type": "boolean"
+            },
+            "tool_offset": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "quaternion_order": {
+              "type": "string",
+              "enum": [
+                "wxyz",
+                "xyzw"
+              ]
+            }
+          },
+          "required": [
+            "pose",
+            "transform"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "transform_pose"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "fit_geometry",
+        "description": "Fit a line, plane or PCA box to points, or extract components from a mask or an explicit RGB range.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "depth": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "intrinsic_cv": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "extrinsic_cv": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "cam2world_gl": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "depth_scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "invalid_values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "line",
+                "plane",
+                "box",
+                "components"
+              ]
+            },
+            "points": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "rgb": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "mask": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "rgb_min": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "rgb_max": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "min_pixels": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "fit_geometry"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "generate_pose_path",
+        "description": "Store an interpolated path with linear positions and SLERP rotations. This does not check collisions or move.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "goal": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "waypoints": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "quaternion_order": {
+              "type": "string",
+              "enum": [
+                "wxyz",
+                "xyzw"
+              ]
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 2
+            }
+          },
+          "required": [
+            "start"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "generate_pose_path"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "solve_ik",
+        "description": "Ask the environment for IK solutions and residuals without moving. Use the frames and units in robot_spec.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "targets": {
+              "type": "object",
+              "additionalProperties": {
+                "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+              }
+            },
+            "seed": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "base_pose": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "tol_pos_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tol_rot_rad": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_iters": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "targets"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "solve_ik"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "forward_kinematics",
+        "description": "Ask the environment for the poses of specified links without moving.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "base_pose": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "q"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "forward_kinematics"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "preview_action",
+        "description": "Prepare a native operation and estimate its control cost when defined. This does not check collisions or move.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arguments": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "operation",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "preview_action"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "execute_joint_trajectory",
+        "description": "Submit native joint_position rows in the declared order and units.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            },
+            "note": {
+              "type": "string"
+            },
+            "dt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "interpolate": {
+              "type": "string",
+              "enum": [
+                "hold",
+                "linear"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Start step for an environment with realtime scheduling."
+            },
+            "actions": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            }
+          },
+          "required": [
+            "actions"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "execute_joint_trajectory"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "submit_actions",
+        "description": "Submit rows of an action type declared by robot_spec.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            },
+            "note": {
+              "type": "string"
+            },
+            "dt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "interpolate": {
+              "type": "string",
+              "enum": [
+                "hold",
+                "linear"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Start step for an environment with realtime scheduling."
+            },
+            "action_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actions": {
+              "description": "One numeric row, a nonempty matrix of numeric rows, or a saved array reference.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1
+                  },
+                  "minItems": 1
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "pointer": {
+                      "type": "string",
+                      "pattern": "^(?:/.*)?$"
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "path"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "reference"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "action_type",
+            "actions"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "submit_actions"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "move_end_effector",
+        "description": "Submit native ee_pose rows, frame targets, or a generated pose path. Named targets and paths need a saved state and FK.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            },
+            "note": {
+              "type": "string"
+            },
+            "dt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "interpolate": {
+              "type": "string",
+              "enum": [
+                "hold",
+                "linear"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Start step for an environment with realtime scheduling."
+            },
+            "poses": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "targets": {
+              "type": "object",
+              "additionalProperties": {
+                "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+              }
+            },
+            "path": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "frame": {
+              "type": "string",
+              "minLength": 1
+            },
+            "grippers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              },
+              "minProperties": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "move_end_effector"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "gripper_control",
+        "description": "Set declared gripper columns in native units. Preserve absolute joint targets and modes and zero declared delta or velocity channels.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            },
+            "note": {
+              "type": "string"
+            },
+            "dt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "interpolate": {
+              "type": "string",
+              "enum": [
+                "hold",
+                "linear"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Start step for an environment with realtime scheduling."
+            },
+            "commands": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              },
+              "minProperties": 1
+            },
+            "current_action": {
+              "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+            },
+            "duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "commands"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "gripper_control"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "watch",
+        "description": "Hold the command and observe for the specified simulated seconds. May advance the environment.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "seconds"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [
+          "watch"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "return_to_pose",
+        "description": "Move to explicit end-effector targets or a saved pose. The default is the first observation.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "cameras": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depth": {
+              "description": "true/last, false/none, or frames."
+            },
+            "video": {
+              "type": "string",
+              "enum": [
+                "none",
+                "frames",
+                "mp4",
+                "both"
+              ]
+            },
+            "video_fps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional request ID. An identical repeat returns the recorded receipt."
+            },
+            "note": {
+              "type": "string"
+            },
+            "dt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "interpolate": {
+              "type": "string",
+              "enum": [
+                "hold",
+                "linear"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Start step for an environment with realtime scheduling."
+            },
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "targets": {
+              "type": "object",
+              "additionalProperties": {
+                "description": "Inline array, resource ID/handle, workspace file, or {reference, pointer} selecting a saved result."
+              }
+            },
+            "grippers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              },
+              "minProperties": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "return_to_pose"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "ground_object",
+        "description": "Ground agent-supplied text, points or a box using SAM3, or use an existing mask. Review the returned candidates. Geometry kind grasp estimates a visible top height, planar axis and candidate jaw-closing yaws from masked depth.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1
+            },
+            "view_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mask_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segment": {
+              "type": "boolean"
+            },
+            "preview": {
+              "type": "boolean"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "point",
+                    "pointcloud",
+                    "line",
+                    "plane",
+                    "box",
+                    "opening",
+                    "grasp"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "bbox": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "Half-open pixel bounds [x0,y0,x1,y1]."
+            },
+            "multimask": {
+              "type": "boolean"
+            },
+            "max_masks": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "min_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "ground_object"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "ground_feature",
+        "description": "Inspect a feature you identify using a crop, points, boundary or support region. Opening geometry uses measured support.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Saved observation ID, first or latest in the current episode."
+            },
+            "camera": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1
+            },
+            "view_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mask_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segment": {
+              "type": "boolean"
+            },
+            "preview": {
+              "type": "boolean"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "point",
+                    "pointcloud",
+                    "line",
+                    "plane",
+                    "box",
+                    "opening"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "feature_label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "boundary": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "support_region": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "Half-open pixel bounds [x0,y0,x1,y1]."
+            },
+            "crop": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "Half-open pixel bounds [x0,y0,x1,y1]."
+            },
+            "zoom": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "segmentation": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 1
+                },
+                "labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                },
+                "bbox": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Half-open pixel bounds [x0,y0,x1,y1]."
+                },
+                "multimask": {
+                  "type": "boolean"
+                },
+                "max_masks": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "min_score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "requires": [
+          "ground_feature"
+        ],
+        "version": "827b236d8746598a98d4ab5b2af60b0f8023b314d06076568e25449d75e6b85f",
+        "source": "official",
+        "bundle": null,
+        "example": false,
+        "selected": true
+      },
+      {
+        "name": "demo_vla",
+        "description": "Propose a camera-relative step from RGB and an instruction.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "rgb": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            },
+            "instruction": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "rgb",
+            "instruction"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [],
+        "version": "d8caa819314abfb9cd3ad0112d2eb330f905ba2ebe8fa378431dc98b3ccafdae",
+        "source": "external:policies",
+        "bundle": "integrations/embodied/examples/policies",
+        "example": true,
+        "selected": false
+      },
+      {
+        "name": "demo_wam",
+        "description": "Predict the next position and score each candidate delta.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "goal": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "required": [
+            "position",
+            "goal",
+            "candidates"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [],
+        "version": "d8caa819314abfb9cd3ad0112d2eb330f905ba2ebe8fa378431dc98b3ccafdae",
+        "source": "external:policies",
+        "bundle": "integrations/embodied/examples/policies",
+        "example": true,
+        "selected": false
+      },
+      {
+        "name": "demo_vln",
+        "description": "Return a waypoint, planar velocity and a stop decision.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "waypoint": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "position",
+            "waypoint"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [],
+        "version": "d8caa819314abfb9cd3ad0112d2eb330f905ba2ebe8fa378431dc98b3ccafdae",
+        "source": "external:policies",
+        "bundle": "integrations/embodied/examples/policies",
+        "example": true,
+        "selected": false
+      },
+      {
+        "name": "demo_rl",
+        "description": "Propose one normalized ee_delta row from measured position and goal.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "goal": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "position",
+            "goal"
+          ],
+          "additionalProperties": false
+        },
+        "requires": [],
+        "version": "d8caa819314abfb9cd3ad0112d2eb330f905ba2ebe8fa378431dc98b3ccafdae",
+        "source": "external:policies",
+        "bundle": "integrations/embodied/examples/policies",
+        "example": true,
+        "selected": false
+      }
+    ],
+    "errors": []
+  },
+  "profiles": {
+    "path": "integrations/embodied/models.json",
+    "items": [
+      {
+        "name": "astra",
+        "model": "gpt-6-astra",
+        "api": "openai-responses",
+        "auth": "azure",
+        "url": null,
+        "context_window": 131072,
+        "max_input_tokens": 110000,
+        "max_output_tokens": 16384,
+        "max_images": 20,
+        "thinking": null,
+        "request_timeout_seconds": null,
+        "fallbacks": 1,
+        "env": [
+          {
+            "name": "AZURE_OPENAI_BASE_URL",
+            "role": "url",
+            "set": false
+          },
+          {
+            "name": "AZURE_OPENAI_API_KEY",
+            "role": "key",
+            "set": false
+          },
+          {
+            "name": "AZURE_BASE_URL_1",
+            "role": "fallback url",
+            "set": false
+          },
+          {
+            "name": "AZURE_API_KEY_1",
+            "role": "fallback key",
+            "set": false
+          }
+        ],
+        "ready": false,
+        "missing": [
+          "AZURE_OPENAI_BASE_URL",
+          "AZURE_OPENAI_API_KEY"
+        ]
+      },
+      {
+        "name": "sol",
+        "model": "gpt-6.1-sol",
+        "api": "openai-responses",
+        "auth": "azure",
+        "url": null,
+        "context_window": 1050000,
+        "max_input_tokens": 1033616,
+        "max_output_tokens": 16384,
+        "max_images": 50,
+        "thinking": null,
+        "request_timeout_seconds": null,
+        "fallbacks": 1,
+        "env": [
+          {
+            "name": "AZURE_BASE_URL_1",
+            "role": "url",
+            "set": false
+          },
+          {
+            "name": "AZURE_API_KEY_1",
+            "role": "key",
+            "set": false
+          },
+          {
+            "name": "AZURE_BASE_URL_2",
+            "role": "fallback url",
+            "set": false
+          },
+          {
+            "name": "AZURE_API_KEY_2",
+            "role": "fallback key",
+            "set": false
+          }
+        ],
+        "ready": false,
+        "missing": [
+          "AZURE_BASE_URL_1",
+          "AZURE_API_KEY_1"
+        ]
+      },
+      {
+        "name": "terra",
+        "model": "gpt-6.1-terra",
+        "api": "openai-responses",
+        "auth": "azure",
+        "url": null,
+        "context_window": 1050000,
+        "max_input_tokens": 1033616,
+        "max_output_tokens": 16384,
+        "max_images": 50,
+        "thinking": null,
+        "request_timeout_seconds": null,
+        "fallbacks": 0,
+        "env": [
+          {
+            "name": "AZURE_BASE_URL_2",
+            "role": "url",
+            "set": false
+          },
+          {
+            "name": "AZURE_API_KEY_2",
+            "role": "key",
+            "set": false
+          }
+        ],
+        "ready": false,
+        "missing": [
+          "AZURE_BASE_URL_2",
+          "AZURE_API_KEY_2"
+        ]
+      },
+      {
+        "name": "gemini",
+        "model": "gemini-4-argon",
+        "api": "google-generative-ai",
+        "auth": "google",
+        "url": "https://generativelanguage.googleapis.com/v1beta",
+        "context_window": 1048576,
+        "max_input_tokens": 110000,
+        "max_output_tokens": 32768,
+        "max_images": 20,
+        "thinking": null,
+        "request_timeout_seconds": null,
+        "fallbacks": 0,
+        "env": [
+          {
+            "name": "GEMINI_API_KEY",
+            "role": "key",
+            "set": false
+          }
+        ],
+        "ready": false,
+        "missing": [
+          "GEMINI_API_KEY"
+        ]
+      }
+    ]
+  }
+}

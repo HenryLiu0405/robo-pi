@@ -11,8 +11,17 @@ import { overlay } from "./components/text.ts";
 import type { DoctorReport } from "./data/doctor.ts";
 import { pngBase64, readImageFile } from "./data/image.ts";
 import type { LiveFeed, LiveView } from "./data/live.ts";
-import type { Trial } from "./data/trial.ts";
+import { loadTrial, type Trial } from "./data/trial.ts";
+import { emptyWorkspace, type Loadable, type Workspace } from "./data/workspace.ts";
 import { allChecks, type DoctorState, initialDoctorState, renderDoctor } from "./screens/doctor.ts";
+import { type HomeState, initialHomeState, renderHome, updateHome } from "./screens/home.ts";
+import {
+	initialLibraryState,
+	type LibraryState,
+	type LibraryTab,
+	renderLibrary,
+	updateLibrary,
+} from "./screens/library.ts";
 import {
 	initialReplayState,
 	REPLAY_PANES,
@@ -26,8 +35,10 @@ import type { Theme } from "./theme/palette.ts";
 
 export type Route =
 	| { screen: "replay"; trial: Trial; state: ReplayState }
+	| { screen: "watch"; view: LiveView | null; error: string | null; state: WatchState }
 	| { screen: "doctor"; report: DoctorReport | null; state: DoctorState }
-	| { screen: "watch"; view: LiveView | null; error: string | null; state: WatchState };
+	| { screen: "home"; state: HomeState }
+	| { screen: "library"; state: LibraryState };
 
 export type Overlay = { kind: "keys" } | { kind: "glossary"; scroll: number };
 
@@ -35,6 +46,10 @@ export type Overlay = { kind: "keys" } | { kind: "glossary"; scroll: number };
 export interface AppModel {
 	route: Route;
 	overlay: Overlay | null;
+	/** Screens the back key returns to, oldest first. Empty when a screen was opened directly. */
+	history?: Route[];
+	/** Data Home and Library share, and the selection for the next run. */
+	workspace?: Workspace;
 }
 
 export function replayModel(trial: Trial): AppModel {
@@ -49,15 +64,54 @@ export function watchModel(view: LiveView | null, error: string | null, now: num
 	return { route: { screen: "watch", view, error, state: initialWatchState(view, now) }, overlay: null };
 }
 
+export function homeModel(workspace: Workspace): AppModel {
+	return { route: { screen: "home", state: initialHomeState() }, overlay: null, workspace };
+}
+
+export function libraryModel(workspace: Workspace, tab: LibraryTab): AppModel {
+	return { route: { screen: "library", state: initialLibraryState(tab) }, overlay: null, workspace };
+}
+
+/** Open a screen on top of the current one; the back key returns to it. */
+export function navigate(model: AppModel, route: Route): AppModel {
+	return { ...model, route, overlay: null, history: [...(model.history ?? []), model.route] };
+}
+
+/** Store a doctor result in the workspace, and in a doctor screen that is still waiting for it. */
+export function applyDoctor(model: AppModel, doctor: Loadable<DoctorReport>): AppModel {
+	const fill = (route: Route): Route =>
+		route.screen === "doctor" && !route.report && doctor.status !== "loading"
+			? {
+					screen: "doctor",
+					report: doctor.status === "ready" ? doctor.value : null,
+					state: {
+						...initialDoctorState(doctor.status === "ready" ? doctor.value : null),
+						error: doctor.status === "error" ? doctor.error : null,
+					},
+				}
+			: route;
+	return {
+		...model,
+		route: fill(model.route),
+		history: model.history?.map(fill),
+		workspace: model.workspace ? { ...model.workspace, doctor } : model.workspace,
+	};
+}
+
 /** Render the current screen and draw an open overlay on top of it. Real images are hidden under an overlay. */
 export function renderApp(model: AppModel, context: ScreenContext): ScreenFrame {
 	const { route } = model;
+	const workspace = model.workspace ?? emptyWorkspace();
 	const frame =
 		route.screen === "replay"
 			? renderReplay(route.trial, route.state, context)
 			: route.screen === "watch"
 				? renderWatch(route.view, route.error, route.state, context)
-				: renderDoctor(route.report, route.state, context);
+				: route.screen === "doctor"
+					? renderDoctor(route.report, route.state, context)
+					: route.screen === "home"
+						? renderHome(workspace, route.state, context)
+						: renderLibrary(workspace, route.state, context);
 	if (!model.overlay) return frame;
 	const box =
 		model.overlay.kind === "keys"
@@ -122,6 +176,30 @@ function updateReplay(
 	}
 }
 
+/** A screen the host has to load from disk before it can show it. */
+export interface OpenRequest {
+	kind: "replay";
+	path: string;
+}
+
+/** Leave the current screen: return to the previous one, or exit when there is none. */
+function back(model: AppModel): { model: AppModel; effect: Effect } {
+	const history = model.history ?? [];
+	const previous = history.at(-1);
+	if (!previous) return { model, effect: "exit" };
+	return { model: { ...model, route: previous, history: history.slice(0, -1) }, effect: "render" };
+}
+
+function doctorRoute(workspace: Workspace): Route {
+	const { doctor } = workspace;
+	const report = doctor.status === "ready" ? doctor.value : null;
+	return {
+		screen: "doctor",
+		report,
+		state: { ...initialDoctorState(report), error: doctor.status === "error" ? doctor.error : null },
+	};
+}
+
 /**
  * Keys on a live trial: replay's step keys, f to follow the newest step, and o to open a finished trial in replay.
  * Moving off the newest step stops following; moving back onto it follows again.
@@ -159,7 +237,7 @@ function updateWatch(
 
 /**
  * Apply one key to the model. The previous frame bounds scrolling. Returns the next model and what the host
- * must do; keys that mean nothing here leave the model as it is.
+ * must do; keys that mean nothing here leave the model as it is. A screen that needs loading comes back as open.
  */
 export function update(
 	model: AppModel,
@@ -167,7 +245,7 @@ export function update(
 	keys: KeybindingsManager,
 	frame?: ScreenFrame,
 	viewWidth = 120,
-): { model: AppModel; effect: Effect } {
+): { model: AppModel; effect: Effect; open?: OpenRequest } {
 	const { overlay: open, route } = model;
 	if (open) {
 		if (keys.matches(data, "robo.back")) return { model: { ...model, overlay: null }, effect: "render" };
@@ -188,7 +266,17 @@ export function update(
 		}
 		return { model, effect: "none" };
 	}
-	if (keys.matches(data, "robo.back")) return { model, effect: "exit" };
+	const workspace = model.workspace ?? emptyWorkspace();
+	if (route.screen === "library") {
+		const result = updateLibrary(workspace, route.state, data, keys, frame);
+		if (result?.kind === "back") return back(model);
+		if (result?.kind === "replay") return { model, effect: "none", open: { kind: "replay", path: result.path } };
+		if (result) {
+			const next = result.selection ? { ...workspace, selection: result.selection } : model.workspace;
+			return { model: { ...model, route: { ...route, state: result.state }, workspace: next }, effect: "render" };
+		}
+	}
+	if (keys.matches(data, "robo.back")) return back(model);
 	if (keys.matches(data, "robo.keys")) return { model: { ...model, overlay: { kind: "keys" } }, effect: "render" };
 	if (keys.matches(data, "robo.glossary"))
 		return { model: { ...model, overlay: { kind: "glossary", scroll: 0 } }, effect: "render" };
@@ -197,6 +285,25 @@ export function update(
 		const state = updateReplay(route.trial, route.state, data, keys, frame);
 		return state ? { model: { ...model, route: { ...route, state } }, effect: "render" } : { model, effect: "none" };
 	}
+	if (route.screen === "home") {
+		const result = updateHome(workspace, route.state, data, keys);
+		switch (result?.kind) {
+			case undefined:
+				return { model, effect: "none" };
+			case "state":
+				return { model: { ...model, route: { ...route, state: result.state } }, effect: "render" };
+			case "library":
+				return {
+					model: navigate(model, { screen: "library", state: initialLibraryState(result.tab) }),
+					effect: "render",
+				};
+			case "doctor":
+				return { model: navigate(model, doctorRoute(workspace)), effect: "render" };
+			case "replay":
+				return { model, effect: "none", open: { kind: "replay", path: result.path } };
+		}
+	}
+	if (route.screen !== "doctor") return { model, effect: "none" };
 	if (keys.matches(data, "robo.recheck")) {
 		if (route.state.checking) return { model, effect: "none" };
 		return { model: { ...model, route: { ...route, state: { ...route.state, checking: true } } }, effect: "recheck" };
@@ -253,6 +360,8 @@ export interface RoboAppOptions {
 	exit: () => void;
 	/** Run the doctor again. Absent when the report came from a fixture. */
 	recheck?: () => Promise<DoctorReport>;
+	/** Data that arrives after the first frame, such as the inventory. Each result updates the model. */
+	loaders?: Promise<(model: AppModel) => AppModel>[];
 	/** Milliseconds per step while playing. */
 	playInterval?: number;
 	/** The growing trial a live screen reads. */
@@ -278,6 +387,12 @@ export class RoboApp implements Component {
 	constructor(options: RoboAppOptions) {
 		this.options = options;
 		this.model = options.model;
+		for (const loader of options.loaders ?? []) {
+			void loader.then((apply) => {
+				this.model = apply(this.model);
+				this.options.requestRender();
+			});
+		}
 		options.feed?.watch(() => {
 			this.changed = true;
 		});
@@ -301,8 +416,8 @@ export class RoboApp implements Component {
 	}
 
 	handleInput(data: string): void {
-		const { model, effect } = update(this.model, data, this.options.keys, this.lastFrame, this.lastWidth);
-		this.model = model;
+		const { model, effect, open } = update(this.model, data, this.options.keys, this.lastFrame, this.lastWidth);
+		this.model = open ? this.open(model, open) : model;
 		this.syncTimer();
 		if (effect === "exit") {
 			this.dispose();
@@ -314,6 +429,22 @@ export class RoboApp implements Component {
 	}
 
 	invalidate(): void {}
+
+	/** Load a trial and show it in Replay, or say on the current screen why it could not be opened. */
+	private open(model: AppModel, request: OpenRequest): AppModel {
+		try {
+			const trial = loadTrial(request.path);
+			this.options.requestRender();
+			return navigate(model, replayModel(trial).route);
+		} catch (error) {
+			const message = `Cannot open ${request.path}: ${error instanceof Error ? error.message : String(error)}`;
+			const route = model.route;
+			this.options.requestRender();
+			if (route.screen === "home") return { ...model, route: { ...route, state: { ...route.state, message } } };
+			if (route.screen === "library") return { ...model, route: { ...route, state: { ...route.state, message } } };
+			return model;
+		}
+	}
 
 	dispose(): void {
 		clearInterval(this.timer);
@@ -387,9 +518,11 @@ export class RoboApp implements Component {
 			const route = this.model.route;
 			if (route.screen !== "doctor") return;
 			const selected = report ? Math.min(route.state.selected, allChecks(report).length - 1) : route.state.selected;
+			const workspace = this.model.workspace;
 			this.model = {
 				...this.model,
 				route: { screen: "doctor", report: report ?? route.report, state: { selected, checking: false, error } },
+				workspace: workspace && report ? { ...workspace, doctor: { status: "ready", value: report } } : workspace,
 			};
 			this.options.requestRender();
 		};

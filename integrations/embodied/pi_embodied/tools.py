@@ -400,6 +400,13 @@ def humanoidbench_smoothing(spec):
     return any(supports_step_smooth(spec, (name,)) for name in action.get("layout") or ())
 
 
+def official_selection(official="on", include=()):
+    """Official Tool names a run registers for --official-tools and --include-tool."""
+    if official not in {"on", "off"} or not set(include) <= TOOLS.keys():
+        raise ValueError("Choose --official-tools on/off and known official tool names")
+    return set(TOOLS) if official == "on" else set(include)
+
+
 class Tools:
     def __init__(self, robot, *, sam3_url=None, grounding=True, repl=False, official="on", include=(), exclude=(),
                  replace=(), bundles=(), bundle_root=None):
@@ -413,13 +420,11 @@ class Tools:
         self.ego_roles = {}
         self.ego_landmarks = {}
 
-        if official not in {"on", "off"} or not set(include) <= TOOLS.keys():
-            raise ValueError("Choose --official-tools on/off and known official tool names")
+        selected = official_selection(official, include)
         self.registry = ToolRegistry(replace=replace)
         self.plugin_lock = RLock()
         self.plugin_results = {}
         self.proposals = set()
-        selected = TOOLS.keys() if official == "on" else set(include)
         for name, (description, schema) in TOOLS.items():
             if name in selected:
                 tool = Tool(name, description, schema, partial(self._builtin, name), requires=(name,))

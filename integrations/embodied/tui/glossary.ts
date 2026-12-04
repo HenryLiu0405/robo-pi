@@ -117,6 +117,46 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
 			"A named model deployment in models.json, such as gemini. It lists the environment variables that hold its address and key.",
 	},
 	{
+		term: "Skill group",
+		definition:
+			"A folder of related methods with a SKILL.md index, such as grasp-transport. Its description says when the model should open it.",
+	},
+	{
+		term: "When to read",
+		definition:
+			"The one-line situation next to each method in its group's index. The model picks a method by matching it to what it sees.",
+	},
+	{
+		term: "Skill reading",
+		definition:
+			"Whether the model must read a method before its first action (required), may read one (on_demand) or reads none (off).",
+	},
+	{
+		term: "Project bundle",
+		definition:
+			"Your own Skill (a folder with SKILL.md) or Tool (a folder with tools.py), added to a run with --skill DIR or --tool DIR.",
+	},
+	{
+		term: "JSON schema",
+		definition:
+			"The description of a Tool's arguments: their names, types and which are required. Calls that do not match it are refused.",
+	},
+	{
+		term: "Requires",
+		definition:
+			"Capabilities a robot must declare before a Tool appears in a trial. solve_ik only shows up when the robot offers kinematics.",
+	},
+	{
+		term: "SNAPSHOT.json",
+		definition:
+			"The provenance record of the packaged Skills: where they came from, which commit, and what Robo-Pi adapted.",
+	},
+	{
+		term: "Selection",
+		definition:
+			"Which Skills, Tools and model profile the next run uses, written as prepare flags such as --exclude-skill or --profile.",
+	},
+	{
 		term: "Trial",
 		definition:
 			"One attempt at one task: the model's transcript, every cell, call and receipt, and the verifier's score.",

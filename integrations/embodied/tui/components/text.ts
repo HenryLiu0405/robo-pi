@@ -67,15 +67,18 @@ export function shortId(value: string | null | undefined, head = 4, tail = 4): s
 export function formatSeconds(seconds: number): string {
 	if (!Number.isFinite(seconds) || seconds < 0) return "—";
 	if (seconds < 0.1) return "<0.1 s";
-	if (seconds < 10) return `${seconds.toFixed(1)} s`;
+	if (seconds < 9.95) return `${seconds.toFixed(1)} s`;
 	const whole = Math.round(seconds);
-	const minutes = Math.floor(whole / 60);
-	return minutes ? `${minutes}:${String(whole % 60).padStart(2, "0")}` : `${whole} s`;
+	return whole < 60 ? `${whole} s` : formatClock(whole);
 }
 
-export function formatClock(seconds: number): string {
-	const whole = Math.max(0, Math.round(seconds));
-	return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+/** m:ss, or h:mm:ss from an hour on when the display has room for hours. */
+export function formatClock(seconds: number, largestUnit: "hours" | "minutes" = "hours"): string {
+	const whole = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));
+	const minutes = Math.floor(whole / 60);
+	const rest = String(whole % 60).padStart(2, "0");
+	if (largestUnit === "minutes" || minutes < 60) return `${minutes}:${rest}`;
+	return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${rest}`;
 }
 
 export function formatNumber(value: number, digits = 3): string {
@@ -88,6 +91,17 @@ export function formatVector(values: readonly number[], digits = 3): string {
 		.join(" ");
 }
 
+/** 950, 12.3k, 3.59M: three significant figures from a thousand on. */
 export function formatTokens(count: number): string {
-	return count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
+	if (!Number.isFinite(count)) return "—";
+	const whole = Math.round(count);
+	const short = (value: number) =>
+		value
+			.toPrecision(3)
+			.replace(/(\.\d*?)0+$/, "$1")
+			.replace(/\.$/, "");
+	if (whole < 1000) return String(whole);
+	if (whole < 999_500) return `${short(whole / 1000)}k`;
+	if (whole < 999_500_000) return `${short(whole / 1_000_000)}M`;
+	return `${short(whole / 1_000_000_000)}B`;
 }

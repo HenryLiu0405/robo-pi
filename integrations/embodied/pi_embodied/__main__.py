@@ -13,6 +13,7 @@ from .controller import request as controller_request
 from .doctor import main as doctor
 from .efe import image_context, prepare
 from .grounding import Sam3
+from .inventory import main as inventory
 from .local import local
 from .profiles import load_profile
 from .repl_methods import READING_MODES, REQUIRED
@@ -91,6 +92,21 @@ def main():
 
     check = commands.add_parser("doctor", help="Check what this machine can run and how to fix what is missing")
     check.add_argument("--json", action="store_true", help="Print the report as JSON for the Robo-Pi TUI")
+
+    listing = commands.add_parser("inventory", help="List the Skills, Tools and model profiles a run can select")
+    listing.add_argument("--json", action="store_true", help="Print the inventory as JSON for the Robo-Pi TUI")
+    listing.add_argument("--profiles", type=Path, default=ROOT / "integrations/embodied/models.json")
+    listing.add_argument("--general-skills", choices=("on", "off"), default="on")
+    listing.add_argument("--skill", dest="skill_dirs", action="append", type=Path, default=[], metavar="DIRECTORY",
+                         help="Also list a SKILL.md directory (repeatable)")
+    listing.add_argument("--skill-reading", choices=READING_MODES, default=REQUIRED)
+    listing.add_argument("--include-skill", action="append", default=[], metavar="GROUP_OR_METHOD")
+    listing.add_argument("--exclude-skill", action="append", default=[], metavar="GROUP_OR_METHOD")
+    listing.add_argument("--tool", dest="tool_dirs", action="append", type=Path, default=[], metavar="DIRECTORY",
+                         help="Also list a Tool bundle containing tools.py (repeatable)")
+    listing.add_argument("--official-tools", choices=("on", "off"), default="on")
+    listing.add_argument("--include-tool", action="append", default=[], metavar="NAME")
+    listing.add_argument("--exclude-tool", action="append", default=[], metavar="NAME")
     args = parser.parse_args()
     if args.command == "image-context":
         print(json.dumps(image_context(args.output, args.tag, args.source)))
@@ -136,6 +152,8 @@ def main():
         print(json.dumps(run_trial(settings, settings["profile"], source=args.source, node=args.node)))
     elif args.command == "doctor":
         raise SystemExit(doctor(args.json))
+    elif args.command == "inventory":
+        raise SystemExit(inventory(args))
     elif args.command == "controller":
         arguments = args.arguments[1:] if args.arguments[:1] == ["--"] else args.arguments
         body = {"argv": arguments} if args.action == "start" else {"id": arguments[0]} if arguments else {}

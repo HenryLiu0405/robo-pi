@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { getCapabilities, getTerminalColorMode } from "@earendil-works/pi-tui";
 import { RoboApp } from "./app.ts";
 import { createKeybindings } from "./keybindings.ts";
-import { openScreen, resolveImageMode, USAGE } from "./launch.ts";
+import { type Command, openScreen, resolveImageMode, USAGE } from "./launch.ts";
 import { detectAppearance, resolveThemeChoice } from "./theme/detect.ts";
 import { createTheme } from "./theme/palette.ts";
 
@@ -13,13 +13,12 @@ import { createTheme } from "./theme/palette.ts";
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("robo", {
 		description:
-			"Robo-Pi: /robo replay DIR to replay a trial, /robo watch DIR to watch one run, /robo doctor to check this machine",
+			"Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo replay DIR, /robo watch DIR, /robo doctor",
 		handler: async (args, ctx) => {
-			const [command, target] = args.trim().split(/\s+/).filter(Boolean);
-			if (
-				(command !== "replay" && command !== "doctor" && command !== "watch") ||
-				(command !== "doctor" && !target)
-			) {
+			const [given, target] = args.trim().split(/\s+/).filter(Boolean);
+			const commands: readonly string[] = ["home", "replay", "watch", "doctor", "skills", "tools", "models", "runs"];
+			const command = (given ?? "home") as Command;
+			if (!commands.includes(command) || ((command === "replay" || command === "watch") && !target)) {
 				ctx.ui.notify(USAGE, "info");
 				return;
 			}
@@ -45,6 +44,7 @@ export default function (pi: ExtensionAPI) {
 						requestRender: () => tui.requestRender(),
 						exit: () => done(undefined),
 						recheck: screen.recheck,
+						loaders: screen.loaders,
 						feed: screen.feed,
 					});
 				},

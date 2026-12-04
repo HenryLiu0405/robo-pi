@@ -1,11 +1,14 @@
 # Robo-Pi TUI
 
-Terminal screens for Robo-Pi — The minimal harness for robots. `replay` walks through a recorded trial step by step:
-what the model thought, the Python cell it ran, the Tools it called, the actions it sent and what the simulator
-measured afterwards. `watch` shows the same panes for a trial that is still running, with its budgets.
-`doctor` checks what this machine can run and names the next fix.
+Terminal screens for Robo-Pi — The minimal harness for robots. Home lists the ways in, with the time and prerequisite of
+each. `replay` walks through a recorded trial step by step: what the model thought, the Python cell it ran, the
+Tools it called, the actions it sent and what the simulator measured afterwards. `watch` shows the same panes and budgets for a running trial. `doctor` checks what this machine
+can run and names the next fix. The Library browses the Skills, Tools, model profiles and runs, and records what
+the next run should include.
 
 ```sh
+bin/robo-pi                                      # Home
+bin/robo-pi skills                               # Library, on the Skills tab (also tools, models, runs)
 npm run robo -- replay integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat
 npm run robo -- replay path/to/harbor/trial      # a Harbor trial, its agent/pi-embodied, or a local --output dir
 npm run robo -- watch path/to/harbor/job-or-trial  # follows a running trial; esc or ctrl+c stops watching only
@@ -13,7 +16,7 @@ npm run robo -- doctor                           # runs python -m pi_embodied do
 bin/robo-pi doctor --theme light                 # the same launcher without npm
 ```
 
-Inside Pi, `/robo replay DIR` and `/robo doctor` open the same screens when Pi loads
+Inside Pi, `/robo`, `/robo skills`, `/robo replay DIR`, `/robo watch DIR` and `/robo doctor` open the same screens when Pi loads
 `integrations/embodied/tui/extension.ts` as an extension (`pi -e integrations/embodied/tui/extension.ts`).
 Press `?` for keys and `g` for the glossary.
 
@@ -27,7 +30,7 @@ Press `?` for keys and `g` for the glossary.
 | `app.ts` | Routing, key handling, the play timer and image placement. |
 | `screens/` | One file per screen. A screen is a pure function of (data, state, context) to `{ lines, images }`. |
 | `components/` | Panes and widgets the screens compose: panel, timeline, transcript, evidence, scrubber, camera, overlays. |
-| `data/` | Loaders. `trial.ts` reads a trial directory, `evidence.ts` links actions to receipts and frames, `live.ts` tails a running trial and reads its budgets, `player.ts` replays a finished trial into a new directory for dev mode, `doctor.ts` runs or reads a doctor report. |
+| `data/` | Loaders. `trial.ts` reads a trial directory, `evidence.ts` links actions to receipts and frames, `live.ts` tails a running trial and reads its budgets, `player.ts` replays a finished trial into a new directory for dev mode, `doctor.ts` runs or reads a doctor report, `inventory.ts` runs or reads `pi_embodied inventory`, `runs.ts` finds run directories, `selection.ts` holds the next run's selection and `workspace.ts` the data Home and Library share. |
 | `theme/` | The palette and dark/light detection. |
 | `keybindings.ts`, `glossary.ts` | Key ids with their defaults, and the glossary terms. |
 | `fixtures/` | Trials and doctor reports for dev mode and tests. Each folder has a README saying where it came from. |
@@ -45,6 +48,40 @@ Press `?` for keys and `g` for the glossary.
 A component takes the theme and a width and returns lines. It never pads past its width; `components/text.ts`
 has `fit`, `wrap` and `spread` for that.
 
+## Home, Library and the runs folder
+
+Home shows four ways in. Only entries that work are live: "Run a live EFE task" is shown disabled, with the
+command line to use, until the New run screen exists. Browse counts come from
+`python -m pi_embodied inventory --json`, the readiness strip in the footer from `doctor --json`; both run in the
+background and the screens show a loading state until they answer.
+
+Recent runs and the Runs tab list the bundled c3_3a trial plus every run directory found under the runs folder:
+`--runs DIR`, else `ROBO_PI_RUNS`, else `~/.robo-pi/runs`. A run directory is a Harbor trial (with
+`agent/pi-embodied/`), its `agent/pi-embodied` folder, or a `pi_embodied local --output` directory; the search goes
+four folders deep, so a Harbor job directory works. Pass `--output ~/.robo-pi/runs/NAME` to make a run show up.
+
+The Library has one key model on every tab, after k9s: `/` filters, `enter` opens the detail pane (or a run in
+Replay), `esc` goes back one level, `tab` moves to the next tab and `space` includes or excludes the selected
+Skill or Tool, or picks the model profile. `--skill DIR` and `--tool DIR` add your bundles to the lists.
+
+### The selection for the next run
+
+The Library writes to one `RunSelection` in `data/selection.ts`, kept in the app model while you move between
+screens. It stores the stage flags of `pi_embodied prepare` and `batch`, not a copy of the catalogue, so a New run
+screen can read it directly and `selectionFlags` turns it into those flags:
+
+```ts
+interface RunSelection {
+	skills: { include: string[]; exclude: string[] };                 // --include-skill / --exclude-skill, group or method
+	tools: { include: string[]; exclude: string[]; bundles: string[] }; // --include-tool / --exclude-tool, --tool DIR
+	profile: string | null;                                            // --profile NAME
+}
+```
+
+An empty selection means the defaults: every packaged method and every official Tool, as `inventory` reports
+them. Python stays the authority on what a selection resolves to (`inventory` and `prepare` call the same
+`select_methods` and registry code); the TUI only shows the effect of each flag on the listed items.
+
 ## Dev mode and print mode
 
 `--dev` resolves paths against this folder, so fixtures work from anywhere:
@@ -52,6 +89,9 @@ has `fit`, `wrap` and `spread` for that.
 ```sh
 npm run robo:dev -- replay fixtures/trials/c3_3a-retrieve-meat --theme light
 npm run robo:dev -- doctor fixtures/doctor/macbook-pro.json
+npm run robo:dev -- home --inventory fixtures/inventory/default.json \
+  --doctor-report fixtures/doctor/macbook-pro.json --runs fixtures/trials
+npm run robo:dev -- skills --inventory fixtures/inventory/default.json --select verify-the-lift --print
 npm run robo:dev -- replay fixtures/trials/c3_3a-retrieve-meat --print --width 160 --height 44 --step 49
 npm run robo:dev -- watch fixtures/trials/c3_3a-retrieve-meat --play            # the fixture "runs" again at 30x
 npm run robo:dev -- watch fixtures/trials/c3_3a-retrieve-meat --play --step 60 --print
@@ -63,7 +103,9 @@ temporary directory is removed on exit. Budgets come only from recorded fields (
 the observation spec, and the profile in config.json, job.json or manifest.json); a field the trial lacks reads
 "unknown".
 
-`--print` writes one frame of ANSI to stdout and exits.
+`--print` writes one frame of ANSI to stdout and exits, after the inventory and doctor have answered. `--select`
+picks the selected item: a Home entry (`replay`, `local`, `doctor`, `live`, a tab or a run name) or a Library row
+(`method:NAME`, `tool:NAME`, `profile:NAME`; the tab's kind is assumed without a prefix).
 
 Camera frames are PNG or JPEG files and follow `--images`. Use a terminal with a graphics protocol: Ghostty,
 Kitty, WezTerm or iTerm2 (Warp works too). There `auto`, the default, sends the real frame file through the Kitty
@@ -92,7 +134,7 @@ because Pi's overlays do not place images.
 ```sh
 npm run test:robo                              # snapshots, loaders, theme detection and contrast
 ROBO_UPDATE_SNAPSHOTS=1 npm run test:robo      # accept the current frames
-python -m pytest -q integrations/embodied/tests/test_doctor.py
+python -m pytest -q integrations/embodied/tests/test_doctor.py integrations/embodied/tests/test_inventory.py
 ```
 
 Each snapshot in `test/snapshots/` holds the visible text of one frame, then the same frame with every style change

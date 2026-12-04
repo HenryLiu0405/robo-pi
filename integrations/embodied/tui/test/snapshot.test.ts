@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { type AppModel, doctorModel, renderApp, replayModel, watchModel } from "../app.ts";
+import { type AppModel, doctorModel, homeModel, libraryModel, renderApp, replayModel, watchModel } from "../app.ts";
 import { loadDoctorReport } from "../data/doctor.ts";
 import { loadTrial } from "../data/trial.ts";
 import { createKeybindings } from "../keybindings.ts";
 import { type Appearance, createTheme, PALETTES, type Surface, type Theme, type Token } from "../theme/palette.ts";
-import { FIXTURES, fixedPaths, playFixture, SNAPSHOTS, visible } from "./helpers.ts";
+import { FIXTURES, fixedPaths, fixtureWorkspace, playFixture, SNAPSHOTS, visible } from "./helpers.ts";
 
 const UPDATE = process.env.ROBO_UPDATE_SNAPSHOTS === "1";
 const SIZES = [
@@ -98,6 +98,19 @@ describe("screen snapshots", () => {
 			});
 			it(`doctor ${width}x${height} ${appearance}`, () => {
 				snapshot("doctor", doctorModel(report), width, height, appearance);
+			});
+			it(`home ${width}x${height} ${appearance}`, () => {
+				snapshot("home", homeModel(fixtureWorkspace()), width, height, appearance);
+			});
+			it(`library skills ${width}x${height} ${appearance}`, () => {
+				const model = libraryModel(fixtureWorkspace(), "skills");
+				if (model.route.screen === "library") model.route.state.selected.skills = "method:verify-the-lift";
+				snapshot("library-skills", model, width, height, appearance);
+			});
+			it(`library tools ${width}x${height} ${appearance}`, () => {
+				const model = libraryModel(fixtureWorkspace(), "tools");
+				if (model.route.screen === "library") model.route.state.selected.tools = "tool:demo_rl";
+				snapshot("library-tools", model, width, height, appearance);
 			});
 		}
 	}

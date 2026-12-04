@@ -105,7 +105,13 @@ export function budgetRows(theme: Theme, view: LiveView, now: number, width: num
 		budgetRow(theme, "control steps", gaugeShare(controlSteps), gaugeValue(theme, controlSteps, compact), width),
 		budgetRow(theme, "images / req", gaugeShare(images), gaugeValue(theme, images, String), width),
 		budgetRow(theme, "input tokens", gaugeShare(inputTokens), gaugeValue(theme, inputTokens, tokens), width),
-		budgetRow(theme, "wall clock", gaugeShare(clock), gaugeValue(theme, clock, formatClock), width),
+		budgetRow(
+			theme,
+			"wall clock",
+			gaugeShare(clock),
+			gaugeValue(theme, clock, (seconds) => formatClock(seconds, "minutes")),
+			width,
+		),
 		budgetRow(theme, "resets", resetShare, resetValue, width),
 	];
 }
@@ -281,7 +287,7 @@ export function renderWatch(
 							? `${spin} wrapping up`
 							: `${spin} waiting for the model`,
 				),
-				clock: seconds === null ? "" : theme.fg("dim", formatClock(seconds)),
+				clock: seconds === null ? "" : theme.fg("dim", formatClock(seconds, "minutes")),
 				running: view.running?.cell ?? null,
 				spinner: spin,
 			};
