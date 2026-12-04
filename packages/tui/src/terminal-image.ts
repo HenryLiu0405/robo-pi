@@ -92,7 +92,7 @@ function detectCapabilitiesFromEnvironment(tmuxForwardsHyperlink: () => boolean)
 		return { images: "kitty", trueColor: hasTrueColorHint, hyperlinks: true };
 	}
 
-	if (process.env.KITTY_WINDOW_ID || termProgram === "kitty") {
+	if (process.env.KITTY_WINDOW_ID || termProgram === "kitty" || term === "xterm-kitty") {
 		return { images: "kitty", trueColor: true, hyperlinks: true };
 	}
 

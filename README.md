@@ -313,6 +313,7 @@ npm run hydrate:model-data
 python -m pip install -e './integrations/embodied[efe]' pytest requests
 python -m pytest -q integrations/embodied/tests integrations/embodied/handoff/v0.5/test_performance.py
 node --experimental-strip-types --test integrations/embodied/tests/image-history.test.ts
+npm run test:robo
 npm run check
 ./node_modules/.bin/tsc -p integrations/embodied/tsconfig.json --noEmit
 ```

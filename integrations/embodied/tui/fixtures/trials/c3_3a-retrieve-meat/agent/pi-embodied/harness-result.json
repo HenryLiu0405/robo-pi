@@ -1,0 +1,20 @@
+{
+ "classification": "custom_harness",
+ "deadline_utc": 1795654138.0,
+ "execution_mode": "repl",
+ "general_skills": "on",
+ "model": "gemini-4-argon",
+ "observations": 16,
+ "public_status": {
+  "control_steps": 916,
+  "done": false,
+  "reason": null
+ },
+ "public_status_at": 1795652157.7503963,
+ "public_status_source": "public_status",
+ "sessions": "sessions",
+ "task": "robocasa365-retrieve-meat-i00-standard",
+ "termination": "agent_settled",
+ "trial": "robocasa365-retrieve-meat-i00-st__HfMSFR9",
+ "trial_kind": "evaluation"
+}

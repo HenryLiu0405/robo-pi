@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { type AppModel, doctorModel, renderApp, replayModel } from "../app.ts";
+import { loadDoctorReport } from "../data/doctor.ts";
+import { loadTrial } from "../data/trial.ts";
+import { createKeybindings } from "../keybindings.ts";
+import { type Appearance, createTheme, PALETTES, type Surface, type Theme, type Token } from "../theme/palette.ts";
+import { FIXTURES, SNAPSHOTS, visible } from "./helpers.ts";
+
+const UPDATE = process.env.ROBO_UPDATE_SNAPSHOTS === "1";
+const SIZES = [
+	[120, 36],
+	[160, 44],
+] as const;
+const APPEARANCES: Appearance[] = ["dark", "light"];
+
+/** Each palette color by its token name, so a snapshot says "ok" instead of an RGB triple. */
+function colorNames(theme: Theme): Map<string, string> {
+	const names = new Map<string, string>();
+	for (const name of Object.keys(PALETTES[theme.name]) as (Token | Surface)[]) {
+		const { r, g, b } = theme.rgb(name);
+		names.set(`${r};${g};${b}`, name);
+	}
+	return names;
+}
+
+/**
+ * The frame with each style change written as {fg bg bold}. Colors outside the palette are camera pixels and show
+ * as "img", so a palette change or a token used for the wrong meaning shows up in review without pixel noise.
+ */
+function annotate(lines: readonly string[], theme: Theme): string {
+	const names = colorNames(theme);
+	return lines
+		.map((line) => {
+			let fg = "-";
+			let bg = "-";
+			let bold = false;
+			let shown = "";
+			let out = "";
+			for (const part of line.split(/(\x1b\[[0-9;]*m)/)) {
+				if (!part.startsWith("\x1b[")) {
+					const text = visible(part);
+					if (!text) continue;
+					const state = `{${fg} ${bg}${bold ? " bold" : ""}}`;
+					if (state !== shown) out += state;
+					shown = state;
+					out += text;
+					continue;
+				}
+				const codes = part.slice(2, -1).split(";").map(Number);
+				for (let index = 0; index < codes.length; index++) {
+					const code = codes[index];
+					if (code === 0) [fg, bg, bold] = ["-", "-", false];
+					else if (code === 1) bold = true;
+					else if (code === 22) bold = false;
+					else if (code === 39) fg = "-";
+					else if (code === 49) bg = "-";
+					else if ((code === 38 || code === 48) && codes[index + 1] === 2) {
+						const name = names.get(codes.slice(index + 2, index + 5).join(";")) ?? "img";
+						if (code === 38) fg = name;
+						else bg = name;
+						index += 4;
+					}
+				}
+			}
+			return out;
+		})
+		.join("\n");
+}
+
+function snapshot(name: string, model: AppModel, width: number, height: number, appearance: Appearance): void {
+	const theme = createTheme(appearance, "truecolor");
+	const frame = renderApp(model, { theme, keys: createKeybindings(), width, height, images: "halfblock" });
+	assert.equal(frame.lines.length, height, "frame fills the terminal height");
+	const text = frame.lines.map((line) => visible(line).trimEnd()).join("\n");
+	const actual = `${text}\n\n--- colors ---\n${annotate(frame.lines, theme)}\n`;
+	const path = join(SNAPSHOTS, `${name}-${width}x${height}-${appearance}.txt`);
+	if (UPDATE || !existsSync(path)) {
+		mkdirSync(SNAPSHOTS, { recursive: true });
+		writeFileSync(path, actual);
+		if (!UPDATE) assert.fail(`wrote missing snapshot ${path}; review it and run again`);
+		return;
+	}
+	assert.equal(actual, readFileSync(path, "utf8"), `${path} changed; rerun with ROBO_UPDATE_SNAPSHOTS=1 to accept`);
+}
+
+describe("screen snapshots", () => {
+	const trial = loadTrial(join(FIXTURES, "trials/c3_3a-retrieve-meat"));
+	const report = loadDoctorReport(join(FIXTURES, "doctor/macbook-pro.json"));
+	for (const [width, height] of SIZES) {
+		for (const appearance of APPEARANCES) {
+			it(`replay ${width}x${height} ${appearance}`, () => {
+				const model = replayModel(trial);
+				if (model.route.screen === "replay") model.route.state.step = 48;
+				snapshot("replay", model, width, height, appearance);
+			});
+			it(`doctor ${width}x${height} ${appearance}`, () => {
+				snapshot("doctor", doctorModel(report), width, height, appearance);
+			});
+		}
+	}
+});

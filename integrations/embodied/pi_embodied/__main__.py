@@ -10,6 +10,7 @@ from urllib.error import HTTPError
 import time
 
 from .controller import request as controller_request
+from .doctor import main as doctor
 from .efe import image_context, prepare
 from .grounding import Sam3
 from .local import local
@@ -87,6 +88,9 @@ def main():
     sam = commands.add_parser("check-sam3", help="Wait for a configured SAM3 sidecar during Harbor setup")
     sam.add_argument("url")
     sam.add_argument("--seconds", type=float, default=300)
+
+    check = commands.add_parser("doctor", help="Check what this machine can run and how to fix what is missing")
+    check.add_argument("--json", action="store_true", help="Print the report as JSON for the Robo-Pi TUI")
     args = parser.parse_args()
     if args.command == "image-context":
         print(json.dumps(image_context(args.output, args.tag, args.source)))
@@ -130,6 +134,8 @@ def main():
         settings = json.loads(args.settings.read_bytes())
         settings.setdefault("endpoint", os.environ.get("SIM_URL", "http://127.0.0.1:8000"))
         print(json.dumps(run_trial(settings, settings["profile"], source=args.source, node=args.node)))
+    elif args.command == "doctor":
+        raise SystemExit(doctor(args.json))
     elif args.command == "controller":
         arguments = args.arguments[1:] if args.arguments[:1] == ["--"] else args.arguments
         body = {"argv": arguments} if args.action == "start" else {"id": arguments[0]} if arguments else {}

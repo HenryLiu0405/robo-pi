@@ -12,6 +12,10 @@ Use a recorded observation to check the interface locally. To measure how Pi use
 
 Run the checks relevant to your change. For changes to the Pi runtime, also run `npm run check` and `./test.sh` from the repository root. If a coding agent helps with the change, start it from the root so it reads the project instructions. [Local verification](README.md#local-verification) · [Coding agent instructions](AGENTS.md)
 
+## Terminal UI
+
+The `replay` and `doctor` screens live in `integrations/embodied/tui`. Its guide covers the folder layout, adding a screen or component, dev mode with fixtures, the theme rules, updating snapshots and adding glossary terms. [TUI guide](integrations/embodied/tui/README.md)
+
 ## Issues
 
 For a bug, include the instructions or REPL call, what you expected and what happened. For an EFE trial, include its task ID and the relevant call or receipt. Use a contribution proposal if you want to discuss a change before implementing it. [Open an issue](https://github.com/HenryLiu0405/robo-pi/issues/new/choose)
