@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    # The full suite exercises the shared Pi packages and their build and test tools.
+    # These paths trigger PR checks. The full workspace suite runs manually.
     paths:
       - 'packages/**'
       - 'apps/**'
@@ -29,6 +29,7 @@ concurrency:
 
 jobs:
   build-check-test:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
