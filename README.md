@@ -139,7 +139,7 @@ Freehand ([Zeng et al., 2026](https://arxiv.org/abs/2612.02442)) makes the same 
   </picture>
 </p>
 
-A terminal interface built on Pi's own TUI: start a run, follow the model's cells, Tool calls and receipts live, and step back through any finished trial. It lands with PRs [#2](https://github.com/HenryLiu0405/robo-pi/pull/2), [#3](https://github.com/HenryLiu0405/robo-pi/pull/3), [#4](https://github.com/HenryLiu0405/robo-pi/pull/4) and [#5](https://github.com/HenryLiu0405/robo-pi/pull/5), which are in review. Once they merge:
+A terminal interface built on Pi's own TUI: start a run, follow the model's cells, Tool calls and receipts live, and step back through any finished trial. The features introduced in PRs [#2](https://github.com/HenryLiu0405/robo-pi/pull/2), [#3](https://github.com/HenryLiu0405/robo-pi/pull/3), [#4](https://github.com/HenryLiu0405/robo-pi/pull/4) and [#5](https://github.com/HenryLiu0405/robo-pi/pull/5) are now available on `main`.
 
 ```sh
 bin/robo-pi                                   # Home
