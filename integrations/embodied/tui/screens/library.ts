@@ -1,8 +1,8 @@
 import { decodeKittyPrintable, type KeybindingsManager } from "@earendil-works/pi-tui";
-import { footer, header, type KeyHint } from "../components/chrome.ts";
+import { footer, header, type KeyHint, keyHints } from "../components/chrome.ts";
 import { markdownRows } from "../components/markdown.ts";
 import { label, panel, selectRow } from "../components/panel.ts";
-import { columns, fit, frameRows, spread, wrap } from "../components/text.ts";
+import { columns, fit, frameRows, spread, visibleWidth, wrap } from "../components/text.ts";
 import {
 	type Inventory,
 	type JsonSchema,
@@ -673,6 +673,7 @@ function hints(state: LibraryState, row: LibraryRow | undefined): KeyHint[] {
 		{ keys: ["robo.up", "robo.down"], action: "move" },
 		...(toggle ? [{ keys: "robo.toggle" as const, action: toggle }] : []),
 		{ keys: "robo.expand", action: row?.kind === "run" ? "replay" : "read" },
+		{ keys: "robo.newRun", action: "new run" },
 		{ keys: "robo.filter", action: "filter" },
 		{ keys: "robo.back", action: state.filter ? "clear" : "back" },
 	];
@@ -743,7 +744,11 @@ export function renderLibrary(workspace: Workspace, state: LibraryState, context
 		...panes,
 	];
 	const body = frameRows(lines, width, height - 1);
-	body.push(footer(theme, keys, hints(state, currentRow(workspace, state)), status(theme, workspace, state), width));
+	const summary = status(theme, workspace, state);
+	const all = hints(state, currentRow(workspace, state));
+	const fits = visibleWidth(keyHints(theme, keys, all)) + visibleWidth(summary) + 4 <= width;
+	const shown = fits ? all : all.filter((hint) => hint.keys !== "robo.newRun");
+	body.push(footer(theme, keys, shown, summary, width));
 	return {
 		lines: body.map((line) => fit(line, width)),
 		images: [],
@@ -755,9 +760,11 @@ export function renderLibrary(workspace: Workspace, state: LibraryState, context
 export type LibraryResult =
 	| { kind: "state"; state: LibraryState; selection?: RunSelection }
 	| { kind: "replay"; path: string }
+	| { kind: "newrun" }
 	| { kind: "back" };
 
-function printable(data: string): string | undefined {
+/** The text a key types, or undefined for control keys. Kitty keyboard-protocol keys are decoded first. */
+export function printable(data: string): string | undefined {
 	const kitty = decodeKittyPrintable(data);
 	if (kitty !== undefined) return kitty;
 	const control = [...data].some((char) => {
@@ -798,7 +805,8 @@ function toggle(workspace: Workspace, row: LibraryRow | undefined): RunSelection
 
 /**
  * Library keys, k9s style: / filters, enter opens, esc goes back one level, tab moves to the next tab, space
- * includes or excludes for the next run. Returns undefined for keys the app handles (keys, glossary).
+ * includes or excludes for the next run, n opens New run with the selection. Returns undefined for keys the app
+ * handles (keys, glossary).
  */
 export function updateLibrary(
 	workspace: Workspace,
@@ -819,6 +827,7 @@ export function updateLibrary(
 		if (keys.matches(data, "robo.back")) return next({ ...state, filter: "", filtering: false });
 		return next(state);
 	}
+	if (keys.matches(data, "robo.newRun")) return { kind: "newrun" };
 	if (keys.matches(data, "robo.pane")) {
 		const tab = LIBRARY_TABS[(LIBRARY_TABS.indexOf(state.tab) + 1) % LIBRARY_TABS.length]!;
 		return next({ ...state, tab, focus: "list", detailScroll: 0 });

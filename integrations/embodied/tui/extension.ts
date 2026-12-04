@@ -13,10 +13,20 @@ import { createTheme } from "./theme/palette.ts";
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("robo", {
 		description:
-			"Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo replay DIR, /robo watch DIR, /robo doctor",
+			"Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo run, /robo replay DIR, /robo watch DIR, /robo doctor",
 		handler: async (args, ctx) => {
 			const [given, target] = args.trim().split(/\s+/).filter(Boolean);
-			const commands: readonly string[] = ["home", "replay", "watch", "doctor", "skills", "tools", "models", "runs"];
+			const commands: readonly string[] = [
+				"home",
+				"replay",
+				"watch",
+				"doctor",
+				"run",
+				"skills",
+				"tools",
+				"models",
+				"runs",
+			];
 			const command = (given ?? "home") as Command;
 			if (!commands.includes(command) || ((command === "replay" || command === "watch") && !target)) {
 				ctx.ui.notify(USAGE, "info");
@@ -45,6 +55,7 @@ export default function (pi: ExtensionAPI) {
 						exit: () => done(undefined),
 						recheck: screen.recheck,
 						loaders: screen.loaders,
+						tui,
 						feed: screen.feed,
 					});
 				},

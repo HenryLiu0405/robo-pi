@@ -8,6 +8,7 @@ import { columns, fit, formatTokens, frameRows } from "../components/text.ts";
 import { timeline } from "../components/timeline.ts";
 import { transcript } from "../components/transcript.ts";
 import { evidenceFor, movingActions } from "../data/evidence.ts";
+import type { Probe } from "../data/newrun.ts";
 import type { Trial } from "../data/trial.ts";
 import type { Theme } from "../theme/palette.ts";
 
@@ -25,6 +26,10 @@ export interface ScreenContext {
 	width: number;
 	height: number;
 	images: ImageMode;
+	/** New run: the lines of the live code editor while the recorded cell's code is being edited. */
+	codeEditor?: (width: number) => string[];
+	/** New run: what the form checks read from the machine. Defaults to this machine. */
+	probe?: Probe;
 }
 
 export type ReplayPane = "timeline" | "transcript" | "evidence";

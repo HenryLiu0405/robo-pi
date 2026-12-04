@@ -148,14 +148,12 @@ describe("home keys", () => {
 		assert.deepEqual(opened.open, { kind: "replay", path: workspace.demo!.path });
 	});
 
-	it("explains a disabled entry instead of opening it", () => {
+	it("opens New run from the live entry", () => {
 		const live = homeItems(workspace).findIndex((item) => item.kind === "start" && item.id === "live");
 		const result = press(homeModel(workspace), ...Array(live).fill(KEY.down), KEY.enter);
 		assert.equal(result.open, undefined);
-		assert.match(
-			result.model.route.screen === "home" ? (result.model.route.state.message ?? "") : "",
-			/not built yet/,
-		);
+		assert.equal(result.model.route.screen, "newrun");
+		assert.equal(press(result.model, "q").model.route.screen, "home");
 	});
 
 	it("opens the library and doctor, and back returns home before q exits", () => {

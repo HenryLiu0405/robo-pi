@@ -1,11 +1,23 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
-import { type AppModel, doctorModel, homeModel, libraryModel, renderApp, replayModel, watchModel } from "../app.ts";
+import {
+	type AppModel,
+	doctorModel,
+	homeModel,
+	libraryModel,
+	newRunModel,
+	renderApp,
+	replayModel,
+	watchModel,
+} from "../app.ts";
 import { loadDoctorReport } from "../data/doctor.ts";
+import type { Probe } from "../data/newrun.ts";
 import { loadTrial } from "../data/trial.ts";
 import { createKeybindings } from "../keybindings.ts";
+import { REPOSITORY_ROOT } from "../launch.ts";
+import { type NewRunState, startProgress } from "../screens/newrun.ts";
 import { type Appearance, createTheme, PALETTES, type Surface, type Theme, type Token } from "../theme/palette.ts";
 import { FIXTURES, fixedPaths, fixtureWorkspace, playFixture, SNAPSHOTS, visible } from "./helpers.ts";
 
@@ -70,9 +82,16 @@ function annotate(lines: readonly string[], theme: Theme): string {
 		.join("\n");
 }
 
-function snapshot(name: string, model: AppModel, width: number, height: number, appearance: Appearance): void {
+function snapshot(
+	name: string,
+	model: AppModel,
+	width: number,
+	height: number,
+	appearance: Appearance,
+	probe?: Probe,
+): void {
 	const theme = createTheme(appearance, "truecolor");
-	const frame = renderApp(model, { theme, keys: createKeybindings(), width, height, images: "halfblock" });
+	const frame = renderApp(model, { theme, keys: createKeybindings(), width, height, images: "halfblock", probe });
 	assert.equal(frame.lines.length, height, "frame fills the terminal height");
 	const text = frame.lines.map((line) => visible(line).trimEnd()).join("\n");
 	const actual = `${text}\n\n--- colors ---\n${annotate(frame.lines, theme)}\n`;
@@ -84,6 +103,22 @@ function snapshot(name: string, model: AppModel, width: number, height: number, 
 		return;
 	}
 	assert.equal(actual, readFileSync(path, "utf8"), `${path} changed; rerun with ROBO_UPDATE_SNAPSHOTS=1 to accept`);
+}
+
+/**
+ * New run with paths from the checkout: the form is filled from the repository root, then shown as if Robo-Pi ran
+ * from ~/robo-pi with an empty environment, so checks and paths do not depend on this machine.
+ */
+const NEW_RUN_PROBE: Probe = { exists: existsSync, env: {}, home: dirname(REPOSITORY_ROOT) };
+
+function newRun(kind: "prepare" | "batch" | "local", change: (state: NewRunState) => void = () => {}): AppModel {
+	const model = newRunModel(
+		{ ...fixtureWorkspace(), location: REPOSITORY_ROOT },
+		kind,
+		new Date(2026, 11, 3, 10, 15, 0),
+	);
+	if (model.route.screen === "newrun") change(model.route.state);
+	return { ...model, workspace: { ...model.workspace!, location: `~/${basename(REPOSITORY_ROOT)}` } };
 }
 
 describe("screen snapshots", () => {
@@ -111,6 +146,36 @@ describe("screen snapshots", () => {
 				const model = libraryModel(fixtureWorkspace(), "tools");
 				if (model.route.screen === "library") model.route.state.selected.tools = "tool:demo_rl";
 				snapshot("library-tools", model, width, height, appearance);
+			});
+			it(`new run empty ${width}x${height} ${appearance}`, () => {
+				snapshot("newrun-empty", newRun("prepare"), width, height, appearance, NEW_RUN_PROBE);
+			});
+			it(`new run batch with blockers ${width}x${height} ${appearance}`, () => {
+				const model = newRun("batch", (state) => {
+					state.form.tasks = ["metaworldplus-reach-i00-standard", "metaworldplus-assembly-i00-standard"];
+					state.form.profile = "gemini";
+					state.form.environment = "docker";
+					state.form.output = "runs/2026-12-03-reach";
+					state.form.toolDirs = ["integrations/embodied/examples/policies"];
+					state.selected = "profile";
+				});
+				snapshot("newrun-batch", model, width, height, appearance, NEW_RUN_PROBE);
+			});
+			it(`new run recorded cell ${width}x${height} ${appearance}`, () => {
+				const model = newRun("local", (state) => {
+					state.selected = "code";
+				});
+				snapshot("newrun-local", model, width, height, appearance, NEW_RUN_PROBE);
+			});
+			it(`new run running ${width}x${height} ${appearance}`, () => {
+				const model = newRun("local", (state) => {
+					state.run = {
+						...startProgress(state.form, false),
+						elapsedMs: 3400,
+						lines: ["{'action_type': 'ee_delta', 'actions': [[0.8, 1.0, -0.7999999999999999, 0.0]]}", ""],
+					};
+				});
+				snapshot("newrun-running", model, width, height, appearance, NEW_RUN_PROBE);
 			});
 		}
 	}

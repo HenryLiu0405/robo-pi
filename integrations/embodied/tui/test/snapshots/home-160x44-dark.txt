@@ -10,7 +10,7 @@
  ▌ 1  Replay a recorded trial        30 s · no install                           simulated kitchen: 66 Python cells, and the verifier passed it. Step through
    2  Run your Tool on a recording   2 min · Python 3.12                         what it thought, the Python it ran, the Tools it called and what the simulator
    3  Check this machine (doctor)    10 s · Python 3.12                          measured after each action.
-   4  Run a live EFE task            4 blockers · CLI only
+   4  Run a live EFE task            4 blockers
                                                                                  ◇ think → ▸ python → ⚙ robot.call → ⇢ act → ✓ receipt
   BROWSE
                                                                                     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
@@ -56,7 +56,7 @@
 {- -} {accent selection}▌{dim selection} 1  {text selection}Replay a recorded trial{- selection}        {text selection}30 s{dim selection} · no install{- selection}                       {- -}    {muted -}simulated kitchen: 66 Python cells, and the verifier passed it. Step through   
 {- -}  {dim -} 2  {text -}Run your Tool on a recording{- -}   {text -}2 min{dim -} · Python 3.12{- -}                         {muted -}what it thought, the Python it ran, the Tools it called and what the simulator 
 {- -}  {dim -} 3  {text -}Check this machine{dim -} (doctor){- -}    {text -}10 s{dim -} · Python 3.12{- -}                          {muted -}measured after each action.{- -}                                                    
-{- -}  {dim -} 4  Run a live EFE task{- -}            {skill -}4 blockers{dim -} · CLI only{- -}                                                                                                      
+{- -}  {dim -} 4  {text -}Run a live EFE task{- -}            {skill -}4 blockers{- -}                                                                                                                 
 {- -}                                                                                 {accent -}◇ think{faint -} → {cell -}▸ python{faint -} → {call -}⚙ robot.call{faint -} → {action -}⇢ act{faint -} → {ok -}✓ receipt{- -}                          
 {- -}  {dim -}BROWSE{- -}                                                                                                                                                        
 {- -}                                                                                    {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}        {img img}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀{- -}    
