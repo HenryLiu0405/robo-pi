@@ -36,6 +36,7 @@ async function printFrame(options: LaunchOptions): Promise<void> {
 		images,
 	});
 	const lines = isGraphics(images) ? placeImages(frame, images) : frame.lines;
+	opened.feed?.dispose();
 	process.stdout.write(`${lines.map((line) => `${line}\x1b[0m`).join("\n")}\n`);
 }
 
@@ -60,7 +61,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 		} else {
 			appearance = options.theme;
 		}
-		const { model, recheck, loaders } = await openScreen(options, capabilities, images, startDirectory());
+		const { model, recheck, loaders, feed } = await openScreen(options, capabilities, images, startDirectory());
 		app = new RoboApp({
 			model,
 			theme: createTheme(appearance, getTerminalColorMode(capabilities)),
@@ -72,6 +73,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 			recheck,
 			loaders,
 			tui,
+			feed,
 		});
 		tui.setLayoutRoot(app);
 		tui.setFocus(app);

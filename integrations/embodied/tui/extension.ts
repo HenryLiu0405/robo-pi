@@ -12,19 +12,30 @@ import { createTheme } from "./theme/palette.ts";
  */
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("robo", {
-		description: "Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo run, /robo replay DIR, /robo doctor",
+		description:
+			"Robo-Pi: /robo for home, /robo skills|tools|models|runs, /robo run, /robo replay DIR, /robo watch DIR, /robo doctor",
 		handler: async (args, ctx) => {
 			const [given, target] = args.trim().split(/\s+/).filter(Boolean);
-			const commands: readonly string[] = ["home", "replay", "doctor", "run", "skills", "tools", "models", "runs"];
+			const commands: readonly string[] = [
+				"home",
+				"replay",
+				"watch",
+				"doctor",
+				"run",
+				"skills",
+				"tools",
+				"models",
+				"runs",
+			];
 			const command = (given ?? "home") as Command;
-			if (!commands.includes(command) || (command === "replay" && !target)) {
+			if (!commands.includes(command) || ((command === "replay" || command === "watch") && !target)) {
 				ctx.ui.notify(USAGE, "info");
 				return;
 			}
 			const capabilities = getCapabilities();
 			const images = resolveImageMode("auto", capabilities) === "text" ? "text" : "halfblock";
 			const screen = await openScreen(
-				{ command, target, dev: false, step: undefined },
+				{ command, target, dev: false, step: undefined, play: false, print: false },
 				capabilities,
 				images,
 				ctx.cwd,
@@ -45,6 +56,7 @@ export default function (pi: ExtensionAPI) {
 						recheck: screen.recheck,
 						loaders: screen.loaders,
 						tui,
+						feed: screen.feed,
 					});
 				},
 				{ overlay: true, overlayOptions: { width: "100%", maxHeight: "100%", anchor: "top-left" } },

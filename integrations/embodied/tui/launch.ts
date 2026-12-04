@@ -1,11 +1,23 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
 import type { TerminalCapabilities } from "@earendil-works/pi-tui";
-import { type AppModel, applyDoctor, doctorModel, homeModel, libraryModel, newRunModel, replayModel } from "./app.ts";
+import {
+	type AppModel,
+	applyDoctor,
+	doctorModel,
+	homeModel,
+	libraryModel,
+	newRunModel,
+	replayModel,
+	watchModel,
+} from "./app.ts";
 import type { ImageMode } from "./components/camera.ts";
 import { type DoctorReport, loadDoctorReport, runDoctor, withTerminalChecks } from "./data/doctor.ts";
 import { type Inventory, loadInventory, runInventory } from "./data/inventory.ts";
+import { type LiveFeed, type LiveView, TrialWatcher } from "./data/live.ts";
 import { displayPath, RUN_KINDS, type RunKind } from "./data/newrun.ts";
+import { TrialPlayer } from "./data/player.ts";
 import { listRuns, summarizeRun } from "./data/runs.ts";
 import { emptySelection } from "./data/selection.ts";
 import { loadTrial, type Trial } from "./data/trial.ts";
@@ -32,6 +44,7 @@ export const USAGE = [
 	"                                New run: a form over every flag, the exact command, and the run",
 	"  robo-pi replay DIR            Replay a trial directory (Harbor trial, agent/pi-embodied, or local --output)",
 	"  robo-pi doctor [REPORT.json]  Check this machine, or show a saved 'doctor --json' report",
+	"  robo-pi watch DIR             Watch a running trial as it writes DIR (read-only; the trial keeps running)",
 	"",
 	"Options:",
 	"  --runs DIR                    Folder searched for runs (default: ROBO_PI_RUNS, else ~/.robo-pi/runs)",
@@ -44,11 +57,12 @@ export const USAGE = [
 	"                                How camera frames are drawn (default: auto)",
 	"  --print                       Write one frame of ANSI to stdout and exit",
 	"  --width N --height N          Frame size for --print (default: 120x36)",
-	"  --step N                      Select step N of a replay (1-based)",
+	"  --step N                      Select step N of a replay (1-based); with watch --play, start once N steps exist",
+	"  --play                        watch: replay a finished trial into a temporary directory as if it were running",
 	"  --dev                         Resolve paths from integrations/embodied/tui, for fixtures",
 ].join("\n");
 
-export type Command = "home" | "replay" | "doctor" | "run" | LibraryTab;
+export type Command = "home" | "replay" | "doctor" | "watch" | "run" | LibraryTab;
 
 export interface LaunchOptions {
 	command: Command;
@@ -66,6 +80,7 @@ export interface LaunchOptions {
 	height: number;
 	step: number | undefined;
 	dev: boolean;
+	play: boolean;
 }
 
 function isLibraryTab(value: string): value is LibraryTab {
@@ -94,6 +109,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 	let images: ImageMode | "auto" = "auto";
 	let print = false;
 	let dev = false;
+	let play = false;
 	let width = 120;
 	let height = 36;
 	let step: number | undefined;
@@ -119,6 +135,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 			images = choice("--images", value(), ["auto", "kitty", "iterm2", "halfblock", "text"] as const);
 		else if (flag === "--print") print = true;
 		else if (flag === "--dev") dev = true;
+		else if (flag === "--play") play = true;
 		else if (flag === "--width") width = count("--width", value());
 		else if (flag === "--height") height = count("--height", value());
 		else if (flag === "--step") step = count("--step", value());
@@ -137,11 +154,13 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		command !== "home" &&
 		command !== "replay" &&
 		command !== "doctor" &&
+		command !== "watch" &&
 		command !== "run" &&
 		!isLibraryTab(command)
 	)
 		throw new Error(`Unknown command ${command}\n\n${USAGE}`);
-	if (command === "replay" && !positional[1]) throw new Error(`replay needs a trial directory\n\n${USAGE}`);
+	if ((command === "replay" || command === "watch") && !positional[1])
+		throw new Error(`${command} needs a trial directory\n\n${USAGE}`);
 	if (command === "run" && positional[1] !== undefined && !isRunKind(positional[1]))
 		throw new Error(`run takes ${RUN_KINDS.join(", ")}, not ${JSON.stringify(positional[1])}\n\n${USAGE}`);
 	return {
@@ -160,6 +179,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		height,
 		step,
 		dev,
+		play,
 	};
 }
 
@@ -178,10 +198,14 @@ export interface OpenScreen {
 	recheck?: () => Promise<DoctorReport>;
 	/** Data that arrives after the first frame; print mode waits for it. */
 	loaders?: Promise<(model: AppModel) => AppModel>[];
+	/** The growing trial behind a live screen. The host disposes it on exit. */
+	feed?: LiveFeed;
 }
 
 type ScreenOptions = Pick<LaunchOptions, "command" | "target" | "dev" | "step"> &
-	Partial<Pick<LaunchOptions, "runs" | "inventory" | "doctorReport" | "skills" | "tools" | "select">>;
+	Partial<
+		Pick<LaunchOptions, "runs" | "inventory" | "doctorReport" | "skills" | "tools" | "select" | "play" | "print">
+	>;
 
 function errorText(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
@@ -305,6 +329,50 @@ function selectItem(model: AppModel, name: string): AppModel {
 	return model;
 }
 
+/** How much faster than the recorded trial the dev player writes it: c3_3a's 27 minutes take about a minute. */
+const PLAYER_SPEED = 30;
+
+/**
+ * Open a live trial. With play, a finished trial is written into a temporary directory over time first (dev mode),
+ * and --step N starts once N steps exist. Print mode plays it to the end unless --step says where to stop.
+ */
+function openWatch(target: string, options: Pick<ScreenOptions, "play" | "print" | "step">): OpenScreen {
+	const temporary = options.play ? mkdtempSync(join(tmpdir(), "robo-pi-watch-")) : undefined;
+	let player: TrialPlayer | undefined;
+	let watcher = new TrialWatcher(target);
+	const feed: LiveFeed = {
+		refresh: () => watcher.refresh(),
+		now: () => watcher.now(),
+		watch: (onChange) => watcher.watch(onChange),
+		dispose: () => {
+			player?.stop();
+			watcher.dispose();
+			if (temporary) rmSync(temporary, { recursive: true, force: true });
+		},
+	};
+	let view: LiveView | null = null;
+	let error: string | null = null;
+	try {
+		if (temporary) {
+			const playing = new TrialPlayer(target, join(temporary, basename(target)));
+			player = playing;
+			watcher = new TrialWatcher(playing.directory, () => playing.clock());
+		}
+		view = watcher.refresh() ?? null;
+		if (player) {
+			const wanted = options.step ?? (options.print ? Number.POSITIVE_INFINITY : 0);
+			while (!player.done && (view?.trial?.steps.length ?? 0) < wanted) {
+				player.step();
+				view = watcher.refresh() ?? view;
+			}
+			if (!options.print) player.play(PLAYER_SPEED);
+		}
+	} catch (failure) {
+		error = failure instanceof Error ? failure.message : String(failure);
+	}
+	return { model: watchModel(view, error, feed.now()), feed };
+}
+
 /**
  * Load what a screen needs. Paths resolve against the current directory, or against the TUI folder in dev mode so
  * fixtures work from anywhere. A live doctor run replaces Python's terminal guess with what pi-tui detected.
@@ -316,6 +384,7 @@ export async function openScreen(
 	cwd = process.cwd(),
 ): Promise<OpenScreen> {
 	const path = (target: string) => resolve(options.dev ? TUI_DIRECTORY : cwd, target);
+	if (options.command === "watch") return openWatch(path(options.target ?? "."), options);
 	if (options.command !== "replay" && options.command !== "doctor") {
 		const { workspace, loaders, recheck } = openWorkspace(options, capabilities, images, path, cwd);
 		if (options.command === "run") {

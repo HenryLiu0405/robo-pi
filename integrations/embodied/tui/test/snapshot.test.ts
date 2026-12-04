@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { describe, it } from "node:test";
-import { type AppModel, doctorModel, homeModel, libraryModel, newRunModel, renderApp, replayModel } from "../app.ts";
+import { after, describe, it } from "node:test";
+import {
+	type AppModel,
+	doctorModel,
+	homeModel,
+	libraryModel,
+	newRunModel,
+	renderApp,
+	replayModel,
+	watchModel,
+} from "../app.ts";
 import { loadDoctorReport } from "../data/doctor.ts";
 import type { Probe } from "../data/newrun.ts";
 import { loadTrial } from "../data/trial.ts";
@@ -10,7 +19,7 @@ import { createKeybindings } from "../keybindings.ts";
 import { REPOSITORY_ROOT } from "../launch.ts";
 import { type NewRunState, startProgress } from "../screens/newrun.ts";
 import { type Appearance, createTheme, PALETTES, type Surface, type Theme, type Token } from "../theme/palette.ts";
-import { FIXTURES, fixtureWorkspace, SNAPSHOTS, visible } from "./helpers.ts";
+import { FIXTURES, fixedPaths, fixtureWorkspace, playFixture, SNAPSHOTS, visible } from "./helpers.ts";
 
 const UPDATE = process.env.ROBO_UPDATE_SNAPSHOTS === "1";
 const SIZES = [
@@ -169,5 +178,30 @@ describe("screen snapshots", () => {
 				snapshot("newrun-running", model, width, height, appearance, NEW_RUN_PROBE);
 			});
 		}
+	}
+});
+
+describe("live trial snapshots", () => {
+	const played = playFixture();
+	after(() => played.dispose());
+	/** The trial as the player left it at count steps, with the clock at its last write and the spinner's first frame. */
+	const at = (count: number): AppModel => watchModel(fixedPaths(played.until(count)), null, played.player.clock());
+	const start = at(3);
+	const running = at(60);
+	const finished = at(Number.POSITIVE_INFINITY);
+	for (const [width, height] of SIZES) {
+		for (const appearance of APPEARANCES) {
+			it(`watch running ${width}x${height} ${appearance}`, () => {
+				snapshot("watch-running", running, width, height, appearance);
+			});
+		}
+	}
+	for (const appearance of APPEARANCES) {
+		it(`watch start 120x36 ${appearance}`, () => snapshot("watch-start", start, 120, 36, appearance));
+		it(`watch finished 120x36 ${appearance}`, () => snapshot("watch-finished", finished, 120, 36, appearance));
+		it(`watch waiting 120x36 ${appearance}`, () => {
+			const waiting = { ...fixedPaths(played.until(0)), trial: null, evidence: null };
+			snapshot("watch-waiting", watchModel(waiting, null, 0), 120, 36, appearance);
+		});
 	}
 });
