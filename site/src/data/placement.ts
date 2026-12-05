@@ -29,7 +29,7 @@ export const cells: Cell[] = [
 		points: [
 			"Capping the images sent to the model at 5 or 10 per request solves 5 and 3 fewer of 180 tasks on valid attempts (6 and 5 counting all attempts), inside run-to-run noise.",
 			"The cap of 50 solves 7 fewer on valid attempts. Counting all attempts it looks worse, 16 fewer, because most of that loss sits in the slow-provider window.",
-			"So the core provides these to save time and tokens, and the exact setting is a dial, not a wall.",
+			"So the runtime provides these to save time and tokens, and the exact setting is a dial, not a wall.",
 		],
 	},
 	{
@@ -63,7 +63,7 @@ export const cells: Cell[] = [
 		points: [
 			"Without the pixel-to-world helper, the model wrote its own back-projection in 54 of 54 RoboDojo attempts; 40 named the function pixel_to_world.",
 			"Without the spatial helpers Robo-Pi solves 5 fewer on valid attempts, inside the noise; counting all attempts it is 17 fewer, most of it in the slow-provider window. The optional helpers as a group go the same way: 9 fewer on valid attempts, 20 counting all.",
-			"Skills hold either way: 15 fewer of 180 without them, on valid and on all attempts. They are packages that teach the model to use the core, which is why they ship as extensions and still matter.",
+			"Skills hold either way: 15 fewer of 180 without them, on valid and on all attempts. They are packages that teach the model to use the runtime, which is why they ship as extensions and still matter.",
 		],
 	},
 	{

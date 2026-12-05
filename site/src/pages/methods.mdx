@@ -157,7 +157,7 @@ The rule we took from this: success rates alone cannot tell a provider outage fr
 <TLDR>Each box shows what we first believed and what the tables said instead; the main post reports only the corrected version.</TLDR>
 
 <Corrected id="corrected-projection">
-	<Fragment slot="thought">Removing the projection helper drops RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%, so geometry belongs in the core.</Fragment>
+	<Fragment slot="thought">Removing the projection helper drops RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%, so geometry belongs in the runtime.</Fragment>
 
 The low number came from {m.cited.voided.attempts} voided attempts. After the reruns it is {sp.robodojoPct}%, and on valid attempts the run without spatial helpers solves {delta(sp.cleanNet, sp.cleanPairs)}. The model wrote its own back-projection in 54 of 54 RoboDojo attempts.
 
@@ -203,7 +203,7 @@ The 79 tasks shared with the coding harnesses are harder. Robo-Pi at default eff
 
 <SectionHead n="07" id="harnesses">Coding harnesses give the model generic tools, and it pays in tokens and turns</SectionHead>
 
-<TLDR>With only shell and file tools, the model rebuilds a robot driver in almost every attempt; success ends up level with Robo-Pi, at up to twice the input tokens.</TLDR>
+<TLDR>With only shell and file tools, the model rebuilds a robot driver in almost every attempt; with Gemini, success ends up level with Robo-Pi, at up to twice the input tokens.</TLDR>
 
 Here is GPT-6.1 Sol stacking bowls in Claude Code. It first prints the source of the robot client to learn the interface, then wraps one action in a command-line script, then reads one camera image after each step before choosing the next. The run succeeded, at 0.43 actions per model request.
 

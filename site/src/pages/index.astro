@@ -82,7 +82,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 	<section class="numbers wide" aria-label="Headline results" data-reveal>
 		<article class="chart-card wide-card">
-			<h3><span class="big">{ratios[0]}%</span> of Codex's input tokens per attempt, at the same success rate</h3>
+			<h3><span class="big">{ratios[0]}%</span> of Codex's input tokens per attempt with Gemini 4 Argon, at the same success rate</h3>
 			<p class="cc-lede">Coding harnesses rebuild a robot client in every episode: they read the client source and write their own control script. Robo-Pi ships that runtime once. Against Claude Code and generic Pi, which solved fewer tasks, it uses {Math.min(...ratios.slice(1))}–{Math.max(...ratios.slice(1))}% of their input tokens.</p>
 			<div class="hbars" role="img" aria-label={HARNESS.map(([h, l]) => `${l}: ${m[h].pooled.inputM}M tokens, ${m[h].pooled.successes} of ${m[h].pooled.n} solved`).join("; ")}>
 				{
