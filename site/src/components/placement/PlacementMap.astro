@@ -2,12 +2,44 @@
 import HdPending from "../HdPending.astro";
 import { cells } from "../../data/placement";
 
+interface Props {
+	mode?: "rule" | "evidence";
+}
+
+const { mode = "evidence" } = Astro.props;
 const order = ["fast-rev", "fast-irr", "slow-rev", "slow-irr"] as const;
 const grid = order.map((k) => cells.find((c) => c.key === k)!);
 const initial = "fast-irr";
 const uid = Math.random().toString(36).slice(2, 7);
 ---
 
+{mode === "rule" ? (
+<div class="pm pm-rule" data-in>
+	<div class="board">
+		<div class="axis-x" aria-hidden="true">
+			<span class="ax-q">Can a mistake be undone?</span>
+			<span class="ax-col">Yes, reversible</span>
+			<span class="ax-col">No, irreversible</span>
+		</div>
+		<div class="axis-y" aria-hidden="true">
+			<span class="ax-q">Faster than the model can reason?</span>
+			<span class="ax-row">Fast<small>ms to s</small></span>
+			<span class="ax-row">Slow<small>s to min</small></span>
+		</div>
+		<ul class="cells" role="list" aria-label="Who owns each kind of robot work">
+			{grid.map((c, i) => (
+				<li class:list={["cell", c.owner]} style={`--i:${i}`}>
+					<span class="owner"><span class="owner-dot" aria-hidden="true" />{c.ownerLabel}</span>
+					<span class="cell-title">{c.title}</span>
+					<span class="cell-rule">{c.rule}</span>
+					<span class="chips">{c.items.map((it) => <span class="chip">{it}</span>)}</span>
+					<span class="visually-hidden">{c.speed}, {c.undo}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+</div>
+) : (
 <placement-map class="pm" data-cell={initial}>
 	<div class="board">
 		<div class="axis-x" aria-hidden="true">
@@ -16,7 +48,7 @@ const uid = Math.random().toString(36).slice(2, 7);
 			<span class="ax-col">No, irreversible</span>
 		</div>
 		<div class="axis-y" aria-hidden="true">
-			<span class="ax-q">How fast must it happen?</span>
+			<span class="ax-q">Faster than the model can reason?</span>
 			<span class="ax-row">Fast<small>ms to s</small></span>
 			<span class="ax-row">Slow<small>s to min</small></span>
 		</div>
@@ -115,8 +147,8 @@ const uid = Math.random().toString(36).slice(2, 7);
 			<div class="chart-head">
 				<p class="eyebrow">Every ablation, 180 paired tasks</p>
 				<div class="seg" role="radiogroup" aria-label="Which pairs to count">
-					<button type="button" role="radio" aria-checked="true" data-filter="all">All pairs</button>
-					<button type="button" role="radio" aria-checked="false" data-filter="clean">Without slow window</button>
+					<button type="button" role="radio" aria-checked="true" data-filter="clean">Valid attempts</button>
+					<button type="button" role="radio" aria-checked="false" data-filter="all">All attempts</button>
 				</div>
 			</div>
 			<div class="forest" aria-hidden="true"></div>
@@ -126,13 +158,14 @@ const uid = Math.random().toString(36).slice(2, 7);
 			<div class="visually-hidden">
 				<table>
 					<caption>Ablation results: net tasks gained or lost versus the full harness</caption>
-					<thead><tr><th>Switch</th><th>All pairs</th><th>Without slow window</th></tr></thead>
+					<thead><tr><th>Switch</th><th>Valid attempts</th><th>All attempts</th></tr></thead>
 					<tbody class="pm-table"></tbody>
 				</table>
 			</div>
 		</div>
 	</div>
 </placement-map>
+)}
 
 <script>
 	import { animate, inView } from "motion";
@@ -145,11 +178,11 @@ const uid = Math.random().toString(36).slice(2, 7);
 
 	class PlacementMap extends HTMLElement {
 		chart: Awaited<ReturnType<typeof mountForest>> | null = null;
-		filter: Filter = "all";
+		filter: Filter = "clean";
 
 		connectedCallback() {
 			const tbody = this.querySelector(".pm-table")!;
-			tbody.innerHTML = ablations.map((a) => `<tr><td>${a.label}</td><td>${delta(a.all.net, a.all.pairs)}</td><td>${delta(a.clean.net, a.clean.pairs)}</td></tr>`).join("");
+			tbody.innerHTML = ablations.map((a) => `<tr><td>${a.label}</td><td>${delta(a.clean.net, a.clean.pairs)}</td><td>${delta(a.all.net, a.all.pairs)}</td></tr>`).join("");
 
 			for (const cell of this.querySelectorAll<HTMLButtonElement>(".cell")) {
 				cell.addEventListener("click", () => this.select(cell.dataset.key as CellKey));
@@ -282,6 +315,20 @@ const uid = Math.random().toString(36).slice(2, 7);
 		grid-template-columns: 1fr 1fr;
 		grid-template-rows: 1fr 1fr;
 		gap: 0.75rem;
+	}
+
+	.pm-rule .cells {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.pm-rule .cell {
+		cursor: default;
+	}
+
+	.pm-rule .cell:hover {
+		border-color: color-mix(in srgb, var(--tone) 22%, var(--rule));
 	}
 
 	.cell {

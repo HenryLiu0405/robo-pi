@@ -9,7 +9,7 @@ const nodes = [
 ---
 
 <div class="pl" data-reveal>
-	<ol class="pl-flow" aria-label="A call flows from the language model through the Python REPL to your policy, which the Robo-Pi runtime schedules and gates before it reaches the robot; receipts flow back to the model.">
+	<ol class="pl-flow" aria-label="A call flows from the language model through the Python REPL to your policy; every action it sends passes the Robo-Pi runtime's gate before it reaches the robot, and receipts flow back to the model.">
 		{
 			nodes.map((n, i) => (
 				<li class="node" data-tone={n.tone} style={`--i: ${i}`}>

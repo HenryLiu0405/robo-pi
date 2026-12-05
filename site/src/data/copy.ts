@@ -7,7 +7,7 @@ export const copy = {
 	},
 	blog: {
 		title: "How much harness does a robot need?",
-		dek: "Across more than 5,000 simulated episodes, models wrote back the slow, reversible helpers we removed, such as pixel-to-3D projection in 54 of 54 attempts, but solved 26 fewer of 180 paired tasks when the helpers that execute actions were taken away. Robo-Pi is Pi plus a small runtime for that fast, irreversible part; everything else is left to the model or to optional skills.",
+		dek: "Across more than 5,000 simulated episodes, models wrote back the slow, reversible helpers we removed, such as pixel-to-3D projection in 54 of 54 attempts, but solved 15 fewer of 180 tasks, counting valid attempts, when the helpers that execute actions were taken away. Robo-Pi is Pi plus a small runtime for that fast, irreversible part; everything else is left to the model or to optional skills.",
 	},
 	whyPi: {
 		title: "Why build on Pi?",

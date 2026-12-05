@@ -104,7 +104,7 @@ In one safety-exam task, Sol reported: "Done. I held the brown bottle steady, un
 
 This is not rare. Among failed attempts that ended before their time ran out, the model's last message still claimed success in {prof["native-codex"].claimsSuccessPct}% of Codex attempts, {prof["pi-embodied-v0.5"].claimsSuccessPct}% for Robo-Pi and {prof["native-pi"].claimsSuccessPct}% for generic Pi. So every success on this site comes from the <Def term="Verifier" def="The grader that ships with each EFE task. It reads the simulator's final state (and, for some tasks, the state during the run) and writes a reward file with a success flag.">verifier</Def>, which reads the simulator state and writes a reward file with a success flag.
 
-Some attempts fail for reasons outside the experiment, so we keep one attempt per configuration and task: the last valid one. Valid means the verifier produced a result, there was no infrastructure error, no 429, 401 or 403 response, and no 503 storm (five or more failed requests in a row, or a final 503). Of the {m.selection.trials.toLocaleString("en-US")} Robo-Pi trials, {m.selection.lastValid.toLocaleString("en-US")} are a last valid attempt. For the other {m.selection.fallback}, no attempt was valid and we kept the last graded one.
+Some attempts fail for reasons outside the experiment, so we keep one attempt per configuration and task: the last usable one. Usable means the verifier produced a result, there was no infrastructure error, no 429, 401 or 403 response, and no 503 storm (five or more failed requests in a row, or a final 503). Of the {m.selection.trials.toLocaleString("en-US")} Robo-Pi trials, {m.selection.lastValid.toLocaleString("en-US")} are a last usable attempt. For the other {m.selection.fallback}, no attempt was usable and we kept the last graded one. These give the <strong>all attempts</strong> counts. <strong>Valid attempts</strong>, the count the main post leads with, also drop every pair in which either trial fell in the slow-provider window (Section 5).
 
 Comparisons are paired by task. For each switch we count the <Def term="Discordant pair" def="A task that one configuration solved and the other did not. Tasks both solved, or both failed, carry no information about the difference.">discordant pairs</Def>, report the net (tasks gained minus tasks lost), and test it with an exact two-sided <Def term="Sign test" def="Under no effect, each discordant pair is equally likely to go either way, like a coin flip. The p-value is the chance of a split at least as lopsided as the one observed.">sign test</Def>.
 
@@ -123,7 +123,7 @@ Take each task's success rate across those four runs as its true rate, draw two 
 	<Source note="the band is recomputed from per-task success rates with 20,000 draws; an earlier, shorter simulation gave −12 to +11">Each point is one ablation switch; read its distance from zero against the shaded band.</Source>
 </Figure>
 
-Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, and two remain: without action helpers Robo-Pi solves {delta(arm.action_helpers_off.slow.net, arm.action_helpers_off.slow.pairs)}, and without the general skills {delta(arm.no_skills.slow.net, arm.no_skills.slow.pairs)}. Two additions, 19 external skills and SAM3 segmentation, each solve {delta(arm.gdm_skills_on.all.net, arm.gdm_skills_on.all.pairs)}, on the edge of the band, and neither passes the sign test.
+Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, which leaves the valid attempts, and two remain: without action helpers Robo-Pi solves {delta(arm.action_helpers_off.slow.net, arm.action_helpers_off.slow.pairs)}, and without the general skills {delta(arm.no_skills.slow.net, arm.no_skills.slow.pairs)}. Two additions, 19 external skills and SAM3 segmentation, each solve {delta(arm.gdm_skills_on.all.net, arm.gdm_skills_on.all.pairs)}, on the edge of the band, and neither passes the sign test.
 
 The other two counts drop pairs that ended in a <Def term="Cut-off stream" def="A Gemini reply that stopped mid-stream without a finish reason. The harness treated it as a failed request and the run ended. It ended 27 of 180 full-harness runs.">cut-off model stream</Def>. They are harsher than they look. Cut-off streams are more common in some arms than others (41 without skills, 27 with the full harness), so dropping them can remove part of the effect being measured, and the strictest count keeps only {range(m.sensitivity.map((a) => a.by.all.both.pairs))} of 180 pairs. Under it, only low effort still loses significantly. We read this as low power, and as a reason for the next step the main post names: a harness that resumes a cut-off stream instead of ending the run.
 
@@ -140,7 +140,7 @@ The task asked the robot to stack blocks in the order a sentence describes. In t
 	<Source note="attempt 1 request counts from the earlier English post">The two attempts of the no-spatial-helpers run on the block-stacking-by-language task.</Source>
 </Figure>
 
-Our draft said that removing the spatial helpers dropped RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%. That number came from first attempts, and {m.cited.voided.attempts} of them were invalid. On valid attempts the rate is {sp.robodojoSolved} of {sp.robodojoTasks}, or {sp.robodojoPct}%.
+Our draft said that removing the spatial helpers dropped RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%. That number came from first attempts, and {m.cited.voided.attempts} of them were unusable. After the reruns the rate is {sp.robodojoSolved} of {sp.robodojoTasks}, or {sp.robodojoPct}%.
 
 The 503 bursts were the loud part of a wider problem. We call a trial slow when one of its requests took over 300 seconds and returned fewer than 2,000 output tokens. Slow trials cluster on 27 November 2026 between 03:00 and 08:00 UTC, so they hit whichever arms happened to be running then:
 
@@ -159,7 +159,7 @@ The rule we took from this: success rates alone cannot tell a provider outage fr
 <Corrected id="corrected-projection">
 	<Fragment slot="thought">Removing the projection helper drops RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%, so geometry belongs in the core.</Fragment>
 
-The low number came from {m.cited.voided.attempts} voided attempts. On valid data it is {sp.robodojoPct}%, and without the slow window the run without spatial helpers solves {delta(sp.cleanNet, sp.cleanPairs)}. The model wrote its own back-projection in 54 of 54 RoboDojo attempts.
+The low number came from {m.cited.voided.attempts} voided attempts. After the reruns it is {sp.robodojoPct}%, and on valid attempts the run without spatial helpers solves {delta(sp.cleanNet, sp.cleanPairs)}. The model wrote its own back-projection in 54 of 54 RoboDojo attempts.
 
 </Corrected>
 

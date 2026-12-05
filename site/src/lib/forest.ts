@@ -16,8 +16,8 @@ export async function mountForest(el: HTMLElement, initial: { cell: CellKey; fil
 
 	const hover = (a: Ablation, f: Filter) =>
 		f === "all"
-			? `<b>${a.label}</b><br>solves ${delta(a.all.net, a.all.pairs)}<br>${a.all.gains} gained, ${a.all.losses} lost, p = ${a.all.p}`
-			: `<b>${a.label}</b><br>solves ${delta(a.clean.net, a.clean.pairs)} outside the slow window<br>${a.clean.gains} gained, ${a.clean.losses} lost, p = ${a.clean.p}`;
+			? `<b>${a.label}</b><br>solves ${delta(a.all.net, a.all.pairs)} counting all attempts<br>${a.all.gains} gained, ${a.all.losses} lost, p = ${a.all.p}`
+			: `<b>${a.label}</b><br>solves ${delta(a.clean.net, a.clean.pairs)} on valid attempts<br>${a.clean.gains} gained, ${a.clean.losses} lost, p = ${a.clean.p}`;
 
 	const RANGE: [number, number] = [-31, 15];
 
