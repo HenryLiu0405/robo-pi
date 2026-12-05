@@ -1,0 +1,74 @@
+ ◆ Robo-Pi — The minimal harness for robots  │  doctor                       Leonardo的MacBook Pro · macOS 27.2 · arm64
+
+╭─ Checks ───────────────────────────────────────────── 17 checks · 0.1 s ─╮ ╭─ Next step ─────────────────────────────╮
+│  RECORDED  no simulator, no model                                  ready │ │ You can start now                       │
+│   ✓ Python 3.12+            3.12.8 · ~/.capy/work/robopi-tui/venv/bin/p… │ │ Everything for recorded runs passed.    │
+│   ✓ pi_embodied             editable install · integrations/embodied     │ │                                         │
+│   ✓ Example Tool bundle     4 tools load · demo_rl demo_vla demo_vln de… │ │   1  Replay a recorded EFE trial        │
+│   ✓ Recorded observation    metaworldplus-reach-i00 · 8×6 RGB · front    │ │      npm run robo -- replay             │
+│                                                                          │ │      integrations/embodied/tui/fixtures │
+│  LIVE EFE TRIAL  simulator in a container                     4 blockers │ │      /trials/c3_3a-retrieve-meat        │
+│   ✓ Node 22.19+             v26.5.0                                      │ │   2  Run demo_rl on a recording         │
+│ ▌ ✗ Docker or Podman        not found on PATH                            │ │      see Quickstart A in README.md      │
+│   ✗ Harbor CLI              not installed · comes with the [efe] extra   │ │                                         │
+│   ✗ EFE checkout            EFE_ROOT is unset                            │ │ ─────────────────────────────────────── │
+│   ○ Agent image             pi-embodied:extensions · waits for Docker o… │ │                                         │
+│   ✗ Model catalogue         npm dependencies are not installed           │ │ Docker or Podman  blocker 1 of 4        │
+│                                                                          │ │ Harbor runs each EFE task in a          │
+│  MODEL PROFILES  integrations/embodied/models.json          0 of 4 ready │ │ container. Install one, start it, then  │
+│   ✗ astra · gpt-6-astra     needs AZURE_OPENAI_BASE_URL + AZURE_OPENAI_… │ │ re-check.                               │
+│   ✗ sol · gpt-6.1-sol       needs AZURE_BASE_URL_1 + AZURE_API_KEY_1     │ │                                         │
+│   ✗ terra · gpt-6.1-terra   needs AZURE_BASE_URL_2 + AZURE_API_KEY_2     │ │   $ brew install --cask docker          │
+│   ✗ gemini · gemini-4-argon needs GEMINI_API_KEY                         │ │   $ open -a Docker                      │
+│                                                                          │ │                                         │
+│  OPTIONAL                                                                │ │ Linux GPU worker? Use --environment     │
+│   ○ SAM3 grounding          --sam3-url or --sam3-root; saved masks work… │ │ podman and set EFE_PODMAN_GPUS.         │
+│                                                                          │ │                                         │
+│  TERMINAL                                                                │ │ UNLOCKS  Run an EFE task through        │
+│   ! Truecolor               256 colors · camera frames show as text      │ │ Harbor.                                 │
+│   ○ Image protocol          none · text placeholders                     │ │                                         │
+│                                                                          │ │ ─────────────────────────────────────── │
+│                                                                          │ │ Then: Harbor CLI → EFE checkout → Model │
+│                                                                          │ │ catalogue                               │
+│                                                                          │ │                                         │
+╰──────────────────────────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────╯
+
+ ↑↓ move  ·  r re-check  ·  g glossary  ·  ? keys  ·  q quit                         also: python -m pi_embodied doctor
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {text surface}doctor{- surface}                       {dim surface}Leonardo的MacBook Pro · macOS 27.2 · arm64{- surface} 
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}Checks{- -} {accent -}─────────────────────────────────────────────{- -} {dim -}17 checks · 0.1 s{- -} {accent -}─╮{- -} {faint -}╭─{- -} {muted -}Next step{- -} {faint -}─────────────────────────────╮
+{accent -}│{- -}  {muted - bold}RECORDED{- -}  {dim -}no simulator, no model{- -}                                  {ok -}ready{- -} {accent -}│{- -} {faint -}│{- -} {ok -}You can start now{- -}                       {faint -}│
+{accent -}│{- -}   {ok -}✓{- -} {text -}Python 3.12+            {dim -}3.12.8 · ~/.capy/work/robopi-tui/venv/bin/p{- -}… {accent -}│{- -} {faint -}│{- -} {muted -}Everything for recorded runs passed.{- -}    {faint -}│
+{accent -}│{- -}   {ok -}✓{- -} {text -}pi_embodied             {dim -}editable install · integrations/embodied{- -}     {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}   {ok -}✓{- -} {text -}Example Tool bundle     {dim -}4 tools load · demo_rl demo_vla demo_vln de{- -}… {accent -}│{- -} {faint -}│{- -}   {dim -}1  {text -}Replay a recorded EFE trial{- -}        {faint -}│
+{accent -}│{- -}   {ok -}✓{- -} {text -}Recorded observation    {dim -}metaworldplus-reach-i00 · 8×6 RGB · front{- -}    {accent -}│{- -} {faint -}│{- -}      {dim -}npm run robo -- replay             {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -}      {dim -}integrations/embodied/tui/fixtures {faint -}│
+{accent -}│{- -}  {muted - bold}LIVE EFE TRIAL{- -}  {dim -}simulator in a container{- -}                     {error -}4 blockers{- -} {accent -}│{- -} {faint -}│{- -}      {dim -}/trials/c3_3a-retrieve-meat{- -}        {faint -}│
+{accent -}│{- -}   {ok -}✓{- -} {text -}Node 22.19+             {dim -}v26.5.0{- -}                                      {accent -}│{- -} {faint -}│{- -}   {dim -}2  {text -}Run demo_rl on a recording{- -}         {faint -}│
+{accent -}│{- -} {accent selection}▌{- selection} {error selection}✗{- selection} {text selection}Docker or Podman        {error selection}not found on PATH{- selection}                           {- -} {accent -}│{- -} {faint -}│{- -}      {dim -}see Quickstart A in README.md{- -}      {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}Harbor CLI              {error -}not installed · comes with the [efe] extra{- -}   {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}EFE checkout            {error -}EFE_ROOT is unset{- -}                            {accent -}│{- -} {faint -}│{- -} {faint -}───────────────────────────────────────{- -} {faint -}│
+{accent -}│{- -}   {dim -}○{- -} {text -}Agent image             {dim -}pi-embodied:extensions · waits for Docker o{- -}… {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}Model catalogue         {error -}npm dependencies are not installed{- -}           {accent -}│{- -} {faint -}│{- -} {error -}Docker or Podman{dim -}  blocker 1 of 4{- -}        {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -} {muted -}Harbor runs each EFE task in a          {faint -}│
+{accent -}│{- -}  {muted - bold}MODEL PROFILES{- -}  {dim -}integrations/embodied/models.json{- -}          {skill -}0 of 4 ready{- -} {accent -}│{- -} {faint -}│{- -} {muted -}container. Install one, start it, then  {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}astra · gpt-6-astra     {error -}needs AZURE_OPENAI_BASE_URL + AZURE_OPENAI_{- -}… {accent -}│{- -} {faint -}│{- -} {muted -}re-check.{- -}                               {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}sol · gpt-6.1-sol       {error -}needs AZURE_BASE_URL_1 + AZURE_API_KEY_1{- -}     {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}terra · gpt-6.1-terra   {error -}needs AZURE_BASE_URL_2 + AZURE_API_KEY_2{- -}     {accent -}│{- -} {faint -}│{- -} {- surface}  {dim surface}$ {text surface}brew install --cask docker{- surface}         {- -} {faint -}│
+{accent -}│{- -}   {error -}✗{- -} {text -}gemini · gemini-4-argon {error -}needs GEMINI_API_KEY{- -}                         {accent -}│{- -} {faint -}│{- -} {- surface}  {dim surface}$ {text surface}open -a Docker{- surface}                     {- -} {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}  {muted - bold}OPTIONAL{- -}                                                                {accent -}│{- -} {faint -}│{- -} {dim -}Linux GPU worker? Use --environment     {faint -}│
+{accent -}│{- -}   {dim -}○{- -} {text -}SAM3 grounding          {dim -}--sam3-url or --sam3-root; saved masks work{- -}… {accent -}│{- -} {faint -}│{- -} {dim -}podman and set EFE_PODMAN_GPUS.{- -}         {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}  {muted - bold}TERMINAL{- -}                                                                {accent -}│{- -} {faint -}│{- -} {dim -}UNLOCKS{- -}  {dim -}Run an EFE task through        {faint -}│
+{accent -}│{- -}   {skill -}!{- -} {text -}Truecolor               {skill -}256 colors · camera frames show as text{- -}      {accent -}│{- -} {faint -}│{- -} {dim -}Harbor.{- -}                                 {faint -}│
+{accent -}│{- -}   {dim -}○{- -} {text -}Image protocol          {dim -}none · text placeholders{- -}                     {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -} {faint -}───────────────────────────────────────{- -} {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -} {dim -}Then: Harbor CLI → EFE checkout → Model {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -} {dim -}catalogue{- -}                               {faint -}│
+{accent -}│{- -}                                                                          {accent -}│{- -} {faint -}│{- -}                                         {faint -}│
+{accent -}╰──────────────────────────────────────────────────────────────────────────╯{- -} {faint -}╰─────────────────────────────────────────╯
+{- -}                                                                                                                        
+{- surface} {text surface bold}↑↓{- surface} {dim surface}move{faint surface}  ·  {text surface bold}r{- surface} {dim surface}re-check{faint surface}  ·  {text surface bold}g{- surface} {dim surface}glossary{faint surface}  ·  {text surface bold}?{- surface} {dim surface}keys{faint surface}  ·  {text surface bold}q{- surface} {dim surface}quit{- surface}                         {dim surface}also: {text surface}python -m pi_embodied doctor{- surface} 

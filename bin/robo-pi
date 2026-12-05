@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Robo-Pi TUI launcher: robo-pi replay DIR, robo-pi doctor. Runs from source, so no build step is needed.
+set -euo pipefail
+root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+exec node --import "$root/packages/coding-agent/src/experimental/source-resolver.ts" "$root/integrations/embodied/tui/main.ts" "$@"

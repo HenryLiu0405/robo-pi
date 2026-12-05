@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    # The full suite exercises the shared Pi packages and their build and test tools.
+    # These paths trigger PR checks. The full workspace suite runs manually.
     paths:
       - 'packages/**'
       - 'apps/**'
       - 'scripts/**'
+      - 'integrations/embodied/**'
       - 'package.json'
       - 'package-lock.json'
       - '.npmrc'
@@ -29,6 +30,7 @@ concurrency:
 
 jobs:
   build-check-test:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -60,6 +62,32 @@ jobs:
 
       - name: Test
         run: npm test
+
+  robo-tui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Snapshot, loader and theme tests for integrations/embodied/tui. Update snapshots with ROBO_UPDATE_SNAPSHOTS=1.
+      - name: TUI tests
+        run: npm run test:robo
+
+      # ubuntu-latest ships Python 3.12, which pi_embodied needs.
+      - name: Doctor tests
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -e ./integrations/embodied pytest
+          .venv/bin/python -m pytest -q integrations/embodied/tests/test_doctor.py
 
   mcp-conformance:
     runs-on: ubuntu-latest

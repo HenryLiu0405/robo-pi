@@ -1,0 +1,9 @@
+{"attempt": 1, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 4500, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": []}
+{"attempt": 2, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 5400, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 3, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 6300, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 4, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 7200, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 5, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 8100, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 6, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 9000, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 7, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 9900, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 8, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 10800, "candidatesTokenCount": 120, "thoughtsTokenCount": 60}, "methods_delivered": ["verify-the-lift"]}
+{"attempt": 9, "model": "gemini-4-argon", "status": 200, "usage": {"promptTokenCount": 11800, "candidatesTokenCount": 30, "thoughtsTokenCount": 10}, "methods_delivered": ["verify-the-lift"]}

@@ -1,0 +1,74 @@
+ ◆ Robo-Pi — The minimal harness for robots  │  runs › new                                         0 tasks · evaluation
+
+╭─ New run ──────────────────────────────────────────────────╮ ╭─ Command ─────────────── 1–31 of 49 · from ~/robo-pi ─╮
+│  TASK                                                      │ │  $ python -m pi_embodied prepare \                    │
+│ ▌  Kind           ◉ single task  ○ batch  ○ recorded cell  │ │        --efe-root $EFE_ROOT \                         │
+│    Task           + add task  (exact EFE task ID)          │ │        --environment podman \                         │
+│    Trial kind     ◉ evaluation  ○ regression               │ │        --agent-image runs/image/agent-image.json \    │
+│    Advanced       ▸ execution mode auto                    │ │        --output                                       │
+│                                                            │ │            integrations/embodied/tui/fixtures/trials/ │
+│  MODEL                                                     │ │            run-2026-12-03-101500 \                    │
+│    Profile        ‹ none ›                                 │ │        --skill                                        │
+│                   ← → picks one; Library → Models compare… │ │            integrations/embodied/examples/            │
+│    Advanced       ▸ profiles models.json                   │ │            reach-feedback                             │
+│                                                            │ │  $ harbor run --yes \                                 │
+│  SKILLS                                                    │ │        --config                                       │
+│    General skills ◉ on  ○ off   35 methods                 │ │            integrations/embodied/tui/fixtures/trials/ │
+│    Project skills integrations/embodied/examples/reach-fe… │ │            run-2026-12-03-101500/job.json             │
+│                   + add skill folder                       │ │ p prepare only runs the first command                 │
+│    Reading        ◉ required first  ○ on demand  ○ off     │ │                                                       │
+│    Advanced       ▸ include · exclude · replace            │ │ CHECKS                                                │
+│                                                            │ │ ✗ No task                                             │
+│  TOOLS                                                     │ │   e on + add task, then type an exact EFE task ID     │
+│    Official tools ◉ on  ○ off   22 Tools                   │ │ ✗ EFE_ROOT is unset                                   │
+│    Project tools  + add tool bundle                        │ │   export                                              │
+│    Tool hosts     + add host                               │ │       EFE_ROOT=/absolute/path/to/embodied-first-exam  │
+│    Advanced       ▸ include · exclude · replace            │ │ ✗ Agent image manifest not found:                     │
+│                                                            │ │   runs/image/agent-image.json                         │
+│  ENVIRONMENT                                               │ │   python -m pi_embodied image-context --tag           │
+│    Runtime        ○ docker  ◉ podman                       │ │       pi-embodied:extensions --output runs/image      │
+│    EFE root       $EFE_ROOT                                │ │ ✗ No model profile                                    │
+│    Agent image    runs/image/agent-image.json              │ │   ← → on Profile, or space in Library → Models        │
+│    Output         integrations/embodied/tui/fixtures/tria… │ │ ✗ Docker or Podman: not found on PATH · live run      │
+│    Advanced       ▸ transparent egress off                 │ │   brew install --cask docker                          │
+│                                                            │ │ ↓ 18 more · tab scrolls                               │
+╰────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────────────────╯
+ ↑↓ field  ·  ←→ choose  ·  enter run  ·  p prepare only  ·  tab command  ·  q back                          7 blockers
+
+--- colors ---
+{- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}runs{faint surface} › {text surface}new{- surface}                                         {dim surface}0 tasks · evaluation{- surface} 
+{- -}                                                                                                                        
+{accent -}╭─{- -} {text - bold}New run{- -} {accent -}──────────────────────────────────────────────────╮{- -} {faint -}╭─{- -} {muted -}Command{- -} {faint -}───────────────{- -} {dim -}1–31 of 49 · from ~/robo-pi{- -} {faint -}─╮
+{accent -}│{- -}  {dim -}TASK{- -}                                                      {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}python -m pi_embodied prepare \{- surface}                   {- -} {faint -}│
+{accent -}│{- -} {accent selection}▌{- selection}  {muted selection}Kind           {accent selection}◉{- selection} {text selection}single task{- selection}  {dim selection}○{- selection} {dim selection}batch{- selection}  {dim selection}○{- selection} {dim selection}recorded cell{- selection} {- -} {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--efe-root{text surface} $EFE_ROOT \{- surface}                        {- -} {faint -}│
+{accent -}│{- -}    {muted -}Task           {dim -}+ add task  (exact EFE task ID){- -}          {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--environment{text surface} podman \{- surface}                        {- -} {faint -}│
+{accent -}│{- -}    {muted -}Trial kind     {accent -}◉{- -} {text -}evaluation{- -}  {dim -}○{- -} {dim -}regression{- -}               {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--agent-image{text surface} runs/image/agent-image.json \{- surface}   {- -} {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ execution mode auto{- -}                    {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--output{- surface}                                      {- -} {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/{- -} {faint -}│
+{accent -}│{- -}  {dim -}MODEL{- -}                                                     {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        run-2026-12-03-101500 \{- surface}                   {- -} {faint -}│
+{accent -}│{- -}    {muted -}Profile        {dim -}‹ none ›{- -}                                 {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--skill{- surface}                                       {- -} {faint -}│
+{accent -}│{- -}                   {dim -}← → picks one; Library → Models compare{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/examples/{- surface}           {- -} {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ profiles models.json{- -}                   {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        reach-feedback{- surface}                            {- -} {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {- surface} {dim surface}$ {text surface}harbor run --yes \{- surface}                                {- -} {faint -}│
+{accent -}│{- -}  {dim -}SKILLS{- -}                                                    {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}    {muted surface}--config{- surface}                                      {- -} {faint -}│
+{accent -}│{- -}    {muted -}General skills {accent -}◉{- -} {text -}on{- -}  {dim -}○{- -} {dim -}off   35 methods{- -}                 {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        integrations/embodied/tui/fixtures/trials/{- -} {faint -}│
+{accent -}│{- -}    {muted -}Project skills {text -}integrations/embodied/examples/reach-fe{- -}… {accent -}│{- -} {faint -}│{- -} {- surface}   {text surface}        run-2026-12-03-101500/job.json{- surface}            {- -} {faint -}│
+{accent -}│{- -}    {muted -}               {dim -}+ add skill folder{- -}                       {accent -}│{- -} {faint -}│{- -} {dim -}p prepare only runs the first command{- -}                 {faint -}│
+{accent -}│{- -}    {muted -}Reading        {accent -}◉{- -} {text -}required first{- -}  {dim -}○{- -} {dim -}on demand{- -}  {dim -}○{- -} {dim -}off{- -}     {accent -}│{- -} {faint -}│{- -}                                                       {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ include · exclude · replace{- -}            {accent -}│{- -} {faint -}│{- -} {dim -}CHECKS{- -}                                                {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {error -}✗{- -} {text -}No task{- -}                                             {faint -}│
+{accent -}│{- -}  {dim -}TOOLS{- -}                                                     {accent -}│{- -} {faint -}│{- -}   {dim -}e on + add task, then type an exact EFE task ID{- -}     {faint -}│
+{accent -}│{- -}    {muted -}Official tools {accent -}◉{- -} {text -}on{- -}  {dim -}○{- -} {dim -}off   22 Tools{- -}                   {accent -}│{- -} {faint -}│{- -} {error -}✗{- -} {text -}EFE_ROOT is unset{- -}                                   {faint -}│
+{accent -}│{- -}    {muted -}Project tools  {dim -}+ add tool bundle{- -}                        {accent -}│{- -} {faint -}│{- -}   {dim -}export{- -}                                              {faint -}│
+{accent -}│{- -}    {muted -}Tool hosts     {dim -}+ add host{- -}                               {accent -}│{- -} {faint -}│{- -}   {dim -}    EFE_ROOT=/absolute/path/to/embodied-first-exam{- -}  {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ include · exclude · replace{- -}            {accent -}│{- -} {faint -}│{- -} {error -}✗{- -} {text -}Agent image manifest not found:{- -}                     {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -}   {text -}runs/image/agent-image.json{- -}                         {faint -}│
+{accent -}│{- -}  {dim -}ENVIRONMENT{- -}                                               {accent -}│{- -} {faint -}│{- -}   {dim -}python -m pi_embodied image-context --tag{- -}           {faint -}│
+{accent -}│{- -}    {muted -}Runtime        {dim -}○{- -} {dim -}docker{- -}  {accent -}◉{- -} {text -}podman{- -}                       {accent -}│{- -} {faint -}│{- -}   {dim -}    pi-embodied:extensions --output runs/image{- -}      {faint -}│
+{accent -}│{- -}    {muted -}EFE root       {error -}$EFE_ROOT{- -}                                {accent -}│{- -} {faint -}│{- -} {error -}✗{- -} {text -}No model profile{- -}                                    {faint -}│
+{accent -}│{- -}    {muted -}Agent image    {error -}runs/image/agent-image.json{- -}              {accent -}│{- -} {faint -}│{- -}   {dim -}← → on Profile, or space in Library → Models{- -}        {faint -}│
+{accent -}│{- -}    {muted -}Output         {text -}integrations/embodied/tui/fixtures/tria{- -}… {accent -}│{- -} {faint -}│{- -} {error -}✗{- -} {text -}Docker or Podman: not found on PATH · live run{- -}      {faint -}│
+{accent -}│{- -}    {muted -}Advanced       {dim -}▸ transparent egress off{- -}                 {accent -}│{- -} {faint -}│{- -}   {dim -}brew install --cask docker{- -}                          {faint -}│
+{accent -}│{- -}                                                            {accent -}│{- -} {faint -}│{- -} {dim -}↓ 18 more · tab scrolls{- -}                               {faint -}│
+{accent -}╰────────────────────────────────────────────────────────────╯{- -} {faint -}╰───────────────────────────────────────────────────────╯
+{- surface} {text surface bold}↑↓{- surface} {dim surface}field{faint surface}  ·  {text surface bold}←→{- surface} {dim surface}choose{faint surface}  ·  {text surface bold}enter{- surface} {dim surface}run{faint surface}  ·  {text surface bold}p{- surface} {dim surface}prepare only{faint surface}  ·  {text surface bold}tab{- surface} {dim surface}command{faint surface}  ·  {text surface bold}q{- surface} {dim surface}back{- surface}                          {error surface}7 blockers{- surface} 
