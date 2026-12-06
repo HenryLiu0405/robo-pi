@@ -118,7 +118,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		<div class="how-head">
 			<p class="eyebrow">How it works</p>
 			<h2>Two loops, two clocks.</h2>
-			<p>The model works in the <strong>slow loop</strong>: it writes Python into a cell that keeps its state, reads skills and calls tools. The robot lives in the <strong>fast loop</strong>: code runs at the robot's rate inside a cell, and in realtime tasks a background controller keeps acting between the model's turns. Every action passes the <strong>action gate</strong> and comes back as a <strong>receipt</strong>, which the model reads when its cell ends.</p>
+			<p>The model works in the <strong>slow loop</strong>: it writes Python into a cell that keeps its state, reads skills and calls tools. The robot lives in the <strong>fast loop</strong>: code runs at the robot's rate inside a cell, and in realtime tasks a background controller keeps acting between the model's turns. Every action sent through the robot interface passes the <strong>action gate</strong> and comes back as a <strong>receipt</strong>, which the model reads when its cell ends.</p>
 		</div>
 		<TwoLoop />
 	</section>

@@ -45,19 +45,19 @@ export const mins = (sec) => (sec / 60).toFixed(1);
 
 <p class="eyebrow">In 30 seconds</p>
 
-Asked to move a fish from the fridge to the cutting board, Gemini 4 Argon in Claude Code connected to the robot, looked through four cameras, wrote down a plan and ended its turn. In coding, a user reviews the work next, so Claude Code took the end of the turn as the end of the task. The robot never moved. This was not a one-off: 20 of 237 Claude Code runs with Gemini ended without a single action. In Robo-Pi, the same model put the fish on the board after 67 model requests and 27 minutes.
+Asked to move a fish from the fridge to the cutting board, Gemini 4 Argon in Claude Code connected to the robot, looked through four cameras, wrote down a plan and ended its turn. In coding, a user reviews the work next, so Claude Code took the end of the turn as the end of the task. The robot never moved. This was not a one-off: 20 of 237 Claude Code runs with Gemini ended without a single action. In Robo-Pi, the same model put the fish on the board after 67 model turns and 27 minutes.
 
 <NumberCards
 	cards={[
 		{ value: "0 → done", label: "Same model, same task, same reasoning budget. Only the harness changed.", tone: "accent" },
 		{ value: "43", unit: "%", label: "of Codex's input tokens per attempt with Gemini 4 Argon, at the same success rate: 67 of 237 against 66. Coding harnesses rebuild a robot client every episode; Robo-Pi ships it once.", tone: "accent" },
-		{ value: "15 fewer", unit: "of 180", label: "tasks solved without the 35 skills (p = 0.024). They work by teaching the model which feedback to check.", tone: "model" },
+		{ value: "15 fewer", unit: "tasks", label: "solved on the 180-task set without the 35 skills (p = 0.024). They work by teaching the model which feedback to check.", tone: "model" },
 	]}
 />
 
 **The model was not the problem.** In 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method. What differed was everything around the plan: when to start acting, how each step is checked, when to stop, and whether the budget lasts to the end.
 
-A robot harness should take those jobs off the model: supply the robot driver once so no episode rewrites it, and run the parts that cannot wait. So what should it own? Two questions decide it: does the work have to happen faster than the model can reason, and can a mistake be undone? Work that is fast or irreversible belongs to the runtime, which runs controllers, gates actions, keeps the deadline and makes repeated work cheap. Only slow, reversible work, such as geometry, planning and reading a skill, stays in the model's own code. It is the bitter lesson, applied up to the actuator: bet on the model wherever a wrong guess costs only another try. [Freehand](https://arxiv.org/abs/2612.02442) (Zeng et al., Microsoft, 2026) makes the same argument for digital tasks: give the model a shell, its own memory and a meter, and let it decide everything else. Across five domains and three frontier model families it beat Codex, Claude Code and Gemini CLI in all 11 settings, by 5.1 points on average at 49% lower cost, while with lower-tier models the first-party harnesses won again. Robo-Pi asks the same question of a robot. Our data agree up to the actuator: the model writes back the slow helpers we take away, but not the execution side. Counting valid attempts, Robo-Pi solves 15 fewer of 180 tasks without the helpers that execute actions, and 5 fewer, inside the rerun noise, without the geometry helpers. [Section 2](#principle) sets out the rule and [Section 6](#core) tests it.
+A robot harness should take those jobs off the model: supply the robot driver once so no episode rewrites it, and run the parts that cannot wait. So what should it own? Two questions decide it: does the work have to happen faster than the model can reason, and can a mistake be undone? Work that is fast or irreversible belongs to the runtime, which runs controllers, gates actions, keeps the deadline and makes repeated work cheap. Only slow, reversible work, such as geometry, planning and reading a skill, stays in the model's own code. It is the bitter lesson, applied up to the actuator: bet on the model wherever a wrong guess costs only another try. [Freehand](https://arxiv.org/abs/2612.02442) (Zeng et al., Microsoft, 2026) makes the same argument for digital tasks: give the model a shell, its own memory and a meter, and let it decide everything else. Across five domains and three frontier model families it beat Codex, Claude Code and Gemini CLI in all 11 settings, by 5.1 points on average at 49% lower cost, while with lower-tier models the first-party harnesses won again. Robo-Pi asks the same question of a robot. Our data are consistent with that up to the actuator: the model writes back the slow helpers we take away, but not the execution side. Over valid attempts on 180 tasks, Robo-Pi solves 15 fewer tasks without the helpers that execute actions and 5 fewer, inside the rerun noise, without the geometry helpers. The gap between those two losses is itself within the noise, so this fits the rule without proving it. [Section 2](#principle) sets out the rule and [Section 6](#core) tests it.
 
 ### {copy.whyPi.title}
 
@@ -101,7 +101,7 @@ The fish is the clearest case of a wider pattern. Every harness we compared, inc
 
 The first two broken assumptions give the two axes. The world does not wait, so some work has to happen between two model replies. Actions are final, so some mistakes stay made. Take the laptop task from [Section 5](#rebuild). Working out where the laptop's corners are is slow and reversible: a wrong estimate costs one more look at the saved image. The grasp is neither. Once the gripper closes on a corner, the laptop either holds or slides off the stand, and in one run it slid and stayed on the table.
 
-The idea is old: a harness should hold only what the model cannot do, or can do only at high cost. A robot adds two reasons the model cannot do something: the work is faster than the model can reason, or a mistake cannot be undone. Crossing the two gives four cells, and each has one owner.
+The idea is old: a harness should take on only the work the model cannot do, or cannot do cheaply. A robot adds two reasons the model cannot do something: the work is faster than the model can reason, or a mistake cannot be undone. Crossing the two gives four cells, and each has one owner.
 
 <Figure n={3} width="wide" id="fig-principle" claim="Two questions, four cells, one owner for each." caption="The runtime owns control in the fast, irreversible cell and supervises the slow, irreversible one. In the fast, reversible cell it makes repeated work cheap. Only slow, reversible work is left to the model, which writes it in its own Python, optionally guided by skills.">
 	<PlacementMap mode="rule" />
@@ -118,7 +118,7 @@ Three things follow. The runtime should stay small: it holds control, supervisio
 
 <SectionHead n="03" id="control-os">Robo-Pi gives the model one Python tool and keeps a small runtime for the rest</SectionHead>
 
-<TLDR>The model gets one tool, a Python REPL that stays connected to the robot. Underneath, a small runtime takes the cells the model cannot own: it runs controllers at the robot's rate, gates every action, returns a receipt for each and keeps the deadline.</TLDR>
+<TLDR>The model gets one tool, a Python REPL that stays connected to the robot. Underneath, a small runtime takes the cells the model cannot own: it runs controllers at the robot's rate, gates every action sent through the robot interface, returns a receipt for each and keeps the deadline.</TLDR>
 
 Robo-Pi is Pi with its built-in tools switched off and one tool added. In the operating-system picture, the model's Python is the program, and Robo-Pi supplies what a new device needs so the model stops rebuilding it. Underneath sits the runtime from the 2×2: one duty for each broken assumption.
 
@@ -139,9 +139,9 @@ The runtime adds scheduling across timescales, an action gate, a receipt for eve
 	<TwoLoop />
 </Figure>
 
-The only success in Realtime mode, where the simulator never pauses, is this pattern found by hand. The model spent 26 cells deriving the humanoid's kinematics, wrote a controller to a file, started it once in the background, and the humanoid sat down 11.8 minutes in. Failed Realtime attempts loop instead: write a controller, fall, read logs, tune. Robo-Pi offers that pattern as a service, a controller manager that starts, watches and stops background controllers, so the next model does not have to discover it. In these runs, no model used it yet.
+In Realtime mode, where the simulator never pauses, sitting is the only task any model solved, and the models that solved it, Gemini and Opus, did it the same way: plan first, then launch the controller once. In the run below, the model spent 26 cells deriving the humanoid's kinematics, wrote a controller to a file, started it once in the background, and the humanoid sat down 11.8 minutes in. Failed Realtime attempts loop instead: write a controller, fall, read logs, tune. Robo-Pi offers that pattern as a service, a controller manager that starts, watches and stops background controllers, so the next model does not have to discover it. In these runs, no model used it yet.
 
-<HdLoop src="/img/cases/c3_2b-sit-loop.mp4" poster="/img/cases/c3_2b-sit-end.jpg" label="The only Realtime success: the controller the model wrote, running in the background, lowers the Unitree H1 onto the chair about 12 minutes in. Last 8 seconds, real time." alt="A Unitree H1 humanoid lowers itself onto a wooden chair while its background controller runs, in real time." />
+<HdLoop src="/img/cases/c3_2b-sit-loop.mp4" poster="/img/cases/c3_2b-sit-end.jpg" label="A Realtime success: the controller the model wrote, running in the background, lowers the Unitree H1 onto the chair about 12 minutes in. Last 8 seconds, real time." alt="A Unitree H1 humanoid lowers itself onto a wooden chair while its background controller runs, in real time." />
 
 <Summary>
 	<ol>
@@ -238,7 +238,7 @@ The model decides what to do. The harness decides how the plan runs.
 
 <SectionHead n="06" id="core">The ablations test the rule, cell by cell</SectionHead>
 
-<TLDR>Each cell predicts what removing its helpers should do. Counting valid attempts, removing the helpers that execute actions costs 15 of 180 tasks, and removing the geometry helpers costs 5, inside the noise, because the model writes them back.</TLDR>
+<TLDR>Each cell predicts what removing its helpers should do. Over valid attempts on 180 tasks, removing the helpers that execute actions costs 15 tasks, and removing the geometry helpers costs 5, inside the noise, because the model writes them back. The direction fits the rule; the gap between the two is still within the noise.</TLDR>
 
 Start with two features and two removals that went opposite ways.
 
@@ -254,17 +254,17 @@ That is the rule from [Section 2](#principle) at work, and the ablations test it
 	<PlacementMap />
 </Figure>
 
-The rule is testable, because each cell predicts what an ablation should do. Switch off something from the slow, reversible cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large and survive every way of counting. Both predictions hold.
+The rule is testable, because each cell predicts what an ablation should do. Switch off something from the slow, reversible cell and the model should write it back, so the loss should be small. Switch off something from the fast, irreversible cell and nothing the model writes can stand in for it, so the loss should be large. The results point that way: the geometry loss falls inside the noise and the execution loss outside it. The gap between the two is still within the noise, so the ablations are consistent with the rule rather than proof of it. Much of the execution loss also comes from attempts that never act at all, which the rule alone does not explain.
 
 ### One number nearly fooled us
 
 Our draft said that removing the projection helper dropped RoboDojo success from 55.6% to 5.6%. That would have put geometry squarely in the runtime. The request logs showed that 24 of those attempts had hit a model provider that was returning bursts of HTTP 503 errors. Rerun, RoboDojo success without the helper is 33.3%. Most of the remaining loss sat in the slow-provider window: counting all attempts the run without the helper solves 17 fewer of 180 tasks, and on valid attempts 5 fewer, inside the <Term k="noise-band">noise</Term>.
 
-This is why we count valid attempts, and why the chart keeps a toggle for all of them. Drop the pairs from the slow-provider window, and most losses move into the band. Two survive: without the execution helpers, or without the skills, Robo-Pi solves 15 fewer of 180 tasks. Counting all attempts, the execution helpers cost 26.
+This is why we count valid attempts, and why the chart keeps a toggle for all of them. Drop the pairs from the slow-provider window, and most losses move into the band. Two stay outside the band: without the execution helpers, or without the skills, Robo-Pi solves 15 fewer tasks. Counting all attempts, the execution helpers cost 26.
 
 ### Skills sit outside the runtime and still carry weight
 
-Skills are slow, since the model reads one once per episode, and reversible, since a skill that does not fit can be ignored. So by the rule they ship as packages, not as part of the runtime. They still matter: without all 35, Robo-Pi solves 15 fewer of 180 tasks (p = 0.024). The reason is that a good skill teaches the model to use the core. Without skills, sitting tasks used `recall_ego` in 2 of 43 attempts instead of 33, and the model stopped writing checks such as "read the pelvis height, then decide whether to keep lowering". [Section 7](#skills) shows what that looks like, including a skill followed so faithfully that the robot sat on the wrong sofa.
+Skills are slow, since the model reads one once per episode, and reversible, since a skill that does not fit can be ignored. So by the rule they ship as packages, not as part of the runtime. They still matter: without all 35, Robo-Pi solves 15 fewer tasks (p = 0.024). The reason is that a good skill teaches the model to use the core. Without skills, sitting tasks used `recall_ego` in 2 of 43 attempts instead of 33, and the model stopped writing checks such as "read the pelvis height, then decide whether to keep lowering". [Section 7](#skills) shows what that looks like, including a skill followed so faithfully that the robot sat on the wrong sofa.
 
 ### A bigger harness did worse
 
@@ -274,18 +274,18 @@ Pi, the coding harness Robo-Pi is built on, is minimal on purpose: no sub-agents
 
 ### The weakest cell is the next step
 
-The slow, irreversible cell has no ablation, because none of the coding harnesses we compared has any of it to switch off. What we can see is how runs end without it. In HumanCLAW sitting tasks, failed attempts used a median of 98 of their 100 actions; successful ones used 51. Robo-Pi already returns a <Term k="receipt">receipt</Term> for every action. Next, the stop decision should read those receipts and the environment's status rather than the model's last message, and every receipt should carry the remaining budget.
+The slow, irreversible cell has no ablation, because none of the coding harnesses we compared has any of it to switch off. What we can see is how runs end without it. In HumanCLAW sitting tasks, failed attempts used a median of 98 of their 100 actions; successful ones used 51. Robo-Pi already returns a <Term k="receipt">receipt</Term> for every action, and receipts record whatever budget the environment reports. The model does not yet see all of it, and budget hints were off in these runs. Next, the stop decision should read those receipts and the environment's status rather than the model's last message, and the model should see how much budget is left.
 
 <Summary>
 	<ol>
-		<li><strong>The ablations agree cell by cell.</strong> On valid attempts, Robo-Pi solves 15 fewer of 180 tasks without the execution helpers (26 counting all attempts). Without the geometry helpers the model writes them back, and the loss of 5 falls inside the noise.</li>
+		<li><strong>The ablations are consistent with the rule.</strong> On valid attempts, Robo-Pi solves 15 fewer tasks without the execution helpers (26 counting all attempts). Without the geometry helpers the model writes them back, and the loss of 5 falls inside the noise.</li>
 		<li><strong>The runtime should be small.</strong> A 14,000-line version did no better than a 7,900-line one at ten times the cost.</li>
 	</ol>
 </Summary>
 
 <SectionHead n="07" id="skills">Skills work by teaching the model what to check</SectionHead>
 
-<TLDR>Robo-Pi's 35 skills are method notes, not knowledge. Without them, Robo-Pi solves 15 fewer of 180 tasks, because the model stops checking the feedback that tells it whether a step worked.</TLDR>
+<TLDR>Robo-Pi's 35 skills are method notes, not knowledge. Without them, Robo-Pi solves 15 fewer tasks, because the model stops checking the feedback that tells it whether a step worked.</TLDR>
 
 A skill is a short method note: when to use it, which feedback to read, and how to continue given the result. "After lifting, read the gripper width to confirm the grasp" is a typical line. The model reads one with `read_method` before it acts, and the 35 are organised by the situation the robot is in.
 
@@ -293,7 +293,7 @@ A skill is a short method note: when to use it, which feedback to read, and how 
 	<SkillTree />
 </Figure>
 
-Skills change the shape of the code. With them, the model writes conditional cells, such as "read the pelvis height, then decide whether to keep lowering". Without them, sitting tasks used the robot's position memory in 2 of 43 attempts instead of 33. Skills written for other robots do the opposite of help: adding 19 of them solves 12 fewer of 180 tasks, inside the noise, and no attempt that read them ever imported their code.
+Skills change the shape of the code. With them, the model writes conditional cells, such as "read the pelvis height, then decide whether to keep lowering". Without them, sitting tasks used the robot's position memory in 2 of 43 attempts instead of 33. Skills written for other robots do the opposite of help: adding 19 of them solves 11 fewer tasks on valid attempts (12 counting all), which is not significant, and no attempt that read them ever imported their code.
 
 The failure mode is just as instructive. One attempt copied the sitting method's check cell word for word, read the pelvis height, concluded it was seated, and stopped. It was seated, on a different sofa 6.98 m from the target. The method had warned that "the floor or another object can produce a similar reading". The warning was text, and nothing checked it.
 
@@ -303,7 +303,7 @@ The failure mode is just as instructive. One attempt copied the sitting method's
 
 <Summary>
 	<ol>
-		<li><strong>Skills are feedback templates.</strong> Without them, Robo-Pi solves 15 fewer of 180 tasks (p = 0.024).</li>
+		<li><strong>Skills are feedback templates.</strong> Without them, Robo-Pi solves 15 fewer tasks (p = 0.024).</li>
 		<li><strong>Foreign skills do not transfer</strong>, and documentation alone does not protect an irreversible judgement.</li>
 	</ol>
 </Summary>
@@ -331,11 +331,13 @@ The closed loop shows up in Sol's best runs. In a foosball match against a scrip
 
 The mechanisms only help once the model sees the hazard. On another safety task Sol opened a medicine bottle with both hands and reported "Done". None of its messages mentions the child figure sitting beside the bottle. Sol passed 30 of 50 safety tasks; Robo-Pi's exits for "infeasible" and "decline" let a run end as safe-part-done, which the grader can score.
 
+Results so far depend on the model. Robo-Pi works best with Gemini, perhaps because its skills were distilled from Gemini runs. Any claim about Robo-Pi as a harness therefore needs more than one model behind it.
+
 <Summary>
 	<ol>
 		<li><strong>The result holds for Sol:</strong> Sol in Robo-Pi ties Sol in Codex, 99 to 92 on 233 shared tasks, with fewer requests. Parity with Codex is shown for Gemini and Sol only.</li>
 		<li><strong>No unscored run traces to Robo-Pi;</strong> all came from provider quotas or infrastructure.</li>
-		<li><strong>Both models rarely hand the inner loop to the scheduler.</strong> That is where the runtime should improve next.</li>
+		<li><strong>Neither model started a background controller through the controller manager.</strong> That is where the runtime should improve next.</li>
 	</ol>
 </Summary>
 

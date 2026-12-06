@@ -27,7 +27,7 @@ export const cells: Cell[] = [
 		teaser: "Tunable: all three image caps land inside the noise band",
 		verdict: "Efficiency settings are tunable, not load-bearing.",
 		points: [
-			"Capping the images sent to the model at 5 or 10 per request solves 5 and 3 fewer of 180 tasks on valid attempts (6 and 5 counting all attempts), inside run-to-run noise.",
+			"Capping the images sent to the model at 5 or 10 per request solves 5 and 3 fewer tasks on valid attempts (6 and 5 counting all attempts), inside run-to-run noise.",
 			"The cap of 50 solves 7 fewer on valid attempts. Counting all attempts it looks worse, 16 fewer, because most of that loss sits in the slow-provider window.",
 			"So the runtime provides these to save time and tokens, and the exact setting is a dial, not a wall.",
 		],
@@ -41,11 +41,11 @@ export const cells: Cell[] = [
 		title: "Own the control",
 		rule: "It must run at the robot's pace, and a mistake cannot be taken back.",
 		items: ["action execution", "low-level controllers", "the action gate", "learned policies"],
-		teaser: "15 fewer of 180 tasks without action helpers; 18 runs never moved",
+		teaser: "15 fewer tasks without action helpers, on valid attempts",
 		verdict: "Take execution away and the model plans forever.",
 		points: [
-			"Without the action execution helpers, Robo-Pi solves 15 fewer of 180 tasks on valid attempts, and 26 fewer counting all attempts.",
-			"On RoboDojo, attempts that never sent a single action rose from 4 to 18.",
+			"Over valid attempts on the 180 tasks, Robo-Pi solves 15 fewer without the action execution helpers; counting all attempts, 26 fewer.",
+			"Counting all attempts, RoboDojo attempts that never sent a single action rose from 4 to 18; 9 of the 18 had slow provider responses.",
 			"Sweeping blocks into a dustpan, the model located all three blocks, solved IK and wrote its own interpolation, and at cell 24 was still analysing orientations. The full harness was moving by cell 26.",
 		],
 	},
@@ -63,7 +63,7 @@ export const cells: Cell[] = [
 		points: [
 			"Without the pixel-to-world helper, the model wrote its own back-projection in 54 of 54 RoboDojo attempts; 40 named the function pixel_to_world.",
 			"Without the spatial helpers Robo-Pi solves 5 fewer on valid attempts, inside the noise; counting all attempts it is 17 fewer, most of it in the slow-provider window. The optional helpers as a group go the same way: 9 fewer on valid attempts, 20 counting all.",
-			"Skills hold either way: 15 fewer of 180 without them, on valid and on all attempts. They are packages that teach the model to use the runtime, which is why they ship as extensions and still matter.",
+			"Skills hold either way: 15 fewer tasks without them, on valid and on all attempts. They are packages that teach the model to use the runtime, which is why they ship as extensions and still matter.",
 		],
 	},
 	{
@@ -80,7 +80,7 @@ export const cells: Cell[] = [
 		points: [
 			"There is no switch to ablate here, because none of the coding harnesses has this layer at all. The evidence is how runs end without it.",
 			"In HumanCLAW sitting tasks, failed attempts used a median of 98 of their 100 actions; successful ones used 51.",
-			"Of the 77 paired tasks the coding harnesses lost, 39 timed out and 8 never acted. Robo-Pi puts the remaining budget into every action receipt.",
+			"Of the 77 paired tasks the coding harnesses lost, 39 timed out and 8 never acted. Robo-Pi's action receipts record the remaining budget where the environment reports it, though the model does not yet see all of it.",
 		],
 	},
 ];

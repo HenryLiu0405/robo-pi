@@ -75,7 +75,7 @@ A sentence in the main post such as "in 53 of the 60 run pairs we read line by l
 
 <EvidenceLevels />
 
-A controlled comparison can still support only a weaker claim. Removing all skills is a clean ablation, so "15 fewer of 180 tasks" is a direct measurement. Our explanation of why, that skills teach the model to use the tools, rests on usage counts, so it is a correlation.
+A controlled comparison can still support only a weaker claim. Removing all skills is a clean ablation, so "15 fewer tasks" is a direct measurement. Our explanation of why, that skills teach the model to use the tools, rests on usage counts, so it is a correlation.
 
 <Source>Examples come from the coding-harness comparison, the Robo-Pi ablation suite and the GPT-6.1 Sol run.</Source>
 
@@ -123,9 +123,9 @@ Take each task's success rate across those four runs as its true rate, draw two 
 	<Source note="the band is recomputed from per-task success rates with 20,000 draws; an earlier, shorter simulation gave −12 to +11">Each point is one ablation switch; read its distance from zero against the shaded band.</Source>
 </Figure>
 
-Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, which leaves the valid attempts, and two remain: without action helpers Robo-Pi solves {delta(arm.action_helpers_off.slow.net, arm.action_helpers_off.slow.pairs)}, and without the general skills {delta(arm.no_skills.slow.net, arm.no_skills.slow.pairs)}. Two additions, 19 external skills and SAM3 segmentation, each solve {delta(arm.gdm_skills_on.all.net, arm.gdm_skills_on.all.pairs)}, on the edge of the band, and neither passes the sign test.
+Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, which leaves the valid attempts, and two remain: without action helpers Robo-Pi solves {delta(arm.action_helpers_off.slow.net, arm.action_helpers_off.slow.pairs)}, and without the general skills {delta(arm.no_skills.slow.net, arm.no_skills.slow.pairs)}. Two additions, 19 external skills and SAM3 segmentation, solve {delta(arm.gdm_skills_on.slow.net, arm.gdm_skills_on.slow.pairs)} and {delta(arm.sam3_on.slow.net, arm.sam3_on.slow.pairs)}, at or inside the edge of the band, and neither passes the sign test.
 
-The other two counts drop pairs that ended in a <Def term="Cut-off stream" def="A Gemini reply that stopped mid-stream without a finish reason. The harness treated it as a failed request and the run ended. It ended 27 of 180 full-harness runs.">cut-off model stream</Def>. They are harsher than they look. Cut-off streams are more common in some arms than others (41 without skills, 27 with the full harness), so dropping them can remove part of the effect being measured, and the strictest count keeps only {range(m.sensitivity.map((a) => a.by.all.both.pairs))} of 180 pairs. Under it, only low effort still loses significantly. We read this as low power, and as a reason for the next step the main post names: a harness that resumes a cut-off stream instead of ending the run.
+The other two counts drop pairs that ended in a <Def term="Cut-off stream" def="A Gemini reply that stopped mid-stream without a finish reason. The harness treated it as a failed request and the run ended. It ended 27 of 180 full-harness runs.">cut-off model stream</Def>. They are harsher than they look. Cut-off streams are more common in some arms than others (41 without skills, 27 with the full harness), so dropping them can remove part of the effect being measured, and the strictest count keeps only {range(m.sensitivity.map((a) => a.by.all.both.pairs))} of 180 pairs. Under it, only low effort still loses significantly. We read this as low power, and as a reason for a harness that resumes a cut-off stream instead of ending the run.
 
 <Source>Net changes from the ablation suite under each way of counting; cut-off streams counted from the raw replies.</Source>
 
@@ -203,7 +203,7 @@ The 79 tasks shared with the coding harnesses are harder. Robo-Pi at default eff
 
 <SectionHead n="07" id="harnesses">Coding harnesses give the model generic tools, and it pays in tokens and turns</SectionHead>
 
-<TLDR>With only shell and file tools, the model rebuilds a robot driver in almost every attempt; with Gemini, success ends up level with Robo-Pi, at up to twice the input tokens.</TLDR>
+<TLDR>With only shell and file tools, the model rebuilds a robot driver in almost every attempt; with Gemini, Codex ends up level with Robo-Pi at more than twice its input tokens, and Claude Code and generic Pi solve fewer.</TLDR>
 
 Here is GPT-6.1 Sol stacking bowls in Claude Code. It first prints the source of the robot client to learn the interface, then wraps one action in a command-line script, then reads one camera image after each step before choosing the next. The run succeeded, at 0.43 actions per model request.
 
@@ -221,7 +221,7 @@ On the matched 79 tasks with Gemini, the four harnesses behave like this:
 	<Source slot="source" note="medians over attempts, except tokens and requests (means)">Gemini 4 Argon on the same 79 tasks at three efforts, 237 attempts per harness.</Source>
 </DataTable>
 
-Success is level: no paired difference between Robo-Pi and a coding harness is significant (against Codex p = 1.0, against generic Pi p = 0.066). The cost of rebuilding shows up elsewhere. Robo-Pi uses {range(coding.map((h) => h.tokenRatio), 2)}× the input tokens of the coding harnesses, and {range(coding.map((h) => h.writesScript))}% of coding-harness attempts write their own control script, against {prof["pi-embodied-v0.5"].writesScript}% in Robo-Pi. Robo-Pi also acts later, at minute {prof["pi-embodied-v0.5"].firstActionMin} against {range(coding.map((h) => h.firstActionMin), 1)}, and still finishes sooner than Codex and generic Pi.
+Codex is level with Robo-Pi (p = 1.0). Claude Code and generic Pi solve fewer, though at this sample size neither gap is significant (against generic Pi p = 0.066). The cost of rebuilding shows up elsewhere. Robo-Pi uses {range(coding.map((h) => h.tokenRatio), 2)}× the input tokens of the coding harnesses, and {range(coding.map((h) => h.writesScript))}% of coding-harness attempts write their own control script, against {prof["pi-embodied-v0.5"].writesScript}% in Robo-Pi. Robo-Pi also acts later, at minute {prof["pi-embodied-v0.5"].firstActionMin} against {range(coding.map((h) => h.firstActionMin), 1)}, and still finishes sooner than Codex and generic Pi.
 
 <Source>Paired tests on the same tasks.</Source>
 
