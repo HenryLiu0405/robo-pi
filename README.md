@@ -86,7 +86,9 @@ Robo-Pi supports OpenAI Responses and Gemini. Save this Responses example as `my
 }
 ```
 
-Use Bash on Linux x86-64 with Python 3.12+, Node 22.19+ and Docker with Compose v2 and Buildx. Set `EFE_ROOT` to an existing [Embodied First Exam](https://github.com/mll-lab-nu/embodied-first-exam) checkout or let the commands fetch the MetaWorld+ tasks. For another Responses endpoint, change the base URL and leave off `/responses`.
+Use Bash on Linux x86-64 with Python 3.12+, Node 22.19+ and Docker with Compose v2 and Buildx. For another Responses endpoint, change the base URL and leave off `/responses`.
+
+The quickstart downloads the MetaWorld+ tasks and staging files from [EFE commit `1d2b88129`](https://github.com/mll-lab-nu/embodied-first-exam/commit/1d2b88129a18da4eae5e9867113d02f7462410b0), the revision used for Robo-Pi v0.5. If you set `EFE_ROOT` to an existing compatible checkout, the commands use it without changing its revision.
 
 ```bash
 python -m pip install -e './integrations/embodied[efe]'
@@ -95,8 +97,11 @@ npm run hydrate:model-data
 export RUN_ROOT="$(mktemp -d)"
 if [ -z "${EFE_ROOT:-}" ]; then
   export EFE_ROOT="$RUN_ROOT/embodied-first-exam"
-  git clone --depth 1 --filter=blob:none --sparse https://github.com/mll-lab-nu/embodied-first-exam.git "$EFE_ROOT"
-  git -C "$EFE_ROOT" sparse-checkout set scripts tasks/metaworldplus
+  git init -q "$EFE_ROOT"
+  git -C "$EFE_ROOT" remote add origin https://github.com/mll-lab-nu/embodied-first-exam.git
+  git -C "$EFE_ROOT" fetch --depth 1 --filter=blob:none origin 1d2b88129a18da4eae5e9867113d02f7462410b0
+  git -C "$EFE_ROOT" sparse-checkout set scripts tasks/metaworldplus docs images/monitor ci_checks/benchmarks
+  git -C "$EFE_ROOT" checkout -q --detach FETCH_HEAD
 fi
 
 export MY_MODEL_BASE_URL=https://api.openai.com/v1
