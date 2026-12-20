@@ -13,6 +13,7 @@ npm run build     # static site in dist/, deployable to here.now as before
 - `src/components/hero/FishReplay.astro`: the hero replay. Frames come from `src/data/fish-trial.ts`; add `{ t, src, alt }` entries there when per-frame trial data is available.
 - `src/components/placement/PlacementMap.astro`: the timescale x reversibility figure with the ablation drill-down. Numbers live in `src/data/ablations.ts`.
 - `src/lib/plotly-theme.ts`: the shared Plotly look. Plotly is loaded only when a chart scrolls near the viewport.
+- `/dev/` renders the developer workbench, runtime schematic, and 26-item capability catalog.
 - `/design/` renders the design system.
 
 Animations respect `prefers-reduced-motion`: the replay jumps to its end state and transitions are instant.
