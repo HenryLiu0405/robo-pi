@@ -96,8 +96,11 @@ export async function runPiEmbodied(
 export async function runDoctor(
 	embodiedDirectory: string,
 	env: NodeJS.ProcessEnv = process.env,
+	profiles?: string,
 ): Promise<DoctorReport> {
-	return parseDoctorReport(await runPiEmbodied(["doctor", "--json"], embodiedDirectory, env));
+	return parseDoctorReport(
+		await runPiEmbodied(["doctor", "--json", ...(profiles ? ["--profiles", profiles] : [])], embodiedDirectory, env),
+	);
 }
 
 /** The terminal group as pi-tui sees this terminal, which is more accurate than Python reading the environment. */

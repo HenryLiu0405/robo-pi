@@ -28,6 +28,7 @@ export interface Workspace {
 	location: string;
 	/** Repository root that inventory paths are relative to. */
 	root: string;
+	profilesPath?: string;
 	inventory: Loadable<Inventory>;
 	doctor: Loadable<DoctorReport>;
 	runs: RunList;

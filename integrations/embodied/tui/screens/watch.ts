@@ -120,7 +120,7 @@ function pill(theme: Theme, view: LiveView | null): string {
 	const trial = view?.trial;
 	if (!view || !trial) return theme.bg("surface", theme.fg("dim", " ○ WAITING "));
 	if (!view.finished) return theme.bg("errorBg", theme.fg("error", " ● LIVE "));
-	if (trial.reward !== null) return verdict(theme, trial);
+	if (trial.reward !== null || trial.outcome.status === "ERROR") return verdict(theme, trial);
 	return theme.bg("surface", theme.fg("text", " ENDED "));
 }
 
@@ -182,10 +182,10 @@ function statusLine(theme: Theme, view: LiveView, keys: ScreenContext["keys"], w
 		const shown = path.length > room ? `…${path.slice(path.length - room + 1)}` : path;
 		return fit(` ${theme.fg("dim", "trial dir")} ${theme.fg("text", shown)}   ${note}`, width);
 	}
-	const how = trial.termination ? trial.termination.replaceAll("_", " ") : "ended";
+	const how = (trial.termination || trial.outcome.reason || "ended").replaceAll("_", " ");
 	const score =
 		trial.reward === null
-			? theme.fg("dim", "no verifier score yet")
+			? theme.fg("dim", trial.outcome.status === "ERROR" ? "excluded from scoring" : "no verifier score yet")
 			: theme.fg(trial.reward >= 1 ? "ok" : "error", `verifier reward ${trial.reward.toFixed(2)}`);
 	const open = keys.getKeys("robo.openReplay")[0] ?? "o";
 	return fit(

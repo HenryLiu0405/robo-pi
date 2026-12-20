@@ -227,7 +227,7 @@ describe("new run command", () => {
 
 describe("new run checks", () => {
 	it("splits live-run blockers from staging blockers, each with a fix and no values", () => {
-		const form = { ...fullForm("prepare", "evaluation"), generalSkills: "on" as const };
+		const form = { ...fullForm("prepare", "evaluation"), profiles: "", generalSkills: "on" as const };
 		const { blockers } = checkForm(form, workspace(), { ...probe, env: { GEMINI_API_KEY: "secret-value" } });
 		const byId = new Map(blockers.map((blocker) => [blocker.id, blocker]));
 		assert.equal(byId.get("doctor:container")?.live, true);

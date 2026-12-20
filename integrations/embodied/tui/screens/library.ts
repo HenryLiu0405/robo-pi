@@ -32,7 +32,7 @@ import {
 } from "../data/selection.ts";
 import type { Workspace } from "../data/workspace.ts";
 import type { Theme, Token } from "../theme/palette.ts";
-import { recentRuns, shortPath } from "./home.ts";
+import { recentRuns, shortPath, verdictMark } from "./home.ts";
 import type { ScreenContext, ScreenFrame } from "./replay.ts";
 
 export type LibraryTab = "skills" | "tools" | "models" | "runs";
@@ -194,12 +194,7 @@ function rowText(theme: Theme, workspace: Workspace, row: LibraryRow): string {
 			).trimEnd();
 		}
 		case "run": {
-			const mark =
-				row.run.reward === null
-					? theme.fg("dim", "○")
-					: row.run.reward >= 1
-						? theme.fg("ok", "✓")
-						: theme.fg("error", "✗");
+			const mark = verdictMark(theme, row.run);
 			return `${mark} ${theme.fg("text", row.run.name)}${row.run.bundled ? theme.fg("dim", " · bundled") : ""}`;
 		}
 	}
@@ -573,11 +568,13 @@ function runDetail(theme: Theme, workspace: Workspace, run: RunSummary, width: n
 	const fact = (name: string, value: string | null) =>
 		`${fit(theme.fg("dim", name), 12)}${theme.fg("text", value ?? "—")}`;
 	const verdict =
-		run.reward === null
-			? theme.fg("dim", "no verifier score")
-			: run.reward >= 1
-				? theme.fg("ok", "verifier passed")
-				: theme.fg("error", "verifier failed");
+		run.outcome?.status === "ERROR"
+			? theme.fg("error", `ERROR · ${run.outcome.reason}`)
+			: run.reward === null
+				? theme.fg("dim", "no verifier score")
+				: run.reward >= 1
+					? theme.fg("ok", "verifier passed")
+					: theme.fg("error", "verifier failed");
 	const body = [
 		verdict,
 		"",

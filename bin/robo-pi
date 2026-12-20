@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
-# Robo-Pi TUI launcher: robo-pi replay DIR, robo-pi doctor. Runs from source, so no build step is needed.
+# Run the offline reports with Python alone. The interactive commands use the TypeScript sources.
 set -euo pipefail
 root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+if [[ ${1:-} == analyze || ${1:-} == compare ]]; then
+  python=${ROBO_PI_PYTHON:-$(command -v python3.12 || command -v python3 || command -v python)}
+  # Use this checkout even when invoked from a directory containing another copy of pi_embodied.
+  exec "$python" -I -c '
+import sys
+sys.path.insert(0, sys.argv.pop(1))
+from pi_embodied.report import main
+main()
+' "$root/integrations/embodied" "$@"
+fi
 exec node --import "$root/packages/coding-agent/src/experimental/source-resolver.ts" "$root/integrations/embodied/tui/main.ts" "$@"

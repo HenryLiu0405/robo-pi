@@ -17,6 +17,8 @@ from .inventory import main as inventory
 from .local import local
 from .profiles import load_profile
 from .repl_methods import READING_MODES, REQUIRED
+from .report import add_commands, report
+from .results import batch_result
 from .snapshot import TRIAL_KINDS
 from .trial import ROOT, run_trial
 from .wire import Deadline
@@ -91,6 +93,8 @@ def main():
     sam.add_argument("--seconds", type=float, default=300)
 
     check = commands.add_parser("doctor", help="Check what this machine can run and how to fix what is missing")
+    check.add_argument("--task", help="Check this task’s declared protocol in EFE_ROOT")
+    check.add_argument("--profiles", type=Path, default=ROOT / "integrations/embodied/models.json")
     check.add_argument("--json", action="store_true", help="Print the report as JSON for the Robo-Pi TUI")
 
     listing = commands.add_parser("inventory", help="List the Skills, Tools and model profiles a run can select")
@@ -107,7 +111,10 @@ def main():
     listing.add_argument("--official-tools", choices=("on", "off"), default="on")
     listing.add_argument("--include-tool", action="append", default=[], metavar="NAME")
     listing.add_argument("--exclude-tool", action="append", default=[], metavar="NAME")
+    add_commands(commands)
     args = parser.parse_args()
+    if args.command in ("analyze", "compare"):
+        return report(args)
     if args.command == "image-context":
         print(json.dumps(image_context(args.output, args.tag, args.source)))
     elif args.command in ("prepare", "batch"):
@@ -144,6 +151,8 @@ def main():
             harbor = Path(sysconfig.get_path("scripts")) / "harbor"
             for job in jobs:
                 subprocess.run([str(harbor), "run", "--yes", "--config", str(job)], check=True)
+            if batch_result(jobs)["ERROR"]:
+                raise SystemExit(1)
     elif args.command == "local":
         raise SystemExit(local(args))
     elif args.command == "run":
@@ -151,7 +160,7 @@ def main():
         settings.setdefault("endpoint", os.environ.get("SIM_URL", "http://127.0.0.1:8000"))
         print(json.dumps(run_trial(settings, settings["profile"], source=args.source, node=args.node)))
     elif args.command == "doctor":
-        raise SystemExit(doctor(args.json))
+        raise SystemExit(doctor(args.json, args.profiles, args.task))
     elif args.command == "inventory":
         raise SystemExit(inventory(args))
     elif args.command == "controller":

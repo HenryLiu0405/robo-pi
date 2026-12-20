@@ -82,10 +82,11 @@ const LOCAL_COMMAND = [
 const LIVE_COMMAND = [
 	"$ python -m pi_embodied prepare \\",
 	'    --environment docker --efe-root "$EFE_ROOT" \\',
-	"    --agent-image agent-image.json --profile gemini \\",
+	'    --agent-image "$RUN_ROOT/image/agent-image.json" \\',
+	"    --profiles my-models.json --profile my-model \\",
 	"    --task metaworldplus-reach-i00-standard \\",
-	"    --output /tmp/robo-reach",
-	"$ harbor run --yes --config /tmp/robo-reach/job.json",
+	'    --output "$RUN_ROOT/reach"',
+	'$ harbor run --yes --config "$RUN_ROOT/reach/job.json"',
 ];
 
 function check(report: DoctorReport, id: string) {
@@ -199,7 +200,8 @@ export function shortPath(path: string, width: number): string {
 	return `…/${tail}`.slice(0, Math.max(width, 3));
 }
 
-function verdictMark(theme: Theme, run: RunSummary): string {
+export function verdictMark(theme: Theme, run: RunSummary): string {
+	if (run.outcome?.status === "ERROR") return theme.fg("error", "!");
 	if (run.reward === null) return theme.fg("dim", "○");
 	return run.reward >= 1 ? theme.fg("ok", "✓") : theme.fg("error", "✗");
 }
@@ -460,10 +462,7 @@ function livePreview(theme: Theme, workspace: Workspace, width: number): Preview
 		"",
 		...command(theme, LIVE_COMMAND, width),
 		"",
-		...wrap(
-			theme.fg("dim", "Same as the form's default. README: Run an external Skill and Tool on an EFE task."),
-			width,
-		),
+		...wrap(theme.fg("dim", "This example uses the README quick start’s model file and image."), width),
 	);
 	return { rows };
 }
@@ -544,11 +543,13 @@ function browseList(theme: Theme, inventory: Inventory, tab: LibraryTab, width: 
 
 function runPreview(theme: Theme, run: RunSummary, width: number): Preview {
 	const verdict =
-		run.reward === null
-			? theme.fg("dim", "no verifier score")
-			: run.reward >= 1
-				? theme.fg("ok", "verifier passed")
-				: theme.fg("error", "verifier failed");
+		run.outcome?.status === "ERROR"
+			? theme.fg("error", `ERROR · ${run.outcome.reason}`)
+			: run.reward === null
+				? theme.fg("dim", "no verifier score")
+				: run.reward >= 1
+					? theme.fg("ok", "verifier passed")
+					: theme.fg("error", "verifier failed");
 	const fact = (name: string, value: string | null) =>
 		`${fit(label(theme, name), 10)}${theme.fg("text", value ?? "—")}`;
 	return {

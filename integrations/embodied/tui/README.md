@@ -60,7 +60,10 @@ background and the screens show a loading state until they answer.
 Recent runs and the Runs tab list the bundled c3_3a trial plus every run directory found under the runs folder:
 `--runs DIR`, else `ROBO_PI_RUNS`, else `~/.robo-pi/runs`. A run directory is a Harbor trial (with
 `agent/pi-embodied/`), its `agent/pi-embodied` folder, or a `pi_embodied local --output` directory; the search goes
-four folders deep, so a Harbor job directory works. Pass `--output ~/.robo-pi/runs/NAME` to make a run show up.
+six folders deep to include `run-*/batch/TASK/jobs/TASK/TRIAL`. The quick starts save runs here automatically.
+Use `bin/robo-pi replay demo` to open the bundled trial or `bin/robo-pi analyze demo` to inspect its metrics.
+Runs, Replay and Watch distinguish errors and unscored trials from genuine failures. See the
+[verdicts and comparison rules](../GUIDE.md#analyze-and-compare-runs).
 
 The Library has one key model on every tab, after k9s: `/` filters, `enter` opens the detail pane (or a run in
 Replay), `esc` goes back one level, `tab` moves to the next tab and `space` includes or excludes the selected
@@ -91,7 +94,10 @@ ways `pi_embodied` runs: a single task (`prepare`, then `harbor run --yes --conf
 (`batch`, which runs Harbor itself) and a recorded cell (`local`, no simulator, model or key). The form has a row
 for every stage flag, grouped as in `__main__.py`: task and trial, model (hidden for regression), Skills, Tools,
 environment and grounding. Rarely used flags sit in collapsed "Advanced" rows. The Library's selection fills the
-Skill and Tool flags and the profile.
+Skill and Tool flags and the profile. Pass `--profiles my-models.json` or set `ROBO_PI_PROFILES` to use your
+own model list in the Library, Doctor and the form. Editing **Profiles file** in the form refreshes the choices
+and the required environment variables. Keep `RUN_ROOT` exported after the quick start so the form can find
+`$RUN_ROOT/image/agent-image.json`.
 
 The right pane is the exact command, one flag per line, as a POSIX shell would run it from the folder Robo-Pi
 started in; `$EFE_ROOT` and `~/` stay unexpanded, so no variable's value is shown. `data/newrun.ts` builds the

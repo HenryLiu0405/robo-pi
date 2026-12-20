@@ -1,8 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import type { DoctorCheck } from "./doctor.ts";
-import type { Inventory } from "./inventory.ts";
+import type { Inventory, Profile } from "./inventory.ts";
+import { isObject, num, str } from "./trial.ts";
 import type { Workspace } from "./workspace.ts";
 
 /**
@@ -134,7 +135,7 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 		trialKind: "evaluation",
 		snapshot: "",
 		executionMode: "",
-		profiles: "",
+		profiles: workspace.profilesPath ? displayPath(workspace.profilesPath, location) : "",
 		profile: selection.profile ?? "",
 		generalSkills: "on",
 		skillDirs: bundles,
@@ -151,7 +152,12 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 		environment:
 			container?.status === "ok" && container.detail.toLowerCase().includes("docker") ? "docker" : "podman",
 		efeRoot: "$EFE_ROOT",
-		agentImage: "runs/image/agent-image.json",
+		agentImage:
+			process.env.RUN_ROOT && existsSync(join(process.env.RUN_ROOT, "image/agent-image.json"))
+				? "$RUN_ROOT/image/agent-image.json"
+				: existsSync(join(runs, "image/agent-image.json"))
+					? displayPath(join(runs, "image/agent-image.json"), location)
+					: "runs/image/agent-image.json",
 		output: displayPath(join(runs, `run-${stamp(now)}`), location),
 		transparentEgress: false,
 		sam3Url: "",
@@ -351,6 +357,51 @@ export function formPath(value: string, location: string, probe: Probe): string 
 	return expanded.unset ? null : resolve(expandHome(location, probe.home), expanded.value);
 }
 
+type FormProfile = Pick<Profile, "name" | "model" | "max_images" | "thinking" | "env" | "ready" | "missing">;
+
+/** An edited file replaces the built-in choices, including their credential requirements. */
+export function formProfiles(
+	form: RunForm,
+	workspace: Workspace,
+	probe = systemProbe(),
+): {
+	items: FormProfile[];
+	error?: string;
+} {
+	if (!form.profiles) {
+		return { items: workspace.inventory.status === "ready" ? workspace.inventory.value.profiles.items : [] };
+	}
+	const file = formPath(form.profiles, workspace.location, probe);
+	if (!file || !probe.exists(file)) return { items: [], error: "Profiles file not found" };
+	try {
+		const entries: unknown = JSON.parse(readFileSync(file, "utf8"));
+		if (!isObject(entries) || !Object.keys(entries).length)
+			return { items: [], error: "Expected a map of model profiles" };
+		const items: FormProfile[] = [];
+		for (const [name, entry] of Object.entries(entries)) {
+			if (!isObject(entry) || !str(entry.model) || !str(entry.key_env))
+				return { items: [], error: "Expected model and key_env in each profile" };
+			const env = ["url", "key"].flatMap((role) => {
+				const variable = str(entry[`${role}_env`]);
+				return variable ? [{ name: variable, role, set: Boolean(probe.env[variable]) }] : [];
+			});
+			const missing = env.filter((v) => !v.set).map((v) => v.name);
+			items.push({
+				name,
+				model: str(entry.model),
+				max_images: num(entry.max_images),
+				thinking: str(entry.thinking),
+				env,
+				ready: !missing.length,
+				missing,
+			});
+		}
+		return { items };
+	} catch {
+		return { items: [], error: "Cannot read profiles JSON" };
+	}
+}
+
 /** Blockers from the form itself, the doctor and the inventory, each with its fix. */
 export function checkForm(form: RunForm, workspace: Workspace, probe: Probe = systemProbe()): FormChecks {
 	const blockers: Blocker[] = [];
@@ -410,7 +461,7 @@ export function checkForm(form: RunForm, workspace: Workspace, probe: Probe = sy
 	if (efe && !probe.exists(join(efe, "tasks")))
 		block("efeRoot", `No EFE checkout at ${form.efeRoot}`, ["Point EFE root at a checkout with a tasks/ folder"]);
 	mustExist("agentImage", form.agentImage, "Agent image manifest", [
-		`python -m pi_embodied image-context --tag ${DEFAULT_AGENT_IMAGE_TAG} --output runs/image`,
+		`python -m pi_embodied image-context --tag ${DEFAULT_AGENT_IMAGE_TAG} --output ${shellQuote(form.agentImage.replace(/\/agent-image\.json$/, ""))}`,
 	]);
 	fresh("output", form.output);
 
@@ -440,9 +491,11 @@ export function checkForm(form: RunForm, workspace: Workspace, probe: Probe = sy
 			block("executionMode", "Evaluation runs repl", ["Set Execution mode to auto or repl"]);
 		const inventory = workspace.inventory.status === "ready" ? workspace.inventory.value : null;
 		if (!form.profile) block("profile", "No model profile", ["← → on Profile, or space in Library → Models"]);
-		const profile = inventory?.profiles.items.find((each) => each.name === form.profile);
-		if (form.profile && inventory && !profile && !form.profiles)
-			block("profile", `No profile named ${form.profile}`, ["← → on Profile to pick one from models.json"]);
+		const { items, error } = formProfiles(form, workspace, probe);
+		const profile = items.find((each) => each.name === form.profile);
+		if (error) block("profiles", error, ["Check the Profiles file under Model → Advanced"]);
+		else if (form.profile && (inventory || form.profiles) && !profile)
+			block("profile", `No profile named ${form.profile}`, ["← → on Profile to pick one from the selected file"]);
 		if (profile) {
 			const unset = profile.env.filter((variable) => !variable.set && !variable.role.startsWith("fallback"));
 			const urls = unset.filter((variable) => variable.role === "url").map((variable) => variable.name);

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
-import { locateEvidence, readReward } from "./trial.ts";
+import { locateEvidence, type Outcome, readOutcome } from "./trial.ts";
 
 /** One run directory found on disk, read cheaply: no session or receipts are parsed. */
 export interface RunSummary {
@@ -12,6 +12,7 @@ export interface RunSummary {
 	task: string | null;
 	model: string | null;
 	reward: number | null;
+	outcome?: Outcome;
 	cells: number;
 	/** ISO date the run started: from the session file name, else the evidence directory's modification time. */
 	started: string | null;
@@ -87,36 +88,54 @@ export function summarizeRun(directory: string, bundled = false): RunSummary | n
 	}
 	const { evidence, verifier } = located;
 	const harness = readJson(join(evidence, "harness-result.json"));
-	const local = !existsSync(join(evidence, "sessions")) && !Object.keys(harness).length;
+	const outcome = readOutcome(verifier, harness);
+	const local =
+		evidence === resolve(directory) && !existsSync(join(evidence, "sessions")) && !Object.keys(harness).length;
 	return {
 		name: basename(resolve(directory)),
 		path: resolve(directory),
 		kind: local ? "local" : "trial",
 		task: text(harness.task),
 		model: text(harness.model),
-		reward: readReward(verifier),
+		outcome,
+		reward: outcome.reason ? null : outcome.rawReward,
 		cells: lineCount(join(evidence, "resources", "repl-cells.jsonl")),
 		started: startedAt(evidence),
 		bundled,
 	};
 }
 
-const SKIP = new Set(["node_modules", "resources", "sessions", "workspace", "verifier", "agent"]);
+const SKIP = new Set([
+	"node_modules",
+	"resources",
+	"sessions",
+	"workspace",
+	"verifier",
+	"agent",
+	"artifacts",
+	"image",
+	"embodied-first-exam",
+	"tasks",
+]);
 
 /**
  * Find run directories under a folder, newest first. A folder that is a run is not searched further, so a Harbor
  * job directory with jobs/TASK/TRIAL inside is found within the depth limit.
  */
-export function scanRuns(directory: string, maxDepth = 4, limit = 200): RunSummary[] {
+export function scanRuns(directory: string, maxDepth = 6, limit = 200): RunSummary[] {
 	const found: RunSummary[] = [];
 	const visit = (folder: string, depth: number) => {
-		if (found.length >= limit) return;
+		if (existsSync(join(folder, "agent-image.json"))) return;
 		const run = summarizeRun(folder);
 		if (run) {
 			found.push(run);
 			return;
 		}
 		if (depth >= maxDepth) return;
+		if (existsSync(join(folder, "job.json"))) {
+			visit(join(folder, "jobs"), depth + 1);
+			return;
+		}
 		let names: string[];
 		try {
 			names = readdirSync(folder, { withFileTypes: true })
@@ -140,7 +159,9 @@ export function scanRuns(directory: string, maxDepth = 4, limit = 200): RunSumma
 		}
 		for (const name of names) visit(join(directory, name), 1);
 	}
-	return found.sort((a, b) => (b.started ?? "").localeCompare(a.started ?? "") || a.name.localeCompare(b.name));
+	return found
+		.sort((a, b) => (b.started ?? "").localeCompare(a.started ?? "") || a.name.localeCompare(b.name))
+		.slice(0, limit);
 }
 
 export function listRuns(flag: string | undefined, env: NodeJS.ProcessEnv = process.env): RunList {

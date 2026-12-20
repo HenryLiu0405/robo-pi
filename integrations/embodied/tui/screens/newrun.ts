@@ -10,6 +10,7 @@ import {
 	commandPlan,
 	type FormChecks,
 	formPath,
+	formProfiles,
 	jobPath,
 	type ListField,
 	type Probe,
@@ -19,7 +20,7 @@ import {
 	type TextField,
 } from "../data/newrun.ts";
 import type { RunExit } from "../data/process.ts";
-import { scanRuns } from "../data/runs.ts";
+import { type RunSummary, scanRuns, summarizeRun } from "../data/runs.ts";
 import type { Workspace } from "../data/workspace.ts";
 import type { Theme } from "../theme/palette.ts";
 import { shortPath } from "./home.ts";
@@ -154,9 +155,8 @@ function setChoice(form: RunForm, field: ChoiceField, value: string): RunForm {
 }
 
 function profileOptions(form: RunForm, workspace: Workspace): Option[] {
-	const names =
-		workspace.inventory.status === "ready" ? workspace.inventory.value.profiles.items.map((p) => p.name) : [];
-	if (form.profile && !names.includes(form.profile)) names.push(form.profile);
+	const names = formProfiles(form, workspace).items.map((p) => p.name);
+	if (form.profile && !form.profiles && !names.includes(form.profile)) names.push(form.profile);
 	return [{ value: "", label: "none" }, ...names.map((name) => ({ value: name, label: name }))];
 }
 
@@ -289,16 +289,16 @@ function rowLines(row: Exclude<FormRow, { id: null }>, context: RowContext): str
 	switch (row.kind) {
 		case "choice": {
 			if (row.id === "profile") {
-				const profile = inventory?.profiles.items.find((each) => each.name === row.value);
+				const profile = formProfiles(state.form, workspace).items.find((each) => each.name === row.value);
 				const facts = profile ? `  ${profile.model ?? "?"} · ${profile.max_images ?? "?"} images/request` : "";
 				const shown = `${theme.fg("dim", "‹ ")}${theme.fg(row.value ? "text" : "dim", row.value || "none")}${theme.fg("dim", " ›")}`;
 				const thinking = theme.fg("dim", ` · thinking ${profile?.thinking ?? "medium"}`);
 				const status = !row.value
 					? theme.fg("dim", "← → picks one; Library → Models compares them")
-					: !inventory
+					: !inventory && !state.form.profiles
 						? theme.fg("dim", "reading models.json…")
 						: !profile
-							? theme.fg("skill", "not in the listed models.json")
+							? theme.fg("skill", "not in the selected profiles file")
 							: profile.ready
 								? theme.fg("ok", "✓ ready") + thinking
 								: theme.fg("error", `✗ ${profile.missing.join(" + ")} unset`) + thinking;
@@ -515,7 +515,7 @@ function formHints(state: NewRunState, row: FormRow | undefined): KeyHint[] {
 	];
 }
 
-function exitText(theme: Theme, run: RunProgress): string {
+function exitText(theme: Theme, run: RunProgress, saved: RunSummary | null): string {
 	const clock = formatClock(run.elapsedMs / 1000);
 	const { exit } = run;
 	if (!exit) {
@@ -523,6 +523,11 @@ function exitText(theme: Theme, run: RunProgress): string {
 		return theme.fg("skill", `${spinner(run.elapsedMs)} running · ${clock}`);
 	}
 	if (exit.error) return theme.fg("error", `✗ could not start · ${clock}`);
+	if (saved?.outcome?.status === "ERROR") return theme.fg("error", `ERROR · ${saved.outcome.reason} · ${clock}`);
+	if (exit.code === 0 && saved?.outcome) {
+		const { status } = saved.outcome;
+		return theme.fg(status === "PASSED" ? "ok" : status === "FAILED" ? "error" : "dim", `${status} · ${clock}`);
+	}
 	if (exit.code === 0) return theme.fg("ok", `✓ exit 0 · ${clock}`);
 	if (exit.signal) return theme.fg("error", `■ stopped (${exit.signal}) · ${clock}`);
 	return theme.fg("error", `✗ exit ${exit.code} · ${clock}`);
@@ -643,7 +648,12 @@ export function renderNewRun(workspace: Workspace, state: NewRunState, context: 
 		const left = Math.max(36, Math.min(60, Math.round(width * 0.38)));
 		const right = width - left - 1;
 		const output = outputPane(theme, run, right - 4, paneHeight - 2);
-		const replay = run.exit?.code === 0 ? replayTarget(state.form, workspace, probe) !== null : false;
+		const target =
+			run.exit && !run.prepareOnly && (run.exit.code === 0 || state.form.kind !== "local")
+				? replayTarget(state.form, workspace, probe)
+				: null;
+		const replay = !!target;
+		const saved = target && state.form.kind === "prepare" ? summarizeRun(target) : null;
 		const panes = columns(
 			[
 				panel(theme, runSide(theme, state, left - 4), { title: "Run", width: left, height: paneHeight }),
@@ -652,7 +662,7 @@ export function renderNewRun(workspace: Workspace, state: NewRunState, context: 
 					width: right,
 					height: paneHeight,
 					focus: true,
-					meta: exitText(theme, run),
+					meta: exitText(theme, run, saved),
 				}),
 			],
 			[left, right],
@@ -800,7 +810,10 @@ function updateRunning(
 	}
 	if (!run.exit) return undefined;
 	if (keys.matches(data, "robo.run")) {
-		const path = run.exit.code === 0 ? replayTarget(state.form, workspace, probe) : null;
+		const path =
+			!run.prepareOnly && (run.exit.code === 0 || state.form.kind !== "local")
+				? replayTarget(state.form, workspace, probe)
+				: null;
 		if (path) return { kind: "replay", path };
 		return { kind: "state", state: { ...state, message: "Nothing to replay from this run" } };
 	}
@@ -833,7 +846,13 @@ export function updateNewRun(
 			return next({ ...state, editing: { ...editing, value: editing.value.slice(0, -1) } });
 		if (keys.matches(data, "robo.run")) {
 			const target = selectable(rows).find((each) => each.id === editing.id);
-			return next({ ...state, form: commit(state.form, target, editing.value), editing: null });
+			const form = commit(state.form, target, editing.value);
+			if (editing.id === "profiles") {
+				const { items } = formProfiles(form, workspace, probe);
+				if (!items.some((each) => each.name === form.profile))
+					form.profile = items.length === 1 ? items[0]!.name : "";
+			}
+			return next({ ...state, form, editing: null });
 		}
 		if (keys.matches(data, "robo.done")) return next({ ...state, editing: null });
 		return { kind: "state", state };

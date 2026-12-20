@@ -97,12 +97,14 @@ export interface Trial {
 	name: string;
 	directory: string;
 	evidenceDirectory: string;
-	/** "trial" for a Harbor trial with a model session; "local" for a recorded cell without one. */
+	/** A Harbor setup failure is still a trial, even if no model session started. */
 	kind: "trial" | "local";
 	synthetic: boolean;
 	task: string | null;
 	model: string | null;
 	termination: string | null;
+	outcome: Outcome;
+	/** Only valid verifier scores are used by the timeline and counters. */
 	reward: number | null;
 	durationSeconds: number | null;
 	inputTokens: number | null;
@@ -170,11 +172,16 @@ export function locateEvidence(directory: string): { evidence: string; verifier:
 	const root = resolve(directory);
 	if (!isDirectory(root)) throw new Error(`Not a directory: ${directory}`);
 	const harbor = join(root, "agent", "pi-embodied");
-	if (isDirectory(harbor)) return { evidence: harbor, verifier: join(root, "verifier") };
+	const result = obj(readJson(join(root, "result.json")));
+	const verifier = join(root, "verifier");
+	if (isDirectory(harbor)) return { evidence: harbor, verifier };
+	if (existsSync(join(root, "exception.txt")) || isDirectory(verifier) || result.trial_name || result.exception_info) {
+		return { evidence: existsSync(join(root, "harness-result.json")) ? root : harbor, verifier };
+	}
 	const known = ["resources", "sessions", "harness-result.json", "rpc-events.jsonl", "tools.json"];
 	if (known.some((name) => existsSync(join(root, name)))) {
-		const sibling = join(root, "verifier");
-		return { evidence: root, verifier: isDirectory(sibling) ? sibling : join(root, "..", "..", "verifier") };
+		const nested = basename(root) === "pi-embodied" && basename(join(root, "..")) === "agent";
+		return { evidence: root, verifier: nested ? join(root, "..", "..", "verifier") : verifier };
 	}
 	throw new Error(
 		`No trial evidence in ${directory}. Expected agent/pi-embodied/, resources/ or harness-result.json.`,
@@ -192,12 +199,46 @@ function resourcePath(evidence: string, saved: unknown): string | undefined {
 export function readReward(verifier: string): number | null {
 	const text = join(verifier, "reward.txt");
 	if (existsSync(text)) {
-		const value = Number.parseFloat(readFileSync(text, "utf8").trim());
-		return Number.isFinite(value) ? value : null;
+		const value = readFileSync(text, "utf8").trim();
+		return value ? num(Number(value)) : null;
 	}
 	const json = readJson(join(verifier, "reward.json"));
 	if (typeof json === "number") return json;
-	return num(obj(json).reward);
+	return num(obj(json).reward ?? obj(json).success);
+}
+
+export interface Outcome {
+	status: "ERROR" | "UNSCORED" | "PASSED" | "FAILED";
+	rawReward: number | null;
+	reason: string | null;
+}
+
+/** Harbor can return a numeric grade for a setup failure. Keep the score but exclude it from verdicts. */
+export function readOutcome(verifier: string, harness: JsonObject, rawReward = readReward(verifier)): Outcome {
+	const result = obj(readJson(join(verifier, "..", "result.json")));
+	const grade = obj(readJson(join(verifier, "reward.json")));
+	const termination = str(harness.termination);
+	const failure = ["infra_error", "grader_error", "sim_error", "instance_mismatch"].find(
+		(key) => grade[key] === 1 || grade[key] === true,
+	);
+	const exception = result.exception_info || existsSync(join(verifier, "..", "exception.txt"));
+	const reason =
+		termination === "integration_error" || termination === "model_request_failed"
+			? termination
+			: exception
+				? str(obj(exception).exception_type) || "harbor_exception"
+				: failure;
+	if (reason) return { status: "ERROR", rawReward, reason };
+	if (
+		rawReward === null ||
+		grade.no_verdict ||
+		grade.missing_log ||
+		grade.finalized === 0 ||
+		grade.finalized === false
+	) {
+		return { status: "UNSCORED", rawReward, reason: rawReward === null ? "missing_or_invalid_reward" : "no_verdict" };
+	}
+	return { status: rawReward >= 1 ? "PASSED" : "FAILED", rawReward, reason: null };
 }
 
 /** Gripper tip readings go by tcp_x, eef_x or eef_right_x depending on the robot; the first complete set wins. */
@@ -295,6 +336,7 @@ export interface TrialRows {
 	observations: JsonObject[];
 	resources: JsonObject[];
 	requests: JsonObject[];
+	outcome?: Outcome;
 	reward: number | null;
 }
 
@@ -322,6 +364,7 @@ export function loadTrial(directory: string): Trial {
 		requests: readJsonl(join(evidence, "model-requests.jsonl")),
 		reward: readReward(verifier),
 	};
+	rows.outcome = readOutcome(verifier, harness, rows.reward);
 	if (rows.reward === null) missing.push("verifier/reward.txt");
 	return buildTrial(directory, evidence, rows, missing);
 }
@@ -347,8 +390,9 @@ export function buildTrial(
 		observations: observationRows,
 		resources: resourceRows,
 		requests,
-		reward,
 	} = rows;
+	const outcome = rows.outcome ?? readOutcome(join(directory, "verifier"), harness, rows.reward);
+	const reward = outcome.reason ? null : outcome.rawReward;
 	const session = rows.session ? parseSession(rows.session) : null;
 
 	const resourcePaths = new Map<string, string>();
@@ -495,7 +539,11 @@ export function buildTrial(
 		name: basename(resolve(directory)),
 		directory: resolve(directory),
 		evidenceDirectory: evidence,
-		kind: session ? "trial" : "local",
+		kind:
+			session || Object.keys(harness).length || outcome.status !== "UNSCORED" || basename(evidence) === "pi-embodied"
+				? "trial"
+				: "local",
+		outcome,
 		synthetic: existsSync(readme) && /synthetic/i.test(readFileSync(readme, "utf8").split("\n")[0] ?? ""),
 		task: str(harness.task) ?? str(recording.task),
 		model: str(harness.model) ?? str(obj(harness.assistant).model),

@@ -6,9 +6,10 @@ import {
 	type JsonObject,
 	locateEvidence,
 	num,
+	type Outcome,
 	obj,
 	readJson,
-	readReward,
+	readOutcome,
 	sessionFile,
 	str,
 	type Trial,
@@ -318,7 +319,7 @@ export class TrialWatcher implements LiveFeed {
 	private session: JsonlTail | null = null;
 	private harness: JsonFile | null = null;
 	private settings: Settings | null = null;
-	private lastReward: number | null = null;
+	private outcome?: Outcome;
 	private watcher: FSWatcher | undefined;
 	private first = true;
 
@@ -352,9 +353,9 @@ export class TrialWatcher implements LiveFeed {
 		for (const tail of this.tails.values()) changed = tail.read() || changed;
 		if (this.session) changed = this.session.read() || changed;
 		if (this.harness?.read()) changed = true;
-		const reward = readReward(located.verifier);
-		if (reward !== this.lastReward) changed = true;
-		this.lastReward = reward;
+		const outcome = readOutcome(located.verifier, obj(this.harness?.value));
+		if (outcome.rawReward !== this.outcome?.rawReward || outcome.reason !== this.outcome?.reason) changed = true;
+		this.outcome = outcome;
 		if (!changed) return undefined;
 		this.settings = readSettings(located.root);
 		return this.view(located);
@@ -391,9 +392,11 @@ export class TrialWatcher implements LiveFeed {
 			observations: rows("observations"),
 			resources: rows("resources"),
 			requests: rows("requests"),
-			reward: this.lastReward,
+			outcome: this.outcome,
+			reward: this.outcome?.rawReward ?? null,
 		};
-		const finished = str(harness.termination) !== null || this.lastReward !== null;
+		const finished =
+			str(harness.termination) !== null || trialRows.reward !== null || this.outcome?.status === "ERROR";
 		const built = buildTrial(this.directory, located.evidence, trialRows, [], { pending: !finished });
 		const settings = this.settings ?? { profile: {}, cutoff: null, trialKind: null, task: null };
 		const trial: Trial = {

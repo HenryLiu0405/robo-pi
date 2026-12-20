@@ -9,7 +9,9 @@ From the repository root, use Python 3.12 or newer. This example runs a single c
 ```sh
 python -m pip install -e ./integrations/embodied
 export EXAMPLES=integrations/embodied/examples
-export RUN_ROOT="$(mktemp -d)"
+export ROBO_PI_RUNS="${ROBO_PI_RUNS:-$HOME/.robo-pi/runs}"
+mkdir -p "$ROBO_PI_RUNS"
+export RUN_ROOT="$(mktemp -d "$ROBO_PI_RUNS/run-XXXXXXXX")"
 cp -R "$EXAMPLES/policies" "$RUN_ROOT/my-policies"
 ```
 
@@ -74,7 +76,9 @@ The quickstart downloads the MetaWorld+ tasks and staging files from [EFE commit
 python -m pip install -e './integrations/embodied[efe]'
 npm ci --ignore-scripts
 npm run hydrate:model-data
-export RUN_ROOT="$(mktemp -d)"
+export ROBO_PI_RUNS="${ROBO_PI_RUNS:-$HOME/.robo-pi/runs}"
+mkdir -p "$ROBO_PI_RUNS"
+export RUN_ROOT="$(mktemp -d "$ROBO_PI_RUNS/run-XXXXXXXX")"
 if [ -z "${EFE_ROOT:-}" ]; then
   export EFE_ROOT="$RUN_ROOT/embodied-first-exam"
   git init -q "$EFE_ROOT"
@@ -104,11 +108,14 @@ python -m pi_embodied inventory
 
 Look for `astra` marked `ready` under **MODEL PROFILES**. This checks that the variables are set. Authentication happens when the trial calls the provider. For a different deployment, use the [custom profile and environment variables in the README](../../README.md#run-an-external-skill-and-tool-on-an-efe-task) and replace `--profile astra` below with `--profiles my-models.json --profile my-model`.
 
+To use the same file in the terminal interface, run `bin/robo-pi run --profiles my-models.json`. The Library, New run and Doctor share the file. In New run, you can also edit **Profiles file** under **Model → Advanced**. A missing URL variable blocks preparation. A missing key blocks live requests but still lets you stage a job.
+
 ### Prepare and run
 
 Build the extension runtime once. The image contains Pi and its pinned model catalogue. Each subsequent preparation snapshots the selected developer bundles.
 
 ```sh
+python -m pi_embodied doctor --task metaworldplus-reach-i00-standard
 python -m pi_embodied image-context --tag "$AGENT_IMAGE" --output "$RUN_ROOT/image"
 docker build --tag "$AGENT_IMAGE" --file "$RUN_ROOT/image/Containerfile" "$RUN_ROOT/image"
 ```
@@ -122,7 +129,7 @@ python -m pi_embodied prepare --environment docker \
   --general-skills off --skill "$RUN_ROOT/my-skill" --tool "$RUN_ROOT/my-tools"
 ```
 
-Check the EFE commit, task digest, model ID and bundle hashes in `$RUN_ROOT/reach/manifest.json`. Run Harbor in the same shell to start the simulator and make model requests.
+Doctor and `prepare` check the protocol when the task declares one. If it is incompatible, use the EFE checkout above. A first build can start with a missing image in Doctor. Check the EFE commit, task digest, model ID and bundle hashes in `$RUN_ROOT/reach/manifest.json`. Run Harbor in the same shell to start the simulator and make model requests.
 
 ```sh
 harbor run --yes --config "$RUN_ROOT/reach/job.json"
@@ -130,9 +137,10 @@ harbor run --yes --config "$RUN_ROOT/reach/job.json"
 
 ### Inspect the trial
 
-Harbor writes a trial directory under `$RUN_ROOT/reach/jobs/metaworldplus-reach-i00-standard/`. For this task, `verifier/reward.txt` contains `1` for a pass or `0` for a failed attempt. If the score is missing, check the trial's `result.json` and the job's `job.log` for errors before counting it as a failure.
+Harbor writes a trial directory under `$RUN_ROOT/reach/jobs/metaworldplus-reach-i00-standard/`. Read the [trial report](#analyze-and-compare-runs) before interpreting the raw score. If the agent never started, check the trial’s `result.json` and the job’s `job.log`.
 
 ```sh
+bin/robo-pi analyze "$RUN_ROOT/reach"
 find "$RUN_ROOT/reach/jobs" -path '*/verifier/reward.txt' -print -exec cat {} \;
 find "$RUN_ROOT/reach/jobs" -name harness-result.json -print
 ```
@@ -159,6 +167,39 @@ python -m pi_embodied batch --environment docker --efe-root "$EFE_ROOT" --profil
 ```
 
 Use `--environment podman` on a Podman worker. Podman preparation calls the checkout's `scripts/efe.py` staging helper. Configure `EFE_PODMAN_GPUS` for tasks that need an assigned GPU.
+
+## Analyze and compare runs
+
+Start with `bin/robo-pi replay demo` to step through the bundled RoboCasa365 recording. The reports below read saved files offline. You can point them at a trial, its `agent/pi-embodied` directory or a directory of runs. Add `--json` for structured output.
+
+```sh
+bin/robo-pi analyze demo
+bin/robo-pi analyze "$RUN_ROOT/reach" --json
+bin/robo-pi compare path/to/baseline path/to/experiment --json
+```
+
+| Verdict | Interpretation | Included in success rate |
+| --- | --- | --- |
+| `PASSED` | Valid reward of at least 1 | Yes |
+| `FAILED` | Valid reward below 1 | Yes |
+| `ERROR` | Model request, integration, Harbor, simulator or grader error | No |
+| `UNSCORED` | No usable verdict, including a local recorded cell | No |
+
+The report preserves `reward`, `termination` and the reason for an exclusion. A completed batch returns a nonzero exit code if a trial has an error, even when Harbor exited successfully.
+
+**Timing and usage.** Episode time is the verifier's `elapsed_s`. Provider time sums the recorded request durations, including retries. Mean request time divides that sum by the number of requests. Retries can share one model exchange. Input tokens include cached tokens. Cache hit rate is the cached share of input tokens. Gemini output includes reported thinking tokens. A dash or JSON `null` indicates an unavailable measurement.
+
+**Cost.** Supply your own rates with `--prices prices.json` on either command. Keys are the model IDs in the request log. The following numbers are illustrative USD per million tokens. The estimate charges uncached input, cached input and output separately. It stays blank if the rates or required usage fields are missing.
+
+```json
+{
+  "my-deployed-model-id": { "input": 2, "cached_input": 0.5, "output": 5 }
+}
+```
+
+**Skill and Tool use.** A read records the cell that opened a Skill. Delivery means the gateway recorded its full text in a model request. Later Tool calls show sequence alone. To verify execution, follow the Tool call through `proposal_id` and `request_id` to the receipt and its executed rows. A Realtime submission can be scheduled without any confirmed movement. The report counts each submission once, using the last receipt for its request ID. Older recordings can lack delivery or cache data.
+
+**Comparison.** Each pair must have the same task ID, seed and task digest, one trial per side and two valid verdicts. The report lists excluded trials and flags recorded configuration differences such as model, reasoning effort, EFE revision, Skills and Tools. Each metric uses only pairs with both values. Change is the experiment mean minus the baseline mean. The terminal displays changes in rates as percentage points. JSON stores rates as fractions.
 
 ## Select Skills and Tools
 

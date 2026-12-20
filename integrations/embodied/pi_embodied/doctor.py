@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from .efe import EFE_COMMIT, HARBOR_VERSION
+from .efe import EFE_COMMIT, HARBOR_VERSION, task_metadata
 from .registry import ToolRegistry, stage_tools
 from .trial import ROOT
 
@@ -151,7 +151,7 @@ def harbor_check():
     return check("harbor", "Harbor CLI", OK, version)
 
 
-def efe_check():
+def efe_check(task=None):
     fix = ["export EFE_ROOT=/absolute/path/to/embodied-first-exam"]
     value = os.environ.get("EFE_ROOT")
     if not value:
@@ -165,6 +165,11 @@ def efe_check():
     if code != 0:
         return check("efe_root", "EFE checkout", WARN, f"{home(root)} · not a git checkout",
                      cause="Manifests record the EFE commit, so use a git checkout.", fix=fix)
+    if task:
+        try:
+            task_metadata(root, task)
+        except (ValueError, OSError) as error:
+            return check("efe_root", "EFE checkout", FAIL, task, cause=str(error), fix=fix)
     note = None if commit == EFE_COMMIT else f"Regression trials need commit {EFE_COMMIT[:7]}."
     return check("efe_root", "EFE checkout", OK, f"{home(root)} · {commit[:7]}", note=note)
 
@@ -175,10 +180,11 @@ def image_check(runtime):
         return check("agent_image", "Agent image", SKIP, f"{tag} · waits for Docker or Podman")
     if run([runtime, "image", "inspect", tag])[0] == 0:
         return check("agent_image", "Agent image", OK, tag)
+    image = '"$RUN_ROOT/image"' if os.environ.get("RUN_ROOT") else "runs/image"
     return check("agent_image", "Agent image", FAIL, f"{tag} is not built",
                  cause="Trials run Pi from this image. Build it once per source change.",
-                 fix=[f"python -m pi_embodied image-context --tag {tag} --output runs/image",
-                      f"{runtime} build --tag {tag} --file runs/image/Containerfile runs/image"])
+                 fix=[f"python -m pi_embodied image-context --tag {tag} --output {image}",
+                      f"{runtime} build --tag {tag} --file {image}/Containerfile {image}"])
 
 
 def model_data_check(node_ready):
@@ -195,8 +201,21 @@ def model_data_check(node_ready):
 
 def profile_checks(path=PROFILES):
     checks = []
-    for name, profile in json.loads(path.read_bytes()).items():
+    try:
+        profiles = json.loads(path.read_bytes())
+        if not isinstance(profiles, dict) or not profiles or not all(isinstance(p, dict) for p in profiles.values()):
+            raise ValueError
+    except (OSError, ValueError):
+        return [check("profiles_file", "Model profiles", FAIL, "Cannot load model profiles",
+                      cause="The profiles file must contain a JSON object with one entry per deployment.",
+                      fix=["python -m pi_embodied doctor --profiles my-models.json"])]
+    for name, profile in profiles.items():
         names = [profile[key] for key in ("url_env", "key_env") if key in profile]
+        if not all(isinstance(variable, str) and variable.isidentifier() for variable in names):
+            checks.append(check(f"profile:{name}", name, FAIL, "Invalid environment variable name",
+                                cause="url_env and key_env must be variable names.",
+                                fix=["python -m pi_embodied doctor --profiles my-models.json"]))
+            continue
         missing = [variable for variable in names if not os.environ.get(variable)]
         label = f"{name} · {profile.get('model', '?')}"
         note = "public endpoint, easiest start" if "url" in profile else None
@@ -239,19 +258,19 @@ def host():
     return {"name": name, "os": system, "arch": platform.machine()}
 
 
-def doctor():
+def doctor(profiles_path=PROFILES, task=None):
     started = time.monotonic()
     recorded = [python_check(), package_check(), bundle_check(), observation_check()]
     node = node_check()
     container, runtime = runtime_check()
-    live = [node, container, harbor_check(), efe_check(), image_check(runtime), model_data_check(node["status"] == OK)]
-    profiles = profile_checks()
+    live = [node, container, harbor_check(), efe_check(task), image_check(runtime), model_data_check(node["status"] == OK)]
+    profiles = profile_checks(profiles_path)
     groups = [
         {"id": "recorded", "title": "Recorded", "subtitle": "no simulator, no model",
          "unlocks": "Replay a recorded trial and run your Tool on a recording.", "checks": recorded},
         {"id": "live", "title": "Live EFE trial", "subtitle": "simulator in a container",
          "unlocks": "Run an EFE task through Harbor.", "checks": live},
-        {"id": "profiles", "title": "Model profiles", "subtitle": str(PROFILES.relative_to(ROOT)),
+        {"id": "profiles", "title": "Model profiles", "subtitle": str(PROFILES.relative_to(ROOT)) if profiles_path == PROFILES else home(profiles_path),
          "unlocks": "Let a model drive a live trial.", "checks": profiles},
         {"id": "optional", "title": "Optional", "subtitle": "", "unlocks": "Extra perception services.",
          "checks": [check("sam3", "SAM3 grounding", SKIP, "--sam3-url or --sam3-root; saved masks work without it")]},
@@ -317,7 +336,7 @@ def render_text(report):
     return "\n".join(lines)
 
 
-def main(as_json=False):
-    report = doctor()
+def main(as_json=False, profiles_path=PROFILES, task=None):
+    report = doctor(profiles_path, task)
     print(json.dumps(report, ensure_ascii=False, indent=2) if as_json else render_text(report))
     return 0

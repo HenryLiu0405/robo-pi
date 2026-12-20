@@ -144,6 +144,36 @@ def sam3_sidecar(task, root, image, gpu):
     compose.write_text(yaml.safe_dump(document, sort_keys=False))
 
 
+def check_protocol(metadata):
+    """Some older tasks only advertise the protocol at /spec. Leave those to the runtime."""
+    protocol = metadata.get("metadata", {}).get("protocol")
+    if protocol is not None and not re.fullmatch(r"(?:eai-standard|rcb-limited)/2\.[0-4]", str(protocol)):
+        raise ValueError(
+            f"Unsupported EFE protocol {protocol!r}. Supported: eai-standard or rcb-limited 2.0–2.4. "
+            f"Use a compatible checkout such as {EFE_COMMIT}."
+        )
+
+
+def task_metadata(efe_root, task_id):
+    """Preflight shared by Doctor and staging. Does not execute checkout code."""
+    if Path(task_id).name != task_id or not task_id.endswith(("-standard", "-realtime")):
+        raise ValueError("Select an exact Standard or Realtime task ID")
+    candidates = [suite / task_id for suite in (efe_root / "tasks").iterdir()
+                  if (suite / task_id / "task.toml").is_file()]
+    if len(candidates) != 1:
+        raise ValueError(f"Expected exactly one EFE task named {task_id}")
+    original = candidates[0]
+    for file in ("DIGEST", "instruction.md", "environment/Dockerfile", "environment/docker-compose.yaml"):
+        if not (original / file).is_file():
+            raise ValueError(f"EFE task {task_id} is missing {file}")
+    stamp = efe_root / "scripts/stamp_mtimes.py"
+    if not stamp.is_file():
+        raise ValueError("EFE staging requires scripts/stamp_mtimes.py with --full support")
+    metadata = tomllib.loads((original / "task.toml").read_text())
+    check_protocol(metadata)
+    return original, metadata, stamp
+
+
 def prepare(efe_root, task_id, output, image_manifest, profile, *, environment="podman", sam3_root=None,
             sam3_url=None, transparent_egress=False, trial_kind="evaluation", snapshot_manifest=None,
             general_skills="on", execution_mode=None, skill_dirs=(), skill_reading=REQUIRED,
@@ -173,19 +203,7 @@ def prepare(efe_root, task_id, output, image_manifest, profile, *, environment="
     revision = git(efe_root, "rev-parse", "HEAD").decode().strip()
     if not evaluation and revision != EFE_COMMIT:
         raise ValueError(f"EFE must be checked out at {EFE_COMMIT}")
-    if Path(task_id).name != task_id or not task_id.endswith(("-standard", "-realtime")):
-        raise ValueError("Select an exact Standard or Realtime task ID")
-    candidates = list((efe_root / "tasks").glob(f"*/{task_id}/task.toml"))
-    if len(candidates) != 1 or candidates[0].parent.name != task_id:
-        raise ValueError(f"Expected exactly one EFE task named {task_id}")
-    original = candidates[0].parent
-    for file in ("DIGEST", "instruction.md", "environment/Dockerfile", "environment/docker-compose.yaml"):
-        if not (original / file).is_file():
-            raise ValueError(f"EFE task {task_id} is missing {file}")
-    stamp = efe_root / "scripts/stamp_mtimes.py"
-    if not stamp.is_file():
-        raise ValueError("EFE staging requires scripts/stamp_mtimes.py with --full support")
-    metadata = tomllib.loads(candidates[0].read_text())
+    original, metadata, stamp = task_metadata(efe_root, task_id)
     mode = metadata.get("metadata", {}).get("mode") or task_id.rsplit("-", 1)[1]
     seed = metadata.get("metadata", {}).get("instance_seed")
     if seed is None:

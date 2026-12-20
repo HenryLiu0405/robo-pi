@@ -186,6 +186,17 @@ export function transcript(
 	height: number,
 	running?: RunningCell,
 ): { rows: string[]; maxScroll: number } {
+	if (trial.outcome.status === "ERROR" && !trial.steps.length) {
+		const raw = trial.outcome.rawReward;
+		return {
+			rows: [
+				theme.fg("error", trial.outcome.reason ?? "Trial error"),
+				...wrap("Excluded from the success rate. See harness-result.json or the Harbor result.json.", width),
+				...(raw === null ? [] : [theme.fg("dim", `Raw verifier reward ${raw}`)]),
+			],
+			maxScroll: 0,
+		};
+	}
 	if (!trial.steps.length)
 		return { rows: [theme.fg("dim", "Nothing to show: this trial recorded no steps.")], maxScroll: 0 };
 	const first =

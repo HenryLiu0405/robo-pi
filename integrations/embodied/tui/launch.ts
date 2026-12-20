@@ -42,11 +42,15 @@ export const USAGE = [
 	"                                Library: browse and select for the next run",
 	"  robo-pi run [prepare|batch|local]",
 	"                                New run: a form over every flag, the exact command, and the run",
+	"  robo-pi analyze DIR           Summarize saved trials and trace Skill and Tool use",
+	"  robo-pi compare BASE EXP      Compare saved trials by task, seed and digest",
+	"  robo-pi replay demo           Replay the bundled RoboCasa365 trial",
 	"  robo-pi replay DIR            Replay a trial directory (Harbor trial, agent/pi-embodied, or local --output)",
 	"  robo-pi doctor [REPORT.json]  Check this machine, or show a saved 'doctor --json' report",
 	"  robo-pi watch DIR             Watch a running trial as it writes DIR (read-only; the trial keeps running)",
 	"",
 	"Options:",
+	"  --profiles FILE               Model profiles for the Library, New run and Doctor",
 	"  --runs DIR                    Folder searched for runs (default: ROBO_PI_RUNS, else ~/.robo-pi/runs)",
 	"  --skill DIR, --tool DIR       Also list a Skill or Tool bundle in the library; run: add it (repeatable)",
 	"  --inventory FILE              Use a saved 'inventory --json' instead of running Python",
@@ -68,6 +72,7 @@ export interface LaunchOptions {
 	command: Command;
 	target: string | undefined;
 	runs: string | undefined;
+	profiles?: string;
 	inventory: string | undefined;
 	doctorReport: string | undefined;
 	skills: string[];
@@ -114,6 +119,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 	let height = 36;
 	let step: number | undefined;
 	let runs: string | undefined;
+	let profiles = env.ROBO_PI_PROFILES;
 	let inventory: string | undefined;
 	let doctorReport: string | undefined;
 	let select: string | undefined;
@@ -139,6 +145,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		else if (flag === "--width") width = count("--width", value());
 		else if (flag === "--height") height = count("--height", value());
 		else if (flag === "--step") step = count("--step", value());
+		else if (flag === "--profiles") profiles = path("--profiles", value());
 		else if (flag === "--runs") runs = path("--runs", value());
 		else if (flag === "--inventory") inventory = path("--inventory", value());
 		else if (flag === "--doctor-report") doctorReport = path("--doctor-report", value());
@@ -167,6 +174,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		command,
 		target: positional[1],
 		runs,
+		...(profiles ? { profiles } : {}),
 		inventory,
 		doctorReport,
 		skills,
@@ -204,7 +212,10 @@ export interface OpenScreen {
 
 type ScreenOptions = Pick<LaunchOptions, "command" | "target" | "dev" | "step"> &
 	Partial<
-		Pick<LaunchOptions, "runs" | "inventory" | "doctorReport" | "skills" | "tools" | "select" | "play" | "print">
+		Pick<
+			LaunchOptions,
+			"runs" | "profiles" | "inventory" | "doctorReport" | "skills" | "tools" | "select" | "play" | "print"
+		>
 	>;
 
 function errorText(error: unknown): string {
@@ -257,6 +268,7 @@ function openWorkspace(
 		}
 	} else {
 		const args = [
+			...(options.profiles ? ["--profiles", path(options.profiles)] : []),
 			...(options.skills ?? []).flatMap((dir) => ["--skill", path(dir)]),
 			...(options.tools ?? []).flatMap((dir) => ["--tool", path(dir)]),
 		];
@@ -276,7 +288,12 @@ function openWorkspace(
 			doctor = { status: "error", error: errorText(error) };
 		}
 	} else {
-		recheck = async () => withTerminalChecks(await runDoctor(EMBODIED_DIRECTORY), capabilities, images);
+		recheck = async () =>
+			withTerminalChecks(
+				await runDoctor(EMBODIED_DIRECTORY, process.env, options.profiles ? path(options.profiles) : undefined),
+				capabilities,
+				images,
+			);
 		loaders.push(
 			recheck().then(
 				(value) => (model: AppModel) => applyDoctor(model, { status: "ready", value }),
@@ -293,6 +310,7 @@ function openWorkspace(
 	const localDemo = resolve(TUI_DIRECTORY, LOCAL_DEMO);
 	const workspace: Workspace = {
 		location: cwd,
+		profilesPath: options.profiles ? path(options.profiles) : undefined,
 		root: REPOSITORY_ROOT,
 		inventory,
 		doctor,
@@ -403,14 +421,22 @@ export async function openScreen(
 		return { model: options.select ? selectItem(opened, options.select) : opened, loaders, recheck };
 	}
 	if (options.command === "replay") {
-		const model = replayModel(loadTrial(path(options.target ?? ".")));
+		const target = path(options.target ?? ".");
+		const model = replayModel(
+			loadTrial(options.target === "demo" && !existsSync(target) ? resolve(TUI_DIRECTORY, DEMO_TRIAL) : target),
+		);
 		if (options.step !== undefined && model.route.screen === "replay") {
-			model.route.state.step = Math.min(options.step, model.route.trial.steps.length) - 1;
+			model.route.state.step = Math.max(0, Math.min(options.step, model.route.trial.steps.length) - 1);
 		}
 		return { model };
 	}
 	if (options.target) return { model: doctorModel(loadDoctorReport(path(options.target))) };
-	const recheck = async () => withTerminalChecks(await runDoctor(EMBODIED_DIRECTORY), capabilities, images);
+	const recheck = async () =>
+		withTerminalChecks(
+			await runDoctor(EMBODIED_DIRECTORY, process.env, options.profiles ? path(options.profiles) : undefined),
+			capabilities,
+			images,
+		);
 	try {
 		return { model: doctorModel(await recheck()), recheck };
 	} catch (error) {

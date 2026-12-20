@@ -96,11 +96,13 @@ export function timeline(
 	live?: TimelineLive,
 ): string[] {
 	const verdict =
-		trial.reward === null
-			? theme.fg("dim", "○ no verifier score")
-			: trial.reward >= 1
-				? theme.fg("ok", "✓ verifier passed")
-				: theme.fg("error", `✗ verifier reward ${trial.reward.toFixed(2)}`);
+		trial.outcome.status === "ERROR"
+			? theme.fg("error", fit(`! ${trial.outcome.reason}`, width))
+			: trial.reward === null
+				? theme.fg("dim", "○ no verifier score")
+				: trial.reward >= 1
+					? theme.fg("ok", "✓ verifier passed")
+					: theme.fg("error", `✗ verifier reward ${trial.reward.toFixed(2)}`);
 	const duration = trial.durationSeconds === null ? "" : theme.fg("dim", formatSeconds(trial.durationSeconds));
 	const head = [
 		live ? spread(live.status, live.clock, width) : spread(verdict, duration, width),

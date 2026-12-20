@@ -8,10 +8,10 @@
 <h1 align="center">Robo-Pi — The minimal harness for robots</h1>
 
 <p align="center">
-  <b>Homepage</b> (link added at launch) · <b>Research post</b> (link added at launch) · <a href="#two-ways-in">Quick starts</a> · <a href="#terminal-ui">Terminal UI</a> · <a href="integrations/embodied/GUIDE.md">Developer guide</a>
+  <a href="#replay-a-real-trial">Replay a trial</a> · <a href="#analyze-and-compare">Analyze and compare</a> · <a href="#two-ways-in">Quick starts</a> · <a href="#terminal-ui">Terminal UI</a> · <a href="integrations/embodied/GUIDE.md">Developer guide</a>
 </p>
 
-<!-- TODO(launch): replace the two placeholders above with the deployed homepage and /blog/ URLs. -->
+<!-- Add the homepage and research post links here when published. -->
 
 Plug any model into a robot. Robo-Pi is [Pi](https://github.com/earendil-works/pi), unmodified, with Pi's built-in tools switched off. The model gets one tool: a Python REPL that stays open for the whole episode, with the robot already connected. A small execution layer underneath handles the part a model cannot write for itself: it gates every action, returns a receipt for each one, and runs the model's controllers at the robot's rate. Everything else, from perception to geometry to planning, is left to the model or to optional Skills and Tools.
 
@@ -22,6 +22,17 @@ Plug any model into a robot. Robo-Pi is [Pi](https://github.com/earendil-works/p
 - **A controller at the robot's rate.** Trajectories and model-written controllers run at the control step, inside a cell or, in realtime tasks, in the background.
 
 All results are from simulated robots on the [Embodied First Exam (EFE)](#evaluate-on-efe) benchmarks.
+
+## Replay a real trial
+
+Watch a simulated robot retrieve meat from a kitchen in RoboCasa365. Step through the camera frames, Python cells and action receipts from a recorded run. From the repository root with Node 22.19+ installed, run these commands. Playback needs no model key, simulator or GPU.
+
+```sh
+npm ci --ignore-scripts
+bin/robo-pi replay demo
+```
+
+Press `?` for playback controls. To inspect the same trial with Python 3.12+ alone, run `bin/robo-pi analyze demo`. The recording contains 67 model requests, 66 Python cells and 15 action submissions covering 916 control steps.
 
 ## Two ways in
 
@@ -34,7 +45,9 @@ Wrap a VLA, world-action model, VLN model or RL policy as a Tool. This runs one 
 ```sh
 python -m pip install -e ./integrations/embodied
 export EXAMPLES=integrations/embodied/examples
-export RUN_ROOT="$(mktemp -d)"
+export ROBO_PI_RUNS="${ROBO_PI_RUNS:-$HOME/.robo-pi/runs}"
+mkdir -p "$ROBO_PI_RUNS"
+export RUN_ROOT="$(mktemp -d "$ROBO_PI_RUNS/run-XXXXXXXX")"
 cp -R "$EXAMPLES/policies" "$RUN_ROOT/my-policies"
 python -m pi_embodied local --tool "$RUN_ROOT/my-policies" \
   --observation "$EXAMPLES/observation.json" --output "$RUN_ROOT/recorded" \
@@ -94,7 +107,9 @@ The quickstart downloads the MetaWorld+ tasks and staging files from [EFE commit
 python -m pip install -e './integrations/embodied[efe]'
 npm ci --ignore-scripts
 npm run hydrate:model-data
-export RUN_ROOT="$(mktemp -d)"
+export ROBO_PI_RUNS="${ROBO_PI_RUNS:-$HOME/.robo-pi/runs}"
+mkdir -p "$ROBO_PI_RUNS"
+export RUN_ROOT="$(mktemp -d "$ROBO_PI_RUNS/run-XXXXXXXX")"
 if [ -z "${EFE_ROOT:-}" ]; then
   export EFE_ROOT="$RUN_ROOT/embodied-first-exam"
   git init -q "$EFE_ROOT"
@@ -109,6 +124,7 @@ read -rs -p "Model API key (hidden) " MY_MODEL_API_KEY
 printf '\n'
 export MY_MODEL_API_KEY
 
+python -m pi_embodied doctor --profiles my-models.json --task metaworldplus-reach-i00-standard
 python -m pi_embodied image-context --tag pi-embodied:extensions --output "$RUN_ROOT/image"
 docker build --tag pi-embodied:extensions --file "$RUN_ROOT/image/Containerfile" "$RUN_ROOT/image"
 python -m pi_embodied prepare --environment docker \
@@ -117,13 +133,13 @@ python -m pi_embodied prepare --environment docker \
   --agent-image "$RUN_ROOT/image/agent-image.json" --output "$RUN_ROOT/reach"
 ```
 
-`prepare` writes `job.json` and `manifest.json` under `$RUN_ROOT/reach`. The next command starts the simulator and uses your model credentials.
+Doctor checks the selected task and the names of the required environment variables. On the first run, the image check can report a missing image until the build finishes. `prepare` writes `job.json` and `manifest.json` under `$RUN_ROOT/reach`. The next command starts the simulator and uses your model credentials.
 
 ```sh
 harbor run --yes --config "$RUN_ROOT/reach/job.json"
 ```
 
-For this reach task, look under `$RUN_ROOT/reach/jobs/` for the trial's `verifier/reward.txt`. The verifier writes `1` for a pass and `0` for a failed attempt. [Read the trial traces](integrations/embodied/GUIDE.md#inspect-the-trial)
+Run `bin/robo-pi analyze "$RUN_ROOT/reach"` to see the verdict and [inspect the evidence](integrations/embodied/GUIDE.md#inspect-the-trial). A model or simulator error can leave a zero in `verifier/reward.txt`. The report keeps that value and labels the trial `ERROR` so it stays out of the success rate.
 
 The built-in profiles (`astra`, `sol`, `terra`, `gemini`) are in [models.json](integrations/embodied/models.json). [Full walkthrough with an external Skill and Tool](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task) · [Model profiles](integrations/embodied/GUIDE.md#model-profiles)
 
@@ -168,10 +184,14 @@ bin/robo-pi                                   # Home
 bin/robo-pi skills                            # Library: Skills, Tools, models and runs
 bin/robo-pi run                               # New run: a single task, a batch or a recorded cell
 bin/robo-pi run local                         # run the demo_rl Tool on the recording, then open Replay
-npm run robo -- replay integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat
+bin/robo-pi replay demo                       # recorded RoboCasa365 trial
+bin/robo-pi run --profiles my-models.json     # use the same profiles as the quick start
+bin/robo-pi runs                              # browse saved trials, including batch results
 bin/robo-pi watch path/to/harbor/jobs              # follow a running trial live
 npm run robo -- doctor                        # what this machine can run, and the next fix
 ```
+
+The quick starts save runs under `~/.robo-pi/runs` by default. Set `ROBO_PI_RUNS` or pass `--runs DIR` to browse another folder. In the same shell, New run picks up `$RUN_ROOT/image/agent-image.json` after the image build.
 
 Inside Pi, `pi -e integrations/embodied/tui/extension.ts` adds the `/robo` command, with `/robo skills`, `/robo run`, `/robo replay DIR` and `/robo doctor`. Press `?` for keys and `g` for the glossary.
 
@@ -186,12 +206,25 @@ Inside Pi, `pi -e integrations/embodied/tui/extension.ts` adds the `/robo` comma
 Tasks come from the Embodied First Exam simulators, and each task's own verifier grades the final simulator state. Stage one task with `prepare` and run it with `harbor run`, as in the agent quick start above, or stage and run a sequence:
 
 ```sh
-python -m pi_embodied batch --environment docker --efe-root "$EFE_ROOT" --profile gemini \
+python -m pi_embodied batch --environment docker --efe-root "$EFE_ROOT" \
+  --profiles my-models.json --profile my-model \
   --agent-image "$RUN_ROOT/image/agent-image.json" --output "$RUN_ROOT/batch" \
   --task metaworldplus-reach-i00-standard --task metaworldplus-assembly-i00-standard
 ```
 
 Add `--prepare-only` to inspect the manifests first, or `--environment podman` on a Podman worker. Each job manifest records the EFE commit, task digest, image and bundle hashes. Each trial records model requests, cells, Tool calls and receipts next to the verifier result. [Evidence in a trial](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task)
+
+## Analyze and compare
+
+Use the saved files to see which Skills reached the model, which Tools it called and which actions the simulator acknowledged. The commands run offline with the Python standard library.
+
+```sh
+bin/robo-pi analyze demo
+bin/robo-pi analyze "$RUN_ROOT/batch" --json
+bin/robo-pi compare path/to/baseline path/to/experiment
+```
+
+Only `PASSED` and `FAILED` trials count toward success rate. Reports list `ERROR` and `UNSCORED` separately. Comparisons pair unique trials by task, seed and task digest. Each row shows how many pairs have both measurements. A dash means the evidence is missing. [Metrics, pricing and exclusions](integrations/embodied/GUIDE.md#analyze-and-compare-runs)
 
 <a name="local-verification"></a>
 

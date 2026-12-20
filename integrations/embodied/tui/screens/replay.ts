@@ -92,7 +92,9 @@ function hints(pane: ReplayPane): KeyHint[] {
 }
 
 export function verdict(theme: Theme, trial: Trial): string {
-	if (trial.reward === null) return theme.bg("surface", theme.fg("dim", " NO SCORE "));
+	if (trial.outcome.status === "ERROR") return theme.bg("errorBg", theme.fg("error", " ERROR "));
+	if (trial.reward === null)
+		return theme.bg("surface", theme.fg("dim", trial.kind === "local" ? " NO SCORE " : " UNSCORED "));
 	return trial.reward >= 1
 		? theme.bg("okBg", theme.fg("ok", " PASSED "))
 		: theme.bg("errorBg", theme.fg("error", " FAILED "));
@@ -121,7 +123,9 @@ export function renderReplay(trial: Trial, state: ReplayState, context: ScreenCo
 	const transcriptMeta =
 		selected?.kind === "cell"
 			? theme.fg("dim", `cell ${selected.cell} of ${cellCount}`)
-			: theme.fg("dim", `step ${step + 1} of ${trial.steps.length}`);
+			: trial.steps.length
+				? theme.fg("dim", `step ${step + 1} of ${trial.steps.length}`)
+				: "";
 	const evidenceBlock = evidencePane(
 		theme,
 		trial,
