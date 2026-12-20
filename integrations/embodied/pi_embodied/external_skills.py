@@ -61,7 +61,7 @@ def bundle_digest(directory):
 
 
 def skill_metadata(text, entry):
-    import yaml  # The EFE operator dependency is needed only during prepare.
+    import yaml
 
     header = re.match(r"\A---[^\S\n]*\n(.*?)^---[^\S\n]*(?:\n|$)", text, re.MULTILINE | re.DOTALL)
     if not header:

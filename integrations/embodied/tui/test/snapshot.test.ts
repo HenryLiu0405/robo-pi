@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { after, describe, it } from "node:test";
 import {
 	type AppModel,
@@ -109,7 +109,11 @@ function snapshot(
  * New run with paths from the checkout: the form is filled from the repository root, then shown as if Robo-Pi ran
  * from ~/robo-pi with an empty environment, so checks and paths do not depend on this machine.
  */
-const NEW_RUN_PROBE: Probe = { exists: existsSync, env: {}, home: dirname(REPOSITORY_ROOT) };
+const NEW_RUN_PROBE: Probe = {
+	exists: (path) => existsSync(resolve(REPOSITORY_ROOT, relative("/home/user/robo-pi", path))),
+	env: {},
+	home: "/home/user",
+};
 
 function newRun(kind: "prepare" | "batch" | "local", change: (state: NewRunState) => void = () => {}): AppModel {
 	const model = newRunModel(
@@ -118,7 +122,7 @@ function newRun(kind: "prepare" | "batch" | "local", change: (state: NewRunState
 		new Date(2026, 11, 3, 10, 15, 0),
 	);
 	if (model.route.screen === "newrun") change(model.route.state);
-	return { ...model, workspace: { ...model.workspace!, location: `~/${basename(REPOSITORY_ROOT)}` } };
+	return { ...model, workspace: { ...model.workspace!, location: "~/robo-pi" } };
 }
 
 describe("screen snapshots", () => {
@@ -172,7 +176,10 @@ describe("screen snapshots", () => {
 					state.run = {
 						...startProgress(state.form, false),
 						elapsedMs: 3400,
-						lines: ["{'action_type': 'ee_delta', 'actions': [[0.8, 1.0, -0.7999999999999999, 0.0]]}", ""],
+						lines: [
+							"{'action_type': 'ee_delta', 'actions': [[0.6616864582746913, 1.0, -0.7956777085220085, 0.0]]}",
+							"",
+						],
 					};
 				});
 				snapshot("newrun-running", model, width, height, appearance, NEW_RUN_PROBE);

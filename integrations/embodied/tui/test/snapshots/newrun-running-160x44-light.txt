@@ -1,14 +1,17 @@
  ◆ Robo-Pi — The minimal harness for robots  │  runs › new › running                                                 recorded cell · no simulator, model or key
 
 ╭─ Run ────────────────────────────────────────────────────╮ ╭─ Output ───────────────────────────────────────────────────────────────────── ⠼ running · 0:03 ─╮
-│ STEPS                                                    │ │ {'action_type': 'ee_delta', 'actions': [[0.8, 1.0, -0.7999999999999999, 0.0]]}                  │
+│ STEPS                                                    │ │ {'action_type': 'ee_delta', 'actions': [[0.6616864582746913, 1.0, -0.7956777085220085, 0.0]]}   │
 │ ⠼ python -m pi_embodied local                            │ │                                                                                                 │
 │       --tool integrations/embodied/examples/policies     │ │                                                                                                 │
 │       --observation                                      │ │                                                                                                 │
 │         integrations/embodied/examples/observation.json  │ │                                                                                                 │
-│       --code 'print(robot.call("demo_rl", {"position":   │ │                                                                                                 │
-│         [0, 0.6, 0.15], "goal": [0.1, 0.9,               │ │                                                                                                 │
-│         0.05]})["value"])'                               │ │                                                                                                 │
+│       --code 'import json                                │ │                                                                                                 │
+│   from pathlib import Path                               │ │                                                                                                 │
+│   obs = json.loads(Path("observation.json").read_text()) │ │                                                                                                 │
+│   args = {"position": obs["position"], "goal":           │ │                                                                                                 │
+│         obs["goal"]}                                     │ │                                                                                                 │
+│   print(robot.call("demo_rl", args)["value"])'           │ │                                                                                                 │
 │       --output                                           │ │                                                                                                 │
 │         integrations/embodied/tui/fixtures/trials/       │ │                                                                                                 │
 │         local-2026-12-03-101500                          │ │                                                                                                 │
@@ -37,9 +40,6 @@
 │                                                          │ │                                                                                                 │
 │                                                          │ │                                                                                                 │
 │                                                          │ │                                                                                                 │
-│                                                          │ │                                                                                                 │
-│                                                          │ │                                                                                                 │
-│                                                          │ │                                                                                                 │
 ╰──────────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
  ctrl+c stop  ·  ↑↓ scroll
 
@@ -47,14 +47,17 @@
 {- surface} {accent surface}◆{- surface} {text surface bold}Robo-Pi{dim surface} — The minimal harness for robots{faint surface}  │  {muted surface}runs{faint surface} › {muted surface}new{faint surface} › {text surface}running{- surface}                                                 {dim surface}recorded cell · no simulator, model or key{- surface} 
 {- -}                                                                                                                                                                
 {faint -}╭─{- -} {muted -}Run{- -} {faint -}────────────────────────────────────────────────────╮{- -} {accent -}╭─{- -} {text - bold}Output{- -} {accent -}─────────────────────────────────────────────────────────────────────{- -} {skill -}⠼ running · 0:03{- -} {accent -}─╮
-{faint -}│{- -} {dim -}STEPS{- -}                                                    {faint -}│{- -} {accent -}│{- -} {muted -}{'action_type': 'ee_delta', 'actions': [[0.8, 1.0, -0.7999999999999999, 0.0]]}{- -}                  {accent -}│
+{faint -}│{- -} {dim -}STEPS{- -}                                                    {faint -}│{- -} {accent -}│{- -} {muted -}{'action_type': 'ee_delta', 'actions': [[0.6616864582746913, 1.0, -0.7956777085220085, 0.0]]}{- -}   {accent -}│
 {faint -}│{- -} {skill -}⠼{- -} {text -}python -m pi_embodied local{- -}                            {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}    --tool integrations/embodied/examples/policies{- -}     {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}    --observation{- -}                                      {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}      integrations/embodied/examples/observation.json{- -}  {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}   {dim -}    --code 'print(robot.call("demo_rl", {"position":{- -}   {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}   {dim -}      [0, 0.6, 0.15], "goal": [0.1, 0.9,{- -}               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}   {dim -}      0.05]})["value"])'{- -}                               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}    --code 'import json{- -}                                {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}from pathlib import Path{- -}                               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}obs = json.loads(Path("observation.json").read_text()){- -} {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}args = {"position": obs["position"], "goal":{- -}           {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}      obs["goal"]}{- -}                                     {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
+{faint -}│{- -}   {dim -}print(robot.call("demo_rl", args)["value"])'{- -}           {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}    --output{- -}                                           {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}      integrations/embodied/tui/fixtures/trials/{- -}       {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}   {dim -}      local-2026-12-03-101500{- -}                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
@@ -62,9 +65,6 @@
 {faint -}│{- -} {dim -}OUTPUT FOLDER{- -}                                            {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -} {text -}integrations/embodied/tui/fixtures/trials/{- -}               {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -} {text -}local-2026-12-03-101500{- -}                                  {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
-{faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│
 {faint -}│{- -}                                                          {faint -}│{- -} {accent -}│{- -}                                                                                                 {accent -}│

@@ -3,6 +3,7 @@
 from pathlib import Path
 import secrets
 import shutil
+import sys
 from tempfile import TemporaryDirectory
 import time
 
@@ -35,7 +36,13 @@ def recorded_cell(code, recording, directories, output):
         try:
             reply = kernel.run(code)
             print(reply["modelText"])
-            return int(reply["isError"])
+            # A Tool can return an error even when the Python cell completes normally.
+            calls = reply["value"].get("robotics_tools", {})
+            failed = [name for name, counts in calls.items() if counts["errors"]]
+            for name in failed:
+                print(f"Tool {name!r} failed. See robot.help({name!r}) for inputs and print the call's value for details.",
+                      file=sys.stderr)
+            return int(reply["isError"] or bool(failed))
         finally:
             kernel.close()
 

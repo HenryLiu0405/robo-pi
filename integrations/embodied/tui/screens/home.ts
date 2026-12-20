@@ -6,6 +6,7 @@ import { label, selectRow } from "../components/panel.ts";
 import { columns, fit, frameRows, spread, visibleWidth, wrap } from "../components/text.ts";
 import type { CheckStatus, DoctorReport } from "../data/doctor.ts";
 import { type Inventory, methodCount } from "../data/inventory.ts";
+import { DEMO_CODE, shellQuote } from "../data/newrun.ts";
 import type { RunList, RunSummary } from "../data/runs.ts";
 import { type Workspace, workspaceLabel } from "../data/workspace.ts";
 import type { RoboKeybinding } from "../keybindings.ts";
@@ -74,7 +75,7 @@ const LOCAL_COMMAND = [
 	"$ python -m pi_embodied local --tool $E/policies \\",
 	"    --observation $E/observation.json \\",
 	"    --output /tmp/robo-local \\",
-	'    --code \'print(robot.call("demo_rl", {"position": [0, 0.6, 0.15], "goal": [0.1, 0.9, 0.05]})["value"])\'',
+	...`    --code ${shellQuote(DEMO_CODE)}`.split("\n"),
 	"$ bin/robo-pi replay /tmp/robo-local",
 ];
 

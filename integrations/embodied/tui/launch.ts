@@ -395,6 +395,7 @@ export async function openScreen(
 				const form = opened.route.state.form;
 				form.skillDirs = (options.skills ?? []).map(shown);
 				form.toolDirs = (options.tools ?? []).map(shown);
+				if (form.toolDirs.length) form.localTools = [...form.toolDirs];
 			}
 			return { model: opened, loaders, recheck };
 		}

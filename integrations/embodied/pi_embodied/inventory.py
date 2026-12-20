@@ -20,7 +20,6 @@ LIBRARY = EMBODIED / "skills/general"
 EXAMPLE_TOOLS = EMBODIED / "examples/policies"
 PROFILES = EMBODIED / "models.json"
 TITLE = re.compile(r"^#\s+(?:\d\d\s+)?(.+)$", re.MULTILINE)
-DESCRIPTION = re.compile(r"\A---\s*\n.*?^description:\s*(.+?)\s*$", re.MULTILINE | re.DOTALL)
 
 
 def shown(path):
@@ -31,11 +30,7 @@ def shown(path):
 
 def group_description(entry):
     text = entry.read_text(encoding="utf-8-sig")
-    try:
-        return skill_metadata(text, entry).get("description")
-    except ImportError:  # PyYAML comes with the [efe] extra. Packaged groups keep their description on one line.
-        match = DESCRIPTION.search(text)
-        return match[1] if match else None
+    return skill_metadata(text, entry).get("description")
 
 
 def snapshot(library):

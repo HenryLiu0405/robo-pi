@@ -69,7 +69,7 @@ The bundled [example Tools](integrations/embodied/examples/policies/tools.py) co
 
 ### You build agents or language models: point a model profile at Robo-Pi
 
-Any model behind an OpenAI Responses or Gemini API can drive the robot. Add a profile to a JSON file, with credentials named by environment variable:
+Robo-Pi supports OpenAI Responses and Gemini. Save this Responses example as `my-models.json` in the repository root. Replace `my-deployed-model-id` with your deployment ID and set the token and image limits to match it. Keep the API key in your shell.
 
 ```json
 {
@@ -86,22 +86,39 @@ Any model behind an OpenAI Responses or Gemini API can drive the robot. Add a pr
 }
 ```
 
-Then stage a live EFE task and run it with Harbor. This needs Python 3.12+, Node 22.19+, Docker and an EFE checkout:
+Use Bash on Linux x86-64 with Python 3.12+, Node 22.19+ and Docker with Compose v2 and Buildx. Set `EFE_ROOT` to an existing [Embodied First Exam](https://github.com/mll-lab-nu/embodied-first-exam) checkout or let the commands fetch the MetaWorld+ tasks. For another Responses endpoint, change the base URL and leave off `/responses`.
 
-```sh
+```bash
 python -m pip install -e './integrations/embodied[efe]'
 npm ci --ignore-scripts
 npm run hydrate:model-data
-export EFE_ROOT=/absolute/path/to/embodied-first-exam
 export RUN_ROOT="$(mktemp -d)"
+if [ -z "${EFE_ROOT:-}" ]; then
+  export EFE_ROOT="$RUN_ROOT/embodied-first-exam"
+  git clone --depth 1 --filter=blob:none --sparse https://github.com/mll-lab-nu/embodied-first-exam.git "$EFE_ROOT"
+  git -C "$EFE_ROOT" sparse-checkout set scripts tasks/metaworldplus
+fi
+
+export MY_MODEL_BASE_URL=https://api.openai.com/v1
+read -rs -p "Model API key (hidden) " MY_MODEL_API_KEY
+printf '\n'
+export MY_MODEL_API_KEY
+
 python -m pi_embodied image-context --tag pi-embodied:extensions --output "$RUN_ROOT/image"
 docker build --tag pi-embodied:extensions --file "$RUN_ROOT/image/Containerfile" "$RUN_ROOT/image"
 python -m pi_embodied prepare --environment docker \
   --efe-root "$EFE_ROOT" --task metaworldplus-reach-i00-standard \
   --profiles my-models.json --profile my-model \
   --agent-image "$RUN_ROOT/image/agent-image.json" --output "$RUN_ROOT/reach"
+```
+
+`prepare` writes `job.json` and `manifest.json` under `$RUN_ROOT/reach`. The next command starts the simulator and uses your model credentials.
+
+```sh
 harbor run --yes --config "$RUN_ROOT/reach/job.json"
 ```
+
+For this reach task, look under `$RUN_ROOT/reach/jobs/` for the trial's `verifier/reward.txt`. The verifier writes `1` for a pass and `0` for a failed attempt. [Read the trial traces](integrations/embodied/GUIDE.md#inspect-the-trial)
 
 The built-in profiles (`astra`, `sol`, `terra`, `gemini`) are in [models.json](integrations/embodied/models.json). [Full walkthrough with an external Skill and Tool](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task) · [Model profiles](integrations/embodied/GUIDE.md#model-profiles)
 

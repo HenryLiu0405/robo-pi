@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -24,10 +24,10 @@ import { emptySelection } from "../data/selection.ts";
 import { loadTrial } from "../data/trial.ts";
 import type { Workspace } from "../data/workspace.ts";
 import { createKeybindings } from "../keybindings.ts";
-import { EMBODIED_DIRECTORY, REPOSITORY_ROOT } from "../launch.ts";
+import { EMBODIED_DIRECTORY, openScreen, parseArgs, REPOSITORY_ROOT } from "../launch.ts";
 import { initialNewRunState, type NewRunState, startProgress, updateNewRun } from "../screens/newrun.ts";
 import { createTheme } from "../theme/palette.ts";
-import { fixtureWorkspace, visible } from "./helpers.ts";
+import { FIXTURES, fixtureWorkspace, visible } from "./helpers.ts";
 
 const keys = createKeybindings();
 const KEY = { up: "\x1b[A", down: "\x1b[B", right: "\x1b[C", enter: "\r", escape: "\x1b", tab: "\t", erase: "\x7f" };
@@ -37,6 +37,17 @@ const probe: Probe = { exists: existsSync, env: {}, home: "/home/robo" };
 
 function workspace(): Workspace {
 	return { ...fixtureWorkspace(), location: REPOSITORY_ROOT };
+}
+
+async function localForm(...args: string[]): Promise<RunForm> {
+	const options = parseArgs(["run", "local", ...args]);
+	options.inventory = join(FIXTURES, "inventory/default.json");
+	options.doctorReport = join(FIXTURES, "doctor/macbook-pro.json");
+	options.runs = join(FIXTURES, "trials");
+	const terminal = { images: null, trueColor: true, hyperlinks: true };
+	const { model } = await openScreen(options, terminal, "text", REPOSITORY_ROOT);
+	assert.ok(model.route.screen === "newrun");
+	return model.route.state.form;
 }
 
 /** Every flag of prepare set away from its default, so a missing or renamed flag shows up. */
@@ -115,6 +126,23 @@ function python(script: string, args: readonly string[], interpreter: string): u
 }
 
 describe("new run command", () => {
+	it("uses the requested local bundles and falls back to the example only without a selection", async () => {
+		const form = await localForm("--tool", "./my tools", "--tool", "more");
+		const args = runArgs(form);
+		assert.deepEqual(
+			args.filter((_, i) => args[i - 1] === "--tool"),
+			["my tools", "more"],
+		);
+		assert.deepEqual((await localForm()).localTools, ["integrations/embodied/examples/policies"]);
+
+		const base = workspace();
+		base.selection.tools.bundles.push("chosen");
+		assert.deepEqual(initialForm(base, "local", NOW).localTools, ["chosen"]);
+		assert.ok(base.inventory.status === "ready");
+		base.inventory.value.tools.selection.bundles.push("passed", "chosen");
+		assert.deepEqual(initialForm(base, "local", NOW).localTools, ["passed", "chosen"]);
+	});
+
 	it("builds prepare with the Harbor follow-up and prepare-only without it", () => {
 		const form = { ...initialForm(workspace(), "prepare", NOW), tasks: ["metaworldplus-reach-i00-standard"] };
 		const plan = commandPlan(form);
@@ -455,9 +483,47 @@ describe("new run against pi_embodied", () => {
 				);
 			});
 			assert.deepEqual(exit, { code: 0, signal: null, error: null }, output.join(""));
+			assert.match(output.join(""), /0\.66168.*1\.0.*-0\.79567/);
 			const trial = loadTrial(form.localOutput);
 			assert.equal(trial.cells.length, 1);
 			assert.ok(existsSync(join(form.localOutput, "tools.json")));
+		} finally {
+			rmSync(scratch, { recursive: true, force: true });
+		}
+	});
+
+	it("passes the selected recording to the selected bundle and reports Tool errors", { skip }, async () => {
+		const scratch = mkdtempSync(join(tmpdir(), "robo-pi-local-"));
+		try {
+			const bundle = join(scratch, "custom");
+			cpSync(join(EMBODIED_DIRECTORY, "examples/policies"), bundle, { recursive: true });
+			const form = await localForm("--tool", bundle);
+			form.observation = join(scratch, "at-goal.json");
+			form.localOutput = join(scratch, "success");
+			const obs = { position: [1, 2, 3], goal: [1, 2, 3] };
+			writeFileSync(form.observation, JSON.stringify(obs));
+			const run = () =>
+				spawnSync(interpreter!, ["-m", "pi_embodied", ...runArgs(form)], {
+					cwd: REPOSITORY_ROOT,
+					encoding: "utf8",
+					env: { ...process.env, PYTHONPATH: EMBODIED_DIRECTORY },
+				});
+			const result = run();
+			assert.equal(result.status, 0, result.stderr);
+			const [call] = loadTrial(form.localOutput).cells[0]!.toolCalls;
+			assert.ok(call);
+			assert.equal(call.source, "external:custom");
+			assert.deepEqual(call.arguments, obs);
+			assert.deepEqual(call.outputValue, { action_type: "ee_delta", actions: [[0, 0, 0, 0]] });
+
+			form.localOutput = join(scratch, "failure");
+			form.code = 'bad = robot.call("demo_rl", {"position": [1, 2], "goal": [1, 2, 3]})';
+			const failure = run();
+			assert.equal(failure.status, 1);
+			assert.match(failure.stderr, /demo_rl/);
+			const cell = loadTrial(form.localOutput).cells[0]!;
+			assert.equal(cell.status, "completed");
+			assert.equal(cell.tools.demo_rl?.errors, 1);
 		} finally {
 			rmSync(scratch, { recursive: true, force: true });
 		}

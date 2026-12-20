@@ -82,8 +82,13 @@ export type TextField =
 	| "localOutput";
 
 /** The demo_rl call Home's "Run your Tool on a recording" shows, so the recorded cell runs as it is. */
-export const DEMO_CODE =
-	'print(robot.call("demo_rl", {"position": [0, 0.6, 0.15], "goal": [0.1, 0.9, 0.05]})["value"])';
+export const DEMO_CODE = [
+	"import json",
+	"from pathlib import Path",
+	'obs = json.loads(Path("observation.json").read_text())',
+	'args = {"position": obs["position"], "goal": obs["goal"]}',
+	'print(robot.call("demo_rl", args)["value"])',
+].join("\n");
 export const DEFAULT_AGENT_IMAGE_TAG = "pi-embodied:extensions";
 
 function expandHome(path: string, home: string): string {
@@ -114,6 +119,8 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 	const { location, root, selection } = workspace;
 	const shown = (path: string) => displayPath(resolve(root, path), location);
 	const inventory = workspace.inventory.status === "ready" ? workspace.inventory.value : null;
+	const toolDirs = selection.tools.bundles.map(shown);
+	const localTools = [...new Set([...(inventory?.tools.selection.bundles ?? []).map(shown), ...toolDirs])];
 	const bundleNames = new Set((inventory?.skills.bundles ?? []).map((bundle) => bundle.name));
 	const bundles = (inventory?.skills.bundles ?? [])
 		.filter((bundle) => bundle.selected && !selection.skills.exclude.includes(bundle.name))
@@ -136,7 +143,7 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 		excludeSkills: selection.skills.exclude.filter((name) => !bundleNames.has(name)),
 		replaceSkills: [],
 		officialTools: "on",
-		toolDirs: selection.tools.bundles.map(shown),
+		toolDirs,
 		includeTools: [...selection.tools.include],
 		excludeTools: [...selection.tools.exclude],
 		replaceTools: [],
@@ -151,7 +158,7 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 		sam3Root: "",
 		observation: shown("integrations/embodied/examples/observation.json"),
 		code: DEMO_CODE,
-		localTools: [shown("integrations/embodied/examples/policies")],
+		localTools: localTools.length ? localTools : [shown("integrations/embodied/examples/policies")],
 		localOutput: displayPath(join(runs, `local-${stamp(now)}`), location),
 	};
 }

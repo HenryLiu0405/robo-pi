@@ -27,6 +27,8 @@ print(proposal["value"])'
 
 The supplied handler returns one `ee_delta` row, approximately `[0.662, 1.0, -0.796, 0.0]`. The recording includes the initial TCP position, the public goal and an 8 × 6 RGB thumbnail from the front camera. The local runner has no simulator endpoint. Its `tools.json` records the loaded implementations. Follow a call's `output` resource ID in `resources/tool-calls.jsonl` to find the prediction in `resources/resources.jsonl`.
 
+In the terminal UI, `bin/robo-pi run local --tool "$RUN_ROOT/my-policies"` loads that bundle. Select **Observation** to change the input file. Press **e** on **Code** to adjust the Tool name and arguments if your interface differs from `demo_rl`. The local command exits with status 1 if a Tool call fails, even if the cell finishes. Print the call's `value` to see the error.
+
 | Example Tool | Input | Output |
 | --- | --- | --- |
 | `demo_vla` | `rgb=obs["rgb"]`, instruction string | Proposed action type and rows |
@@ -60,19 +62,44 @@ A bundle may use package-relative imports and assets beside `tools.py`. Tool han
 
 ## Run an external Skill and Tool on an EFE task
 
-This example runs `metaworldplus-reach-i00-standard`, a CPU MuJoCo task. Pi reads an external feedback Skill and can call a local policy Tool to propose actions. Start at the repository root with Python 3.12+, Node 22.19+, Docker and a compatible EFE checkout containing the task, its simulator image or build inputs, and the staging scripts. Export the credential for the model profile you select.
+In `metaworldplus-reach-i00-standard`, Pi must move a simulated Sawyer gripper to a target. The task runs on CPU. You can inspect which Skill Pi read, which Tools it called and what the simulator measured after each action.
+
+### Get the EFE tasks
+
+Start in the Robo-Pi repository root using Bash on Linux x86-64 with Python 3.12+, Node 22.19+ and Docker with Compose v2 and Buildx. Set `EFE_ROOT` to an existing [Embodied First Exam](https://github.com/mll-lab-nu/embodied-first-exam) checkout or let the commands fetch the staging scripts and MetaWorld+ tasks.
 
 ```sh
 python -m pip install -e './integrations/embodied[efe]'
 npm ci --ignore-scripts
 npm run hydrate:model-data
-export EFE_ROOT=/absolute/path/to/embodied-first-exam
 export RUN_ROOT="$(mktemp -d)"
+if [ -z "${EFE_ROOT:-}" ]; then
+  export EFE_ROOT="$RUN_ROOT/embodied-first-exam"
+  git clone --depth 1 --filter=blob:none --sparse https://github.com/mll-lab-nu/embodied-first-exam.git "$EFE_ROOT"
+  git -C "$EFE_ROOT" sparse-checkout set scripts tasks/metaworldplus
+fi
+
 export EXAMPLES=integrations/embodied/examples
 export AGENT_IMAGE=pi-embodied:extensions
 cp -R "$EXAMPLES/reach-feedback" "$RUN_ROOT/my-skill"
 cp -R "$EXAMPLES/policies" "$RUN_ROOT/my-tools"
 ```
+
+### Configure the model
+
+This example uses the `astra` profile in [models.json](models.json). It expects an Azure Responses deployment named `gpt-6-astra`. Replace `YOUR-RESOURCE` with the Azure resource name and enter the key at the Bash prompt. The gateway appends `/responses` to the base URL.
+
+```bash
+export AZURE_OPENAI_BASE_URL=https://YOUR-RESOURCE.openai.azure.com/openai/v1
+read -rs -p "Azure API key (hidden) " AZURE_OPENAI_API_KEY
+printf '\n'
+export AZURE_OPENAI_API_KEY
+python -m pi_embodied inventory
+```
+
+Look for `astra` marked `ready` under **MODEL PROFILES**. This checks that the variables are set. Authentication happens when the trial calls the provider. For a different deployment, use the [custom profile and environment variables in the README](../../README.md#run-an-external-skill-and-tool-on-an-efe-task) and replace `--profile astra` below with `--profiles my-models.json --profile my-model`.
+
+### Prepare and run
 
 Build the extension runtime once. The image contains Pi and its pinned model catalogue. Each subsequent preparation snapshots the selected developer bundles.
 
@@ -81,26 +108,41 @@ python -m pi_embodied image-context --tag "$AGENT_IMAGE" --output "$RUN_ROOT/ima
 docker build --tag "$AGENT_IMAGE" --file "$RUN_ROOT/image/Containerfile" "$RUN_ROOT/image"
 ```
 
-Before preparing the task, set `AZURE_OPENAI_BASE_URL` to your Azure deployment's full base URL ending in `/openai/v1`, and export its credential as `AZURE_OPENAI_API_KEY`. Use `--profiles /path/to/models.json --profile NAME` for another deployment.
+Prepare the task in a fresh output directory. This reads the EFE checkout and writes `job.json` and `manifest.json` without starting the simulator or calling the model.
 
 ```sh
 python -m pi_embodied prepare --environment docker \
   --efe-root "$EFE_ROOT" --task metaworldplus-reach-i00-standard --profile astra \
   --agent-image "$RUN_ROOT/image/agent-image.json" --output "$RUN_ROOT/reach" \
   --general-skills off --skill "$RUN_ROOT/my-skill" --tool "$RUN_ROOT/my-tools"
+```
+
+Check the EFE commit, task digest, model ID and bundle hashes in `$RUN_ROOT/reach/manifest.json`. Run Harbor in the same shell to start the simulator and make model requests.
+
+```sh
 harbor run --yes --config "$RUN_ROOT/reach/job.json"
 ```
 
-The first provider request declares `python(code)`. Here the only readable Skill is `reach-feedback`. Pi can observe and call `read_method("reach-feedback")` in its first cell. Once the next provider request receives the complete instructions, the example in the Skill reads fresh proprioception, calls `demo_rl`, submits its proposal with `proposal_id`, and reads the measured receipt in one cell. For high-frequency Realtime control, a controller can call the same policy through `RobotTools().call(...)` and submit with its controller-owned EFE client. [Example feedback Skill](examples/reach-feedback/SKILL.md)
+### Inspect the trial
 
-In `reach/manifest.json`, check the actual EFE commit, seed, task digest, image source hash and bundle hashes. Under Harbor's trial `agent/pi-embodied/` directory, inspect these records.
+Harbor writes a trial directory under `$RUN_ROOT/reach/jobs/metaworldplus-reach-i00-standard/`. For this task, `verifier/reward.txt` contains `1` for a pass or `0` for a failed attempt. If the score is missing, check the trial's `result.json` and the job's `job.log` for errors before counting it as a failure.
+
+```sh
+find "$RUN_ROOT/reach/jobs" -path '*/verifier/reward.txt' -print -exec cat {} \;
+find "$RUN_ROOT/reach/jobs" -name harness-result.json -print
+```
+
+The first provider request declares only `python(code)`. The only readable Skill here is [reach-feedback](examples/reach-feedback/SKILL.md). Pi can observe and call `read_method("reach-feedback")` in its first cell. After the next provider request receives the full instructions, Pi can act. It decides whether to use `demo_rl`. To see what it actually did, follow these files relative to the trial's `agent/pi-embodied/` directory.
 
 | Evidence | File and field |
 | --- | --- |
 | Loaded Skill and Tool versions | `harness-result.json` → `skills`, `tools` |
 | Selection and full-text delivery | `resources/repl-cells.jsonl` → `methods`. The following `model-requests.jsonl` entry records `methods_delivered` |
 | Inference and execution | `resources/tool-calls.jsonl` links the producing `call_id` to a submission's `proposal_id`. `request_id` identifies its environment receipt in `resources/receipts.jsonl`. The receipt's `submission` resource contains the native request bytes |
-| Task success | Harbor's `verifier/reward.txt` or `reward.json` |
+
+For high-frequency Realtime control, a controller can call the same Tool through `RobotTools().call(...)` and submit with its controller-owned EFE client.
+
+### Run a batch
 
 The community batch command accepts the same selection flags. Pass `--task` once for each task. It stages all jobs and runs them in order. Append `--prepare-only` to inspect the manifests before launching a simulator.
 

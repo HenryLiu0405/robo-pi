@@ -35,7 +35,6 @@ def test_lists_every_packaged_method_with_its_group_and_provenance():
 
 
 def test_skill_selection_comes_from_select_methods():
-    pytest.importorskip("yaml")
     report = inventory.inventory(skill_dirs=[EXAMPLES / "reach-feedback"], exclude_skills=["grasp-transport"],
                                  include_skills=[])
     chosen = methods(report)
