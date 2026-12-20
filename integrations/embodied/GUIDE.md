@@ -1,6 +1,6 @@
 # Robo-Pi developer guide
 
-The full reference behind the [project README](../../README.md): both quickstarts in detail, Skill and Tool selection, robot tools, Python cells and controllers, model profiles, local checks and the v0.5 reproduction. Commands run from the repository root.
+This guide expands on both quickstarts in the [project README](../../README.md) and covers Skill and Tool selection, robot tools, Python cells and controllers, model profiles and local checks. Commands run from the repository root.
 
 ## Run a custom Tool on a recorded observation
 
@@ -282,14 +282,10 @@ From the repository root, install the integration and run its checks.
 npm ci --ignore-scripts
 npm run hydrate:model-data
 python -m pip install -e './integrations/embodied[efe]' pytest requests
-python -m pytest -q integrations/embodied/tests integrations/embodied/handoff/v0.5/test_performance.py
+python -m pytest -q integrations/embodied/tests
 node --experimental-strip-types --test integrations/embodied/tests/image-history.test.ts
 npm run check
 ./node_modules/.bin/tsc -p integrations/embodied/tsconfig.json --noEmit
 ```
 
 The integration tests run stock Pi against local provider and EFE fixtures. They check the wire declarations, body delivery, controller and client action gates, image limits, registry selection and traced actions.
-
-## Reproducing v0.5
-
-The paper evaluation uses runtime `f4d8fcb8a` from the research repository and its original image. Run the reproduction commands from a checkout containing that commit. The handoff lists the pinned EFE checkout and commands for that evaluation. [v0.5 handoff](HANDOFF_V0.5.md) · [Reporting v0.5 metrics](handoff/v0.5/PERFORMANCE.md)

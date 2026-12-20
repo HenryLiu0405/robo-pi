@@ -169,7 +169,7 @@ python -m pi_embodied batch --environment docker --efe-root "$EFE_ROOT" --profil
   --task metaworldplus-reach-i00-standard --task metaworldplus-assembly-i00-standard
 ```
 
-Add `--prepare-only` to inspect the manifests first, or `--environment podman` on a Podman worker. Each job manifest records the EFE commit, task digest, image and bundle hashes; each trial records model requests, cells, Tool calls and receipts next to the verifier result. [Evidence in a trial](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task) · [Reproducing v0.5](integrations/embodied/HANDOFF_V0.5.md)
+Add `--prepare-only` to inspect the manifests first, or `--environment podman` on a Podman worker. Each job manifest records the EFE commit, task digest, image and bundle hashes. Each trial records model requests, cells, Tool calls and receipts next to the verifier result. [Evidence in a trial](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task)
 
 <a name="local-verification"></a>
 
@@ -179,7 +179,7 @@ Local checks:
 npm ci --ignore-scripts
 npm run hydrate:model-data
 python -m pip install -e './integrations/embodied[efe]' pytest requests
-python -m pytest -q integrations/embodied/tests integrations/embodied/handoff/v0.5/test_performance.py
+python -m pytest -q integrations/embodied/tests
 node --experimental-strip-types --test integrations/embodied/tests/image-history.test.ts
 npm run test:robo
 npm run check
