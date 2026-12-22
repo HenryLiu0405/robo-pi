@@ -10,9 +10,6 @@ import FishReplay from "../../components/hero/FishReplay.astro";
 import LoopsCover from "../../components/hero/LoopsCover.astro";
 import TowerReplay from "../../components/hero/TowerReplay.astro";
 import Figure from "../../components/Figure.astro";
-import TaxChart from "../../components/charts/TaxChart.astro";
-import AstraCalls from "../../components/charts/AstraCalls.astro";
-import SolErrors from "../../components/charts/SolErrors.astro";
 import NumberCards from "../../components/NumberCards.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import TLDR from "../../components/TLDR.astro";
@@ -33,6 +30,9 @@ import post from "../../data/post.json";
 import HdLoop from "../../components/HdLoop.astro";
 import WrongCouch from "../../components/WrongCouch.astro";
 import PiCompare from "../../components/PiCompare.astro";
+import BehaviourBars from "../../components/charts/BehaviourBars.astro";
+import CallSplit from "../../components/charts/CallSplit.astro";
+import MotionErrors from "../../components/charts/MotionErrors.astro";
 import { copy } from "../../data/copy";
 import methodsData from "../../data/methods.json";
 export const ms = methodsData.sol;
@@ -78,7 +78,7 @@ Sol reads the robot client's source. Seven minutes later it calls a tool it has 
 The code for moving the arm would still be useful if the next task were to put the bowls away. Yet we kept seeing agents write that code from scratch. Across 79 simulated tasks, Gemini 4 Argon read the client's source in 88–93% of attempts and wrote its own control script in 72–84%, depending on whether it ran in Claude Code, Codex or Pi.
 
 <Figure n={1} id="fig-tax" width="wide" claim="What gets rebuilt in every episode." caption="Left: on the same 79 tasks, 72–84% of coding-harness attempts write their own control script and 88–93% read the robot client's source. Right: to understand the robot's kinematics, Sol pip-installs the simulator and builds a local copy in 98–99% of its RoboCasa365 attempts.">
-	<TaxChart />
+	<BehaviourBars />
 </Figure>
 
 ### The cost of checking too late
@@ -194,7 +194,7 @@ On 50 manipulation tasks with matching starts, GPT-6.3 Astra needed a median of 
 On the 35 RoboDojo tasks Astra solved in all three settings below, it made 7.4% fewer model calls in Robo-Pi than in native Codex while sending 40.1% more action sequences. Each sequence was shorter, averaging 37 control steps instead of 49.
 
 <Figure n={8} id="fig-astra-interaction" width="wide" claim="Where the calls went." caption="Across the 35 shared successes, Astra made 158 fewer calls before its first action and 69 more afterward in Robo-Pi than in native Codex.">
-	<AstraCalls />
+	<CallSplit />
 </Figure>
 
 Across the full set of 180 tasks, Astra actually made slightly more model calls per trial in Robo-Pi. We would have missed the shift in how it used those calls if we had looked only at the total. Counting sequences cannot tell us how often the program corrected a motion on its own, but it does tell us that more frequent interaction can fit within fewer model turns.
@@ -226,7 +226,7 @@ This sharpened the distinction between the core and the tools it offers. Timing 
 Consider the tower again. An arm that misses a target by 2 cm and one that misses by 2 mm might both knock the board down. To see whether additional reasoning helped the robot move more accurately, we compared the positions Sol requested with the positions the arms reached.
 
 <Figure n={10} id="fig-sol-errors" width="wide" claim="Motion errors at two reasoning settings." caption="On 44 RoboDojo tasks with matching starts and motion logs, the share of submissions in which either arm missed a waypoint by more than 1 cm fell from 34.5% at medium effort to 19.7% at extra-high effort.">
-	<SolErrors />
+	<MotionErrors />
 </Figure>
 
 Of the 17 tasks Sol failed at both settings, 16 saw fewer large errors as a share of submissions. The success rate on those tasks tells us nothing about that improvement. Conversely, the agent on the wrong sofa reached a stable sitting posture. Its body measurements alone could never establish that it had completed the task.

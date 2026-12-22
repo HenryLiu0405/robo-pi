@@ -1,0 +1,165 @@
+---
+import charts from "../../data/charts.json";
+import DataTable from "../methods/DataTable.astro";
+import { tipHtml, tipText, type Tip } from "./tip-content";
+import "./chart.css";
+
+const SETTINGS = [
+	{ name: "Codex", color: "var(--hue-codex)" },
+	{ name: "Codex, 20 images", color: "color-mix(in srgb, var(--hue-codex) 55%, var(--surface))" },
+	{ name: "Robo-Pi", color: "var(--hue-robopi)" },
+];
+const { before, after, total, sequences, observations } = charts.calls;
+const num = (n: number) => n.toLocaleString("en-US");
+const foot = "35 RoboDojo tasks solved in all three settings.";
+const maxCalls = Math.max(...total);
+// Sequences and observations are both counts of calls to the robot, so they share one scale.
+const maxRobot = Math.max(...sequences, ...observations);
+
+const split = SETTINGS.map((s, i) => {
+	const tip: Tip = {
+		title: `${s.name}: model calls`,
+		rows: [
+			{ color: `color-mix(in srgb, ${s.color} 30%, var(--surface))`, name: "Before first action", value: num(before[i]) },
+			{ color: s.color, name: "After first action", value: num(after[i]) },
+			{ color: "transparent", name: "Total", value: num(total[i]) },
+		],
+		foot,
+	};
+	return { ...s, tip };
+});
+
+const singles = [
+	{ title: "Action sequences sent", values: sequences },
+	{ title: "Observations", values: observations },
+].map((g) => ({
+	...g,
+	rows: SETTINGS.map((s, i) => ({
+		...s,
+		n: g.values[i],
+		tip: { title: g.title, foot, rows: SETTINGS.map((q, j) => ({ ...q, value: num(g.values[j]), on: i === j })) },
+	})),
+}));
+---
+
+<div class="hc cs" data-calls>
+	<div class="hc-two">
+		<div>
+			<div class="hc-h">Model calls</div>
+			<div class="cs-key"><span><i class="cs-before"></i>Before first action</span><span><i class="cs-after"></i>After</span></div>
+			{split.map((s, i) => (
+				<div class="hc-row cs-split" data-mark data-k={String(i)} data-tip={tipHtml(s.tip)} role="img" aria-label={tipText(s.tip)} style={`--c:${s.color}`}>
+					<span class="hc-name">{s.name}</span>
+					<span class="cs-bar">
+						<span class="cs-segs" style={`width:${(100 * total[i]) / maxCalls}%`}>
+							<span class="cs-before hc-val" style={`flex:${before[i]}`}>{num(before[i])}</span>
+							<span class="cs-after hc-val" style={`flex:${after[i]}`}>{num(after[i])}</span>
+						</span>
+					</span>
+					<span class="hc-val">{num(total[i])}</span>
+				</div>
+			))}
+		</div>
+		<div class="hc-stack">
+			{singles.map((g) => (
+				<div>
+					<div class="hc-h">{g.title}</div>
+					{g.rows.map((r, i) => (
+						<div class="hc-row" data-mark data-k={String(i)} data-tip={tipHtml(r.tip)} role="img" aria-label={`${r.name}. ${tipText(r.tip)}`} style={`--c:${r.color}`}>
+							<span class="hc-name">{r.name}</span>
+							<span class="hc-track"><span class="hc-fill" style={`width:${(100 * r.n) / maxRobot}%`} /></span>
+							<span class="hc-val">{num(r.n)}</span>
+						</div>
+					))}
+				</div>
+			))}
+		</div>
+	</div>
+	<details class="hc-data">
+		<summary>Data table</summary>
+		<DataTable label="Figure 8 data">
+			<table>
+				<thead>
+					<tr><th>Count</th>{SETTINGS.map((s) => <th class="num">{s.name}</th>)}</tr>
+				</thead>
+				<tbody>
+					{[
+						["Model calls before first action", before],
+						["Model calls after first action", after],
+						["Total model calls", total],
+						["Action sequences sent", sequences],
+						["Observations", observations],
+					].map(([label, values]) => (
+						<tr><th>{label}</th>{(values as number[]).map((v) => <td class="num">{num(v)}</td>)}</tr>
+					))}
+				</tbody>
+			</table>
+		</DataTable>
+	</details>
+</div>
+
+<style>
+	.cs {
+		--name: 112px;
+	}
+
+	/* The key has no setting of its own, so it shows the two shades in neutral. */
+	.cs-key {
+		--c: var(--ink-3);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		margin-bottom: 8px;
+		font-size: 12px;
+		color: var(--ink-2);
+	}
+
+	.cs-key span {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.cs-key i {
+		width: 10px;
+		height: 10px;
+		border-radius: 3px;
+	}
+
+	.cs-split {
+		min-height: 36px;
+	}
+
+	.cs-bar {
+		min-width: 0;
+	}
+
+	.cs-segs {
+		display: flex;
+		gap: 1px;
+		height: 22px;
+	}
+
+	.cs-segs > span {
+		display: grid;
+		place-items: center;
+		min-width: max-content;
+		padding: 0 2px;
+	}
+
+	.cs-before {
+		border-radius: 3px 0 0 3px;
+		background: color-mix(in srgb, var(--c) 30%, var(--surface));
+	}
+
+	.cs-after {
+		border-radius: 0 5px 5px 0;
+		background: color-mix(in srgb, var(--c) 68%, var(--surface));
+	}
+</style>
+
+<script>
+	import { bindStaticMarks } from "./hover";
+
+	for (const root of document.querySelectorAll("[data-calls]")) bindStaticMarks(root);
+</script>

@@ -1,0 +1,103 @@
+---
+import charts from "../../data/charts.json";
+import DataTable from "../methods/DataTable.astro";
+import { tipHtml, tipText } from "./tip-content";
+import "./chart.css";
+
+const HARNESS = {
+	rp: { name: "Robo-Pi", color: "var(--hue-robopi)" },
+	cc: { name: "Claude Code", color: "var(--hue-cc)" },
+	cx: { name: "Codex", color: "var(--hue-codex)" },
+	pi: { name: "Generic Pi", color: "var(--hue-pi)" },
+};
+// Neighbouring bars stay distinguishable for colour-blind readers in this order.
+const ALL = ["rp", "cc", "cx", "pi"] as const;
+const CODING = ["cc", "cx", "pi"] as const;
+const MODELS = [
+	["sol", "GPT-6.1 Sol"],
+	["opus", "Opus 5.5"],
+	["gemini", "Gemini 4 Argon"],
+] as const;
+const { attempts, counts } = charts.behaviour;
+const pct = (n: number, of: number) => Math.round((100 * n) / of) + "%";
+
+const behaviours = [
+	["Writes its own control script", "Robo-Pi ships the robot client, so its attempts have no control script to write."],
+	["Reads the robot client’s source", "Gemini 4 Argon, 79 tasks at three reasoning efforts."],
+	["Sleep-polls a running process", "Gemini 4 Argon, 79 tasks at three reasoning efforts."],
+].map(([title, foot], i) => ({
+	title,
+	rows: ALL.map((h) => ({
+		h,
+		n: counts[h][i],
+		of: attempts,
+		tip: { title, foot, rows: ALL.map((q) => ({ ...HARNESS[q], value: pct(counts[q][i], attempts), detail: `${counts[q][i]}/${attempts}`, on: q === h })) },
+	})),
+}));
+
+const installs = MODELS.map(([m, model]) => ({
+	title: model,
+	rows: CODING.map((h) => {
+		const [n, of] = charts.installs[m][h];
+		const rows = CODING.map((q) => {
+			const [a, b] = charts.installs[m][q];
+			return { ...HARNESS[q], value: pct(a, b), detail: `${a}/${b}`, on: q === h };
+		});
+		return { h, n, of, tip: { title: `${model} installs the simulator`, foot: "This comparison ran the three coding harnesses only.", rows } };
+	}),
+}));
+
+const columns = [
+	{ head: "What agents rebuild", sub: `Gemini 4 Argon, share of ${attempts} attempts per harness`, groups: behaviours },
+	{ head: "Installs the simulator to model it", sub: "RoboCasa365, share of attempts, all efforts", groups: installs },
+];
+---
+
+<div class="hc" data-behaviour>
+	<div class="hc-two">
+		{columns.map((c) => (
+			<div>
+				<div class="hc-sec">{c.head}</div>
+				<p class="hc-sub">{c.sub}</p>
+				<div class="hc-stack">
+					{c.groups.map((g) => (
+						<div>
+							<div class="hc-h">{g.title}</div>
+							{g.rows.map((r) => (
+								<div class="hc-row" data-mark data-k={r.h} data-tip={tipHtml(r.tip)} role="img" aria-label={`${HARNESS[r.h].name}. ${tipText(r.tip)}`} style={`--c:${HARNESS[r.h].color}`}>
+									<span class="hc-name">{HARNESS[r.h].name}</span>
+									<span class="hc-track"><span class="hc-fill" style={`width:${(100 * r.n) / r.of}%`} /></span>
+									<span class="hc-val">{pct(r.n, r.of)}</span>
+								</div>
+							))}
+						</div>
+					))}
+				</div>
+			</div>
+		))}
+	</div>
+	<details class="hc-data">
+		<summary>Data table</summary>
+		<DataTable label="Figure 1 data">
+			<table>
+				<thead>
+					<tr><th>Behaviour</th>{ALL.map((h) => <th class="num">{HARNESS[h].name}</th>)}</tr>
+				</thead>
+				<tbody>
+					{behaviours.map((g) => (
+						<tr><th>{g.title}</th>{g.rows.map((r) => <td class="num">{r.n}/{r.of}</td>)}</tr>
+					))}
+					{installs.map((g) => (
+						<tr><th>Installs the simulator, {g.title}</th><td class="num">not run</td>{g.rows.map((r) => <td class="num">{r.n}/{r.of}</td>)}</tr>
+					))}
+				</tbody>
+			</table>
+		</DataTable>
+	</details>
+</div>
+
+<script>
+	import { bindStaticMarks } from "./hover";
+
+	for (const root of document.querySelectorAll("[data-behaviour]")) bindStaticMarks(root);
+</script>

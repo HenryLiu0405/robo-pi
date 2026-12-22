@@ -1,0 +1,156 @@
+/* Shared by the hover figures. Global because the tooltip is appended to <body>. */
+.hc {
+	font-family: var(--font-sans);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.hc-two {
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+	gap: 24px 48px;
+}
+
+.hc-sec {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ink);
+}
+
+/* Two classes so the prose paragraph reset does not remove the gap. */
+.hc .hc-sub {
+	margin: 0 0 14px;
+	font-size: 12px;
+	color: var(--ink-3);
+}
+
+.hc-h {
+	margin-bottom: 8px;
+	font-weight: 700;
+	color: var(--ink);
+}
+
+.hc-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.hc-row {
+	display: grid;
+	grid-template-columns: var(--name, 84px) minmax(0, 1fr) 40px;
+	align-items: center;
+	gap: 10px;
+	min-height: 24px;
+	border-radius: 4px;
+}
+
+.hc-name {
+	color: var(--ink-2);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.hc-val {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+
+.hc-track {
+	display: flex;
+	height: 10px;
+	border-radius: 5px;
+	background: var(--sunk);
+}
+
+.hc-fill {
+	min-width: 2px;
+	border-radius: 2px 5px 5px 2px;
+	background: var(--c);
+}
+
+.hc [data-k] {
+	transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.hc.is-hot [data-k]:not(.hot) {
+	opacity: 0.26;
+}
+
+.hc .hot .hc-name,
+.hc .hot .hc-val {
+	color: var(--ink);
+	font-weight: 650;
+}
+
+.hc-data {
+	margin-top: 14px;
+}
+
+.hc-data summary {
+	width: max-content;
+	min-height: 24px;
+	cursor: pointer;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--ink-3);
+}
+
+.chart-tip:has(.hc-tip) {
+	max-width: min(18rem, calc(100vw - 16px));
+}
+
+.chart-tip .hc-tip b {
+	margin-bottom: 0.2rem;
+}
+
+.hc-tr {
+	display: grid;
+	grid-template-columns: 10px 1fr auto auto;
+	align-items: center;
+	gap: 8px;
+	min-width: 13rem;
+}
+
+.hc-tr i {
+	height: 3px;
+	border-radius: 2px;
+	background: var(--c);
+}
+
+.hc-tr > :nth-child(3) {
+	font-family: var(--font-mono);
+	font-weight: 600;
+	color: var(--ink);
+	text-align: right;
+}
+
+.hc-tr > :nth-child(4) {
+	min-width: 3.5rem;
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	color: var(--ink-3);
+	text-align: right;
+}
+
+.hc-tr.on > :nth-child(2) {
+	font-weight: 700;
+	color: var(--ink);
+}
+
+.hc-foot {
+	display: block;
+	margin-top: 0.35rem;
+	padding-top: 0.35rem;
+	border-top: 1px solid var(--rule);
+	font-size: 0.6875rem;
+	color: var(--ink-3);
+}
+
+@media (max-width: 40rem) {
+	.hc-two {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
