@@ -1,0 +1,49 @@
+# Build site/ with Astro and publish it to GitHub Pages.
+# Needs: repo Settings → Pages → Source = "GitHub Actions" (Pages on a private repo needs GitHub Pro).
+# Links in site/src are root-relative, so this expects a root URL: a custom domain, or a repo named <owner>.github.io.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install
+        working-directory: site
+        run: npm ci --ignore-scripts
+      - name: Build
+        working-directory: site
+        run: npx astro build --site "${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
