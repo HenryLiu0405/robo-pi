@@ -5,70 +5,14 @@
 	line-height: 1.5;
 }
 
-.hc-two {
-	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-	gap: 24px 48px;
-}
-
-.hc-sec {
-	font-size: 15px;
-	font-weight: 700;
-	color: var(--ink);
-}
-
-/* Two classes so the prose paragraph reset does not remove the gap. */
-.hc .hc-sub {
-	margin: 0 0 14px;
-	font-size: 12px;
-	color: var(--ink-3);
-}
-
-.hc-h {
-	margin-bottom: 8px;
-	font-weight: 700;
-	color: var(--ink);
-}
-
-.hc-stack {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-}
-
-.hc-row {
-	display: grid;
-	grid-template-columns: var(--name, 84px) minmax(0, 1fr) 40px;
-	align-items: center;
-	gap: 10px;
-	min-height: 24px;
-	border-radius: 4px;
-}
-
-.hc-name {
-	color: var(--ink-2);
-	font-weight: 500;
-	white-space: nowrap;
-}
-
-.hc-val {
-	font-family: var(--font-mono);
-	font-size: 12px;
+/* The white panel of the images these figures replaced, in both themes, like the figures around them. */
+.hc-paper {
+	padding: 10px;
+	border-radius: 8px;
+	background: #fff;
+	color: #0f141a;
+	font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 	font-variant-numeric: tabular-nums;
-	color: var(--ink);
-}
-
-.hc-track {
-	display: flex;
-	height: 10px;
-	border-radius: 5px;
-	background: var(--sunk);
-}
-
-.hc-fill {
-	min-width: 2px;
-	border-radius: 2px 5px 5px 2px;
-	background: var(--c);
 }
 
 .hc [data-k] {
@@ -77,12 +21,6 @@
 
 .hc.is-hot [data-k]:not(.hot) {
 	opacity: 0.26;
-}
-
-.hc .hot .hc-name,
-.hc .hot .hc-val {
-	color: var(--ink);
-	font-weight: 650;
 }
 
 .hc-data {
@@ -147,10 +85,4 @@
 	border-top: 1px solid var(--rule);
 	font-size: 0.6875rem;
 	color: var(--ink-3);
-}
-
-@media (max-width: 40rem) {
-	.hc-two {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }

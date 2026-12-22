@@ -1,17 +1,16 @@
 ---
 import charts from "../../data/charts.json";
 import DataTable from "../methods/DataTable.astro";
-import { CURVES, TASKS, change, curve, over, share, signed, taskColor, taskStep, taskX, taskY, thresholdMm, x, y } from "./motion";
+import { CURVES, TASKS, change, curve, over, share, signed, taskStep, taskX, taskY, thresholdMm, valueLabel, x, y } from "./motion";
 import "./chart.css";
 
 const tasks = charts.errors;
 // The task order is fixed at the default threshold so tasks do not jump while it moves.
 const ordered = tasks.map((task, i) => ({ task, i })).sort((a, b) => change(a.task, 10) - change(b.task, 10));
 const all = [tasks.flatMap((t) => t.medium), tasks.flatMap((t) => t.xhigh)];
-const colors = ["var(--ink-3)", "var(--hue-model)"];
+const colors = ["#53606b", "#07796f"];
 const start = 0.5;
 const at = all.map((a) => share(a, thresholdMm(start)));
-const better = tasks.filter((t) => change(t, thresholdMm(start)) < 0).length;
 const xTicks = [
 	[0, "0.1"],
 	[0.1505, "0.2"],
@@ -19,62 +18,72 @@ const xTicks = [
 	[0.5, "1"],
 	[0.6505, "2"],
 	[0.8495, "5"],
-	[1, "10 cm"],
+	[1, "10"],
 ] as const;
 ---
 
 <div class="hc me" data-motion>
-	<div class="hc-two me-two">
-		<div>
-			<div class="hc-sec" data-lead>Missed by more than 1 cm</div>
-			<p class="hc-sub" data-sub>{at[0].toFixed(1)}% of submissions at medium, {at[1].toFixed(1)}% at extra-high</p>
-			<svg class="me-scrub" data-scrub viewBox={`0 -6 ${CURVES.w} ${CURVES.h + 30}`} role="img" aria-label="Share of submissions above a position-error threshold, medium and extra-high effort">
-				{[0, 25, 50, 75, 100].map((v) => (
+	<div class="hc-paper me-two">
+		<svg class="me-scrub" data-scrub viewBox={`${CURVES.from} 0 ${CURVES.width} 483`} role="img" aria-label="Share of submissions above a position-error threshold, medium and extra-high effort">
+			<text class="me-title" x={CURVES.left} y="43">End-effector position error</text>
+			{[0, 20, 40, 60, 80, 100].map((v) => (
+				<>
+					{v > 0 && <line class="me-grid" x1={CURVES.left} x2={CURVES.right} y1={y(v)} y2={y(v)} />}
+					<line class="me-axis" x1={CURVES.left - 7} x2={CURVES.left} y1={y(v)} y2={y(v)} />
+					<text x={CURVES.left - 12} y={y(v) + 8} text-anchor="end">{v}%</text>
+				</>
+			))}
+			{xTicks.map(([u, label]) => (
+				<>
+					<line class="me-axis" x1={x(u)} x2={x(u)} y1={CURVES.base} y2={CURVES.base + 7} />
+					<text x={x(u)} y={CURVES.base + 31} text-anchor="middle">{label}</text>
+				</>
+			))}
+			<path class="me-axis" d={`M${CURVES.left} 62V${CURVES.base}H${CURVES.right}`} />
+			<text x={x(0.5)} y="455" text-anchor="middle">Threshold (cm)</text>
+			<text transform="translate(34 227) rotate(-90)" text-anchor="middle">Above threshold</text>
+			<line class="me-key dashed" x1="481" x2="538" y1="87" y2="87" style={`stroke:${colors[0]}`} />
+			<text class="me-strong" x="555" y="95">medium</text>
+			<line class="me-key" x1="481" x2="538" y1="124" y2="124" style={`stroke:${colors[1]}`} />
+			<text class="me-strong" x="555" y="132">xhigh</text>
+			{all.map((a, i) => <path class:list={["me-curve", { dashed: !i }]} d={curve(a)} style={`stroke:${colors[i]}`} />)}
+			{colors.map((c, i) => <path class:list={["me-task", { dashed: !i }]} style={`stroke:${c}`} />)}
+			<line class="me-line" x1={x(start)} x2={x(start)} y1="62" y2={CURVES.base} />
+			{colors.map((c, i) => {
+				const label = valueLabel(i, start);
+				return (
 					<>
-						<line class="me-grid" x1={CURVES.left} x2={CURVES.w} y1={y(v)} y2={y(v)} />
-						<text x={CURVES.left - 6} y={y(v) + 4} text-anchor="end">{v}%</text>
+						<circle class="me-dot" r="8" cx={x(start)} cy={y(at[i])} style={`fill:${c}`} />
+						<text class="me-value" x={x(start) + label.dx} y={y(at[i]) + label.dy} text-anchor={label.anchor} style={`fill:${c}`}>{at[i].toFixed(1)}%</text>
 					</>
-				))}
-				{xTicks.map(([u, label]) => (
-					<text x={x(u)} y={CURVES.h + 18} text-anchor={u === 0 ? "start" : u === 1 ? "end" : "middle"}>{label}</text>
-				))}
-				{all.map((a, i) => <path class="me-curve" d={curve(a)} style={`stroke:${colors[i]}`} />)}
-				{colors.map((c) => <path class="me-task" style={`stroke:${c}`} />)}
-				<line class="me-line" x1={x(start)} x2={x(start)} y1="-4" y2={CURVES.h} />
-				{colors.map((c, i) => <circle class="me-dot" r="5" cx={x(start)} cy={y(at[i])} style={`fill:${c}`} />)}
-				<rect x={CURVES.left} y="-6" width={CURVES.w - CURVES.left} height={CURVES.h + 30} fill="transparent" />
-			</svg>
-			<div class="me-key">
-				<span><i style={`background:${colors[0]}`}></i>Medium effort</span>
-				<span><i style={`background:${colors[1]}`}></i>Extra-high effort</span>
-			</div>
-			<p class="me-note">Move across the chart to change the threshold, click to keep it. The tasks follow it.</p>
-		</div>
-		<div>
-			<div class="hc-sec">Change for each task</div>
-			<p class="hc-sub" data-better>{better} of {tasks.length} tasks miss less often at extra-high, in percentage points</p>
-			<svg viewBox={`0 -6 ${TASKS.w} ${TASKS.h + 30}`}>
-				{[25, 0, -25, -50, -75].map((v) => (
-					<>
-						<line class:list={["me-grid", { zero: v === 0 }]} x1={TASKS.left} x2={TASKS.w} y1={taskY(v)} y2={taskY(v)} />
-						<text x={TASKS.left - 6} y={taskY(v) + 4} text-anchor="end">{v > 0 ? "+" : v < 0 ? "−" : ""}{Math.abs(v)}</text>
-					</>
-				))}
-				<text x={TASKS.left} y={TASKS.h + 18}>{tasks.length} tasks, ordered by change at 1 cm</text>
-				{ordered.map(({ task, i }, j) => {
-					const d = change(task, thresholdMm(start));
-					const px = taskX(j, tasks.length);
-					return (
-						<g class="me-bar" data-mark data-k={String(i)} role="img" aria-label={`${task.name}: ${signed(d)} points`}>
-							<line x1={px} x2={px} y1={taskY(0)} y2={taskY(d)} style={`stroke:${taskColor(d)}`} />
-							<circle cx={px} cy={taskY(d)} r="3.6" style={`fill:${taskColor(d)}`} />
-							<rect x={px - taskStep(tasks.length) / 2} y="-6" width={taskStep(tasks.length)} height={TASKS.h + 6} fill="transparent" />
-						</g>
-					);
-				})}
-			</svg>
-		</div>
+				);
+			})}
+			<rect x={CURVES.left} y="62" width={CURVES.right - CURVES.left} height={CURVES.base - 36} fill="transparent" />
+		</svg>
+		<svg viewBox={`${TASKS.from} 0 ${TASKS.width} 483`} role="group" aria-label="Change for each task">
+			<text class="me-title" data-lead x={TASKS.left} y="43">Change above 1 cm</text>
+			{[25, 0, -25, -50, -75].map((v) => (
+				<>
+					<line class:list={["me-grid", { zero: v === 0 }]} x1={TASKS.left} x2={TASKS.right} y1={taskY(v)} y2={taskY(v)} />
+					<text x={TASKS.left - 12} y={taskY(v) + 8} text-anchor="end">{v < 0 ? "−" : ""}{Math.abs(v)}</text>
+				</>
+			))}
+			<text transform="translate(762 227) rotate(-90)" text-anchor="middle">Percentage points</text>
+			<text x={(TASKS.left + TASKS.right) / 2} y="418" text-anchor="middle">Tasks ordered by change</text>
+			{ordered.map(({ task, i }, j) => {
+				const d = change(task, thresholdMm(start));
+				const px = taskX(j, tasks.length);
+				return (
+					<g class="me-bar" data-mark data-k={String(i)} role="img" aria-label={`${task.name}: ${signed(d)} points`}>
+						<line x1={px} x2={px} y1={taskY(0)} y2={taskY(d)} />
+						<circle cx={px} cy={taskY(d)} r="4.5" />
+						<rect x={px - taskStep(tasks.length) / 2} y="55" width={taskStep(tasks.length)} height="345" fill="transparent" />
+					</g>
+				);
+			})}
+		</svg>
 	</div>
+	<p class="me-note">Move across the left chart to change the threshold, click to keep it. The tasks follow it.</p>
 	<details class="hc-data">
 		<summary>Data table</summary>
 		<DataTable label="Figure 10 data, submissions that missed by more than 1 cm">
@@ -99,13 +108,9 @@ const xTicks = [
 
 <style>
 	.me-two {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	@media (max-width: 40rem) {
-		.me-two {
-			grid-template-columns: minmax(0, 1fr);
-		}
+		display: grid;
+		grid-template-columns: minmax(0, 700fr) minmax(0, 675fr);
+		column-gap: 2%;
 	}
 
 	svg {
@@ -115,55 +120,77 @@ const xTicks = [
 	}
 
 	svg text {
-		font-family: var(--font-mono);
-		font-size: 11.5px;
-		fill: var(--ink-3);
+		font-size: 22px;
+		fill: #5a636b;
+	}
+
+	svg .me-title {
+		font-size: 26px;
+		font-weight: 650;
+		fill: #0f141a;
+	}
+
+	svg .me-strong {
+		font-size: 23px;
+		fill: #0f141a;
+	}
+
+	svg .me-value {
+		font-size: 23px;
+		font-weight: 650;
 	}
 
 	@media (max-width: 40rem) {
+		.me-two {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 12px;
+		}
+
 		svg text {
-			font-size: 13px;
+			font-size: 24px;
 		}
 	}
 
 	.me-grid {
-		stroke: var(--rule);
-	}
-
-	.me-grid.zero {
-		stroke: var(--ink-3);
-	}
-
-	.me-curve,
-	.me-task {
-		fill: none;
-		stroke-linejoin: round;
-		transition: opacity var(--dur-1) var(--ease-out);
-	}
-
-	.me-curve {
+		stroke: #dfe2e5;
 		stroke-width: 2;
 	}
 
-	.me-task {
-		stroke-width: 1.75;
+	.me-grid.zero {
+		stroke: #53606b;
+	}
+
+	.me-axis {
+		fill: none;
+		stroke: #53606b;
+		stroke-width: 2;
+	}
+
+	.me-curve,
+	.me-task,
+	.me-key {
+		fill: none;
+		stroke-width: 4;
+		transition: opacity var(--dur-1) var(--ease-out);
+	}
+
+	.dashed {
+		stroke-dasharray: 12 6;
 	}
 
 	.is-task .me-curve {
-		opacity: 0.25;
+		opacity: 0.2;
 	}
 
-	.is-task .me-dot {
+	.is-task .me-dot,
+	.is-task .me-value {
 		opacity: 0;
 	}
 
 	.me-line {
-		stroke: var(--ink-2);
-	}
-
-	.me-dot {
-		stroke: var(--bg);
-		stroke-width: 2;
+		stroke: #878a8d;
+		stroke-width: 3;
+		stroke-dasharray: 5 6;
 	}
 
 	.me-scrub {
@@ -178,34 +205,25 @@ const xTicks = [
 	}
 
 	.me-bar line {
-		stroke-width: 3;
-		stroke-linecap: round;
-		opacity: 0.45;
+		stroke: #b3bec6;
+		stroke-width: 6;
 	}
 
-	.me-key {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 16px;
-		margin-top: 10px;
-		font-size: 12.5px;
-		color: var(--ink-2);
+	.me-bar circle {
+		fill: #b3bec6;
 	}
 
-	.me-key span {
-		display: flex;
-		align-items: center;
-		gap: 6px;
+	/* The hovered task takes the accent; no task is marked until the reader points at one. */
+	.me-bar.hot line {
+		stroke: #07796f;
 	}
 
-	.me-key i {
-		width: 14px;
-		height: 3px;
-		border-radius: 2px;
+	.me-bar.hot circle {
+		fill: #07796f;
 	}
 
 	.me-note {
-		margin: 10px 0 0;
+		margin: 8px 0 0;
 		font-size: 12px;
 		color: var(--ink-3);
 	}
@@ -214,14 +232,14 @@ const xTicks = [
 <script>
 	import charts from "../../data/charts.json";
 	import { activate, bindMarks, dismiss, type Mark } from "./hover";
-	import { STEPS, change, cm, curve, over, share, signed, taskColor, taskY, thresholdMm, x, y, CURVES } from "./motion";
+	import { STEPS, change, cm, curve, over, share, signed, taskY, thresholdMm, valueLabel, x, y, CURVES } from "./motion";
 	import { tipHtml } from "./tip-content";
 
 	const tasks = charts.errors;
 	const all = [tasks.flatMap((t) => t.medium), tasks.flatMap((t) => t.xhigh)];
 	const series = [
-		{ name: "Medium", color: "var(--ink-3)" },
-		{ name: "Extra high", color: "var(--hue-model)" },
+		{ name: "Medium", color: "#53606b" },
+		{ name: "Extra high", color: "#07796f" },
 	];
 	const count = (n: number) => n.toLocaleString("en-US");
 
@@ -231,9 +249,8 @@ const xTicks = [
 		const dots = scrub.querySelectorAll<SVGCircleElement>(".me-dot");
 		const taskCurves = scrub.querySelectorAll<SVGPathElement>(".me-task");
 		const bars = [...root.querySelectorAll<SVGGElement>(".me-bar")];
-		const lead = root.querySelector<HTMLElement>("[data-lead]")!;
-		const sub = root.querySelector<HTMLElement>("[data-sub]")!;
-		const better = root.querySelector<HTMLElement>("[data-better]")!;
+		const lead = root.querySelector<SVGTextElement>("[data-lead]")!;
+		const values = scrub.querySelectorAll<SVGTextElement>(".me-value");
 		// pin is the threshold the reader chose; shown follows the pointer until it leaves.
 		let pin = 0.5;
 		let shown = pin;
@@ -246,22 +263,21 @@ const xTicks = [
 			dots.forEach((dot, i) => {
 				dot.setAttribute("cx", String(x(shown)));
 				dot.setAttribute("cy", String(y(at[i])));
+				const label = valueLabel(i, shown);
+				values[i].setAttribute("x", String(x(shown) + label.dx));
+				values[i].setAttribute("y", String(y(at[i]) + label.dy));
+				values[i].setAttribute("text-anchor", label.anchor);
+				values[i].textContent = `${at[i].toFixed(1)}%`;
 			});
-			lead.textContent = `Missed by more than ${cm(shown)} cm`;
-			sub.textContent = `${at[0].toFixed(1)}% of submissions at medium, ${at[1].toFixed(1)}% at extra-high`;
-			let fewer = 0;
+			lead.textContent = `Change above ${cm(shown)} cm`;
 			for (const bar of bars) {
 				const d = change(tasks[Number(bar.dataset.k)], mm);
-				if (d < 0) fewer++;
 				const stem = bar.querySelector("line")!;
 				const head = bar.querySelector("circle")!;
 				stem.setAttribute("y2", String(taskY(d)));
-				stem.style.stroke = taskColor(d);
 				head.setAttribute("cy", String(taskY(d)));
-				head.style.fill = taskColor(d);
 				bar.setAttribute("aria-label", `${tasks[Number(bar.dataset.k)].name}: ${signed(d)} points`);
 			}
-			better.textContent = `${fewer} of ${tasks.length} tasks miss less often at extra-high, in percentage points`;
 			scrub.setAttribute("aria-valuenow", cm(shown));
 			scrub.setAttribute("aria-valuetext", `${cm(shown)} cm: medium ${at[0].toFixed(1)}%, extra high ${at[1].toFixed(1)}%`);
 		};
@@ -276,7 +292,7 @@ const xTicks = [
 			// Above the plot, so it never covers the curves it reads from.
 			anchor: () => {
 				const box = scrub.getBoundingClientRect();
-				return { x: box.left + (x(shown) / CURVES.w) * box.width, y: box.top };
+				return { x: box.left + ((x(shown) - CURVES.from) / CURVES.width) * box.width, y: box.top };
 			},
 			off: () => {
 				shown = pin;
@@ -325,7 +341,7 @@ const xTicks = [
 
 		const at = (e: PointerEvent) => {
 			const box = scrub.getBoundingClientRect();
-			const u = (((e.clientX - box.left) / box.width) * CURVES.w - CURVES.left) / (CURVES.w - CURVES.left);
+			const u = (CURVES.from + ((e.clientX - box.left) / box.width) * CURVES.width - CURVES.left) / (CURVES.right - CURVES.left);
 			return Math.max(0, Math.min(1, Math.round(u * STEPS) / STEPS));
 		};
 		let down = false;

@@ -8,8 +8,9 @@ export interface Task {
 }
 
 export const STEPS = 80;
-export const CURVES = { w: 420, h: 250, left: 40 };
-export const TASKS = { w: 420, h: 250, left: 34, top: 40, range: 125 };
+// Coordinates are those of the image this figure replaced; each panel is a window onto them.
+export const CURVES = { from: 0, width: 700, left: 117, right: 657, base: 387, unit: 3.25 };
+export const TASKS = { from: 735, width: 675, left: 837, right: 1392, zero: 161, unit: 2.827 };
 
 export const thresholdMm = (u: number) => 10 ** (2 * u);
 export const cm = (u: number) => {
@@ -23,12 +24,20 @@ export const change = (task: Task, mm: number) => share(task.xhigh, mm) - share(
 
 export const signed = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
 
-export const x = (u: number) => CURVES.left + u * (CURVES.w - CURVES.left);
-export const y = (pct: number) => CURVES.h * (1 - pct / 100);
+export const x = (u: number) => CURVES.left + u * (CURVES.right - CURVES.left);
+export const y = (pct: number) => CURVES.base - pct * CURVES.unit;
 export const curve = (errors: number[]) =>
-	Array.from({ length: 121 }, (_, i) => `${i ? "L" : "M"}${x(i / 120).toFixed(1)} ${y(share(errors, thresholdMm(i / 120))).toFixed(1)}`).join("");
+	Array.from({ length: 241 }, (_, i) => {
+		const py = y(share(errors, thresholdMm(i / 240))).toFixed(1);
+		return i ? `H${x(i / 240).toFixed(1)}V${py}` : `M${x(0)} ${py}`;
+	}).join("");
 
-export const taskStep = (count: number) => (TASKS.w - TASKS.left) / count;
+/** Where each series' value sits beside its dot, flipped near an edge so it stays inside the plot. */
+export const valueLabel = (series: number, u: number) => {
+	const left = series ? u >= 0.2 : u > 0.8;
+	return { dx: left ? -14 : 14, dy: series ? 34 : -17, anchor: left ? "end" : "start" };
+};
+
+export const taskStep = (count: number) => (TASKS.right - TASKS.left) / count;
 export const taskX = (i: number, count: number) => TASKS.left + taskStep(count) * (i + 0.5);
-export const taskY = (pts: number) => (TASKS.h * (TASKS.top - pts)) / TASKS.range;
-export const taskColor = (pts: number) => (pts < 0 ? "var(--hue-model)" : pts > 0 ? "var(--ink-3)" : "var(--rule-strong)");
+export const taskY = (pts: number) => TASKS.zero - pts * TASKS.unit;

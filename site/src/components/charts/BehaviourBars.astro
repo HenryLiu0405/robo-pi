@@ -4,29 +4,30 @@ import DataTable from "../methods/DataTable.astro";
 import { tipHtml, tipText } from "./tip-content";
 import "./chart.css";
 
+// Colours and coordinates are those of the image this figure replaced.
 const HARNESS = {
-	rp: { name: "Robo-Pi", color: "var(--hue-robopi)" },
-	cc: { name: "Claude Code", color: "var(--hue-cc)" },
-	cx: { name: "Codex", color: "var(--hue-codex)" },
-	pi: { name: "Generic Pi", color: "var(--hue-pi)" },
+	rp: { name: "Robo-Pi", color: "#d9793f", fill: "#f2cdb6" },
+	cx: { name: "Codex", color: "#5769af", fill: "#c6cfee" },
+	cc: { name: "Claude Code", color: "#2ba28f", fill: "#bfe6de" },
+	pi: { name: "Generic Pi", color: "#929292", fill: "#dddddd" },
 };
-// Neighbouring bars stay distinguishable for colour-blind readers in this order.
-const ALL = ["rp", "cc", "cx", "pi"] as const;
-const CODING = ["cc", "cx", "pi"] as const;
+const ALL = ["rp", "cx", "cc", "pi"] as const;
+const CODING = ["cx", "cc", "pi"] as const;
 const MODELS = [
-	["sol", "GPT-6.1 Sol"],
-	["opus", "Opus 5.5"],
-	["gemini", "Gemini 4 Argon"],
+	["opus", "Opus 5.5", "Opus 5.5"],
+	["sol", "GPT-6.1 Sol", "Sol"],
+	["gemini", "Gemini 4 Argon", "Gemini"],
 ] as const;
 const { attempts, counts } = charts.behaviour;
 const pct = (n: number, of: number) => Math.round((100 * n) / of) + "%";
 
 const behaviours = [
-	["Writes its own control script", "Robo-Pi ships the robot client, so its attempts have no control script to write."],
-	["Reads the robot client’s source", "Gemini 4 Argon, 79 tasks at three reasoning efforts."],
-	["Sleep-polls a running process", "Gemini 4 Argon, 79 tasks at three reasoning efforts."],
-].map(([title, foot], i) => ({
+	["Writes its own control script", "Writes its own|control script", "Robo-Pi ships the robot client, so its attempts have no control script to write."],
+	["Reads the robot client’s source", "Reads the robot|client source", "Gemini 4 Argon, 79 tasks at three reasoning efforts."],
+	["Sleep-polls a running process", "Sleep-polls a|running process", "Gemini 4 Argon, 79 tasks at three reasoning efforts."],
+].map(([title, label, foot], i) => ({
 	title,
+	label: label.split("|"),
 	rows: ALL.map((h) => ({
 		h,
 		n: counts[h][i],
@@ -35,8 +36,9 @@ const behaviours = [
 	})),
 }));
 
-const installs = MODELS.map(([m, model]) => ({
+const installs = MODELS.map(([m, model, short]) => ({
 	title: model,
+	label: [short],
 	rows: CODING.map((h) => {
 		const [n, of] = charts.installs[m][h];
 		const rows = CODING.map((q) => {
@@ -47,34 +49,82 @@ const installs = MODELS.map(([m, model]) => ({
 	}),
 }));
 
-const columns = [
-	{ head: "What agents rebuild", sub: `Gemini 4 Argon, share of ${attempts} attempts per harness`, groups: behaviours },
-	{ head: "Installs the simulator to model it", sub: "RoboCasa365, share of attempts, all efforts", groups: installs },
+// base and unit are the plot's zero line and its height per percentage point.
+const panels = [
+	{
+		title: "What agents rebuild every episode",
+		sub: `Gemini 4 Argon, 79 matched tasks x 3 efforts, ${attempts} trials per harness`,
+		groups: behaviours,
+		view: "20 0 722 460",
+		left: 107,
+		right: 712,
+		unit: 2.82,
+		centers: [209, 409, 609],
+		offsets: [-57, -19, 19, 57],
+		width: 35,
+		axis: "Trials (%)",
+	},
+	{
+		title: "Installs the simulator to model it",
+		sub: "RoboCasa365, PR8, all efforts (%)",
+		groups: installs,
+		view: "780 0 444 460",
+		left: 833,
+		right: 1196,
+		unit: 2.69,
+		centers: [895, 1015, 1135],
+		offsets: [-31, 0, 31],
+		width: 28,
+		axis: "",
+	},
 ];
+const base = 390;
 ---
 
-<div class="hc" data-behaviour>
-	<div class="hc-two">
-		{columns.map((c) => (
-			<div>
-				<div class="hc-sec">{c.head}</div>
-				<p class="hc-sub">{c.sub}</p>
-				<div class="hc-stack">
-					{c.groups.map((g) => (
-						<div>
-							<div class="hc-h">{g.title}</div>
-							{g.rows.map((r) => (
-								<div class="hc-row" data-mark data-k={r.h} data-tip={tipHtml(r.tip)} role="img" aria-label={`${HARNESS[r.h].name}. ${tipText(r.tip)}`} style={`--c:${HARNESS[r.h].color}`}>
-									<span class="hc-name">{HARNESS[r.h].name}</span>
-									<span class="hc-track"><span class="hc-fill" style={`width:${(100 * r.n) / r.of}%`} /></span>
-									<span class="hc-val">{pct(r.n, r.of)}</span>
-								</div>
-							))}
-						</div>
+<div class="hc bb" data-behaviour>
+	<div class="hc-paper">
+		<div class="bb-panels">
+			{panels.map((p) => (
+				<svg viewBox={p.view} role="group" aria-label={p.title}>
+					<text class="bb-title" x={p.left} y="40">{p.title}</text>
+					<text class="bb-sub" x={p.left} y="70">{p.sub}</text>
+					{[0, 20, 40, 60, 80, 100].map((v) => (
+						<>
+							{v > 0 && <line class="bb-grid" x1={p.left} x2={p.right} y1={base - v * p.unit} y2={base - v * p.unit} />}
+							<line class="bb-axis" x1={p.left - 7} x2={p.left} y1={base - v * p.unit} y2={base - v * p.unit} />
+							<text class="bb-tick" x={p.left - 13} y={base - v * p.unit + 7} text-anchor="end">{v}</text>
+						</>
 					))}
-				</div>
-			</div>
-		))}
+					{p.axis && <text class="bb-tick" transform="translate(39 250) rotate(-90)" text-anchor="middle">{p.axis}</text>}
+					<path class="bb-axis" d={`M${p.left} 93V${base}H${p.right}`} />
+					{p.groups.map((g, i) => (
+						<>
+							<line class="bb-axis" x1={p.centers[i]} x2={p.centers[i]} y1={base} y2={base + 7} />
+							{g.label.map((line, j) => (
+								<text class="bb-tick" x={p.centers[i]} y={base + 33 + j * 24} text-anchor="middle">{line}</text>
+							))}
+							{g.rows.map((r, j) => {
+								const h = ((100 * r.n) / r.of) * p.unit;
+								const x = p.centers[i] + p.offsets[j] - p.width / 2;
+								const reach = Math.max(h + 24, 60);
+								return (
+									<g class="bb-bar" data-mark data-k={r.h} data-tip={tipHtml(r.tip)} role="img" aria-label={`${HARNESS[r.h].name}. ${tipText(r.tip)}`}>
+										<rect x={x} y={base - reach} width={p.width} height={reach} fill="transparent" />
+										<rect x={x} y={base - h} width={p.width} height={h} fill={HARNESS[r.h].fill} stroke={HARNESS[r.h].color} stroke-width="2" />
+										<text class="bb-val" x={x + p.width / 2} y={base - h - 7} text-anchor="middle">{Math.round((100 * r.n) / r.of)}</text>
+									</g>
+								);
+							})}
+						</>
+					))}
+				</svg>
+			))}
+		</div>
+		<div class="bb-key">
+			{ALL.map((h) => (
+				<span data-k={h}><i style={`background:${HARNESS[h].fill};border-color:${HARNESS[h].color}`} />{HARNESS[h].name}</span>
+			))}
+		</div>
 	</div>
 	<details class="hc-data">
 		<summary>Data table</summary>
@@ -101,3 +151,119 @@ const columns = [
 
 	for (const root of document.querySelectorAll("[data-behaviour]")) bindStaticMarks(root);
 </script>
+
+<style>
+	.bb-panels {
+		display: flex;
+		align-items: flex-start;
+	}
+
+	.bb-panels svg {
+		display: block;
+		min-width: 0;
+		overflow: visible;
+	}
+
+	.bb-panels svg:first-child {
+		flex: 722;
+	}
+
+	.bb-panels svg:last-child {
+		flex: 444;
+	}
+
+	svg text {
+		fill: #3a3a3a;
+	}
+
+	.bb-title {
+		font-size: 24px;
+		font-weight: 700;
+	}
+
+	svg .bb-sub {
+		font-size: 20px;
+		fill: #6b6b6b;
+	}
+
+	.bb-tick {
+		font-size: 21px;
+	}
+
+	.bb-val {
+		font-size: 17px;
+	}
+
+	.bb-grid {
+		stroke: #efefef;
+		stroke-width: 2;
+	}
+
+	.bb-axis {
+		fill: none;
+		stroke: #959595;
+		stroke-width: 2;
+	}
+
+	.hc .hot .bb-val {
+		font-weight: 700;
+	}
+
+	.bb-bar:focus:not(:focus-visible) {
+		outline: none;
+	}
+
+	.bb-key {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 4px 24px;
+		padding: 4px 0 6px;
+		font-size: 12px;
+	}
+
+	.bb-key span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.bb-key i {
+		width: 23px;
+		height: 8px;
+		border: 1px solid;
+		box-sizing: content-box;
+	}
+
+	@media (max-width: 40rem) {
+		.bb-panels {
+			flex-direction: column;
+			align-items: center;
+			gap: 14px;
+		}
+
+		.bb-panels svg:first-child {
+			flex: none;
+			width: 100%;
+		}
+
+		/* The same scale as the wider panel above it. */
+		.bb-panels svg:last-child {
+			flex: none;
+			width: 61.5%;
+			overflow: visible;
+		}
+
+		.bb-title {
+			font-size: 28px;
+		}
+
+		.bb-tick {
+			font-size: 23px;
+		}
+
+		.bb-val {
+			font-size: 21px;
+		}
+	}
+</style>

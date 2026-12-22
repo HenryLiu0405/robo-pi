@@ -4,11 +4,14 @@ import DataTable from "../methods/DataTable.astro";
 import { tipHtml, tipText, type Tip } from "./tip-content";
 import "./chart.css";
 
+// Colours are those of the image this figure replaced.
 const SETTINGS = [
-	{ name: "Codex", color: "var(--hue-codex)" },
-	{ name: "Codex, 20 images", color: "color-mix(in srgb, var(--hue-codex) 55%, var(--surface))" },
-	{ name: "Robo-Pi", color: "var(--hue-robopi)" },
+	{ name: "Codex (native)", color: "#af4824" },
+	{ name: "Codex (20 images)", color: "#af4824" },
+	{ name: "Robo-Pi", color: "#206aa6" },
 ];
+const BEFORE = "#cbd7dc";
+const AFTER = "#36505c";
 const { before, after, total, sequences, observations } = charts.calls;
 const num = (n: number) => n.toLocaleString("en-US");
 const foot = "35 RoboDojo tasks solved in all three settings.";
@@ -20,8 +23,8 @@ const split = SETTINGS.map((s, i) => {
 	const tip: Tip = {
 		title: `${s.name}: model calls`,
 		rows: [
-			{ color: `color-mix(in srgb, ${s.color} 30%, var(--surface))`, name: "Before first action", value: num(before[i]) },
-			{ color: s.color, name: "After first action", value: num(after[i]) },
+			{ color: BEFORE, name: "Before first action", value: num(before[i]) },
+			{ color: AFTER, name: "After first action", value: num(after[i]) },
 			{ color: "transparent", name: "Total", value: num(total[i]) },
 		],
 		foot,
@@ -30,50 +33,52 @@ const split = SETTINGS.map((s, i) => {
 });
 
 const singles = [
-	{ title: "Action sequences sent", values: sequences },
-	{ title: "Observations", values: observations },
+	{ title: "Action sequences", tipTitle: "Action sequences sent", values: sequences },
+	{ title: "Observations", tipTitle: "Observations", values: observations },
 ].map((g) => ({
 	...g,
 	rows: SETTINGS.map((s, i) => ({
 		...s,
 		n: g.values[i],
-		tip: { title: g.title, foot, rows: SETTINGS.map((q, j) => ({ ...q, value: num(g.values[j]), on: i === j })) },
+		tip: { title: g.tipTitle, foot, rows: SETTINGS.map((q, j) => ({ ...q, value: num(g.values[j]), on: i === j })) },
 	})),
 }));
 ---
 
 <div class="hc cs" data-calls>
-	<div class="hc-two">
-		<div>
-			<div class="hc-h">Model calls</div>
-			<div class="cs-key"><span><i class="cs-before"></i>Before first action</span><span><i class="cs-after"></i>After</span></div>
+	<div class="hc-paper cs-grid">
+		<div class="cs-col cs-model">
+			<div class="cs-head">
+				<div class="cs-h">Model calls</div>
+				<div class="cs-key"><span><i style={`background:${BEFORE}`}></i>Before first action</span><span><i style={`background:${AFTER}`}></i>After</span></div>
+			</div>
 			{split.map((s, i) => (
-				<div class="hc-row cs-split" data-mark data-k={String(i)} data-tip={tipHtml(s.tip)} role="img" aria-label={tipText(s.tip)} style={`--c:${s.color}`}>
-					<span class="hc-name">{s.name}</span>
+				<div class="cs-row" data-mark data-k={String(i)} data-tip={tipHtml(s.tip)} role="img" aria-label={tipText(s.tip)} style={`--c:${s.color}`}>
+					<span class="cs-name">{s.name}</span>
 					<span class="cs-bar">
 						<span class="cs-segs" style={`width:${(100 * total[i]) / maxCalls}%`}>
-							<span class="cs-before hc-val" style={`flex:${before[i]}`}>{num(before[i])}</span>
-							<span class="cs-after hc-val" style={`flex:${after[i]}`}>{num(after[i])}</span>
+							<span style={`flex:${before[i]};background:${BEFORE}`}>{num(before[i])}</span>
+							<span style={`flex:${after[i]};background:${AFTER};color:#fff`}>{num(after[i])}</span>
 						</span>
+						<b>{num(total[i])}</b>
 					</span>
-					<span class="hc-val">{num(total[i])}</span>
 				</div>
 			))}
 		</div>
-		<div class="hc-stack">
-			{singles.map((g) => (
-				<div>
-					<div class="hc-h">{g.title}</div>
-					{g.rows.map((r, i) => (
-						<div class="hc-row" data-mark data-k={String(i)} data-tip={tipHtml(r.tip)} role="img" aria-label={`${r.name}. ${tipText(r.tip)}`} style={`--c:${r.color}`}>
-							<span class="hc-name">{r.name}</span>
-							<span class="hc-track"><span class="hc-fill" style={`width:${(100 * r.n) / maxRobot}%`} /></span>
-							<span class="hc-val">{num(r.n)}</span>
-						</div>
-					))}
-				</div>
-			))}
-		</div>
+		{singles.map((g) => (
+			<div class="cs-col">
+				<div class="cs-head"><div class="cs-h">{g.title}</div></div>
+				{g.rows.map((r, i) => (
+					<div class="cs-row" data-mark data-k={String(i)} data-tip={tipHtml(r.tip)} role="img" aria-label={`${r.name}. ${tipText(r.tip)}`} style={`--c:${r.color}`}>
+						<span class="cs-name">{r.name}</span>
+						<span class="cs-bar">
+							<span class="cs-fill" style={`width:${(100 * r.n) / maxRobot}%`} />
+							<b class="cs-own">{num(r.n)}</b>
+						</span>
+					</div>
+				))}
+			</div>
+		))}
 	</div>
 	<details class="hc-data">
 		<summary>Data table</summary>
@@ -99,19 +104,31 @@ const singles = [
 </div>
 
 <style>
-	.cs {
-		--name: 112px;
+	.cs-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.05fr) minmax(0, 0.75fr);
+		column-gap: 18px;
+		font-size: 12px;
 	}
 
-	/* The key has no setting of its own, so it shows the two shades in neutral. */
+	.cs-head {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		height: 44px;
+	}
+
+	.cs-h {
+		font-size: 14px;
+		font-weight: 650;
+		white-space: nowrap;
+	}
+
 	.cs-key {
-		--c: var(--ink-3);
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 16px;
-		margin-bottom: 8px;
-		font-size: 12px;
-		color: var(--ink-2);
+		column-gap: 14px;
+		color: #5a636b;
 	}
 
 	.cs-key span {
@@ -121,23 +138,49 @@ const singles = [
 	}
 
 	.cs-key i {
-		width: 10px;
-		height: 10px;
-		border-radius: 3px;
+		width: 12px;
+		height: 12px;
 	}
 
-	.cs-split {
-		min-height: 36px;
+	.cs-model .cs-head,
+	.cs-model .cs-bar {
+		margin-left: 122px;
+	}
+
+	.cs-row {
+		display: flex;
+		align-items: center;
+		position: relative;
+		min-height: 42px;
+	}
+
+	/* Names sit once, beside the first column, while the three columns share rows. */
+	.cs-name {
+		display: none;
+		font-weight: 650;
+		color: var(--c);
+		white-space: nowrap;
+	}
+
+	.cs-model .cs-name {
+		display: block;
+		position: absolute;
+		left: 0;
 	}
 
 	.cs-bar {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 7px;
 		min-width: 0;
+		padding-right: 42px;
 	}
 
 	.cs-segs {
 		display: flex;
-		gap: 1px;
-		height: 22px;
+		flex: none;
+		height: 24px;
 	}
 
 	.cs-segs > span {
@@ -147,14 +190,47 @@ const singles = [
 		padding: 0 2px;
 	}
 
-	.cs-before {
-		border-radius: 3px 0 0 3px;
-		background: color-mix(in srgb, var(--c) 30%, var(--surface));
+	.cs-bar b {
+		flex: none;
+		width: 35px;
+		font-weight: 650;
 	}
 
-	.cs-after {
-		border-radius: 0 5px 5px 0;
-		background: color-mix(in srgb, var(--c) 68%, var(--surface));
+	.cs-fill {
+		height: 16px;
+		background: var(--c);
+	}
+
+	.cs-own {
+		color: var(--c);
+	}
+
+	@media (max-width: 40rem) {
+		.cs-grid {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 12px;
+		}
+
+		.cs-model .cs-head,
+		.cs-model .cs-bar {
+			margin-left: 0;
+		}
+
+		.cs-row {
+			flex-direction: column;
+			align-items: stretch;
+			justify-content: center;
+		}
+
+		.cs-name,
+		.cs-model .cs-name {
+			display: block;
+			position: static;
+		}
+
+		.cs-bar {
+			flex: none;
+		}
 	}
 </style>
 
