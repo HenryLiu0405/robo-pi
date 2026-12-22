@@ -3,11 +3,11 @@
 
 <aside class="toc" aria-label="On this page">
 	<button class="toc-bar" type="button" aria-expanded="false" aria-controls="toc-list">
-		<span class="toc-now">On this page</span>
+		<span class="toc-now">Contents</span>
 		<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 	</button>
 	<nav class="toc-nav">
-		<p class="toc-h">On this page</p>
+		<p class="toc-h">Contents</p>
 		<ol class="toc-list" id="toc-list" role="list"></ol>
 	</nav>
 	<span class="toc-progress" aria-hidden="true"><span></span></span>
@@ -21,11 +21,16 @@
 	const fill = toc?.querySelector<HTMLElement>(".toc-progress > span");
 	const heads = [...document.querySelectorAll<HTMLElement>("main .section-head[id]")];
 	if (toc && list && bar && now && fill && heads.length) {
-		const links = heads.map((h) => {
+		const links = heads.map((h, i) => {
 			const li = document.createElement("li");
 			const a = document.createElement("a");
 			a.href = `#${h.id}`;
-			a.innerHTML = `<span class="toc-n">${h.querySelector(".section-no")?.textContent ?? ""}</span><span class="toc-t">${h.querySelector("h2")?.textContent ?? ""}</span>`;
+			const h2 = h.querySelector("h2")?.cloneNode(true) as HTMLElement | null;
+			h2?.querySelector(".section-no")?.remove();
+			const full = (h2?.textContent ?? "").trim();
+			a.dataset.short = h.dataset.short ?? full;
+			a.innerHTML = `<span class="toc-n">${i + 1}.</span><span class="toc-t">${a.dataset.short}</span>`;
+			a.title = full;
 			a.addEventListener("click", () => {
 				toc.classList.remove("open");
 				bar.setAttribute("aria-expanded", "false");
@@ -55,7 +60,7 @@
 				a.toggleAttribute("aria-current", i === cur);
 				a.classList.toggle("read", i < cur);
 			});
-			now.textContent = cur < 0 ? "On this page" : (links[cur].querySelector(".toc-t")?.textContent ?? "");
+			now.textContent = cur < 0 ? "Contents" : (links[cur].dataset.short ?? "");
 			toc.classList.toggle("started", cur >= 0);
 		};
 		addEventListener("scroll", () => (raf ||= requestAnimationFrame(update)), { passive: true });
@@ -92,8 +97,8 @@
 
 	.toc-list :global(a) {
 		display: grid;
-		grid-template-columns: 1.7rem minmax(0, 1fr);
-		gap: 0.2rem;
+		grid-template-columns: 1.4rem minmax(0, 1fr);
+		gap: 0.3rem;
 		padding: 0.38rem 0.6rem 0.38rem 0.7rem;
 		border-left: 2px solid var(--rule);
 		font-size: 13px;
@@ -104,10 +109,13 @@
 	}
 
 	.toc-list :global(.toc-n) {
-		font-family: var(--font-mono);
-		font-size: 11px;
-		padding-top: 1px;
+		color: var(--ink-3);
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.toc-list :global(a[aria-current] .toc-n) {
+		color: var(--ink);
 	}
 
 	.toc-list :global(a:hover) {
@@ -310,6 +318,68 @@
 			height: 2px;
 			border-radius: 0;
 			background: none;
+		}
+	}
+
+	/* Wide screens: the five questions stay open in the left margin. */
+	@media (min-width: 96rem) {
+		.toc {
+			top: 50%;
+			left: max(1rem, calc((100vw - var(--measure)) / 2 - 18rem));
+			padding: 0;
+		}
+
+		.toc-nav,
+		.toc:hover .toc-nav,
+		.toc:focus-within .toc-nav {
+			width: 16rem;
+			padding: 0;
+			background: none;
+			box-shadow: none;
+		}
+
+		.toc-h {
+			display: block;
+			margin-bottom: 0.4rem;
+		}
+
+		.toc-list {
+			gap: 0;
+		}
+
+		.toc-list :global(a),
+		.toc:hover .toc-list :global(a),
+		.toc:focus-within .toc-list :global(a) {
+			grid-template-columns: 1.4rem minmax(0, 1fr);
+			gap: 0.3rem;
+			width: 14rem;
+			padding: 0.3rem 0;
+			border: 0;
+			font-size: 15px;
+			line-height: 1.4;
+			color: var(--ink-2);
+		}
+
+		.toc-list :global(a)::before {
+			display: none;
+		}
+
+		.toc-list :global(a[aria-current]) {
+			color: var(--ink);
+			font-weight: 700;
+			background: none;
+		}
+
+		.toc-list :global(.toc-n),
+		.toc-list :global(.toc-t) {
+			opacity: 1;
+			white-space: normal;
+		}
+
+		.toc-progress {
+			display: block;
+			width: 14rem;
+			margin-top: 0.8rem;
 		}
 	}
 

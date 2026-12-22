@@ -23,7 +23,7 @@ body {
 	font-family: var(--font-serif);
 	font-size: var(--text-body);
 	font-weight: 430;
-	line-height: 1.66;
+	line-height: 1.7;
 	font-kerning: normal;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
@@ -233,4 +233,11 @@ main.prose.prose > :is(h2, h3, h4, .section-head) + * {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/* Tables sit on the text column like every other figure. */
+main.prose.prose > table {
+	width: auto;
+	max-width: 100%;
+	justify-self: start;
 }

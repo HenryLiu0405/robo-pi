@@ -1,0 +1,45 @@
+---
+// Cover animation ported from the v5 bilingual post (assets/robopi-harness/loops.js): three loops, three clocks.
+---
+
+<div class="loops-cover">
+	<canvas data-director="loops" width="1920" height="1080" role="img" tabindex="0" aria-label="Three concentric loops turning at different speeds around the world"></canvas>
+	<button type="button" class="motion-toggle" aria-pressed="false"><span class="lbl-pause">Pause</span><span class="lbl-play">Play</span></button>
+</div>
+<script is:inline src="/js/loops.js?v=1"></script>
+
+<style>
+	.loops-cover {
+		position: relative;
+	}
+	.loops-cover canvas {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		background: var(--surface);
+		cursor: pointer;
+	}
+	.loops-cover canvas:focus-visible,
+	.motion-toggle:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.motion-toggle {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		font: 500 12.5px var(--font-sans);
+		padding: 3px 11px;
+		border-radius: 999px;
+		border: 1px solid var(--rule-strong);
+		background: var(--surface);
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+	.motion-toggle .lbl-play { display: none; }
+	.motion-toggle[aria-pressed="true"] .lbl-pause { display: none; }
+	.motion-toggle[aria-pressed="true"] .lbl-play { display: inline; }
+</style>

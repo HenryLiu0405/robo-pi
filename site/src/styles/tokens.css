@@ -102,10 +102,10 @@
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
 	--text-ui: 0.9375rem;
-	--text-body: clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem);
-	--text-lede: clamp(1.1875rem, 1.06rem + 0.5vw, 1.375rem);
+	--text-body: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+	--text-lede: clamp(1.1875rem, 1.1rem + 0.4vw, 1.3125rem);
 	--text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem);
-	--text-h2: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+	--text-h2: clamp(1.5rem, 1.25rem + 1vw, 1.95rem);
 	--text-h1: clamp(2.375rem, 1.6rem + 3.2vw, 4rem);
 	--text-numeral: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem);
 
@@ -126,19 +126,19 @@
 	/* Vertical rhythm. One scale for every page: text to text, text to a block (figure, table,
 	   callout), figure to its caption, heading to text, and section breaks. */
 	--flow-text: 1.15rem;
-	--flow-block: 3.25rem;
+	--flow-block: 2.5rem;
 	--flow-cap: 1rem;
 	--flow-cap-sm: 0.625rem;
 	--flow-head: 1.125rem;
-	--flow-sub: 3.25rem;
-	--flow-section: 7.25rem;
+	--flow-sub: 2.75rem;
+	--flow-section: 6rem;
 
 	--radius-sm: 6px;
 	--radius: 12px;
 	--radius-lg: 18px;
 
 	--gutter: clamp(1.25rem, 5vw, 2rem);
-	--measure: 40rem;
+	--measure: 58rem;
 	--wide: 68rem;
 
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);

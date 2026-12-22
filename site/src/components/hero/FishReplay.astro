@@ -46,7 +46,6 @@ const ticks = [0, 5, 10, 15, 20, 25];
 					</div>
 					<blockquote class="quote">
 						<p>“{run.quote}”</p>
-						<footer>{run.quoteNote}</footer>
 					</blockquote>
 				</section>
 			))
@@ -242,13 +241,18 @@ const ticks = [0, 5, 10, 15, 20, 25];
 
 	.stage {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: clamp(0.625rem, 2.4vw, 1.5rem);
+	}
+
+	.pane {
+		min-width: 0;
 	}
 
 	.pane-head {
 		display: flex;
 		align-items: center;
+		min-width: 0;
 		gap: 0.5rem;
 		margin-bottom: 0.6rem;
 		font-size: var(--text-sm);
@@ -257,6 +261,7 @@ const ticks = [0, 5, 10, 15, 20, 25];
 	.harness {
 		font-weight: 600;
 		color: var(--ink);
+		white-space: nowrap;
 	}
 
 	.dot {
@@ -279,6 +284,7 @@ const ticks = [0, 5, 10, 15, 20, 25];
 
 	.clock {
 		margin-left: auto;
+		flex: none;
 		color: var(--ink-2);
 		font-size: var(--text-sm);
 	}
@@ -418,11 +424,6 @@ const ticks = [0, 5, 10, 15, 20, 25];
 		color: var(--ink);
 	}
 
-	.quote footer {
-		font-size: var(--text-xs);
-		line-height: 1.45;
-		color: var(--ink-2);
-	}
 
 	.controls {
 		display: grid;
