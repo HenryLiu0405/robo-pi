@@ -4,17 +4,10 @@ import TwoLoop from "../../components/TwoLoop.astro";
 import PlugTwo from "../../components/dev3/PlugTwo.astro";
 import TuiTeaser from "../../components/home/TuiTeaser.astro";
 import CellReceipt from "../../components/dev3/CellReceipt.astro";
-import { fishTrial } from "../../data/fish-trial";
-import replay from "../../data/fish-replay.json";
+import { towerTrial } from "../../data/tower-trial";
+import TowerReplay from "../../components/dev3/TowerReplay.astro";
 import { copy } from "../../data/copy";
 
-const [cc, rp] = fishTrial.runs;
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
-const metrics = [
-	{ k: "Outcome", cc: "Fish still in the fridge", rp: "Fish on the board, verifier passed" },
-	{ k: "Robot actions sent", cc: String(replay.claudeCode.actions), rp: String(replay.roboPi.actionCalls), ccW: replay.claudeCode.actions / replay.roboPi.actionCalls, rpW: 1 },
-	{ k: "Time until the run ended", cc: clock(cc.end), rp: clock(rp.end), ccW: cc.end / rp.end, rpW: 1 },
-];
 
 ---
 
@@ -31,48 +24,11 @@ const metrics = [
 			</p>
 		</div>
 
-		<div class="fish" role="group" aria-labelledby="fish-title">
-			<p class="fish-kicker" id="fish-title">{fishTrial.task}</p>
-			<p class="fish-same"><span>Same prompt</span><span>Same model: {fishTrial.model}</span><span>Same medium reasoning effort</span></p>
-			<div class="fish-pair">
-				<figure class="fish-run" data-tone="other">
-					<div class="frame"><img src="/img/fish/cc-end-1280.jpg" alt="Claude Code's last frame: the robot never left the open fridge, and the cutting board on the island is empty." width="1280" height="960" /></div>
-					<figcaption class="who">{cc.harness}</figcaption>
-				</figure>
-				<figure class="fish-run" data-tone="accent">
-					<div class="frame"><video class="fish-loop" src="/img/fish/rp-loop.mp4" poster="/img/fish/rp-end.jpg" muted loop playsinline preload="none" width="1280" height="960" aria-label="Robo-Pi's last seconds: the arm lowers the fish onto the cutting board on the kitchen island and lets go."></video></div>
-					<figcaption class="who">{rp.harness}</figcaption>
-				</figure>
-			</div>
-			<dl class="fish-metrics">
-				{
-					metrics.map((r) => (
-						<div class="fm-row">
-							<dt>{r.k}</dt>
-							<dd class="fm-cc">
-								{r.ccW !== undefined && <span class="fm-bar" style={`--w: ${r.ccW}`} />}
-								<span class="fm-v">{r.cc}</span>
-							</dd>
-							<dd class="fm-rp">
-								{r.rpW !== undefined && <span class="fm-bar" style={`--w: ${r.rpW}`} />}
-								<span class="fm-v">{r.rp}</span>
-							</dd>
-						</div>
-					))
-				}
-			</dl>
-			<p class="fish-why"><strong>Why zero?</strong> After {clock(cc.end)} the model ended its turn with a plan, <q>{cc.quote}</q>. Claude Code treats a finished turn as a finished task, so nobody asked it to continue.</p>
-			<p class="fish-more"><a href="/blog/#fig-1">Replay both runs</a> in the research post.</p>
+		<div class="fish tower" role="group" aria-labelledby="fish-title">
+			<p class="fish-kicker" id="fish-title">{towerTrial.task}</p>
+			<p class="fish-same"><span>Same prompt</span><span>Same model: {towerTrial.model}</span><span>Same medium reasoning effort</span></p>
+			<TowerReplay />
 		</div>
-	</section>
-
-	<section class="how wide" id="how">
-		<div class="how-head">
-			<p class="eyebrow">How it works</p>
-			<h2>Two loops, two clocks.</h2>
-			<p>The model works in the <strong>slow loop</strong>: it writes Python into a cell that keeps its state, reads skills and calls tools. The robot lives in the <strong>fast loop</strong>: code runs at the robot's rate inside a cell, and in realtime tasks a background controller keeps acting between the model's turns. Every action sent through the robot interface passes the <strong>action gate</strong> and comes back as a <strong>receipt</strong>, which the model reads when its cell ends.</p>
-		</div>
-		<TwoLoop />
 	</section>
 
 	<section class="block wide" id="tui" aria-labelledby="tui-h">
@@ -82,6 +38,15 @@ const metrics = [
 			<p>A terminal interface built on Pi's own TUI: start a run, follow the model's cells, Tool calls and receipts live, and step back through any finished trial. It ships on <code>main</code>: run <code>bin/robo-pi</code> from a checkout. <a href="https://github.com/HenryLiu0405/robo-pi/blob/main/integrations/embodied/tui/README.md">Terminal UI docs</a></p>
 		</div>
 		<TuiTeaser />
+	</section>
+
+	<section class="how wide" id="how">
+		<div class="how-head">
+			<p class="eyebrow">How it works</p>
+			<h2>Two loops, two clocks.</h2>
+			<p>The model works in the <strong>slow loop</strong>: it writes Python into a cell that keeps its state, reads skills and calls tools. The robot lives in the <strong>fast loop</strong>: code runs at the robot's rate inside a cell, and in realtime tasks a background controller keeps acting between the model's turns. Every action sent through the robot interface passes the <strong>action gate</strong> and comes back as a <strong>receipt</strong>, which the model reads when its cell ends.</p>
+		</div>
+		<TwoLoop />
 	</section>
 
 	<section class="block wide" id="cell" aria-labelledby="cell-h">
@@ -102,14 +67,15 @@ const metrics = [
 		<PlugTwo />
 	</section>
 
+	<section class="why wide" id="why-pi">
+		<div class="how-head">
+			<p class="eyebrow">Built on Pi</p>
+			<h2>Why Robo-Pi?</h2>
+			<p>Pi keeps its core minimal on purpose, and that is the thesis here too. Everything beyond the core is a place to build, and every part can be switched off, so the same harness is also the instrument for asking what a robot harness needs.</p>
+		</div>
+	</section>
 </Post>
 
-<script>
-	const loop = document.querySelector<HTMLVideoElement>(".fish-loop");
-	if (loop && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		new IntersectionObserver(([e]) => (e.isIntersecting ? loop.play().catch(() => {}) : loop.pause())).observe(loop);
-	}
-</script>
 
 <style>
 	.home-hero {
@@ -215,6 +181,14 @@ const metrics = [
 	.fish-run[data-tone="other"] img {
 		filter: saturate(0.4);
 	}
+
+
+	#tui .how-head { max-width: none; }
+	#tui .how-head h2 { white-space: nowrap; text-wrap: nowrap; }
+	#tui .how-head p:last-child { max-width: 40rem; }
+	@media (max-width: 64rem) { #tui .how-head h2 { white-space: normal; text-wrap: balance; } }
+
+	.tower :global(.replay) { margin-top: 0.25rem; }
 
 	.fish-more {
 		margin: 1rem 0 0;
