@@ -1,0 +1,141 @@
+---
+// Two ways in, as in the README: your robot model as a Tool on a recording, or your language model behind a profile.
+// Code and commands are verbatim from the README; the cell the model writes is the one from the Tool example above.
+import PlugCode from "../home/PlugCode.astro";
+
+const guide = "https://github.com/HenryLiu0405/robo-pi/blob/main/integrations/embodied/GUIDE.md";
+const readme = "https://github.com/HenryLiu0405/robo-pi#";
+
+const cmdTool = `python -m pip install -e ./integrations/embodied
+export EXAMPLES=integrations/embodied/examples
+export RUN_ROOT="$(mktemp -d)"
+cp -R "$EXAMPLES/policies" "$RUN_ROOT/my-policies"
+python -m pi_embodied local --tool "$RUN_ROOT/my-policies" \\
+  --observation "$EXAMPLES/observation.json" --output "$RUN_ROOT/recorded" \\
+  --code 'import json
+from pathlib import Path
+obs = json.loads(Path("observation.json").read_text())
+proposal = robot.call("demo_rl", {"position": obs["position"], "goal": obs["goal"]})
+print(proposal["value"])'`;
+
+const profile = `{
+  "my-model": {
+    "model": "my-deployed-model-id",
+    "api": "openai-responses",
+    "auth": "bearer",
+    "url_env": "MY_MODEL_BASE_URL",
+    "key_env": "MY_MODEL_API_KEY",
+    "context_window": 131072,
+    "max_output_tokens": 16384,
+    "max_images": 20
+  }
+}`;
+
+const cmdProfile = `python -m pi_embodied doctor --profiles my-models.json --task metaworldplus-reach-i00-standard`;
+---
+
+<div class="ways">
+	<article data-hue="rose">
+		<p class="who">You build robot models</p>
+		<h3>Your model is one function.</h3>
+		<p class="what">A VLA, world-action model, VLN model or RL policy registers as a Tool. The language model decides when to call it from inside its own cell.</p>
+		<PlugCode />
+		<p class="run">Run it on a recorded observation. No simulator, credential or weights needed.</p>
+		<div class="copybox">
+			<pre><code>{cmdTool}</code></pre>
+			<button type="button" class="copy-btn" data-copy={cmdTool}>Copy</button>
+		</div>
+		<p class="more"><a href={`${guide}#run-a-custom-tool-on-a-recorded-observation`}>Full walkthrough</a> · <a href={`${guide}#helping-robo-pi-use-your-tool`}>Helping Robo-Pi use your Tool</a></p>
+	</article>
+
+	<article data-hue="violet">
+		<p class="who">You build agents or language models</p>
+		<h3>Your model is one profile.</h3>
+		<p class="what">Any model behind an OpenAI Responses or Gemini API can drive the robot. Add a profile to a JSON file, with credentials named by environment variable.</p>
+		<figure class="pane">
+			<figcaption><span class="file">my-models.json</span><span class="note">your model, as a profile</span></figcaption>
+			<pre><code>{profile}</code></pre>
+		</figure>
+		<p class="run">Check that Robo-Pi can reach it, then stage a live EFE task.</p>
+		<div class="copybox">
+			<pre><code>{cmdProfile}</code></pre>
+			<button type="button" class="copy-btn" data-copy={cmdProfile}>Copy</button>
+		</div>
+		<p class="more"><a href={`${readme}run-an-external-skill-and-tool-on-an-efe-task`}>Stage and run a live EFE task</a> · <a href={`${guide}#model-profiles`}>Model profiles</a></p>
+	</article>
+</div>
+
+<script>
+	for (const btn of document.querySelectorAll<HTMLButtonElement>(".ways [data-copy]")) {
+		btn.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+				const prev = btn.textContent;
+				btn.textContent = "Copied";
+				setTimeout(() => (btn.textContent = prev), 1400);
+			} catch {
+				btn.textContent = "Select text";
+			}
+		});
+	}
+</script>
+
+<style>
+	.ways {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		font-family: var(--font-sans);
+	}
+
+	article {
+		--hue: var(--hue-skill);
+		--hue-ink: var(--hue-skill-ink);
+		--hue-wash: var(--hue-skill-wash);
+		--accent-ink: var(--hue-ink);
+		--accent-wash: var(--hue-wash);
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+		padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 2.5vw, 2rem);
+		border-radius: 16px;
+		background: var(--hue-wash);
+	}
+
+	article[data-hue="violet"] {
+		--hue: var(--c-violet);
+		--hue-ink: var(--c-violet-ink);
+		--hue-wash: var(--c-violet-wash);
+	}
+
+	.who {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--hue-ink);
+	}
+
+	h3 { margin: -0.5rem 0 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+
+	.what, .run, .more { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--ink-2); }
+	.run { margin-top: 0.25rem; font-weight: 700; color: var(--ink); }
+	.more a { color: var(--hue-ink); font-weight: 700; }
+
+	.pane { margin: 0; border-radius: 12px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+	.pane figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--rule); font-size: 12.5px; }
+	.pane .file { font-family: var(--font-mono); font-weight: 600; color: var(--hue-ink); }
+	.pane .note { color: var(--ink-3); }
+	.pane pre { margin: 0; padding: 0.9rem 1rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+
+	.copybox { position: relative; border-radius: 10px; background: #171923; border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden; }
+	.copybox pre { margin: 0; padding: 0.85rem 4.4rem 0.85rem 1rem; color: #eef1f8; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; overflow-x: auto; }
+	.copy-btn { position: absolute; top: 0.55rem; right: 0.6rem; appearance: none; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; padding: 0.24rem 0.62rem; border-radius: 6px; cursor: pointer; }
+	.copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+	@media (max-width: 62rem) {
+		.ways { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

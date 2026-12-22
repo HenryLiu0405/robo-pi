@@ -1,0 +1,95 @@
+---
+import Post from "../../layouts/Post.astro";
+import PlugCode from "../../components/home/PlugCode.astro";
+import FishStory from "../../components/dev3/FishStory.astro";
+import CellReceipt from "../../components/dev3/CellReceipt.astro";
+import TuiLive from "../../components/dev3/TuiLive.astro";
+import { copy } from "../../data/copy";
+
+const repo = "https://github.com/HenryLiu0405/robo-pi";
+---
+
+<Post title="Developers · Robo-Pi (v5)" description="Plug any model into a robot: one Python cell in, one receipt back. Replay a recorded trial in your terminal in 30 seconds, then register your own model as a Tool.">
+	<section class="home-hero wide" aria-labelledby="dev-title">
+		<div class="hero-text">
+			<h1 class="wordmark" id="dev-title">Robo-Pi</h1>
+			<p class="tagline">{copy.home.tagline}</p>
+			<p class="lede"><strong>{copy.home.lede}</strong> {copy.home.support}</p>
+			<p class="ctas">
+				<a class="cta primary" href="#try">Quickstart</a>
+				<a class="cta" href="/blog/">Read the research</a>
+				<a class="cta quiet" href={repo}>GitHub</a>
+			</p>
+		</div>
+		<FishStory howItWorks />
+	</section>
+
+	<section class="block wide" id="cell" aria-labelledby="cell-h">
+		<div class="how-head">
+			<p class="eyebrow">What you write</p>
+			<h2 id="cell-h">One cell in, one receipt back.</h2>
+			<p>Cell 28 of the Robo-Pi run above, verbatim. Nothing here was written by a person.</p>
+		</div>
+		<CellReceipt stdout={false} />
+	</section>
+
+	<section class="block wide" id="try" aria-labelledby="try-h">
+		<div class="how-head">
+			<p class="eyebrow">Try it in 30 seconds</p>
+			<h2 id="try-h">Replay the same trial in your terminal.</h2>
+			<p>Two commands. No model key, no simulator, no GPU.</p>
+		</div>
+		<TuiLive commands={["npm ci --ignore-scripts", "bin/robo-pi replay demo"]} />
+	</section>
+
+	<section class="block wide" id="plug-in" aria-labelledby="plug-h">
+		<div class="how-head">
+			<p class="eyebrow">What you plug in</p>
+			<h2 id="plug-h">Your model is one function.</h2>
+			<p>A VLA, world-action model, VLN model or RL policy registers as a Tool. The language model decides when to call it from inside its own cell.</p>
+		</div>
+		<PlugCode />
+	</section>
+</Post>
+
+<style>
+	.home-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (min-width: 64rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			min-height: calc(100svh - 4rem);
+			padding-top: 2rem;
+		}
+	}
+
+	.wordmark { margin: 0; font-size: clamp(3.6rem, 10vw, 7rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; }
+	.tagline { margin: 0.6rem 0 0; font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; color: var(--h-sky-ink); }
+	.lede { max-width: 36rem; margin: clamp(1.25rem, 3vw, 2rem) 0 0; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; color: var(--ink-2); }
+	.lede strong { color: var(--ink); }
+
+	.ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; }
+	.cta { display: inline-flex; align-items: center; padding: 0.7rem 1.15rem; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink); font-weight: 700; font-size: 0.98rem; text-decoration: none; }
+	.cta:hover { border-color: var(--chrome-rule); }
+	.cta.primary { background: var(--h-green-wash); border-color: color-mix(in srgb, var(--h-green) 55%, var(--rule)); color: var(--h-green-ink); }
+	.cta.primary:hover { background: color-mix(in srgb, var(--h-green) 30%, var(--h-green-wash)); }
+	.cta.quiet { border-color: transparent; color: var(--ink-2); }
+
+	.block { margin-top: clamp(4.5rem, 11vw, 8rem); font-family: var(--font-sans); }
+	.how-head { max-width: 40rem; margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem); }
+	.how-head .eyebrow { margin: 0 0 0.9rem; color: var(--eyebrow, var(--accent-ink)); }
+	#cell { --eyebrow: var(--h-violet-ink); }
+	#try { --eyebrow: var(--h-teal-ink); }
+	#plug-in { --eyebrow: var(--h-rose-ink); }
+	.how-head h2 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+	.how-head p:last-child { margin: 1.1rem 0 0; color: var(--ink-2); line-height: 1.6; }
+
+	@media (max-width: 48rem) { .cta.quiet { display: none; } }
+</style>

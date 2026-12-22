@@ -1,0 +1,62 @@
+---
+// Your model as a Tool, in the fewest lines: the bundled RL policy from the README (verbatim), and the cell
+// the model writes to call it. Everything a Tool sends passes the same gate and comes back as the same receipt.
+---
+
+<div class="pm" data-reveal>
+	<figure class="pane tool">
+		<figcaption><span class="who">You write</span><span class="file">my-policies/tools.py</span></figcaption>
+		<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> pi_embodied.registry <span class="k">import</span> Tool
+<span class="k">from</span> pi_embodied.schemas <span class="k">import</span> obj
+
+XYZ = &#123;<span class="s">"type"</span>: <span class="s">"array"</span>, <span class="s">"items"</span>: &#123;<span class="s">"type"</span>: <span class="s">"number"</span>&#125;, <span class="s">"minItems"</span>: 3, <span class="s">"maxItems"</span>: 3&#125;
+
+<span class="k">def</span> <span class="f">policy</span>(ctx, args):
+    delta = np.clip((np.asarray(args[<span class="s">"goal"</span>]) - args[<span class="s">"position"</span>]) * 8, -1, 1)
+    <span class="k">return</span> &#123;<span class="s">"action_type"</span>: <span class="s">"ee_delta"</span>, <span class="s">"actions"</span>: [[*delta, 0.0]]&#125;
+
+<span class="k">def</span> <span class="f">register</span>(add):
+    add(Tool(<span class="s">"demo_rl"</span>, <span class="s">"Propose one normalized ee_delta row from measured position and goal."</span>,
+             obj(&#123;<span class="s">"position"</span>: XYZ, <span class="s">"goal"</span>: XYZ&#125;, <span class="s">"position"</span>, <span class="s">"goal"</span>), policy))</code></pre>
+	</figure>
+	<figure class="pane cell">
+		<figcaption><span class="who">The model writes</span><span class="file">python(code)</span></figcaption>
+		<pre><code>proposal = robot.<span class="f">call</span>(<span class="s">"demo_rl"</span>, &#123;<span class="s">"position"</span>: obs[<span class="s">"position"</span>], <span class="s">"goal"</span>: obs[<span class="s">"goal"</span>]&#125;)
+print(proposal[<span class="s">"value"</span>])</code></pre>
+		<pre class="out"><code>[0.662, 1.0, -0.796, 0.0]</code></pre>
+		<p class="note">One function, one <code>register</code>. Replace <code>policy</code> with your weights or an HTTP call to your service. What it sends passes the same <strong>action gate</strong> and comes back as the same <strong>receipt</strong>.</p>
+	</figure>
+</div>
+
+<style>
+	.pm {
+		display: grid;
+		grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+		gap: 1rem 1.25rem;
+		font-family: var(--font-sans);
+	}
+
+	.pane { margin: 0; min-width: 0; border-radius: 12px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+	.tool { --tone: var(--h-rose-ink); }
+	.cell { --tone: var(--c-violet-ink); }
+
+	figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--rule); font-size: 12.5px; }
+	.who { font-weight: 800; color: var(--tone); }
+	.file { font-family: var(--font-mono); color: var(--ink-3); }
+
+	pre { margin: 0; padding: 0.9rem 1rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+	pre.out { border-top: 1px dashed var(--rule-strong); color: var(--c-green-ink); }
+
+	.k { color: var(--c-violet-ink); font-weight: 600; }
+	.f { color: var(--accent-ink); }
+	.s { color: var(--c-orange-ink); }
+
+	.note { margin: 0; padding: 0.8rem 1rem 1rem; border-top: 1px solid var(--rule); font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
+	.note strong { color: var(--ink); }
+	.note code { font-size: 0.9em; }
+
+	@media (max-width: 56rem) {
+		.pm { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>
