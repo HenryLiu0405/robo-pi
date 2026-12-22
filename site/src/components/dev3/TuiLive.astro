@@ -1,0 +1,344 @@
+---
+// The terminal UI's live view, replayed from printed frames of the bundled fish trial
+// (integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat). Frames come from
+// `robo-pi watch --play --step N --print --images halfblock` for N = 1..126, converted by
+// scripts/derive-tui-frames.py into /tui-watch/{light,dark}.json and fetched when this block scrolls into view.
+// The camera thumbnail the TUI draws in half-block cells is replaced by the recorded JPEG at the same cells.
+interface Props {
+	/** Shell commands shown as the terminal's first lines, with a copy button. */
+	commands?: string[];
+}
+const { commands = [] } = Astro.props;
+const cmdText = commands.join("\n");
+---
+
+<div class="tl" data-tui-live>
+	<div class="tl-bar">
+		<span class="tl-title">robo-pi watch c3_3a-retrieve-meat (live view)</span>
+		<span class="tl-ctl">
+			<button type="button" class="tl-btn" data-tl-play aria-pressed="true">Pause</button>
+			<label class="tl-scrub"><span class="visually-hidden">Step</span><input type="range" min="0" max="0" value="0" data-tl-range /></label>
+			<span class="tl-step" data-tl-step>loading…</span>
+		</span>
+	</div>
+	{
+		commands.length > 0 && (
+			<div class="tl-cmd">
+				<pre><code>{commands.map((c) => <span class="tl-cmd-line"><span class="tl-prompt">$ </span>{c}</span>)}</code></pre>
+				<button type="button" class="tl-copy" data-copy={cmdText}>Copy</button>
+			</div>
+		)
+	}
+	<div class="tl-screen" data-tl-screen>
+		<img class="tl-poster on-dark" src="/img/tui/watch-dark.png" alt="Robo-Pi TUI watch screen: the trial timeline, the model's transcript and the evidence pane with budgets and the latest receipt." width="1600" height="1002" loading="lazy" decoding="async" data-tl-poster />
+		<img class="tl-poster on-light" src="/img/tui/watch-light.png" alt="" width="1600" height="1002" loading="lazy" decoding="async" data-tl-poster />
+		<pre class="tl-pre" data-tl-pre aria-live="off" hidden></pre>
+		<img class="tl-cam" alt="" width="640" height="480" decoding="async" hidden data-tl-cam />
+		<style data-tl-css></style>
+	</div>
+	<p class="tl-cap">The watch screen as the fish trial ran, one frame per step: the model's thinking, cells, Tool calls and actions on the left, the current cell in the middle, the camera, budgets and latest receipt on the right.</p>
+</div>
+
+<script>
+	for (const btn of document.querySelectorAll<HTMLButtonElement>(".tl-copy[data-copy]")) {
+		btn.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+				const prev = btn.textContent;
+				btn.textContent = "Copied";
+				setTimeout(() => (btn.textContent = prev), 1400);
+			} catch {
+				btn.textContent = "Select text";
+			}
+		});
+	}
+
+	type Cam = { row: number; rows: number; col: number; cols: number; src: string };
+	type Frame = { step: number; l: number[]; cam?: Cam };
+	type Pack = { cols: number; rows: number; css: string; lines: string[]; frames: Frame[] };
+
+	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const LINE = 1.28;
+
+	for (const root of document.querySelectorAll<HTMLElement>("[data-tui-live]")) {
+		const screen = root.querySelector<HTMLElement>("[data-tl-screen]")!;
+		const pre = root.querySelector<HTMLElement>("[data-tl-pre]")!;
+		const cam = root.querySelector<HTMLImageElement>("[data-tl-cam]")!;
+		const css = root.querySelector<HTMLStyleElement>("[data-tl-css]")!;
+		const play = root.querySelector<HTMLButtonElement>("[data-tl-play]")!;
+		const range = root.querySelector<HTMLInputElement>("[data-tl-range]")!;
+		const stepEl = root.querySelector<HTMLElement>("[data-tl-step]")!;
+		const posters = root.querySelectorAll<HTMLElement>("[data-tl-poster]");
+		const packs: Record<string, Pack> = {};
+		let pack: Pack | undefined;
+		let i = 0;
+		let timer: number | undefined;
+		let playing = !reduced;
+		let visible = false;
+		let chEm = 0.6;
+
+		const theme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+		// Size the font so that `cols` cells fill the screen width exactly.
+		const fit = () => {
+			if (!pack) return;
+			if (!chEm) chEm = 0.6;
+			const probe = document.createElement("span");
+			probe.textContent = "0".repeat(100);
+			probe.style.cssText = "position:absolute;visibility:hidden;font:100px/1 var(--font-mono);white-space:pre";
+			pre.appendChild(probe);
+			chEm = probe.getBoundingClientRect().width / 100 / 100;
+			probe.remove();
+			const padX = 0.8;
+			const fs = screen.clientWidth / (pack.cols * chEm + 2 * padX);
+			pre.style.fontSize = `${fs}px`;
+			screen.style.height = `${(pack.rows * LINE + 1.2) * fs}px`;
+		};
+
+		const show = (n: number) => {
+			if (!pack) return;
+			const frames = pack.frames;
+			i = ((n % frames.length) + frames.length) % frames.length;
+			const f = frames[i];
+			pre.innerHTML = f.l.map((k) => pack!.lines[k]).join("\n");
+			if (f.cam) {
+				cam.src = f.cam.src;
+				cam.style.left = `calc(0.8em + ${f.cam.col}ch)`;
+				cam.style.top = `${0.6 + f.cam.row * LINE}em`;
+				cam.style.width = `${f.cam.cols}ch`;
+				cam.style.height = `${f.cam.rows * LINE}em`;
+				cam.hidden = false;
+			} else {
+				cam.hidden = true;
+			}
+			range.value = String(i);
+			stepEl.textContent = `step ${f.step} of ${frames[frames.length - 1].step}`;
+		};
+
+		const tick = () => {
+			timer = undefined;
+			if (!playing || !visible || !pack) return;
+			show(i + 1);
+			timer = window.setTimeout(tick, i === pack.frames.length - 1 ? 1500 : 280);
+		};
+
+		const schedule = () => {
+			if (timer === undefined && playing && visible && pack) timer = window.setTimeout(tick, 280);
+		};
+
+		let loading = false;
+		const load = async () => {
+			if (loading) return;
+			loading = true;
+			try {
+				await loadInner();
+			} catch (err) {
+				stepEl.textContent = `could not load frames: ${(err as Error)?.message ?? err}`;
+				console.error("tui-live", err);
+			} finally {
+				loading = false;
+			}
+		};
+
+		const loadInner = async () => {
+			const t = theme();
+			if (!packs[t]) {
+				stepEl.textContent = "loading frames…";
+				const r = await fetch(`/tui-watch/${t}.json`);
+				if (!r.ok) {
+					stepEl.textContent = `frames unavailable (HTTP ${r.status})`;
+					return;
+				}
+				packs[t] = (await r.json()) as Pack;
+			}
+			pack = packs[t];
+			css.textContent = pack.css.replace(/\.c(\d+)\{/g, ".tl-pre .c$1{");
+			range.max = String(pack.frames.length - 1);
+			for (const p of posters) p.hidden = true;
+			pre.hidden = false;
+			cam.style.fontSize = "";
+			fit();
+			cam.style.font = pre.style.fontSize ? `${pre.style.fontSize}/1 var(--font-mono)` : "";
+			show(reduced ? pack.frames.length - 1 : i);
+			if (reduced && !playing) {
+				// The OS asks for reduced motion: show the finished trial and let the reader opt in.
+				play.textContent = "Play";
+				play.setAttribute("aria-pressed", "false");
+				stepEl.textContent += " · reduced motion is on, press Play";
+			}
+			schedule();
+		};
+
+		play.addEventListener("click", () => {
+			playing = !playing;
+			play.textContent = playing ? "Pause" : "Play";
+			play.setAttribute("aria-pressed", String(playing));
+			if (playing) schedule();
+		});
+
+		range.addEventListener("input", () => {
+			playing = false;
+			play.textContent = "Play";
+			play.setAttribute("aria-pressed", "false");
+			show(Number(range.value));
+		});
+
+		// Fetch the frames as soon as the page is idle, so playback starts the moment the block is in view.
+		const prefetch = () => {
+			const t = theme();
+			if (!packs[t]) fetch(`/tui-watch/${t}.json`).then((r) => (r.ok ? r.json() : null)).then((p) => { if (p) packs[t] = p as Pack; }).catch(() => {});
+		};
+		if ("requestIdleCallback" in window) (window as any).requestIdleCallback(prefetch); else setTimeout(prefetch, 800);
+
+		const onVisible = () => {
+			if (!pack) load();
+			else schedule();
+		};
+		if ("IntersectionObserver" in window) {
+			new IntersectionObserver(([e]) => {
+				visible = e.isIntersecting;
+				if (visible) onVisible();
+			}, { rootMargin: "0px 0px -10% 0px" }).observe(root);
+		}
+		// Belt and braces: some browsers never fire the observer for content revealed inside a hidden tab.
+		const poll = () => {
+			if (pack) return;
+			const b = root.getBoundingClientRect();
+			const inView = b.width > 0 && b.bottom > 0 && b.top < innerHeight;
+			if (inView) {
+				visible = true;
+				onVisible();
+			}
+			setTimeout(poll, 1500);
+		};
+		setTimeout(poll, 1500);
+
+		new MutationObserver(() => {
+			if (pack) load();
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+		let raf = 0;
+		addEventListener("resize", () => {
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(() => {
+				fit();
+				cam.style.font = pre.style.fontSize ? `${pre.style.fontSize}/1 var(--font-mono)` : "";
+				show(i);
+			});
+		});
+	}
+</script>
+
+<style>
+	.tl { font-family: var(--font-sans); }
+
+	.tl-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		padding: 0.5rem 0.9rem;
+		border-radius: 12px 12px 0 0;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		font-size: 12.5px;
+	}
+
+	.tl-title { font-family: var(--font-mono); color: var(--ink-2); }
+	.tl-ctl { display: flex; align-items: center; gap: 0.75rem; }
+
+	.tl-btn {
+		appearance: none;
+		min-width: 4.2rem;
+		padding: 0.25rem 0.7rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-size: 12px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.tl-btn:hover { border-color: var(--accent); }
+	.tl-scrub input { width: clamp(6rem, 18vw, 14rem); accent-color: var(--h-teal); }
+	.tl-step { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+
+	.tl-cmd {
+		position: relative;
+		background: #fbfbfb;
+		box-shadow: inset 0 0 0 1px var(--rule);
+	}
+
+	:global(:root[data-theme="dark"]) .tl-cmd { background: #1c1c1e; }
+
+	.tl-cmd pre {
+		margin: 0;
+		padding: 0.8rem 5rem 0.8rem 1rem;
+		font-family: var(--font-mono);
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--ink);
+		overflow-x: auto;
+	}
+
+	.tl-cmd-line { display: block; }
+	.tl-prompt { color: var(--ink-3); }
+
+	.tl-copy {
+		position: absolute;
+		top: 0.7rem;
+		right: 0.8rem;
+		appearance: none;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		background: var(--bg);
+		color: var(--ink);
+		font: inherit;
+		font-size: 12px;
+		font-weight: 700;
+		padding: 0.22rem 0.7rem;
+		cursor: pointer;
+	}
+
+	.tl-copy:hover { border-color: var(--accent); }
+
+	.tl-screen {
+		position: relative;
+		overflow: hidden;
+		border-radius: 0 0 12px 12px;
+		background: #fbfbfb;
+		box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--rule);
+		border-top: 1px solid var(--rule);
+	}
+
+	:global(:root[data-theme="dark"]) .tl-screen { background: #1c1c1e; }
+
+	.tl-poster { width: 100%; height: auto; }
+	.on-light { display: none; }
+	:global(:root[data-theme="light"]) .on-light { display: block; }
+	:global(:root[data-theme="light"]) .on-dark { display: none; }
+
+	.tl-pre {
+		margin: 0;
+		padding: 0.6em 0.8em;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		line-height: 1.28;
+		color: var(--ink);
+		white-space: pre;
+		overflow: hidden;
+		font-variant-ligatures: none;
+	}
+
+	.tl-cam {
+		position: absolute;
+		object-fit: cover;
+		border-radius: 3px;
+		pointer-events: none;
+	}
+
+	.tl-cap { margin: var(--flow-cap-sm) 0 0; font-size: var(--text-sm); color: var(--ink-2); }
+</style>

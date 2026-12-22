@@ -1,0 +1,170 @@
+---
+// Two ways in, side by side. Left: your robot model as a Tool (code from components/home/PlugCode.astro).
+// Right: your language model as a profile (JSON verbatim from README.md). Links go to the README sections.
+const readme = "https://github.com/HenryLiu0405/robo-pi#";
+const profileJson = `{
+  "my-model": {
+    "model": "my-deployed-model-id",
+    "api": "openai-responses",
+    "auth": "bearer",
+    "url_env": "MY_MODEL_BASE_URL",
+    "key_env": "MY_MODEL_API_KEY",
+    "context_window": 131072,
+    "max_output_tokens": 16384,
+    "max_images": 20
+  }
+}`;
+---
+
+<div class="plug2" data-reveal>
+	<article data-hue="rose">
+		<p class="who">You build robot models</p>
+		<h3>A VLA, world-action model, VLN or RL policy</h3>
+		<p>Register it as a Tool. The language model calls it from inside its own cell, and every action it sends passes the same gate and comes back as a receipt.</p>
+		<figure class="pane">
+			<figcaption><span class="file">my-policies/tools.py</span><span class="note">your model, registered as a Tool</span></figcaption>
+			<pre><code><span class="k">import</span> json
+<span class="k">from</span> urllib.request <span class="k">import</span> Request, urlopen
+<span class="k">from</span> pi_embodied.registry <span class="k">import</span> Tool
+<span class="k">from</span> pi_embodied.schemas <span class="k">import</span> obj, VECTOR
+
+<span class="k">def</span> <span class="f">infer</span>(ctx, args):
+    request = Request(<span class="s">"https://inference.example/policy"</span>, data=json.dumps(args).encode(),
+                      headers=&#123;<span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>&#125;)
+    <span class="k">with</span> urlopen(request, timeout=ctx.remaining()) <span class="k">as</span> reply:
+        <span class="k">return</span> json.load(reply)
+
+<span class="k">def</span> <span class="f">register</span>(add):
+    add(Tool(<span class="s">"my_policy"</span>, <span class="s">"Suggest joint targets from measured state."</span>,
+             obj(&#123;<span class="s">"state"</span>: VECTOR&#125;, <span class="s">"state"</span>), infer,
+             requires=(<span class="s">"action:joint_position"</span>,), version=<span class="s">"my-policy-v1"</span>))</code></pre>
+		</figure>
+		<a class="go" href={readme + "run-a-custom-tool-on-a-recorded-observation"}>Run your Tool on a recording →</a>
+	</article>
+
+	<article data-hue="violet">
+		<p class="who">You build agents or language models</p>
+		<h3>Any model behind an OpenAI Responses or Gemini API</h3>
+		<p>Add a profile to a JSON file, with credentials named by environment variable. The model then drives simulated robots through the Python session, on the same tasks the coding harnesses ran.</p>
+		<figure class="pane">
+			<figcaption><span class="file">my-models.json</span><span class="note">one profile, passed with <code>--profiles</code></span></figcaption>
+			<pre><code>{profileJson}</code></pre>
+		</figure>
+		<a class="go" href={readme + "run-an-external-skill-and-tool-on-an-efe-task"}>Run a live EFE task →</a>
+	</article>
+</div>
+
+<style>
+	.plug2 {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+		font-family: var(--font-sans);
+	}
+
+	article {
+		--hue-ink: var(--hue-skill-ink);
+		--hue-wash: var(--hue-skill-wash);
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		min-width: 0;
+		padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 1.75rem);
+		border-radius: 16px;
+		background: var(--hue-wash);
+	}
+
+	article[data-hue="violet"] {
+		--hue-ink: var(--c-violet-ink);
+		--hue-wash: var(--c-violet-wash);
+	}
+
+	.who {
+		margin: 0 0 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--hue-ink);
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 1.3rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+
+	article > p:not(.who) {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.pane {
+		margin: 0.25rem 0 0;
+		min-width: 0;
+		flex: 1;
+		border-radius: 12px;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		padding: 0.6rem 1rem;
+		border-bottom: 1px solid var(--rule);
+		font-size: 0.8rem;
+	}
+
+	.file {
+		font-family: var(--font-mono);
+		font-weight: 600;
+		color: var(--hue-ink);
+	}
+
+	.note {
+		color: var(--ink-3);
+	}
+
+	.note code {
+		font-family: var(--font-mono);
+		font-size: 0.92em;
+	}
+
+	pre {
+		margin: 0;
+		padding: 0.9rem 1rem 1rem;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+
+	.k { color: var(--c-violet-ink); font-weight: 600; }
+	.f { color: var(--accent-ink); }
+	.s { color: var(--c-orange-ink); }
+
+	.go {
+		align-self: flex-start;
+		margin-top: 0.4rem;
+		font-weight: 800;
+		color: var(--hue-ink);
+		text-decoration: none;
+	}
+
+	.go:hover {
+		text-decoration: underline;
+	}
+
+	@media (max-width: 56rem) {
+		.plug2 { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

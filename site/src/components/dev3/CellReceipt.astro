@@ -1,0 +1,308 @@
+---
+// One recorded cell from the fish trial (c3_3a, Gemini 4 Argon, cell 28) and the receipt the runtime returned for it.
+// Code, stdout and receipt fields are verbatim from the bundled fixture
+// integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat.
+interface Props {
+	/** Show the stdout pane the model reads when the cell ends. */
+	stdout?: boolean;
+}
+const { stdout: showStdout = true } = Astro.props;
+const code = [
+	"traj_to_front = make_joint_traj(q0, q_front, n_move=45, n_hold=15, grip=-1.0)",
+	"res_front = robot.execute_joint_trajectory(actions=traj_to_front, cameras=['robot0_agentview_center', 'robot0_eye_in_hand'], depth=True)",
+	"prop_front = robot.read_proprioception()",
+	'q_curr = np.array(prop_front["value"]["values"][4:11])',
+	'print("Target q_front:", np.round(q_front, 4))',
+	'print("Actual q_curr :", np.round(q_curr, 4))',
+	'print("Joint tracking error:", np.round(q_curr - q_front, 4))',
+];
+const stdout = [
+	"Target q_front: [ 0.1399 -0.716  -0.3642 -2.4667 -0.2053  2.1255 -0.0891]",
+	"Actual q_curr : [ 0.1399 -0.716  -0.3642 -2.4667 -0.2053  2.1254 -0.089 ]",
+	"Joint tracking error: [-0.     -0.      0.      0.      0.     -0.0001  0.0001]",
+];
+const receipt = [
+	["tool", "execute_joint_trajectory"],
+	["status", "completed"],
+	["control steps", "60"],
+	["executed rows", "60"],
+	["sim time", "3.0 s"],
+	["cameras", "agentview_center · eye_in_hand"],
+];
+---
+
+<div class="cr" data-reveal data-cr>
+	<figure class="pane cell">
+		<figcaption><span class="who">The model writes</span><span class="file">python · cell 28 of 66</span></figcaption>
+		<pre><code><span class="ln dim" style="--i: 0">⋮  make_joint_traj() is defined earlier in the same session: smooth cosine interpolation, 45 rows to move and 15 to hold</span>{code.map((l, i) => <span class="ln" style={`--i: ${i + 1}`}>{l}</span>)}</code></pre>
+		<p class="state"><span class="badge run">running · 5.0 s</span><span class="badge done">done</span></p>
+	</figure>
+
+	<div class="gate" aria-hidden="true">
+		<span class="g-label top">action</span>
+		<span class="g-line"><span class="g-dot down"></span><span class="g-dot up"></span></span>
+		<span class="g-label mid">action gate</span>
+		<span class="g-label bottom">receipt</span>
+	</div>
+
+	<figure class="pane receipt">
+		<figcaption><span class="who">The runtime returns</span><span class="file">receipts.jsonl</span></figcaption>
+		<div class="r-body">
+			<dl>
+				{
+					receipt.map(([k, v], i) => (
+						<div class="r-row" style={`--i: ${i}`}>
+							<dt>{k}</dt>
+							<dd>{v}</dd>
+						</div>
+					))
+				}
+			</dl>
+			<div class="cams">
+				<img src="/img/dev3/cell28-agentview.jpg" width="640" height="480" alt="The kitchen camera after the trajectory: the arm has moved to the front of the open fridge." loading="lazy" decoding="async" />
+				<img src="/img/dev3/cell28-eye.jpg" width="320" height="240" alt="The wrist camera after the trajectory, looking into the fridge shelf." loading="lazy" decoding="async" />
+			</div>
+		</div>
+	</figure>
+
+	{
+		showStdout && (
+			<figure class="pane out">
+				<figcaption><span class="who">What the model reads next</span><span class="file">stdout, when the cell ends</span></figcaption>
+				<pre><code>{stdout.map((l, i) => <span class="ln" style={`--i: ${i}`}>{l}</span>)}</code></pre>
+			</figure>
+		)
+	}
+
+	<button type="button" class="replay" data-cr-replay>Replay</button>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-cr]")) {
+		root.querySelector<HTMLButtonElement>("[data-cr-replay]")?.addEventListener("click", () => {
+			root.classList.remove("in");
+			void root.offsetWidth;
+			root.classList.add("in");
+		});
+	}
+</script>
+
+<style>
+	.cr {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) 5.5rem minmax(0, 1fr);
+		grid-template-areas:
+			"cell gate receipt"
+			"out out out";
+		gap: 1rem 0;
+		font-family: var(--font-sans);
+	}
+
+	.pane {
+		margin: 0;
+		min-width: 0;
+		border-radius: 12px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	.cell { grid-area: cell; --tone: var(--c-violet-ink); }
+	.receipt { grid-area: receipt; --tone: var(--h-teal-ink); }
+	.out { grid-area: out; --tone: var(--c-green-ink); }
+
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		padding: 0.6rem 1rem;
+		border-bottom: 1px solid var(--rule);
+		font-size: 12.5px;
+	}
+
+	.who { font-weight: 800; color: var(--tone); }
+	.file { font-family: var(--font-mono); color: var(--ink-3); }
+
+	pre {
+		margin: 0;
+		padding: 0.9rem 1rem 0.6rem;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+
+	.ln {
+		display: block;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		opacity: 0;
+		transform: translateY(4px);
+		transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+		transition-delay: calc(var(--i) * 0.22s);
+	}
+
+	.ln.dim { color: var(--ink-3); font-style: italic; }
+
+	.cr:global(.in) .ln { opacity: 1; transform: none; }
+
+	.state { display: flex; gap: 0.5rem; margin: 0; padding: 0 1rem 0.9rem; }
+
+	.badge {
+		display: inline-block;
+		padding: 2px 9px;
+		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 700;
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+
+	.badge.run { background: var(--c-amber-wash); color: var(--c-amber-ink); }
+	.badge.done { background: var(--c-green-wash); color: var(--c-green-ink); }
+	.cr:global(.in) .badge.run { opacity: 1; transition-delay: 1.9s; }
+	.cr:global(.in) .badge.done { opacity: 1; transition-delay: 3.4s; }
+
+	/* The gate between the two panes: the action goes down to the fast loop, the receipt comes back. */
+	.gate {
+		grid-area: gate;
+		position: relative;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		justify-items: center;
+		padding: 2.6rem 0 1rem;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.g-line {
+		position: relative;
+		width: 2px;
+		min-height: 6rem;
+		margin: 0.4rem 0;
+		background: var(--rule-strong);
+		border-radius: 1px;
+	}
+
+	.g-label.mid {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		padding: 3px 7px;
+		border-radius: 999px;
+		background: var(--h-teal-wash);
+		color: var(--h-teal-ink);
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.g-dot {
+		position: absolute;
+		left: 50%;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		transform: translate(-50%, -50%);
+		opacity: 0;
+	}
+
+	.g-dot.down { background: var(--c-violet); }
+	.g-dot.up { background: var(--h-teal); }
+
+	.cr:global(.in) .g-dot.down { animation: travel-down 1s var(--ease-in-out) 1.9s both; }
+	.cr:global(.in) .g-dot.up { animation: travel-up 1s var(--ease-in-out) 2.9s both; }
+
+	@keyframes travel-down {
+		0% { top: 0; opacity: 0; }
+		15% { opacity: 1; }
+		85% { opacity: 1; }
+		100% { top: 100%; opacity: 0; }
+	}
+
+	@keyframes travel-up {
+		0% { top: 100%; opacity: 0; }
+		15% { opacity: 1; }
+		85% { opacity: 1; }
+		100% { top: 0; opacity: 0; }
+	}
+
+	.r-body { padding: 0.8rem 1rem 1rem; }
+
+	.r-body dl { display: grid; gap: 0.25rem; margin: 0; }
+
+	.r-row {
+		display: grid;
+		grid-template-columns: 7.5rem minmax(0, 1fr);
+		gap: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		opacity: 0;
+		transform: translateX(6px);
+		transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+		transition-delay: calc(3.5s + var(--i) * 0.14s);
+	}
+
+	.cr:global(.in) .r-row { opacity: 1; transform: none; }
+
+	.r-row dt { color: var(--ink-3); }
+	.r-row dd { margin: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+	.r-row:nth-child(2) dd { color: var(--c-green-ink); }
+
+	.cams {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		gap: 0.5rem;
+		margin-top: 0.9rem;
+		opacity: 0;
+		transition: opacity 0.6s var(--ease-out) 4.2s;
+	}
+
+	.cr:global(.in) .cams { opacity: 1; }
+
+	.cams img { width: 100%; height: auto; border-radius: 8px; }
+
+	.out pre { color: var(--c-green-ink); padding-bottom: 0.9rem; }
+	.out .ln { transition-delay: calc(4.6s + var(--i) * 0.2s); }
+
+	.replay {
+		position: absolute;
+		right: 0;
+		top: -2.4rem;
+		appearance: none;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		background: none;
+		padding: 0.3rem 0.8rem;
+		font: inherit;
+		font-size: 12.5px;
+		font-weight: 700;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+
+	.replay:hover { border-color: var(--accent); color: var(--ink); }
+
+	@media (max-width: 56rem) {
+		.cr {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: "cell" "gate" "receipt" "out";
+		}
+		.gate { padding: 0.5rem 0; }
+		.g-line { min-height: 4rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ln, .r-row, .cams, .badge.done { opacity: 1 !important; transform: none !important; transition: none !important; }
+		.badge.run { display: none; }
+		.g-dot { animation: none !important; }
+		.replay { display: none; }
+	}
+</style>

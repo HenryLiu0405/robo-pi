@@ -1,0 +1,276 @@
+---
+import Post from "../../layouts/Post.astro";
+import TwoLoop from "../../components/TwoLoop.astro";
+import PlugCode from "../../components/home/PlugCode.astro";
+import PiCompare from "../../components/PiCompare.astro";
+import FishStory from "../../components/dev3/FishStory.astro";
+import CellReceipt from "../../components/dev3/CellReceipt.astro";
+import TuiLive from "../../components/dev3/TuiLive.astro";
+import { copy } from "../../data/copy";
+
+const repo = "https://github.com/HenryLiu0405/robo-pi";
+const cmdTry = `npm ci --ignore-scripts
+bin/robo-pi replay demo`;
+---
+
+<Post title="Developers · Robo-Pi (v4)" description="Plug any model into a robot: one Python cell in, one receipt back. Follow one recorded trial from the task prompt to the terminal, then try it in 30 seconds.">
+	<section class="home-hero wide" aria-labelledby="dev-title">
+		<div class="hero-text">
+			<h1 class="wordmark" id="dev-title">Robo-Pi</h1>
+			<p class="tagline">{copy.home.tagline}</p>
+			<p class="lede"><strong>{copy.home.lede}</strong> {copy.home.support}</p>
+			<p class="ctas">
+				<a class="cta primary" href="#try">Quickstart</a>
+				<a class="cta" href="/blog/">Read the research</a>
+				<a class="cta quiet" href={repo}>GitHub</a>
+			</p>
+		</div>
+		<FishStory />
+	</section>
+
+	<section class="block wide" id="how" aria-labelledby="how-h">
+		<div class="how-head">
+			<p class="eyebrow">How it works</p>
+			<h2 id="how-h">Two loops, two clocks.</h2>
+			<p>The model works in the <strong>slow loop</strong> and the robot in the <strong>fast loop</strong>. Pi runs the slow loop as it always did. Robo-Pi adds the <strong>Python cell</strong>, the <strong>action gate</strong> with its <strong>receipt</strong>, and a <strong>controller</strong> at the robot's rate. Skills and robot tools are optional.</p>
+		</div>
+		<TwoLoop />
+		<div class="ledger">
+			<PiCompare />
+			<p class="ledger-src">Checked against the Robo-Pi repository: the embodied integration adds the runtime, and Pi's own packages are unchanged from upstream.</p>
+		</div>
+	</section>
+
+	<section class="block wide" id="cell" aria-labelledby="cell-h">
+		<div class="how-head">
+			<p class="eyebrow">What you write</p>
+			<h2 id="cell-h">One cell in, one receipt back.</h2>
+			<p>There is nothing to learn beyond <code>robot</code> in a Python session. This is cell 28 of the Robo-Pi run above: the model sends a trajectory through the <strong>action gate</strong>, the runtime runs it in the <strong>fast loop</strong> and returns a <strong>receipt</strong> with the camera frames. Nothing here was written by a person.</p>
+		</div>
+		<CellReceipt />
+	</section>
+
+	<section class="block wide" id="plug-in" aria-labelledby="plug-h">
+		<div class="how-head">
+			<p class="eyebrow">What you plug in</p>
+			<h2 id="plug-h">Your model is one function.</h2>
+			<p>A VLA, world-action model, VLN model or RL policy registers as a Tool: a Python function with a name, a one-line description and a schema. The language model decides when to call it from inside its own cell.</p>
+		</div>
+		<PlugCode />
+	</section>
+
+	<section class="block wide" id="try" aria-labelledby="try-h">
+		<div class="how-head">
+			<p class="eyebrow">Try it in 30 seconds</p>
+			<h2 id="try-h">Replay the same trial in your terminal.</h2>
+			<p>The recording above ships with the repository. Two commands open it in the terminal UI, with no model key, simulator or GPU. Below, the live view replays it: the trial timeline on the left, the model's transcript in the middle, and the camera, budgets and latest <strong>receipt</strong> on the right.</p>
+		</div>
+		<div class="copybox">
+			<pre><code>{cmdTry}</code></pre>
+			<button type="button" class="copy-btn" data-copy={cmdTry}>Copy</button>
+		</div>
+		<TuiLive />
+		<p class="tui-note">Five screens: <code>bin/robo-pi</code> home and library, <code>skills</code>, <code>run</code>, <code>watch</code> for a live trial and <code>replay</code> for a finished one. <a href={`${repo}/blob/main/integrations/embodied/tui/README.md`}>Terminal UI docs</a></p>
+	</section>
+
+	<section class="block wide" id="reference" aria-labelledby="ref-h">
+		<div class="how-head">
+			<p class="eyebrow">When you need the details</p>
+			<h2 id="ref-h">Everything else is in the repository.</h2>
+		</div>
+		<div class="refs">
+			<a class="ref" href={`${repo}#two-ways-in`}>
+				<strong>Two ways in</strong>
+				<span>Run your own policy as a Tool on a recording, or point a model profile at a live EFE task.</span>
+			</a>
+			<a class="ref" href={`${repo}/blob/main/integrations/embodied/GUIDE.md`}>
+				<strong>Developer guide</strong>
+				<span>Robot tools, Skills selection, model profiles, controller regression and local verification.</span>
+			</a>
+			<a class="ref" href="/dev/#workbench">
+				<strong>Developer workbench</strong>
+				<span>The five trial files and how they join, the 26-item capability catalog and every CLI flag.</span>
+			</a>
+			<a class="ref" href={`${repo}/blob/main/CONTRIBUTING.md`}>
+				<strong>Contributing</strong>
+				<span>The PR checklist and the test gates a change has to pass.</span>
+			</a>
+		</div>
+		<p class="versions">Earlier versions of this page: <a href="/dev/v3/">v3</a> · <a href="/dev/">v2, the developer workbench</a> · <a href="/">v1, the landing page</a>. <a href="/dev/compare/">Compare v3 and v4 side by side.</a></p>
+	</section>
+</Post>
+
+<script>
+	for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+		btn.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+				const prev = btn.textContent;
+				btn.textContent = "Copied";
+				setTimeout(() => (btn.textContent = prev), 1400);
+			} catch {
+				btn.textContent = "Select text";
+			}
+		});
+	}
+</script>
+
+<style>
+	.home-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (min-width: 64rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			min-height: calc(100svh - 4rem);
+			padding-top: 2rem;
+		}
+	}
+
+	.wordmark {
+		margin: 0;
+		font-size: clamp(3.6rem, 10vw, 7rem);
+		font-weight: 800;
+		line-height: 0.9;
+		letter-spacing: -0.05em;
+	}
+
+	.tagline {
+		margin: 0.6rem 0 0;
+		font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--h-sky-ink);
+	}
+
+	.lede {
+		max-width: 36rem;
+		margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+		font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.lede strong { color: var(--ink); }
+
+	.ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; }
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.7rem 1.15rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule-strong);
+		color: var(--ink);
+		font-weight: 700;
+		font-size: 0.98rem;
+		text-decoration: none;
+	}
+
+	.cta:hover { border-color: var(--chrome-rule); }
+	.cta.primary { background: var(--h-green-wash); border-color: color-mix(in srgb, var(--h-green) 55%, var(--rule)); color: var(--h-green-ink); }
+	.cta.primary:hover { background: color-mix(in srgb, var(--h-green) 30%, var(--h-green-wash)); }
+	.cta.quiet { border-color: transparent; color: var(--ink-2); }
+
+	.block { margin-top: clamp(4.5rem, 11vw, 8rem); font-family: var(--font-sans); }
+
+	.how-head { max-width: 40rem; margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem); }
+	.how-head .eyebrow { margin: 0 0 0.9rem; color: var(--eyebrow, var(--accent-ink)); }
+	#how { --eyebrow: var(--h-ochre-ink); }
+	#cell { --eyebrow: var(--h-violet-ink); }
+	#plug-in { --eyebrow: var(--h-rose-ink); }
+	#try { --eyebrow: var(--h-teal-ink); }
+	#reference { --eyebrow: var(--h-peri-ink); }
+
+	.how-head h2 {
+		margin: 0;
+		font-size: clamp(1.9rem, 4vw, 2.8rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.how-head p:last-child { margin: 1.1rem 0 0; color: var(--ink-2); line-height: 1.6; }
+	.how-head strong { color: var(--ink); }
+
+	.copybox {
+		position: relative;
+		max-width: 40rem;
+		margin-bottom: 1.5rem;
+		border-radius: 10px;
+		background: #171923;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		overflow: hidden;
+	}
+
+	.copybox pre {
+		margin: 0;
+		padding: 0.85rem 4.4rem 0.85rem 1rem;
+		background: transparent;
+		border: 0;
+		color: #eef1f8;
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		line-height: 1.6;
+		overflow-x: auto;
+	}
+
+	.copy-btn {
+		position: absolute;
+		top: 0.55rem;
+		right: 0.6rem;
+		appearance: none;
+		border: 1px solid rgba(255, 255, 255, 0.22);
+		background: rgba(255, 255, 255, 0.08);
+		color: #fff;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		padding: 0.24rem 0.62rem;
+		border-radius: 6px;
+		cursor: pointer;
+	}
+
+	.copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+	.ledger { display: grid; row-gap: var(--flow-cap-sm); width: fit-content; max-width: 100%; margin: clamp(2rem, 4vw, 3rem) auto 0; }
+	.ledger-src { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3); }
+	.how-head code { font-family: var(--font-mono); font-size: 0.9em; background: var(--sunk); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05em 0.3em; }
+
+	.tui-note { margin: 1rem 0 0; font-size: var(--text-sm); color: var(--ink-2); }
+
+	.refs {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.ref {
+		display: grid;
+		gap: 0.35rem;
+		padding: 1.25rem 1.4rem;
+		border-radius: 14px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	.ref:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+	.ref strong { font-size: 1.05rem; font-weight: 800; }
+	.ref span { font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
+
+	.versions { margin: 2rem 0 0; font-size: var(--text-xs); color: var(--ink-3); }
+
+	@media (max-width: 48rem) {
+		.refs { grid-template-columns: minmax(0, 1fr); }
+		.cta.quiet { display: none; }
+	}
+</style>
