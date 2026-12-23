@@ -1,0 +1,44 @@
+---
+// Sol at two reasoning settings: share of submissions with a waypoint miss over 1 cm,
+// and the 17 tasks failed at both settings, one dot each, marked when the share fell.
+const bars = [ { label: "Medium effort", v: 34.5, n: 1849, col: "var(--ink-3)" }, { label: "Extra-high effort", v: 19.7, n: 1790, col: "var(--hue-fast)" } ];
+const improved = 16, failedBoth = 17;
+const W = 640, LAB = 150, BW = 380, TOP = 24, ROW = 40, BAR = 20, MAX = 40;
+const sx = (v: number) => (v / MAX) * BW;
+const DY = TOP + bars.length * ROW + 26, D = 16, R = 6;
+const H = DY + 40;
+---
+<div class="hchart moterr">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Share of submissions with a waypoint miss above one centimetre at medium and extra-high reasoning effort, and how many of the 17 tasks failed at both settings saw that share fall">
+		<text class="ttl" x={0} y={12}>Submissions with a miss over 1 cm</text>
+		{bars.map((b, i) => { const y = TOP + i * ROW + 6; const w = sx(b.v); return (
+			<g>
+				<text class="lbl" x={0} y={y + BAR - 5}>{b.label}</text>
+				<rect class="bar" x={LAB} y={y} width={w} height={BAR} rx={4} style={`fill:${b.col}`} data-tip={`${b.v}% of ${b.n.toLocaleString()} submissions|${b.label}|either arm missed a waypoint by more than 1 cm`} />
+				<rect x={LAB} y={y} width={4} height={BAR} style={`fill:${b.col}`} pointer-events="none" />
+				<text class="pct" x={LAB + w + 8} y={y + BAR - 5} style={i ? "fill:var(--h-sky-ink)" : "fill:var(--ink-2)"}>{b.v}%</text>
+			</g>); })}
+		<line class="axis" x1={LAB} x2={LAB} y1={TOP} y2={TOP + bars.length * ROW + 2} />
+		<text class="ttl" x={0} y={DY}>Tasks failed at both settings</text>
+		<g data-tip={`${improved} of ${failedBoth} tasks|fewer large misses at extra-high effort`}>
+			{Array.from({ length: failedBoth }, (_, i) => <circle cx={LAB + i * D + R} cy={DY + 16} r={R} style={`fill:${i < improved ? "var(--hue-fast)" : "var(--rule-strong)"}`} />)}
+			<text class="pct" x={LAB + failedBoth * D + 10} y={DY + 21} style="fill:var(--h-sky-ink)">{improved} <tspan class="of">of {failedBoth} saw fewer large misses</tspan></text>
+		</g>
+	</svg>
+	<ul class="hc-legend">
+		<li><span class="sw" style="--c:var(--ink-3)"></span>Medium effort</li>
+		<li><span class="sw" style="--c:var(--hue-fast)"></span>Extra-high effort</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Reasoning effort</th><th class="num">Submissions</th><th class="num">Miss over 1 cm</th></tr></thead>
+			<tbody>{bars.map((b) => <tr><td>{b.label}</td><td class="num">{b.n.toLocaleString()}</td><td class="num">{b.v}%</td></tr>)}<tr><td>Tasks failed at both settings with fewer large misses at extra-high</td><td class="num">{failedBoth}</td><td class="num">{improved}</td></tr></tbody>
+		</table>
+	</details>
+</div>
+<style>
+	.moterr .pct { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+	.moterr .pct .of { font-size: 11.5px; font-weight: 500; fill: var(--ink-3); }
+</style>
+<script>import "../../scripts/hchart.ts";</script>
