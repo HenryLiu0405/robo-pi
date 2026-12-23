@@ -33,6 +33,8 @@ export interface RunOptions {
 	/** Repository root: integrations/embodied goes on PYTHONPATH so 'python -m pi_embodied' needs no install. */
 	root: string;
 	env?: NodeJS.ProcessEnv;
+	/** Hide credentials even if a failed provider or child command echoes them across chunks. */
+	redact?: string[];
 	/** Milliseconds between the interrupt and the terminate signal. */
 	graceMs?: number;
 }
@@ -58,6 +60,11 @@ export function startRun(steps: readonly CommandStep[], options: RunOptions, han
 		PYTHONUNBUFFERED: "1",
 	};
 	const cwd = resolve(options.cwd.replace(/^~(?=$|\/)/, homedir()));
+	// Only Harbor (or batch, which starts Harbor) needs a saved key. Never expand it into arguments.
+	const publicEnv = { ...env };
+	for (const name of Object.keys(publicEnv)) {
+		if (name.startsWith("ROBO_PI_MODEL_KEY_")) delete publicEnv[name];
+	}
 	const grace = options.graceMs ?? 5000;
 	let child: ChildProcess | undefined;
 	let stopped = false;
@@ -84,18 +91,36 @@ export function startRun(steps: readonly CommandStep[], options: RunOptions, han
 			return;
 		}
 		handlers.step(index);
-		const args = step.args.map((arg) => expandArgument(arg, base).value);
+		const args = step.args.map((arg) => expandArgument(arg, publicEnv).value);
+		const stepEnv = step.program === "harbor" || step.args[2] === "batch" ? env : publicEnv;
 		const programs = step.program === "python" ? pythonCandidates(base) : [harborProgram(base)];
 		const attempt = (candidate: number) => {
 			const program = programs[candidate]!;
-			const current = spawn(program, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+			const current = spawn(program, args, { cwd, env: stepEnv, detached: true, stdio: ["ignore", "pipe", "pipe"] });
 			child = current;
 			let started = false;
 			current.on("spawn", () => {
 				started = true;
 			});
-			current.stdout?.setEncoding("utf8").on("data", (chunk: string) => handlers.output(chunk));
-			current.stderr?.setEncoding("utf8").on("data", (chunk: string) => handlers.output(chunk));
+			for (const pipe of [current.stdout, current.stderr]) {
+				if (!pipe) continue;
+				const secrets = options.redact ?? [];
+				let pending = "";
+				const emit = (line: string) =>
+					handlers.output(secrets.reduce((text, key) => text.replaceAll(key, "[hidden]"), line));
+				pipe.setEncoding("utf8").on("data", (chunk: string) => {
+					if (!secrets.length) return handlers.output(chunk);
+					pending += chunk;
+					const end = Math.max(pending.lastIndexOf("\n"), pending.lastIndexOf("\r")) + 1;
+					if (end) {
+						emit(pending.slice(0, end));
+						pending = pending.slice(end);
+					}
+				});
+				pipe.on("end", () => {
+					if (pending) emit(pending);
+				});
+			}
 			current.on("error", (error: NodeJS.ErrnoException) => {
 				if (started) return;
 				if (error.code === "ENOENT" && candidate + 1 < programs.length) attempt(candidate + 1);

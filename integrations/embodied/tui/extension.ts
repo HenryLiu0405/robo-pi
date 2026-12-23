@@ -25,6 +25,7 @@ export default function (pi: ExtensionAPI) {
 				"skills",
 				"tools",
 				"models",
+				"environments",
 				"runs",
 			];
 			const command = (given ?? "home") as Command;
@@ -54,6 +55,7 @@ export default function (pi: ExtensionAPI) {
 						requestRender: () => tui.requestRender(),
 						exit: () => done(undefined),
 						recheck: screen.recheck,
+						refresh: screen.refresh,
 						loaders: screen.loaders,
 						tui,
 						feed: screen.feed,

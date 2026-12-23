@@ -61,7 +61,12 @@ async function interactive(options: LaunchOptions): Promise<void> {
 		} else {
 			appearance = options.theme;
 		}
-		const { model, recheck, loaders, feed } = await openScreen(options, capabilities, images, startDirectory());
+		const { model, recheck, loaders, feed, refresh } = await openScreen(
+			options,
+			capabilities,
+			images,
+			startDirectory(),
+		);
 		app = new RoboApp({
 			model,
 			theme: createTheme(appearance, getTerminalColorMode(capabilities)),
@@ -71,6 +76,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 			requestRender: () => tui.requestRender(images === "iterm2"),
 			exit: () => exit(0),
 			recheck,
+			refresh,
 			loaders,
 			tui,
 			feed,

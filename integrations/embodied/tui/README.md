@@ -7,21 +7,52 @@ can run and names the next fix. The Library browses the Skills, Tools, model pro
 the next run should include. `run` is a form over every `pi_embodied` run path that previews the exact command,
 shows what blocks it, and runs it.
 
+After [installing the CLI](../../../README.md#get-started), run `robo-pi` from any folder. From a
+[source checkout](../../../README.md#from-source), use `bin/robo-pi` in place of `robo-pi`.
+
 ```sh
-bin/robo-pi                                      # Home
-bin/robo-pi skills                               # Library, on the Skills tab (also tools, models, runs)
-bin/robo-pi run                                  # New run: a single task (also run batch, run local)
-bin/robo-pi run local                            # run the demo_rl Tool on the recording, then open Replay
-npm run robo -- replay integrations/embodied/tui/fixtures/trials/c3_3a-retrieve-meat
-npm run robo -- replay path/to/harbor/trial      # a Harbor trial, its agent/pi-embodied, or a local --output dir
-npm run robo -- watch path/to/harbor/job-or-trial  # follows a running trial; esc or ctrl+c stops watching only
-npm run robo -- doctor                           # runs python -m pi_embodied doctor --json
-bin/robo-pi doctor --theme light                 # the same launcher without npm
+robo-pi                            # Home
+robo-pi models                     # Configure and select a model
+robo-pi environments               # Prepare the local environment
+robo-pi run                        # New run (also run batch and run local)
+robo-pi skills                     # Library (also tools and runs)
+robo-pi doctor                     # Check this machine
+robo-pi replay demo                # Bundled kitchen trial
+robo-pi replay path/to/trial       # Harbor trial or recorded cell
+robo-pi watch path/to/job-or-trial # Follow a running trial
 ```
 
 Inside Pi, `/robo`, `/robo skills`, `/robo run`, `/robo replay DIR`, `/robo watch DIR` and `/robo doctor` open the same screens when Pi loads
 `integrations/embodied/tui/extension.ts` as an extension (`pi -e integrations/embodied/tui/extension.ts`).
 Press `?` for keys and `g` for the glossary.
+
+## First live task
+
+**1. Connect a model.** From Home, press `m` for **Models**. Use `← →` to pick a template or **+ New profile**.
+Choose OpenAI Responses, Azure Responses or Gemini. Enter a profile name, deployment or model ID, base URL
+and API key. Press `Enter` to edit a field and again to keep it. Use `Ctrl+U` to clear it or `Esc` to cancel.
+**Test connection** sends a small request that may incur provider charges. **Save and use** sets the default
+for future runs without sending a request.
+
+Robo-Pi saves profiles in `~/.robo-pi/models.json` and typed API keys in `~/.robo-pi/model-credentials.json`.
+Both files are owner-only (`0600`). Keys are plaintext. To manage credentials in your shell instead,
+use a [custom profile file](../GUIDE.md#configure-the-model) with `robo-pi run --profiles my-models.json`.
+
+**2. Prepare the environment.** Start Docker with Compose v2 and Buildx, or Podman with a Compose frontend.
+Open **Environments** (`e` from Home), choose your engine and select **Prepare environment**. Leave both
+paths blank for automatic setup, or supply an existing EFE checkout and an `agent-image.json` manifest.
+
+Automatic setup prepares Python 3.12+ and Harbor 0.23.0, fetches MetaWorld+, RoboCasa365, RoboDojo and
+HumanoidBench from [EFE revision `1d2b88129`](https://github.com/mll-lab-nu/embodied-first-exam/commit/1d2b88129a18da4eae5e9867113d02f7462410b0),
+and builds the agent image. It uses a private copy of uv if Python and uv are unavailable. The first build
+can take several minutes. If the engine is unavailable, start it and select **Retry preparation**.
+Robo-Pi keeps the completed Python and EFE setup under `~/.robo-pi/environment`.
+
+**3. Choose and review a task.** Select **Choose an EFE task**. Use `← →` to filter by benchmark, type
+`metaworldplus reach standard` to search and press `Enter` on `metaworldplus-reach-i00-standard`.
+Review the model, task, checks and command in **New run**. Press `p` to stage the job without running
+the simulator or calling the model, or `Enter` to start a live trial. Live trials may incur provider charges.
+For later runs, open `robo-pi run` and press `/` to browse tasks. Press `Tab` in the picker to type an exact ID.
 
 ## Layout
 
@@ -53,7 +84,7 @@ has `fit`, `wrap` and `spread` for that.
 
 ## Home, Library and the runs folder
 
-Home shows four ways in; "Run a live EFE task" opens New run. Browse counts come from
+Home includes model and environment setup. **Run a live EFE task** opens New run. Browse counts come from
 `python -m pi_embodied inventory --json`, the readiness strip in the footer from `doctor --json`; both run in the
 background and the screens show a loading state until they answer.
 
@@ -96,7 +127,8 @@ for every stage flag, grouped as in `__main__.py`: task and trial, model (hidden
 environment and grounding. Rarely used flags sit in collapsed "Advanced" rows. The Library's selection fills the
 Skill and Tool flags and the profile. Pass `--profiles my-models.json` or set `ROBO_PI_PROFILES` to use your
 own model list in the Library, Doctor and the form. Editing **Profiles file** in the form refreshes the choices
-and the required environment variables. Keep `RUN_ROOT` exported after the quick start so the form can find
+and the required environment variables. The TUI remembers the checkout and image prepared in **Environments**.
+For the manual quickstart, keep `EFE_ROOT` and `RUN_ROOT` exported so the form can find your tasks and
 `$RUN_ROOT/image/agent-image.json`.
 
 The right pane is the exact command, one flag per line, as a POSIX shell would run it from the folder Robo-Pi

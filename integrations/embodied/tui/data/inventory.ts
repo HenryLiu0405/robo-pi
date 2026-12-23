@@ -129,8 +129,12 @@ export function loadInventory(path: string): Inventory {
 }
 
 /** Run the Python inventory. Extra arguments are inventory flags such as --skill DIR or --tool DIR. */
-export async function runInventory(embodiedDirectory: string, args: readonly string[] = []): Promise<Inventory> {
-	return parseInventory(await runPiEmbodied(["inventory", "--json", ...args], embodiedDirectory));
+export async function runInventory(
+	embodiedDirectory: string,
+	args: readonly string[] = [],
+	env?: NodeJS.ProcessEnv,
+): Promise<Inventory> {
+	return parseInventory(await runPiEmbodied(["inventory", "--json", ...args], embodiedDirectory, env));
 }
 
 export function methodCount(inventory: Inventory): number {

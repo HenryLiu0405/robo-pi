@@ -25,7 +25,7 @@ export function initialHomeState(): HomeState {
 	return { selected: 0, message: null };
 }
 
-export type StartId = "replay" | "local" | "doctor" | "live";
+export type StartId = "replay" | "local" | "doctor" | "live" | "models" | "environments";
 
 export type HomeItem =
 	| { kind: "start"; id: StartId }
@@ -35,7 +35,6 @@ export type HomeItem =
 export const BROWSE: readonly { tab: LibraryTab; key: RoboKeybinding; title: string }[] = [
 	{ tab: "skills", key: "robo.skills", title: "Skills" },
 	{ tab: "tools", key: "robo.tools", title: "Tools" },
-	{ tab: "models", key: "robo.models", title: "Models" },
 	{ tab: "runs", key: "robo.runs", title: "Runs" },
 ];
 
@@ -63,7 +62,9 @@ export function recentRuns(workspace: Workspace, limit = 6): RunSummary[] {
 
 export function homeItems(workspace: Workspace): HomeItem[] {
 	return [
-		...(["replay", "local", "doctor", "live"] as const).map((id): HomeItem => ({ kind: "start", id })),
+		...(["replay", "models", "environments", "live", "local", "doctor"] as const).map(
+			(id): HomeItem => ({ kind: "start", id }),
+		),
 		...BROWSE.map(({ tab }): HomeItem => ({ kind: "browse", tab })),
 		...recentRuns(workspace).map((run): HomeItem => ({ kind: "recent", run })),
 	];
@@ -82,16 +83,6 @@ const LOCAL_COMMAND = [
 	"    --output /tmp/robo-local \\",
 	...`    --code ${shellQuote(DEMO_CODE)}`.split("\n"),
 	`$ ${cli} replay /tmp/robo-local`,
-];
-
-const LIVE_COMMAND = [
-	"$ python -m pi_embodied prepare \\",
-	'    --environment docker --efe-root "$EFE_ROOT" \\',
-	'    --agent-image "$RUN_ROOT/image/agent-image.json" \\',
-	"    --profiles my-models.json --profile my-model \\",
-	"    --task metaworldplus-reach-i00-standard \\",
-	'    --output "$RUN_ROOT/reach"',
-	'$ harbor run --yes --config "$RUN_ROOT/reach/job.json"',
 ];
 
 function check(report: DoctorReport, id: string) {
@@ -114,14 +105,14 @@ function readiness(theme: Theme, workspace: Workspace): string {
 	const { doctor } = workspace;
 	if (doctor.status === "loading") return theme.fg("skill", "⠋ checking this machine");
 	if (doctor.status === "error") {
-		if (managed && workspace.demo) return theme.fg("skill", "Replay ready · see doctor for setup");
+		if (workspace.demo) return theme.fg("skill", "Replay ready · set up Environments");
 		return theme.fg("error", "doctor could not run");
 	}
 	const report = doctor.value;
 	const parts: [string, CheckStatus][] = [
 		["python", check(report, "python")?.status ?? "skip"],
 		["node", check(report, "node")?.status ?? "skip"],
-		["docker", check(report, "container")?.status ?? "skip"],
+		[workspace.environment?.ROBO_PI_ENGINE ?? "container", check(report, "container")?.status ?? "skip"],
 		["model key", report.summary.profiles_ready.length ? "ok" : "fail"],
 	];
 	return parts
@@ -134,17 +125,29 @@ function liveBlockers(report: DoctorReport): string[] {
 	return (live?.checks ?? []).filter((each) => each.status === "fail").map((each) => each.label);
 }
 
-function startRow(theme: Theme, workspace: Workspace, id: StartId, index: number, width: number): string {
+function startRow(theme: Theme, workspace: Workspace, id: StartId, width: number, keys: KeybindingsManager): string {
 	const { doctor } = workspace;
 	const report = doctor.status === "ready" ? doctor.value : null;
 	const titles: Record<StartId, string> = {
 		replay: "Replay a recorded trial",
+		models: "Models",
+		environments: "Environments",
 		local: "Run your Tool on a recording",
 		doctor: "Check this machine",
 		live: "Run a live EFE task",
 	};
 	let meta: string;
 	switch (id) {
+		case "models":
+			meta = workspace.selection.profile
+				? theme.fg("accent", workspace.selection.profile)
+				: theme.fg("muted", "connect a model");
+			break;
+		case "environments":
+			meta = workspace.environment?.ROBO_PI_AGENT_IMAGE
+				? theme.fg("muted", workspace.environment.ROBO_PI_ENGINE ?? "configured")
+				: theme.fg("muted", "prepare EFE");
+			break;
 		case "replay":
 			meta = `${theme.fg("text", "30 s")}${theme.fg("dim", " · no install")}`;
 			break;
@@ -162,14 +165,23 @@ function startRow(theme: Theme, workspace: Workspace, id: StartId, index: number
 			meta = report
 				? blockers
 					? theme.fg("skill", `${blockers} ${blockers === 1 ? "blocker" : "blockers"}`)
-					: theme.fg("ok", "ready")
+					: report.summary.profiles_ready.length
+						? theme.fg("ok", "ready")
+						: theme.fg("skill", "set up Models")
 				: theme.fg("dim", "Docker · EFE · model key");
 			break;
 		}
 	}
 	const title = theme.fg("text", titles[id]) + (id === "doctor" ? theme.fg("dim", " (doctor)") : "");
 	const titleWidth = Math.max(20, Math.min(31, width - 27));
-	return `${theme.fg("dim", ` ${index + 1}  `)}${fit(title, titleWidth)}${meta}`;
+	const shortcut = {
+		models: "robo.models",
+		environments: "robo.environments",
+		live: "robo.newRun",
+		doctor: "robo.doctor",
+	} as const;
+	const key = id === "replay" || id === "local" ? " " : hintKey(keys, shortcut[id]);
+	return ` ${theme.bold(theme.fg("accent", key))}  ${fit(title, titleWidth)}${meta}`;
 }
 
 function browseCount(theme: Theme, workspace: Workspace, tab: LibraryTab): string {
@@ -240,7 +252,7 @@ function listRows(theme: Theme, keys: ScreenContext["keys"], workspace: Workspac
 	let index = 0;
 	for (const item of items) {
 		if (item.kind !== "start") continue;
-		rows.push({ text: startRow(theme, workspace, item.id, index, width), item: index });
+		rows.push({ text: startRow(theme, workspace, item.id, width, keys), item: index });
 		index++;
 	}
 	rows.push({ text: "", item: null }, { text: label(theme, "Browse"), item: null }, { text: "", item: null });
@@ -441,7 +453,7 @@ function livePreview(theme: Theme, workspace: Workspace, width: number): Preview
 		...wrap(
 			theme.fg(
 				"muted",
-				"A model drives a simulated robot through one EFE task in a container, with the Skills and Tools you select. Enter opens New run: a form over every flag, the exact command, and what blocks it on this machine.",
+				"Connect a model and prepare Environments first. Then press Enter to open New run. Search the task list, review the command and press Enter to start the trial.",
 			),
 			width,
 		),
@@ -468,9 +480,13 @@ function livePreview(theme: Theme, workspace: Workspace, width: number): Preview
 	}
 	rows.push(
 		"",
-		...command(theme, LIVE_COMMAND, width),
-		"",
-		...wrap(theme.fg("dim", "This example uses the README quick start’s model file and image."), width),
+		...wrap(
+			theme.fg(
+				"muted",
+				"Try searching for reach to find MetaWorld+ Reach. Press p on the form to prepare the task without starting the simulator or calling the model.",
+			),
+			width,
+		),
 	);
 	return { rows };
 }
@@ -591,6 +607,34 @@ function preview(
 	if (item.kind === "browse") return browsePreview(theme, workspace, item.tab, width);
 	if (item.kind === "recent") return runPreview(theme, item.run, width);
 	switch (item.id) {
+		case "models":
+			return {
+				rows: [
+					theme.bold(theme.fg("text", "Connect a model")),
+					"",
+					...wrap(
+						theme.fg(
+							"muted",
+							"Choose an existing profile or add an OpenAI Responses, Azure or Gemini deployment. You can test the connection before saving it for new runs.",
+						),
+						width,
+					),
+				],
+			};
+		case "environments":
+			return {
+				rows: [
+					theme.bold(theme.fg("text", "Prepare an EFE environment")),
+					"",
+					...wrap(
+						theme.fg(
+							"muted",
+							"Set up Python, Harbor, EFE tasks and an agent image. Use Docker or Podman on this machine. You can reuse an existing checkout and image.",
+						),
+						width,
+					),
+				],
+			};
 		case "replay":
 			return replayPreview(theme, workspace, width, height, context);
 		case "local":
@@ -607,7 +651,7 @@ function card(theme: Theme, width: number): string[] {
 	const inner = width - 4;
 	const lines = [
 		`${theme.fg("accent", "◆")} ${theme.bold(theme.fg("text", PRODUCT))}${theme.fg("muted", ` — ${PRODUCT_LINE}`)}`,
-		`  ${theme.bold(theme.fg("accent", "Plug your model in"))}${theme.fg("muted", ": wrap it as a Tool, test it on a recording, then let a model use it on a simulated task.")}`,
+		`  ${theme.bold(theme.fg("accent", "First live task"))}${theme.fg("muted", "   Models  →  Environments  →  Run a live EFE task")}`,
 	];
 	return [
 		border(`╭${"─".repeat(width - 2)}╮`),
@@ -620,7 +664,14 @@ function enterAction(item: HomeItem | undefined): string | null {
 	if (!item) return null;
 	if (item.kind === "browse") return "open";
 	if (item.kind === "recent") return "replay";
-	return { replay: "replay", local: "replay recording", doctor: "check", live: "new run" }[item.id];
+	return {
+		models: "configure",
+		environments: "configure",
+		replay: "replay",
+		local: "replay recording",
+		doctor: "check",
+		live: "new run",
+	}[item.id];
 }
 
 function hints(item: HomeItem | undefined): KeyHint[] {
@@ -634,7 +685,7 @@ function hints(item: HomeItem | undefined): KeyHint[] {
 	];
 }
 
-/** Home: four ways in with their time and prerequisite, the library at a glance, recent runs and a preview. */
+/** Home shows setup and run actions, the library, recent runs and a preview. */
 export function renderHome(workspace: Workspace, state: HomeState, context: ScreenContext): ScreenFrame {
 	const { theme, keys, width, height } = context;
 	const items = homeItems(workspace);
@@ -648,7 +699,10 @@ export function renderHome(workspace: Workspace, state: HomeState, context: Scre
 	const left = Math.max(56, Math.min(76, Math.round(width * 0.48)));
 	const right = width - left - 5;
 	const rows = listRows(theme, keys, workspace, left);
-	const list = rows.slice(0, bodyHeight).map((row) => selectRow(theme, row.text, left, row.item === selected));
+	const start = Math.max(0, rows.findIndex((row) => row.item === selected) - bodyHeight + 1);
+	const list = rows
+		.slice(start, start + bodyHeight)
+		.map((row) => selectRow(theme, row.text, left, row.item === selected));
 	const shown = preview(theme, workspace, item, right, bodyHeight, context);
 	lines.push(...columns([list, shown.rows.slice(0, bodyHeight)], [left + 1, right], 3).map((line) => ` ${line}`));
 	const body = frameRows(lines, width, height - 1);
@@ -665,6 +719,7 @@ export function renderHome(workspace: Workspace, state: HomeState, context: Scre
 
 /** What a key did on Home: a new state, or a screen to open. */
 export type HomeResult =
+	| { kind: "setup"; page: "models" | "environments" }
 	| { kind: "state"; state: HomeState }
 	| { kind: "library"; tab: LibraryTab }
 	| { kind: "doctor" }
@@ -685,6 +740,8 @@ export function updateHome(
 		return { kind: "state", state: { selected, message: null } };
 	}
 	if (keys.matches(data, "robo.doctor")) return { kind: "doctor" };
+	if (keys.matches(data, "robo.environments")) return { kind: "setup", page: "environments" };
+	if (keys.matches(data, "robo.models")) return { kind: "setup", page: "models" };
 	if (keys.matches(data, "robo.newRun")) return { kind: "newrun" };
 	const browse = BROWSE.find((entry) => keys.matches(data, entry.key));
 	if (browse) return { kind: "library", tab: browse.tab };
@@ -694,6 +751,9 @@ export function updateHome(
 	if (item.kind === "browse") return { kind: "library", tab: item.tab };
 	if (item.kind === "recent") return { kind: "replay", path: item.run.path };
 	switch (item.id) {
+		case "models":
+		case "environments":
+			return { kind: "setup", page: item.id };
 		case "replay":
 			return workspace.demo
 				? { kind: "replay", path: workspace.demo.path }

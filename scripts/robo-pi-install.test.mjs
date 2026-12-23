@@ -44,6 +44,7 @@ function fixture(t) {
 			cp -R "$REPO/bin" "$REPO/install.sh" "$REPO/package.json" "$dest/"
 			cp "$REPO/scripts/setup-robo-pi.sh" "$REPO/scripts/robo-pi-path.mjs" "$dest/scripts/"
 			cp -R "$REPO/integrations/embodied/tui" "$dest/integrations/embodied/"
+			cp "$REPO/integrations/embodied/models.json" "$dest/integrations/embodied/"
 			ln -s "$REPO/node_modules" "$dest/node_modules"
 			ln -s "$REPO/packages" "$dest/packages"
 			if [ -f "$HOME/bad-replay" ]; then rm "$dest/integrations/embodied/tui/main.ts"; fi
@@ -76,6 +77,8 @@ test("install, replay from elsewhere, update and uninstall preserve runs and she
 	assert.match(cli("--version"), /1234567890ab/);
 	assert.match(run("sh", ["-c", '. "$HOME/.zshrc"; robo-pi --version']), /1234567890ab/);
 	assert.match(cli("replay", "demo", "--print", "--step", "49", "--width", "160"), /cell 28 of 66/);
+	assert.match(cli("models", "--print"), /New profile/);
+	assert.match(cli("environments", "--print"), /Prepare environment/);
 	assert.match(cli("update"), /Already up to date/);
 	const old = readlinkSync(join(base, "current"));
 	env.REV = second;

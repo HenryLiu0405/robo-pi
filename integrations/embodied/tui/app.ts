@@ -11,10 +11,13 @@ import { type GraphicsMode, type ImageMode, isGraphics } from "./components/came
 import { glossaryLength, glossaryOverlay, keysOverlay } from "./components/overlay.ts";
 import { overlay } from "./components/text.ts";
 import type { DoctorReport } from "./data/doctor.ts";
+import { setupEnvironment } from "./data/environment-setup.ts";
 import { pngBase64, readImageFile } from "./data/image.ts";
 import type { LiveFeed, LiveView } from "./data/live.ts";
+import { saveModel, testModel } from "./data/model-setup.ts";
 import { initialForm, type RunKind } from "./data/newrun.ts";
 import { appendOutput, type RunHandle, startRun } from "./data/process.ts";
+import { runEnvironment } from "./data/setup.ts";
 import { loadTrial, type Trial } from "./data/trial.ts";
 import { emptyWorkspace, type Loadable, type Workspace } from "./data/workspace.ts";
 import { allChecks, type DoctorState, initialDoctorState, renderDoctor } from "./screens/doctor.ts";
@@ -27,6 +30,7 @@ import {
 	updateLibrary,
 } from "./screens/library.ts";
 import {
+	chooseEfeTask,
 	initialNewRunState,
 	type NewRunState,
 	type RunProgress,
@@ -42,10 +46,12 @@ import {
 	type ScreenContext,
 	type ScreenFrame,
 } from "./screens/replay.ts";
+import { initialSetup, renderSetup, type SetupPage, type SetupState, updateSetup } from "./screens/setup.ts";
 import { followView, initialWatchState, renderWatch, type WatchState } from "./screens/watch.ts";
 import type { Theme } from "./theme/palette.ts";
 
 export type Route =
+	| { screen: "setup"; state: SetupState }
 	| { screen: "replay"; trial: Trial; state: ReplayState }
 	| { screen: "watch"; view: LiveView | null; error: string | null; state: WatchState }
 	| { screen: "doctor"; report: DoctorReport | null; state: DoctorState }
@@ -79,6 +85,10 @@ export function watchModel(view: LiveView | null, error: string | null, now: num
 
 export function homeModel(workspace: Workspace): AppModel {
 	return { route: { screen: "home", state: initialHomeState() }, overlay: null, workspace };
+}
+
+export function setupModel(workspace: Workspace, page: SetupPage): AppModel {
+	return { route: { screen: "setup", state: initialSetup(workspace, page) }, workspace, overlay: null };
 }
 
 export function libraryModel(workspace: Workspace, tab: LibraryTab): AppModel {
@@ -125,17 +135,19 @@ export function renderApp(model: AppModel, context: ScreenContext): ScreenFrame 
 	const { route } = model;
 	const workspace = model.workspace ?? emptyWorkspace();
 	const frame =
-		route.screen === "replay"
-			? renderReplay(route.trial, route.state, context)
-			: route.screen === "watch"
-				? renderWatch(route.view, route.error, route.state, context)
-				: route.screen === "doctor"
-					? renderDoctor(route.report, route.state, context)
-					: route.screen === "home"
-						? renderHome(workspace, route.state, context)
-						: route.screen === "newrun"
-							? renderNewRun(workspace, route.state, context)
-							: renderLibrary(workspace, route.state, context);
+		route.screen === "setup"
+			? renderSetup(workspace, route.state, context)
+			: route.screen === "replay"
+				? renderReplay(route.trial, route.state, context)
+				: route.screen === "watch"
+					? renderWatch(route.view, route.error, route.state, context)
+					: route.screen === "doctor"
+						? renderDoctor(route.report, route.state, context)
+						: route.screen === "home"
+							? renderHome(workspace, route.state, context)
+							: route.screen === "newrun"
+								? renderNewRun(workspace, route.state, context)
+								: renderLibrary(workspace, route.state, context);
 	if (!model.overlay) return frame;
 	const box =
 		model.overlay.kind === "keys"
@@ -150,7 +162,18 @@ export function renderApp(model: AppModel, context: ScreenContext): ScreenFrame 
  * What the host has to do after a key: nothing beyond rendering, run the checks again, leave, start or stop the
  * New run command, or open the code editor.
  */
-export type Effect = "none" | "render" | "recheck" | "exit" | "launch" | "stop" | "editCode";
+export type Effect =
+	| "none"
+	| "render"
+	| "recheck"
+	| "exit"
+	| "launch"
+	| "stop"
+	| "editCode"
+	| "save"
+	| "test"
+	| "prepare"
+	| "cancel";
 
 /** Next step index of a Python cell, searching from the selected step in one direction. */
 function nextCell(trial: Trial, from: number, direction: 1 | -1): number {
@@ -294,6 +317,22 @@ export function update(
 		return { model, effect: "none" };
 	}
 	const workspace = model.workspace ?? emptyWorkspace();
+	if (route.screen === "setup") {
+		const result = updateSetup(route.state, data, keys);
+		if (result?.action === "back") return back(model);
+		if (result?.action === "next") {
+			const page = route.state.page === "models" ? "environments" : "models";
+			return { model: { ...model, route: setupModel(workspace, page).route }, effect: "render" };
+		}
+		if (result?.action === "run") {
+			// Drop unsaved credentials before putting the previous page in history.
+			const cleared = setupModel(workspace, route.state.page).route;
+			const state = chooseEfeTask(workspace, initialNewRunState(initialForm(workspace)));
+			return { model: navigate({ ...model, route: cleared }, { screen: "newrun", state }), effect: "render" };
+		}
+		if (result)
+			return { model: { ...model, route: { ...route, state: result.state } }, effect: result.action ?? "render" };
+	}
 	if (route.screen === "library") {
 		const result = updateLibrary(workspace, route.state, data, keys, frame);
 		if (result?.kind === "back") return back(model);
@@ -334,6 +373,8 @@ export function update(
 					model: navigate(model, { screen: "library", state: initialLibraryState(result.tab) }),
 					effect: "render",
 				};
+			case "setup":
+				return { model: navigate(model, setupModel(workspace, result.page).route), effect: "render" };
 			case "doctor":
 				return { model: navigate(model, doctorRoute(workspace)), effect: "render" };
 			case "newrun":
@@ -388,7 +429,14 @@ export function placeImages(frame: ScreenFrame, mode: GraphicsMode): string[] {
 	return lines;
 }
 
+export interface LoadedWorkspace {
+	workspace: Workspace;
+	loaders: Promise<(model: AppModel) => AppModel>[];
+	recheck?: () => Promise<DoctorReport>;
+}
+
 export interface RoboAppOptions {
+	refresh?: (profiles?: string) => LoadedWorkspace;
 	model: AppModel;
 	theme: Theme;
 	keys: KeybindingsManager;
@@ -427,20 +475,28 @@ export class RoboApp implements Component {
 	private watchTimer: NodeJS.Timeout | undefined;
 	private changed = false;
 	private polledAt = 0;
+	private setupJob?: AbortController;
+	private generation = 0;
 
 	constructor(options: RoboAppOptions) {
 		this.options = options;
 		this.model = options.model;
-		for (const loader of options.loaders ?? []) {
-			void loader.then((apply) => {
-				this.model = apply(this.model);
-				this.options.requestRender();
-			});
-		}
+		this.load(options.loaders ?? []);
 		options.feed?.watch(() => {
 			this.changed = true;
 		});
 		this.syncTimer();
+	}
+
+	private load(loaders: LoadedWorkspace["loaders"]): void {
+		const generation = ++this.generation;
+		for (const loader of loaders) {
+			void loader.then((apply) => {
+				if (generation !== this.generation) return;
+				this.model = apply(this.model);
+				this.options.requestRender();
+			});
+		}
 	}
 
 	get state(): AppModel {
@@ -480,10 +536,84 @@ export class RoboApp implements Component {
 		if (effect === "launch") this.launch();
 		if (effect === "stop") this.run?.stop();
 		if (effect === "editCode") this.openEditor();
+		if (effect === "cancel") this.setupJob?.abort();
+		if (effect === "save" || effect === "test" || effect === "prepare") void this.configure(effect);
 		if (effect !== "none") this.options.requestRender();
 	}
 
-	/** Change the New run route that owns the running command, wherever it is in the history. */
+	private refreshWorkspace(profiles?: string, selected?: string): void {
+		const previous = this.model.workspace;
+		const loaded = this.options.refresh?.(profiles);
+		if (!previous || !loaded) return;
+		const selection = { ...previous.selection, profile: selected ?? previous.selection.profile };
+		this.model = { ...this.model, workspace: { ...loaded.workspace, selection } };
+		this.options.recheck = loaded.recheck;
+		this.load(loaded.loaders);
+	}
+
+	private async configure(action: "test" | "prepare" | "save"): Promise<void> {
+		const { route, workspace } = this.model;
+		if (route.screen !== "setup" || !workspace || this.setupJob) return;
+		const controller = new AbortController();
+		this.setupJob = controller;
+		const { signal } = controller;
+		const patch = (values: Partial<SetupState>) => {
+			const current = this.model.route;
+			if (this.setupJob !== controller || current.screen !== "setup") return;
+			this.model = { ...this.model, route: { ...current, state: { ...current.state, ...values } } };
+			this.options.requestRender();
+		};
+		const state = route.state;
+		try {
+			if (action === "save") {
+				const path = saveModel(state.draft);
+				this.refreshWorkspace(path, state.draft.name);
+				const fresh = this.model.workspace ?? workspace;
+				patch({
+					...initialSetup(fresh, "models"),
+					selected: fresh.environment?.ROBO_PI_AGENT_IMAGE ? "run" : "next",
+					error: false,
+					message: `Saved · ${state.draft.name} is selected for new runs.`,
+				});
+				return;
+			}
+			patch({ busy: action, log: [], error: false, message: undefined });
+			if (action === "test") {
+				const message = await testModel(state.draft, signal);
+				patch({ message, selected: "save" });
+			} else {
+				const log: string[] = [];
+				await setupEnvironment(state.config, {
+					root: workspace.root,
+					cwd: workspace.location,
+					signal,
+					output: (line) => {
+						log.push(line);
+						patch({ log: [...log] });
+					},
+				});
+				this.refreshWorkspace(workspace.profilesPath);
+				patch({
+					selected: workspace.selection.profile ? "run" : "next",
+					message:
+						"Environment saved. " +
+						(workspace.selection.profile ? "Choose an EFE task." : "Connect a model to continue."),
+				});
+			}
+		} catch (failure) {
+			if (action === "prepare" && this.setupJob === controller) this.refreshWorkspace(workspace.profilesPath);
+			const message = signal.aborted
+				? "Cancelled. You can retry."
+				: failure instanceof Error
+					? failure.message
+					: "Setup failed.";
+			patch({ error: true, message });
+		} finally {
+			patch({ busy: undefined });
+			this.setupJob = undefined;
+		}
+	}
+
 	private updateRun(change: (state: NewRunState, run: RunProgress) => NewRunState): void {
 		const patch = (route: Route): Route =>
 			route.screen === "newrun" && route.state.run
@@ -498,6 +628,17 @@ export class RoboApp implements Component {
 		if (route.screen !== "newrun" || !route.state.run || this.run) return;
 		const workspace = this.model.workspace ?? emptyWorkspace();
 		const form = route.state.form;
+		let environment: ReturnType<typeof runEnvironment>;
+		try {
+			environment = runEnvironment(workspace, form, route.state.run.prepareOnly);
+		} catch {
+			this.updateRun((state) => ({
+				...state,
+				run: null,
+				message: "Cannot load model credentials. Check your profile in Models.",
+			}));
+			return;
+		}
 		const started = Date.now();
 		const render = () => this.options.requestRender();
 		this.runClock = setInterval(() => {
@@ -508,7 +649,11 @@ export class RoboApp implements Component {
 		}, 100);
 		this.run = startRun(
 			route.state.run.steps,
-			{ cwd: workspace.location, root: workspace.root },
+			{
+				cwd: workspace.location,
+				root: workspace.root,
+				...environment,
+			},
 			{
 				output: (text) => {
 					this.updateRun((state, run) => ({ ...state, run: { ...run, lines: appendOutput(run.lines, text) } }));
@@ -597,6 +742,9 @@ export class RoboApp implements Component {
 
 	/** Stop the play timer, and end a running command so it does not outlive the screen. */
 	dispose(): void {
+		this.generation++;
+		this.setupJob?.abort();
+		this.setupJob = undefined;
 		clearInterval(this.timer);
 		this.timer = undefined;
 		clearInterval(this.runClock);

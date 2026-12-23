@@ -47,7 +47,13 @@ Open the terminal UI from any folder.
 robo-pi
 ```
 
-Choose **Replay a recorded trial** or open the **RoboCasa365 kitchen task** directly. Playback needs no Python, GPU, simulator or API key.
+**Run your model on an EFE task.** Start Docker with Compose v2 and Buildx, or Podman with Compose. Then follow these steps in the [terminal UI](integrations/embodied/tui/README.md#first-live-task).
+
+1. **Models** → enter your provider, model ID, base URL and API key → **Save and use**. Typed keys are saved locally in plaintext with owner-only permissions (`0600`). The optional **Test connection** sends a request that may cost money.
+2. **Environments** → **Prepare environment**. Robo-Pi sets up Python, installs Harbor, downloads the pinned EFE tasks and builds the agent image.
+3. **Choose an EFE task** → search for `metaworldplus-reach-i00-standard` → press **Enter** to select it. Review the command, then press **Enter** to run or **p** to prepare without calling the model.
+
+**Try a replay first.** Choose **Replay a recorded trial** or open the **RoboCasa365 kitchen task** directly. Playback needs no Python, GPU, simulator or API key.
 
 ```sh
 robo-pi replay demo
@@ -63,12 +69,12 @@ Go to **cell 28** for the arm’s first move, or start there with `robo-pi repla
 </p>
 
 <details>
-<summary>Enable the Library, analysis and environment checks</summary>
+<summary>Use your own Python environment</summary>
 
-These features need Python 3.12+ and the Python integration. With a Python 3.12+ virtual environment active, run
+To use an existing Python 3.12+ virtual environment for the Library, analysis and EFE tasks, activate it and run
 
 ```sh
-python -m pip install "$HOME/.local/share/robo-pi/current/repo/integrations/embodied"
+python -m pip install "$HOME/.local/share/robo-pi/current/repo/integrations/embodied[efe]"
 export ROBO_PI_PYTHON="$(command -v python)"
 robo-pi doctor
 ```
@@ -98,10 +104,10 @@ For development or the [live EFE quickstart](integrations/embodied/GUIDE.md#run-
 git clone https://github.com/HenryLiu0405/robo-pi.git
 cd robo-pi
 npm ci --ignore-scripts
-bin/robo-pi replay demo
+bin/robo-pi
 ```
 
-Install the [Python integration](integrations/embodied/GUIDE.md#run-a-custom-tool-on-a-recorded-observation) in your development environment to use `bin/robo-pi doctor` and `bin/robo-pi analyze demo`.
+Use the same setup screens, or follow the [Python quickstart](integrations/embodied/GUIDE.md#run-a-custom-tool-on-a-recorded-observation) for offline development.
 
 <a name="two-ways-in"></a><a name="run-a-custom-tool-on-a-recorded-observation"></a>
 <a name="evaluate-on-efe"></a><a name="analyze-and-compare"></a>

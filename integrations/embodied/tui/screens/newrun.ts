@@ -1,5 +1,5 @@
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
-import { footer, header, type KeyHint } from "../components/chrome.ts";
+import { footer, header, hintKey, type KeyHint } from "../components/chrome.ts";
 import { label, panel, selectRow } from "../components/panel.ts";
 import { columns, fit, formatClock, frameRows, hang, wrap } from "../components/text.ts";
 import { methodCount } from "../data/inventory.ts";
@@ -16,11 +16,13 @@ import {
 	type Probe,
 	type RunForm,
 	shellLines,
-	systemProbe,
+	shellQuote,
 	type TextField,
+	workspaceProbe,
 } from "../data/newrun.ts";
 import type { RunExit } from "../data/process.ts";
 import { type RunSummary, scanRuns, summarizeRun } from "../data/runs.ts";
+import { type EfeTask, scanEfeTasks, searchTasks } from "../data/task-catalog.ts";
 import type { Workspace } from "../data/workspace.ts";
 import type { Theme } from "../theme/palette.ts";
 import { shortPath } from "./home.ts";
@@ -43,8 +45,19 @@ export interface RunProgress {
 	scroll: number;
 }
 
+interface TaskPicker {
+	index: number;
+	tasks: EfeTask[];
+	benchmarks: string[];
+	benchmark: string;
+	query: string;
+	matches: EfeTask[];
+	cursor: number;
+}
+
 export interface NewRunState {
 	form: RunForm;
+	picker: TaskPicker | null;
 	/** Id of the selected form row; null selects the first. */
 	selected: string | null;
 	/** Collapsed groups the user opened, such as "skills" or "grounding". */
@@ -63,6 +76,7 @@ export interface NewRunState {
 export function initialNewRunState(form: RunForm): NewRunState {
 	return {
 		form,
+		picker: null,
 		selected: null,
 		open: [],
 		editing: null,
@@ -270,6 +284,7 @@ interface RowContext {
 	workspace: Workspace;
 	state: NewRunState;
 	blocked: Set<string>;
+	browse: string;
 	width: number;
 	codeEditor?: (width: number) => string[];
 }
@@ -334,6 +349,9 @@ function rowLines(row: Exclude<FormRow, { id: null }>, context: RowContext): str
 			];
 		}
 		case "add":
+			if (row.field === "tasks" && editing === null && context.browse) {
+				return [line(theme.fg("accent", `+ choose EFE task  (${context.browse} to search)`))];
+			}
 			return [line(editing !== null ? editingText(theme, editing) : theme.fg("dim", row.text))];
 		case "fold":
 			return [line(`${theme.fg("dim", row.open ? "▾ " : "▸ ")}${theme.fg("dim", row.summary)}`)];
@@ -363,6 +381,7 @@ function formPane(
 	workspace: Workspace,
 	state: NewRunState,
 	checks: FormChecks,
+	browse: string,
 	width: number,
 	height: number,
 	codeEditor: ((width: number) => string[]) | undefined,
@@ -370,7 +389,7 @@ function formPane(
 	const rows = formRows(state.form, workspace, state.open);
 	const selectedId = currentRow(rows, state)?.id;
 	const blocked = new Set(checks.blockers.map((blocker) => blocker.id));
-	const context: RowContext = { theme, workspace, state, blocked, width, codeEditor };
+	const context: RowContext = { theme, workspace, state, blocked, browse, width, codeEditor };
 	const lines: string[] = [];
 	let at = 0;
 	rows.forEach((row, index) => {
@@ -469,7 +488,7 @@ function blockerStatus(theme: Theme, form: RunForm, checks: FormChecks): string 
 	return theme.fg("error", count);
 }
 
-function formHints(state: NewRunState, row: FormRow | undefined): KeyHint[] {
+function formHints(state: NewRunState, row: FormRow | undefined, browse: string): KeyHint[] {
 	if (state.editingCode)
 		return [
 			{ keys: "robo.done", action: "done" },
@@ -482,10 +501,13 @@ function formHints(state: NewRunState, row: FormRow | undefined): KeyHint[] {
 			{ keys: "robo.erase", action: "delete" },
 			{ keys: "robo.done", action: "cancel" },
 		];
-	const run: KeyHint[] = [
-		{ keys: "robo.run", action: "run" },
-		...(state.form.kind === "local" ? [] : [{ keys: "robo.prepareOnly" as const, action: "prepare only" }]),
-	];
+	const run: KeyHint[] =
+		browse && !state.form.tasks.length
+			? [{ keys: "robo.run", action: "choose a task" }]
+			: [
+					{ keys: "robo.run", action: "run" },
+					...(state.form.kind === "local" ? [] : [{ keys: "robo.prepareOnly" as const, action: "prepare only" }]),
+				];
 	if (state.pane === "command")
 		return [
 			{ keys: ["robo.up", "robo.down"], action: "scroll" },
@@ -509,6 +531,7 @@ function formHints(state: NewRunState, row: FormRow | undefined): KeyHint[] {
 	return [
 		{ keys: ["robo.up", "robo.down"], action: "field" },
 		...change,
+		...(browse ? [{ keys: "robo.filter" as const, action: "tasks" }] : []),
 		...run,
 		{ keys: "robo.pane", action: "command" },
 		{ keys: "robo.back", action: "back" },
@@ -534,7 +557,11 @@ function exitText(theme: Theme, run: RunProgress, saved: RunSummary | null): str
 }
 
 /** Where a finished run can be replayed: the recorded cell's output, or the first trial Harbor wrote. */
-export function replayTarget(form: RunForm, workspace: Workspace, probe: Probe = systemProbe()): string | null {
+export function replayTarget(
+	form: RunForm,
+	workspace: Workspace,
+	probe: Probe = workspaceProbe(workspace),
+): string | null {
 	const output = formPath(form.kind === "local" ? form.localOutput : form.output, workspace.location, probe);
 	if (!output || !probe.exists(output)) return null;
 	if (form.kind === "local") return output;
@@ -546,7 +573,7 @@ function watchTarget(form: RunForm): string {
 	return form.kind === "batch" ? `${output}/${form.tasks[0] ?? "TASK"}/jobs` : `${output}/jobs`;
 }
 
-function runSide(theme: Theme, state: NewRunState, width: number): string[] {
+function runSide(theme: Theme, state: NewRunState, width: number, probe: Probe): string[] {
 	const run = state.run!;
 	const { form } = state;
 	const lines = [label(theme, "Steps")];
@@ -593,10 +620,11 @@ function runSide(theme: Theme, state: NewRunState, width: number): string[] {
 		} else lines.push(...wrap(theme.fg("muted", "enter replays the trial"), width));
 	}
 	if (harbor && !run.confirmStop && !run.exit) {
+		const cli = probe.env.ROBO_PI_MANAGED === "1" ? "robo-pi" : "bin/robo-pi";
 		lines.push(
 			"",
 			label(theme, "Watch it live"),
-			...hang(`bin/robo-pi watch ${watchTarget(form)}`, width, "  ").map((row) => theme.fg("text", row)),
+			...hang(`${cli} watch ${shellQuote(watchTarget(form))}`, width, "  ").map((row) => theme.fg("text", row)),
 			...wrap(theme.fg("dim", "in another terminal, while Harbor runs"), width),
 		);
 	}
@@ -638,10 +666,60 @@ function kindSummary(form: RunForm): string {
 	return `${count} ${count === 1 ? "task" : "tasks"} · ${form.trialKind}`;
 }
 
+function renderTaskPicker(state: NewRunState, picker: TaskPicker, context: ScreenContext): ScreenFrame {
+	const { theme, keys, width, height } = context;
+	const { matches, benchmark, benchmarks, cursor, query } = picker;
+	const counts = `${matches.length ? cursor + 1 : 0} of ${matches.length}`;
+	const inner = width - 4;
+	const suites = benchmark || `All (${benchmarks.length - 1})`;
+	// Give exact IDs priority on smaller terminals. The benchmark and timing are also searchable.
+	const taskRow = (benchmark: string, mode: string, id: string) =>
+		`  ${inner >= 96 ? `${fit(benchmark, 21)} ` : ""}${inner >= 64 ? fit(mode, 11) : ""}${id}`;
+	const rows = [
+		`  ${theme.fg("muted", "Search     ")}${editingText(theme, query)}${query ? "" : theme.fg("dim", "Type a name or ID, e.g. reach standard")}`,
+		`  ${theme.fg("muted", "Benchmark  ")}${theme.fg("accent", `‹ ${suites} ›`)}`,
+		"",
+		label(theme, ` ${taskRow("Benchmark", "Mode", "Task ID")}`),
+	];
+	const room = Math.max(1, height - 5 - rows.length);
+	const start = Math.max(0, Math.min(cursor - Math.floor(room / 2), matches.length - room));
+	for (const [i, task] of matches.slice(start, start + room).entries()) {
+		const mode = task.id.endsWith("-realtime") ? "realtime" : "standard";
+		const item = taskRow(
+			theme.fg("muted", task.benchmark),
+			theme.fg(mode === "realtime" ? "skill" : "dim", mode),
+			theme.fg("text", task.id),
+		);
+		rows.push(selectRow(theme, item, inner, start + i === cursor));
+	}
+	if (!matches.length) rows.push(theme.fg("dim", "   No matches. Change the filter or use manual ID."));
+	const hints: KeyHint[] = [
+		{ keys: ["robo.up", "robo.down"], action: "task" },
+		{ keys: ["robo.previous", "robo.next"], action: "benchmark" },
+		{ keys: "robo.run", action: "select" },
+		{ keys: "robo.pane", action: "manual ID" },
+		{ keys: "robo.done", action: "cancel" },
+	];
+	const lines = [
+		header(theme, ["runs", "new", "choose a task"], theme.fg("dim", kindSummary(state.form)), width),
+		"",
+		...panel(theme, rows, {
+			title: "EFE tasks",
+			width,
+			height: height - 3,
+			focus: true,
+			meta: theme.fg("dim", counts),
+		}),
+		footer(theme, keys, hints, "", width),
+	];
+	return { lines: frameRows(lines, width, height), images: [] };
+}
+
 /** New run: the form over every flag, the exact command, the checks, and the run itself once it starts. */
 export function renderNewRun(workspace: Workspace, state: NewRunState, context: ScreenContext): ScreenFrame {
 	const { theme, keys, width, height } = context;
-	const probe = context.probe ?? systemProbe();
+	if (state.picker) return renderTaskPicker(state, state.picker, context);
+	const probe = context.probe ?? workspaceProbe(workspace);
 	const paneHeight = Math.max(8, height - 3);
 	const { run } = state;
 	if (run) {
@@ -656,7 +734,7 @@ export function renderNewRun(workspace: Workspace, state: NewRunState, context: 
 		const saved = target && state.form.kind === "prepare" ? summarizeRun(target) : null;
 		const panes = columns(
 			[
-				panel(theme, runSide(theme, state, left - 4), { title: "Run", width: left, height: paneHeight }),
+				panel(theme, runSide(theme, state, left - 4, probe), { title: "Run", width: left, height: paneHeight }),
 				panel(theme, output.lines, {
 					title: "Output",
 					width: right,
@@ -696,6 +774,14 @@ export function renderNewRun(workspace: Workspace, state: NewRunState, context: 
 		};
 	}
 	const checks = checkForm(state.form, workspace, probe);
+	const browse =
+		state.form.kind !== "local" && !checks.blockers.some((b) => b.id === "efeRoot")
+			? hintKey(keys, "robo.filter")
+			: "";
+	if (browse) {
+		const empty = checks.blockers.find((b) => b.id === "tasks");
+		if (empty) empty.fix = [`Press ${browse} to choose a task from this checkout`];
+	}
 	const left = Math.max(58, Math.min(76, Math.round(width * 0.52)));
 	const right = width - left - 1;
 	const location = shortPath(workspace.location, Math.max(12, right - 30));
@@ -709,7 +795,7 @@ export function renderNewRun(workspace: Workspace, state: NewRunState, context: 
 	const position = limit ? theme.fg("dim", `${scroll + 1}–${scroll + shown.length} of ${preview.length} · `) : "";
 	const panes = columns(
 		[
-			panel(theme, formPane(theme, workspace, state, checks, left - 4, room, context.codeEditor), {
+			panel(theme, formPane(theme, workspace, state, checks, browse, left - 4, room, context.codeEditor), {
 				title: "New run",
 				width: left,
 				height: paneHeight,
@@ -732,7 +818,7 @@ export function renderNewRun(workspace: Workspace, state: NewRunState, context: 
 	);
 	const row = currentRow(formRows(state.form, workspace, state.open), state);
 	const status = state.message ? theme.fg("skill", state.message) : blockerStatus(theme, state.form, checks);
-	body.push(footer(theme, keys, formHints(state, row), status, width));
+	body.push(footer(theme, keys, formHints(state, row, browse), status, width));
 	return {
 		lines: body.map((line) => fit(line, width)),
 		images: [],
@@ -772,6 +858,66 @@ function commit(form: RunForm, row: FormRow | undefined, value: string): RunForm
 		default:
 			return form;
 	}
+}
+
+function editTaskId(state: NewRunState, index: number, query = ""): NewRunState {
+	const value = state.form.tasks[index];
+	const id = value === undefined ? "tasks:add" : `tasks:${index}`;
+	return { ...state, picker: null, pane: "form", selected: id, editing: { id, value: query || value || "" } };
+}
+
+/** Open the same picker from Setup and New run. The form retains the chosen model, tools and environment. */
+export function chooseEfeTask(
+	workspace: Workspace,
+	state: NewRunState,
+	index = state.form.kind === "batch" ? state.form.tasks.length : 0,
+	probe: Probe = workspaceProbe(workspace),
+): NewRunState {
+	const root = state.form.efeRoot ? formPath(state.form.efeRoot, workspace.location, probe) : null;
+	const catalog = root ? scanEfeTasks(root) : [];
+	const selected = state.form.tasks[index];
+	const tasks = catalog.filter((task) => task.id === selected || !state.form.tasks.includes(task.id));
+	if (!tasks.length) {
+		const message = catalog.length
+			? "All tasks are already selected"
+			: "No EFE tasks found · check Home → Environments";
+		return { ...editTaskId(state, index), message };
+	}
+	const benchmarks = ["", ...new Set(tasks.map((task) => task.benchmark))];
+	const cursor = Math.max(
+		0,
+		tasks.findIndex((task) => task.id === selected),
+	);
+	return {
+		...state,
+		picker: { index, tasks, benchmarks, benchmark: "", query: "", matches: tasks, cursor },
+		message: null,
+	};
+}
+
+function updateTaskPicker(state: NewRunState, picker: TaskPicker, data: string, keys: KeybindingsManager): NewRunState {
+	const { index, tasks, benchmarks, benchmark, query, matches, cursor } = picker;
+	const filter = (text: string, suite = benchmark) => ({
+		...state,
+		picker: { ...picker, query: text, benchmark: suite, matches: searchTasks(tasks, suite, text), cursor: 0 },
+	});
+	const text = printable(data);
+	if (text !== undefined) return filter(query + text);
+	if (keys.matches(data, "robo.erase")) return filter(query.slice(0, -1));
+	if (keys.matches(data, "robo.done")) return { ...state, picker: null };
+	if (keys.matches(data, "robo.pane")) return editTaskId(state, index, query);
+	const step = keys.matches(data, "robo.previous") ? -1 : keys.matches(data, "robo.next") ? 1 : 0;
+	if (step)
+		return filter(query, benchmarks[(benchmarks.indexOf(benchmark) + step + benchmarks.length) % benchmarks.length]);
+	const delta = keys.matches(data, "robo.up") ? -1 : keys.matches(data, "robo.down") ? 1 : 0;
+	if (delta)
+		return { ...state, picker: { ...picker, cursor: Math.max(0, Math.min(cursor + delta, matches.length - 1)) } };
+	if (keys.matches(data, "robo.run") && matches[cursor]) {
+		const form = setItem(state.form, "tasks", index, matches[cursor].id);
+		const selected = form.kind === "batch" ? "tasks:add" : "tasks:0";
+		return { ...state, picker: null, form, pane: "form", selected, commandScroll: 0 };
+	}
+	return state;
 }
 
 function cycle(form: RunForm, row: Extract<FormRow, { kind: "choice" }>, delta: number): RunForm {
@@ -832,10 +978,11 @@ export function updateNewRun(
 	data: string,
 	keys: KeybindingsManager,
 	frame: ScreenFrame | undefined,
-	probe: Probe = systemProbe(),
+	probe: Probe = workspaceProbe(workspace),
 ): NewRunResult | undefined {
 	const next = (changed: NewRunState): NewRunResult => ({ kind: "state", state: { ...changed, message: null } });
 	if (state.run) return updateRunning(workspace, state, state.run, data, keys, frame, probe);
+	if (state.picker) return next(updateTaskPicker(state, state.picker, data, keys));
 	const rows = formRows(state.form, workspace, state.open);
 	const row = currentRow(rows, state);
 	if (state.editing) {
@@ -856,6 +1003,16 @@ export function updateNewRun(
 		}
 		if (keys.matches(data, "robo.done")) return next({ ...state, editing: null });
 		return { kind: "state", state };
+	}
+	const editingTask =
+		(row?.kind === "item" || row?.kind === "add") &&
+		row.field === "tasks" &&
+		state.pane === "form" &&
+		(keys.matches(data, "robo.edit") || keys.matches(data, "robo.toggle"));
+	const firstTask = !state.form.tasks.length && keys.matches(data, "robo.run");
+	if (state.form.kind !== "local" && (editingTask || firstTask || keys.matches(data, "robo.filter"))) {
+		const index = editingTask && row.kind === "item" ? row.index : undefined;
+		return { kind: "state", state: chooseEfeTask(workspace, state, index, probe) };
 	}
 	if (keys.matches(data, "robo.pane")) return next({ ...state, pane: state.pane === "form" ? "command" : "form" });
 	const delta = keys.matches(data, "robo.up") ? -1 : keys.matches(data, "robo.down") ? 1 : 0;

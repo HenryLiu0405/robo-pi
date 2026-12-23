@@ -129,6 +129,8 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 	const doctor = workspace.doctor.status === "ready" ? workspace.doctor.value : null;
 	const container = doctor?.groups.flatMap((group) => group.checks).find((check) => check.id === "container");
 	const runs = workspace.runs.directory;
+	const env = workspace.environment;
+	const engine = env?.ROBO_PI_ENGINE;
 	return {
 		kind,
 		tasks: [],
@@ -150,10 +152,15 @@ export function initialForm(workspace: Workspace, kind: RunKind = "prepare", now
 		replaceTools: [],
 		toolHosts: [],
 		environment:
-			container?.status === "ok" && container.detail.toLowerCase().includes("docker") ? "docker" : "podman",
-		efeRoot: "$EFE_ROOT",
-		agentImage:
-			process.env.RUN_ROOT && existsSync(join(process.env.RUN_ROOT, "image/agent-image.json"))
+			engine === "docker" || engine === "podman"
+				? engine
+				: container?.status === "ok" && container.detail.toLowerCase().includes("docker")
+					? "docker"
+					: "podman",
+		efeRoot: env?.EFE_ROOT ? displayPath(env.EFE_ROOT, location) : "$EFE_ROOT",
+		agentImage: env?.ROBO_PI_AGENT_IMAGE
+			? displayPath(env.ROBO_PI_AGENT_IMAGE, location)
+			: process.env.RUN_ROOT && existsSync(join(process.env.RUN_ROOT, "image/agent-image.json"))
 				? "$RUN_ROOT/image/agent-image.json"
 				: existsSync(join(runs, "image/agent-image.json"))
 					? displayPath(join(runs, "image/agent-image.json"), location)
@@ -305,6 +312,10 @@ export function systemProbe(): Probe {
 	return { exists: existsSync, env: process.env, home: homedir() };
 }
 
+export function workspaceProbe(workspace: Workspace): Probe {
+	return { ...systemProbe(), env: { ...process.env, ...workspace.environment } };
+}
+
 /**
  * Something that stops the run. A live blocker only stops running the trial, so prepare-only still works; any
  * other blocker stops staging too. The fix is a command or a step in the form, never a variable's value.
@@ -363,7 +374,7 @@ type FormProfile = Pick<Profile, "name" | "model" | "max_images" | "thinking" | 
 export function formProfiles(
 	form: RunForm,
 	workspace: Workspace,
-	probe = systemProbe(),
+	probe = workspaceProbe(workspace),
 ): {
 	items: FormProfile[];
 	error?: string;
@@ -383,7 +394,12 @@ export function formProfiles(
 				return { items: [], error: "Expected model and key_env in each profile" };
 			const env = ["url", "key"].flatMap((role) => {
 				const variable = str(entry[`${role}_env`]);
-				return variable ? [{ name: variable, role, set: Boolean(probe.env[variable]) }] : [];
+				const stored =
+					variable &&
+					role === "key" &&
+					file === workspace.profilesPath &&
+					workspace.configuredKeys?.includes(variable);
+				return variable ? [{ name: variable, role, set: Boolean(probe.env[variable] || stored) }] : [];
 			});
 			const missing = env.filter((v) => !v.set).map((v) => v.name);
 			items.push({
@@ -403,7 +419,7 @@ export function formProfiles(
 }
 
 /** Blockers from the form itself, the doctor and the inventory, each with its fix. */
-export function checkForm(form: RunForm, workspace: Workspace, probe: Probe = systemProbe()): FormChecks {
+export function checkForm(form: RunForm, workspace: Workspace, probe: Probe = workspaceProbe(workspace)): FormChecks {
 	const blockers: Blocker[] = [];
 	const passed: string[] = [];
 	const pending: string[] = [];

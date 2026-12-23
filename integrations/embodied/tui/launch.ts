@@ -8,9 +8,11 @@ import {
 	applyDoctor,
 	doctorModel,
 	homeModel,
+	type LoadedWorkspace,
 	libraryModel,
 	newRunModel,
 	replayModel,
+	setupModel,
 	watchModel,
 } from "./app.ts";
 import type { ImageMode } from "./components/camera.ts";
@@ -21,6 +23,7 @@ import { displayPath, RUN_KINDS, type RunKind } from "./data/newrun.ts";
 import { TrialPlayer } from "./data/player.ts";
 import { listRuns, summarizeRun } from "./data/runs.ts";
 import { emptySelection } from "./data/selection.ts";
+import { checkEnvironment, readSetup } from "./data/setup.ts";
 import { loadTrial, type Trial } from "./data/trial.ts";
 import type { DemoTrial, Loadable, Workspace } from "./data/workspace.ts";
 import { homeItems } from "./screens/home.ts";
@@ -39,7 +42,9 @@ export const USAGE = [
 	"",
 	"Usage:",
 	"  robo-pi                       Home: ways in, the library at a glance, recent runs",
-	"  robo-pi skills|tools|models|runs",
+	"  robo-pi models                Connect a model, test it and choose it for new runs",
+	"  robo-pi environments          Prepare Python, EFE and a container image",
+	"  robo-pi skills|tools|runs",
 	"                                Library: browse and select for the next run",
 	"  robo-pi run [prepare|batch|local]",
 	"                                New run: a form over every flag, the exact command, and the run",
@@ -72,7 +77,7 @@ export const USAGE = [
 	"  --dev                         Resolve paths from integrations/embodied/tui, for fixtures",
 ].join("\n");
 
-export type Command = "home" | "replay" | "doctor" | "watch" | "run" | LibraryTab;
+export type Command = "home" | "replay" | "doctor" | "watch" | "run" | "environments" | LibraryTab;
 
 export interface LaunchOptions {
 	command: Command;
@@ -169,6 +174,7 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv = proc
 		command !== "doctor" &&
 		command !== "watch" &&
 		command !== "run" &&
+		command !== "environments" &&
 		!isLibraryTab(command)
 	)
 		throw new Error(`Unknown command ${command}\n\n${USAGE}`);
@@ -208,6 +214,7 @@ export function resolveImageMode(flag: ImageMode | "auto", capabilities: Termina
 
 export interface OpenScreen {
 	model: AppModel;
+	refresh?: (profiles?: string) => LoadedWorkspace;
 	/** Run the doctor again; absent when the report came from a file. */
 	recheck?: () => Promise<DoctorReport>;
 	/** Data that arrives after the first frame; print mode waits for it. */
@@ -230,7 +237,7 @@ function errorText(error: unknown): string {
 		process.env.ROBO_PI_MANAGED === "1" &&
 		/spawn .* ENOENT|ModuleNotFoundError|ImportError|SyntaxError/.test(message)
 	) {
-		return `Replay works without Python. For the Library and doctor, use Python 3.12+ and install the integration. See README → Get started → Enable the Library.\n${message}`;
+		return "Replay and Models work without Python. Open Home → Environments to prepare Python and Harbor.";
 	}
 	return message;
 }
@@ -270,7 +277,9 @@ function openWorkspace(
 	images: ImageMode,
 	path: (target: string) => string,
 	cwd: string,
-): { workspace: Workspace; loaders: Promise<(model: AppModel) => AppModel>[]; recheck?: () => Promise<DoctorReport> } {
+): LoadedWorkspace {
+	const setup = readSetup(options.profiles ? path(options.profiles) : undefined);
+	const env = checkEnvironment(setup);
 	const loaders: Promise<(model: AppModel) => AppModel>[] = [];
 	let inventory: Loadable<Inventory> = { status: "loading" };
 	if (options.inventory) {
@@ -281,12 +290,12 @@ function openWorkspace(
 		}
 	} else {
 		const args = [
-			...(options.profiles ? ["--profiles", path(options.profiles)] : []),
+			...(setup.profilesPath ? ["--profiles", setup.profilesPath] : []),
 			...(options.skills ?? []).flatMap((dir) => ["--skill", path(dir)]),
 			...(options.tools ?? []).flatMap((dir) => ["--tool", path(dir)]),
 		];
 		loaders.push(
-			runInventory(EMBODIED_DIRECTORY, args).then(
+			runInventory(EMBODIED_DIRECTORY, args, env).then(
 				(value) => (model: AppModel) => withInventory(model, { status: "ready", value }),
 				(error: unknown) => (model: AppModel) => withInventory(model, { status: "error", error: errorText(error) }),
 			),
@@ -302,11 +311,7 @@ function openWorkspace(
 		}
 	} else {
 		recheck = async () =>
-			withTerminalChecks(
-				await runDoctor(EMBODIED_DIRECTORY, process.env, options.profiles ? path(options.profiles) : undefined),
-				capabilities,
-				images,
-			);
+			withTerminalChecks(await runDoctor(EMBODIED_DIRECTORY, env, setup.profilesPath), capabilities, images);
 		loaders.push(
 			recheck().then(
 				(value) => (model: AppModel) => applyDoctor(model, { status: "ready", value }),
@@ -323,14 +328,16 @@ function openWorkspace(
 	const localDemo = resolve(TUI_DIRECTORY, LOCAL_DEMO);
 	const workspace: Workspace = {
 		location: cwd,
-		profilesPath: options.profiles ? path(options.profiles) : undefined,
+		profilesPath: setup.profilesPath,
+		environment: setup.environment,
+		configuredKeys: setup.configuredKeys,
 		root: REPOSITORY_ROOT,
 		inventory,
 		doctor,
 		runs: listRuns(options.runs ? path(options.runs) : undefined),
 		demo,
 		localDemo: existsSync(localDemo) ? localDemo : null,
-		selection: emptySelection(),
+		selection: { ...emptySelection(), profile: setup.profile ?? null },
 	};
 	return { workspace, loaders, recheck };
 }
@@ -417,7 +424,14 @@ export async function openScreen(
 	const path = (target: string) => resolve(options.dev ? TUI_DIRECTORY : cwd, target);
 	if (options.command === "watch") return openWatch(path(options.target ?? "."), options);
 	if (options.command !== "replay" && options.command !== "doctor") {
-		const { workspace, loaders, recheck } = openWorkspace(options, capabilities, images, path, cwd);
+		const refresh = (profiles?: string) => openWorkspace({ ...options, profiles }, capabilities, images, path, cwd);
+		const { workspace, loaders, recheck } = refresh(options.profiles);
+		if (
+			options.command === "environments" ||
+			(options.command === "models" && !options.profiles && !options.inventory && !options.select)
+		) {
+			return { model: setupModel(workspace, options.command), loaders, recheck, refresh };
+		}
 		if (options.command === "run") {
 			const kind = options.target && isRunKind(options.target) ? options.target : "prepare";
 			const opened = newRunModel(workspace, kind);
@@ -428,10 +442,10 @@ export async function openScreen(
 				form.toolDirs = (options.tools ?? []).map(shown);
 				if (form.toolDirs.length) form.localTools = [...form.toolDirs];
 			}
-			return { model: opened, loaders, recheck };
+			return { model: opened, loaders, recheck, refresh };
 		}
 		const opened = options.command === "home" ? homeModel(workspace) : libraryModel(workspace, options.command);
-		return { model: options.select ? selectItem(opened, options.select) : opened, loaders, recheck };
+		return { model: options.select ? selectItem(opened, options.select) : opened, loaders, recheck, refresh };
 	}
 	if (options.command === "replay") {
 		const target = path(options.target ?? ".");
@@ -444,9 +458,10 @@ export async function openScreen(
 		return { model };
 	}
 	if (options.target) return { model: doctorModel(loadDoctorReport(path(options.target))) };
+	const setup = readSetup(options.profiles ? path(options.profiles) : undefined);
 	const recheck = async () =>
 		withTerminalChecks(
-			await runDoctor(EMBODIED_DIRECTORY, process.env, options.profiles ? path(options.profiles) : undefined),
+			await runDoctor(EMBODIED_DIRECTORY, checkEnvironment(setup), setup.profilesPath),
 			capabilities,
 			images,
 		);

@@ -29,6 +29,9 @@ export interface Workspace {
 	/** Repository root that inventory paths are relative to. */
 	root: string;
 	profilesPath?: string;
+	/** Saved setup paths only. Credentials are resolved separately for the selected live model. */
+	environment?: NodeJS.ProcessEnv;
+	configuredKeys?: string[];
 	inventory: Loadable<Inventory>;
 	doctor: Loadable<DoctorReport>;
 	runs: RunList;

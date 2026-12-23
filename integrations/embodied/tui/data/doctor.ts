@@ -47,10 +47,11 @@ export function pythonCandidates(env: NodeJS.ProcessEnv = process.env): string[]
 	return env.ROBO_PI_PYTHON ? [env.ROBO_PI_PYTHON] : ["python3.12", "python3", "python"];
 }
 
-function runOnce(python: string, args: readonly string[], cwd: string): Promise<string> {
+function runOnce(python: string, args: readonly string[], cwd: string, env: NodeJS.ProcessEnv): Promise<string> {
 	return new Promise((resolvePromise, reject) => {
 		const child = spawn(python, ["-m", "pi_embodied", ...args], {
 			cwd,
+			env,
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 		let stdout = "";
@@ -85,7 +86,7 @@ export async function runPiEmbodied(
 	let failure: unknown;
 	for (const python of pythonCandidates(env)) {
 		try {
-			return await runOnce(python, args, embodiedDirectory);
+			return await runOnce(python, args, embodiedDirectory, env);
 		} catch (error) {
 			failure = error;
 		}
