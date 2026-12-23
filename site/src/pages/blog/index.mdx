@@ -8,7 +8,8 @@ toc: true
 import HeroHead from "../../components/HeroHead.astro";
 import TowerReplay from "../../components/hero/TowerReplay.astro";
 import SlipFork from "../../components/hero/SlipFork.astro";
-import SupportCheck from "../../components/hero/SupportCheck.astro";
+import ReleaseCheck from "../../components/hero/ReleaseCheck.astro";
+import FoosballMatch from "../../components/hero/FoosballMatch.astro";
 import Figure from "../../components/Figure.astro";
 import AstraCalls from "../../components/charts/AstraCalls.astro";
 import NoAction from "../../components/charts/NoAction.astro";
@@ -92,8 +93,8 @@ Now suppose the arm can hold the board steady over the pillars. The model can ta
 
 Down 1–4 at foosball, Sol could still revise its defense because **the previous controller kept playing**. A Python thread tracked the ball and moved the rods while Sol checked the score and rewrote the code. By the end of the match, Sol had gone from `Controller8` to `Controller13` and won 5–4.
 
-<Figure n={3} id="fig-foosball" caption="The whole match, replayed at six times speed. The rods are driven by the controller Sol wrote; Sol swapped in new versions while the game went on. Click to pause.">
-	<Replay src="/img/cases/c01-foosball-replay.mp4" poster="/img/cases/c01-foosball-replay.jpg" speed="replay · 6×" alt="A foosball table seen from above. Blue and red rows of players swing on their rods as the orange ball moves between them for the length of the match." />
+<Figure n={3} id="fig-foosball" caption="The whole match at six times speed, with the score and the controller version Sol had running at each moment. The rods never stop between versions: Sol replaced the controller twelve times while the thread kept playing. Click the clip to pause.">
+	<FoosballMatch />
 </Figure>
 
 The model and the program were working with different views of the same game. The program could track the ball on every control step without sending each position back to Sol. Sol could watch the score over several rallies and change the strategy the program followed. **One feedback loop can rewrite the other.**
@@ -206,8 +207,8 @@ We would compare a model-written controller, a model calling a learned policy an
 
 Imagine giving Gemini another chance at the tower. While the controller holds the board steady, the model could use a calibrated depth image to measure how much of each end rests on a pillar. If one end barely touches its support, the model could ask for a small shift before the gripper opens.
 
-<Figure n={10} id="fig-support" caption="A proposed check before release. The red circle marks the end that needs more support. Geometry is illustrative.">
-	<SupportCheck />
+<Figure n={10} id="fig-support" caption="The check we would add, drawn on a frame from the Pi run in Figure 1. While the arm holds the board over the pillars, the model measures how much of each end rests on its support and asks for a shift before the gripper opens. In this run, Gemini released without measuring, and a later board missed its pillar by 2.2 cm.">
+	<ReleaseCheck />
 </Figure>
 
 Two choices remain open in this example. The model might write the code that steadies the board or call a learned policy. It also needs a way to decide how much overlap counts as safe for this particular board. Whatever the answers, the harness has to keep the arm under control and make the evidence available before release.

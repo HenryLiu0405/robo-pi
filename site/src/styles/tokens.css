@@ -2,7 +2,7 @@
 :root {
 	color-scheme: light;
 
-	--font-serif: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+	--font-serif: "Public Sans Variable", "Public Sans", "Segoe UI", system-ui, sans-serif;
 	--font-sans: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "Red Hat Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 

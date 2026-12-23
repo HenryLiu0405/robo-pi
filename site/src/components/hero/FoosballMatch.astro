@@ -1,0 +1,82 @@
+---
+// The foosball match replay with a synced strip below: the running score, every goal, and the moment
+// Sol swapped in each new controller version. The rods never stop while the version number climbs.
+import Replay from "../Replay.astro";
+const T = 144.15;                      // seconds of play in the match
+const RATE = 6;                        // replay speed: 1 s of video = 6 s of play
+const goals = [                        // t_play, who scored, score after
+	[8.39, "opp", "0–1"], [11.66, "opp", "0–2"], [17.51, "opp", "0–3"], [21.55, "sol", "1–3"],
+	[27.31, "opp", "1–4"], [44.47, "sol", "2–4"], [94.57, "sol", "3–4"], [128.47, "sol", "4–4"], [144.15, "sol", "5–4"],
+] as const;
+const swaps = [                        // t_play when Sol switched the live object to a new controller class
+	[0, 1], [10.26, 2], [13.84, 3], [16.63, 4], [21.51, 5], [22.17, 6], [29.7, 7], [34.23, 8], [44.47, 9], [73.07, 10], [89.26, 11], [94.57, 12], [128.8, 13],
+] as const;
+const W = 900, L = 20, R = 880, px = (t: number) => L + ((R - L) * t) / T;
+---
+<div class="fm" data-rate={RATE} data-t={T}>
+	<Replay src="/img/cases/c01-foosball-replay.mp4" poster="/img/cases/c01-foosball-replay.jpg" alt="Replay of the foosball match: Sol's blue rods against the opponent's red rods." speed="replay · 6×" />
+	<div class="strip">
+		<div class="score"><span>Sol <b class="n-sol">0</b></span><span class="sep">·</span><span>Opponent <b class="n-opp">0</b></span><span class="ver">running: <b class="n-ver">Controller1</b></span></div>
+		<svg viewBox={`0 0 ${W} 92`} role="img" aria-label="Timeline of the match: goals for Sol and the opponent, and the thirteen controller versions Sol ran.">
+			{/* goals row */}
+			<text class="lab" x={L} y="12">Goals</text><circle cx={L + 44} cy="9" r="3.5" style="fill:var(--hue-fast)" /><text class="lg" x={L + 51} y="12">Sol</text><circle cx={L + 80} cy="9" r="3.5" style="fill:var(--other)" /><text class="lg" x={L + 87} y="12">opponent</text>
+			<line x1={L} x2={R} y1="24" y2="24" style="stroke:var(--rule);stroke-width:1" />
+			{goals.map(([t, who, sc]) => (
+				<g class="goal" data-t={t}>
+					<circle cx={px(t)} cy="24" r="5" style={`fill:${who === "sol" ? "var(--hue-fast)" : "var(--other)"}`} />
+					{t > 40 && <text class="sc" x={px(t)} y={who === "sol" ? 44 : 14} text-anchor="middle">{sc}</text>}
+				</g>
+			))}
+			{/* controller row */}
+			<text class="lab" x={L} y="62">Controller</text>
+			{swaps.map(([t, v], i) => { const t2 = i + 1 < swaps.length ? swaps[i + 1][0] : T; return (
+				<g class="ver" data-t={t}>
+					<rect x={px(t) + 1} y="66" width={Math.max(1, px(t2) - px(t) - 2)} height="10" rx="2" style="fill:var(--hue-fast)" />
+					{(px(t2) - px(t)) > 22 && <text class="vn" x={(px(t) + px(t2)) / 2} y="89" text-anchor="middle">{v}</text>}
+				</g>
+			); })}
+			<line class="head" x1={L} x2={L} y1="4" y2="80" style="stroke:var(--ink);stroke-width:1.5" />
+		</svg>
+		<div class="axis"><span>0 s of play</span><span>{Math.round(T)} s · Sol wins 5–4</span></div>
+	</div>
+</div>
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".fm")) {
+		const v = root.querySelector("video")!, head = root.querySelector<SVGLineElement>(".head")!;
+		const rate = Number(root.dataset.rate), T = Number(root.dataset.t);
+		const goals = [...root.querySelectorAll<SVGGElement>(".goal")], vers = [...root.querySelectorAll<SVGGElement>(".ver")];
+		const nSol = root.querySelector(".n-sol")!, nOpp = root.querySelector(".n-opp")!, nVer = root.querySelector(".n-ver")!;
+		const L = 20, R = 880;
+		const tick = () => {
+			const t = Math.min(T, v.currentTime * rate), x = L + ((R - L) * t) / T;
+			head.setAttribute("x1", String(x)); head.setAttribute("x2", String(x));
+			let s = 0, o = 0;
+			for (const g of goals) { const gt = Number(g.dataset.t); const on = gt <= t + 0.01; g.classList.toggle("on", on); if (on) { const sc = g.querySelector("text")!.textContent!.split("–"); s = +sc[0]; o = +sc[1]; } }
+			nSol.textContent = String(s); nOpp.textContent = String(o);
+			let cur = 1; vers.forEach((g, i) => { const on = Number(g.dataset.t) <= t + 0.01; g.classList.toggle("on", on); if (on) cur = i + 1; });
+			vers.forEach((g, i) => g.classList.toggle("cur", i + 1 === cur));
+			nVer.textContent = "Controller" + cur;
+		};
+		v.addEventListener("timeupdate", tick); v.addEventListener("seeked", tick); tick();
+	}
+</script>
+<style>
+	.fm { display: grid; gap: var(--space-3); }
+	.strip { font-family: var(--font-sans); }
+	.score { display: flex; gap: 0.6rem; align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); margin-bottom: 0.25rem; }
+	.score b { color: var(--ink); font-variant-numeric: tabular-nums; }
+	.score .n-sol { color: var(--h-sky-ink); }
+	.score .ver { margin-left: auto; }
+	.score .n-ver { font-family: var(--font-mono); font-weight: 600; font-size: 0.85em; }
+	svg { display: block; width: 100%; height: auto; overflow: visible; }
+	.lab { font: 600 10px var(--font-sans); fill: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+	.sc { font: 600 10px var(--font-mono); fill: var(--ink-2); }
+	.lg { font: 500 10px var(--font-sans); fill: var(--ink-3); }
+	.vn { font: 500 10px var(--font-mono); fill: var(--ink-3); }
+	.goal { opacity: 0.3; transition: opacity 0.2s; }
+	.goal.on { opacity: 1; }
+	.ver rect { opacity: 0.22; transition: opacity 0.2s; }
+	.ver.on rect { opacity: 0.45; }
+	.ver.cur rect { opacity: 1; }
+	.axis { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--ink-3); margin-top: 0.15rem; }
+</style>
