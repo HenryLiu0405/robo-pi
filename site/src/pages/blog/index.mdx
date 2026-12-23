@@ -27,6 +27,10 @@ import TwoLoop from "../../components/TwoLoop.astro";
 
 General-purpose models are already controlling robots. Given access to a robot's API, a coding agent can write its own tools to move an arm. It can even write a controller that reacts faster than the model itself. **What does a robot harness still need to do?**
 
+<Figure n={1} id="fig-tower" width="wide" caption="Gemini's tower fell at minute 35 in Pi (left). In Robo-Pi (right), the simulator verified the tower in under 27 minutes. Same model, prompt and starting scene. The dial shows which loop is acting: the model hand sweeps through each turn, the gate ring flashes at a camera check, the controller ring spins while the arm moves. Press play or drag the timeline.">
+	<TowerReplay />
+</Figure>
+
 In this post, we describe how we extended the Pi coding harness into Robo-Pi so the model can run, observe and revise a controller while the robot is at work. Two questions guided the design. *How long can it wait? How costly would it be to discover a mistake afterward?*
 
 <p class="rm-label">Contents</p>
@@ -44,11 +48,7 @@ In this post, we describe how we extended the Pi coding harness into Robo-Pi so 
 
 To stack bowls in Claude Code, GPT-6.1 Sol read the robot client's source code and wrote a tool to move the arm. After lifting, it checked a camera image to see whether it had picked up the bowl. Across 79 simulated tasks, Gemini 4 Argon wrote control scripts in 72–84% of attempts, depending on the coding harness.
 
-Consider two runs with the same model, prompt and starting scene. In both, Gemini had to build a three-level tower.
-
-<Figure n={1} id="fig-tower" width="wide" caption="Gemini's tower fell at minute 35 in Pi (left). In Robo-Pi (right), the simulator verified the tower in under 27 minutes. The rings light up as each loop acts: the model at every turn, the gate at every camera check, the controller while the arm moves. Press play or drag the timeline.">
-	<TowerReplay />
-</Figure>
+Consider the two runs in Figure 1, same model, prompt and starting scene. In both, Gemini had to build a three-level tower.
 
 The revealing detail is **when Gemini checked its work**. In Pi, Gemini read the warnings after sending the arm its targets, and a 2.2 cm miss left a board on the edge of a pillar. In Robo-Pi, Gemini checked reachability before moving and measured each layer as it built the tower.
 
@@ -238,7 +238,7 @@ Even the bill can move in the opposite direction. On the same 79 tasks, Gemini u
 	.roadmap a { color: var(--ink); text-decoration: none; font-weight: 600; }
 	.roadmap a:hover { text-decoration: underline; }
 	.roadmap .rm-t { grid-column: 3; grid-row: 1; font-size: 0.82rem; color: var(--ink-3); white-space: nowrap; padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
-	.lp-model { color: var(--h-violet-ink); font-weight: 700; }
+	.lp-model { color: var(--other-ink); font-weight: 700; }
 	.lp-fast { color: var(--h-sky-ink); font-weight: 700; }
 	table.rule2x2 { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; }
 	table.rule2x2 th, table.rule2x2 td { padding: 0.7rem 0.8rem 0.7rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }

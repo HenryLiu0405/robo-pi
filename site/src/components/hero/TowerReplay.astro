@@ -50,12 +50,12 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 					<div class="dial-row">
 						<canvas class="dial" width="220" height="220" aria-hidden="true" data-kind={i === 0 ? "coding" : "robot"}></canvas>
 						<dl class="loops">
-							<div class="lp model"><dt>Model loop</dt><dd><b class="n-turn tabular">0</b> turns</dd></div>
-							{i === 1 && <div class="lp harness"><dt>Gate</dt><dd><b class="n-obs tabular">0</b> camera checks</dd></div>}
+							<div class="lp model"><dt>Model loop</dt><dd><b>Seconds</b> · <b class="n-turn tabular">0</b> turns</dd></div>
+							{i === 1 && <div class="lp harness"><dt>Gate</dt><dd><b>One cell at a time</b> · <b class="n-obs tabular">0</b> camera checks</dd></div>}
 							{i === 0 ? (
-								<div class="lp program"><dt>No controller loop</dt><dd>arm moved <b class="n-step tabular">0</b> steps, unwatched</dd></div>
+								<div class="lp program"><dt>No controller loop</dt><dd><b>Waits for the reply</b> · arm moved <b class="n-step tabular">0</b> steps</dd></div>
 							) : (
-								<div class="lp ctrl"><dt>Controller loop</dt><dd><b class="n-step tabular">0</b> control steps</dd></div>
+								<div class="lp ctrl"><dt>Controller loop</dt><dd><b>Milliseconds</b> · <b class="n-step tabular">0</b> control steps</dd></div>
 							)}
 						</dl>
 					</div>
@@ -227,30 +227,46 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 			delete this.dataset.playing;
 		}
 
-		dial(c: HTMLCanvasElement, v: { turn: number; obs: number; spinning: boolean; alarm: number }) {
+		dial(c: HTMLCanvasElement, v: { hand: number; frac: number; spin: number; spinning: boolean; ended: boolean; blink: number; alarm: number }) {
 			const cs = getComputedStyle(document.documentElement);
 			const tok = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
-			const ink = tok("--ink", "#26272b"), ink3 = tok("--ink-3", "#8a8a93"), surf = tok("--surface", "#fff");
-			const gate = tok("--hue-gate", "#b49614"), fast = tok("--hue-fast", "#25a3e4"), coral = tok("--h-coral", "#e17174"), model = tok("--hue-model", "#818fee");
+			const ink = tok("--ink", "#26272b"), ink3 = tok("--ink-3", "#8a8a93"), rule = tok("--rule", "#e4e4e7"), surf = tok("--surface", "#fff");
+			const sky = tok("--hue-gate", "#b49614"), green = tok("--hue-fast", "#25a3e4"), coral = tok("--h-coral", "#e17174"), model = tok("--hue-model", "#818fee");
 			const robot = c.dataset.kind === "robot";
 			const dpr = Math.min(2, window.devicePixelRatio || 1), S = 220;
 			if (c.width !== S * dpr) { c.width = S * dpr; c.height = S * dpr; }
 			const g = c.getContext("2d")!;
 			g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
-			const cx = S / 2, cy = S / 2, R3 = 92, R2 = 64, R1 = 40, R0 = 18;
-			/* one ring per loop: thin when idle, thick and full colour while that loop is acting */
-			const ring = (r: number, col: string, k: number, dash?: number[]) => {
-				g.save(); g.setLineDash(dash || []);
-				g.globalAlpha = 0.55; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-				if (k > 0) { g.globalAlpha = k; g.lineWidth = 2.5 + 5.5 * k; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
-				g.restore();
-			};
-			ring(R3, model, v.turn);
-			if (robot) ring(R2, gate, v.obs, [7, 5]);
-			ring(R1, robot ? fast : ink3, v.spinning ? 1 : 0, robot ? undefined : [3, 5]);
-			if (v.alarm > 0) { g.save(); g.globalAlpha = 0.25 * v.alarm; g.fillStyle = coral; g.beginPath(); g.arc(cx, cy, R1 - 6, 0, Math.PI * 2); g.fill(); g.restore(); }
+			const cx = S / 2, cy = S / 2, R3 = 96, R2 = 70, R1 = 46, R0 = 24;
+			const ring = (r: number, w: number, col: string, a: number, dash?: number[]) => { g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore(); };
+			const pt = (r: number, a: number) => [cx + r * Math.cos(a - Math.PI / 2), cy + r * Math.sin(a - Math.PI / 2)];
+			/* model ring with 12 notches and a sweeping hand */
+			ring(R3, 2.5, model, 0.7);
+			for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, p = pt(R3 - 5, a), q = pt(R3 + 5, a); g.strokeStyle = model; g.globalAlpha = 0.6; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.globalAlpha = 1; }
+			const h = pt(R3, v.hand); g.strokeStyle = model; g.lineWidth = 2.5; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(h[0], h[1]); g.stroke();
+			const flash = v.frac < 0.12 && !v.ended ? 1 - v.frac / 0.12 : 0;
+			if (flash) { g.save(); g.globalAlpha = 0.35 * flash; g.fillStyle = model; g.beginPath(); g.arc(h[0], h[1], 5 + 9 * flash, 0, Math.PI * 2); g.fill(); g.restore(); }
+			g.fillStyle = model; g.beginPath(); g.arc(h[0], h[1], 5, 0, Math.PI * 2); g.fill();
+			/* harness ring: blue cells, one lights up at each camera check */
+			if (robot) {
+				ring(R2, 6, sky, 0.9, [9, 5]);
+				if (v.blink > 0) { g.save(); g.globalAlpha = v.blink; g.strokeStyle = sky; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, R2, -Math.PI / 2 - 0.35, -Math.PI / 2 + 0.35); g.stroke(); g.restore(); }
+			} else {
+				ring(R2, 2.5, ink3, 0.6, [4, 6]);
+			}
+			/* controller ring: spins while the robot moves; in the coding harness it is the program's bursts, grey */
+			const cc = robot ? green : ink3;
+			ring(R1, robot ? 3 : 2.5, cc, robot ? 0.35 : 0.6, robot ? undefined : [3, 5]);
+			if (v.spinning || robot) {
+				const n = 24, len = Math.PI * 1.1;
+				for (let i = 0; i < n; i++) { const a0 = v.spin - len * (i + 1) / n, a1 = v.spin - len * i / n; g.save(); g.globalAlpha = Math.pow(1 - i / n, 1.5) * (v.spinning ? 1 : 0.35); g.strokeStyle = cc; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.arc(cx, cy, R1, a0 - Math.PI / 2, a1 - Math.PI / 2); g.stroke(); g.restore(); }
+				const q = pt(R1, v.spin); g.fillStyle = cc; g.beginPath(); g.arc(q[0], q[1], 4.5, 0, Math.PI * 2); g.fill();
+			}
+			/* world */
+			if (v.alarm > 0) { g.save(); g.globalAlpha = 0.25 * v.alarm; g.fillStyle = coral; g.beginPath(); g.arc(cx, cy, R2 + 6, 0, Math.PI * 2); g.fill(); g.restore(); }
 			g.fillStyle = v.alarm > 0 ? coral : ink; g.beginPath(); g.arc(cx, cy, R0, 0, Math.PI * 2); g.fill();
-			g.fillStyle = surf; g.font = `600 9px ${tok("--font-sans", "sans-serif")}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("world", cx, cy + 1);
+			g.fillStyle = surf; g.font = `600 10px ${tok("--font-sans", "sans-serif")}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("world", cx, cy + 1);
+			void rule;
 		}
 
 		set(t: number) {
@@ -281,13 +297,14 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 				pane.querySelector(".n-turn")!.textContent = String(nTurn);
 				pane.querySelector(".n-step")!.textContent = String(nStep);
 				const no = pane.querySelector(".n-obs"); if (no) no.textContent = String(nObs);
-				/* the model ring lights at each turn start, the gate ring at each camera check, the controller ring while the arm moves */
-				const lastTurn = nTurn ? turns[nTurn - 1] : -1e9;
+				/* model hand: sweeps through each turn interval, one full circle per 12 turns */
+				const t0 = nTurn ? turns[nTurn - 1] : 0, t1 = nTurn < turns.length ? turns[nTurn] : end;
+				const frac = t1 > t0 ? Math.min(1, (tt - t0) / (t1 - t0)) : 0;
 				const lastObs = nObs ? obs[nObs - 1] : -1e9;
 				const fall = Number(pane.dataset.fall ?? -1);
 				const alarm = fall > 0 && tt >= fall ? Math.max(0, 1 - (tt - fall) / 240) : 0;
 				pane.toggleAttribute("data-alarm", alarm > 0);
-				this.dial(pane.querySelector<HTMLCanvasElement>(".dial")!, { turn: ended ? 0 : Math.max(0, 1 - (tt - lastTurn) / 25), obs: Math.max(0, 1 - (tt - lastObs) / 90), spinning: spinning && !ended, alarm });
+				this.dial(pane.querySelector<HTMLCanvasElement>(".dial")!, { hand: ((nTurn + frac) / 12) * Math.PI * 2, frac, spin: (nStep / 50) * Math.PI * 2, spinning, ended, blink: Math.max(0, 1 - (tt - lastObs) / 120), alarm });
 				let current: HTMLImageElement | null = null;
 				for (const img of pane.querySelectorAll<HTMLImageElement>("img")) {
 					if (Number(img.dataset.t) <= this.t) current = img;
@@ -363,22 +380,22 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 
 	.pane-head { display: block; }
 	.kind { margin: 0; font-size: var(--text-h3); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
-	.pane.other .kind { color: var(--h-violet-ink); }
+	.pane.other .kind { color: var(--other-ink); }
 	.pane.accent .kind { color: var(--h-sky-ink); }
 	.sub { margin: 0.15rem 0 0.45rem; font-size: var(--text-sm); color: var(--ink-2); }
 	.who { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: var(--text-xs); color: var(--ink-3); }
 	.who .harness { font-weight: 600; color: var(--ink-2); }
 	.who .sep { opacity: 0.6; }
-	.dial-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; align-items: center; margin-top: 0.7rem; }
-	.dial { width: 6.5rem; height: 6.5rem; display: block; }
-	.loops { margin: 0; display: grid; gap: 0.45rem; }
-	.lp { display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; padding-left: 0.7rem; border-left: 3px solid var(--lp, var(--hue-model)); }
+	.dial-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: center; margin-top: 0.8rem; }
+	.dial { width: 7.5rem; height: 7.5rem; display: block; }
+	.loops { margin: 0; display: grid; gap: 0.5rem; }
+	.lp { display: grid; gap: 0.05rem; padding-left: 0.7rem; border-left: 3px solid var(--lp, var(--hue-model)); }
 	.lp.harness { --lp: var(--hue-gate); }
 	.lp.ctrl { --lp: var(--hue-fast); }
 	.lp.program { --lp: var(--ink-3); border-left-style: dashed; }
 	.lp dt { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.01em; color: var(--ink-2); }
 	.lp dd { margin: 0; font-size: var(--text-xs); color: var(--ink-3); }
-	.lp dd b { color: var(--ink); font-weight: 800; font-size: var(--text-ui); font-variant-numeric: tabular-nums; }
+	.lp dd b { color: var(--ink); font-weight: 800; font-size: var(--text-sm); }
 	.lp.program dt, .lp.program dd b { color: var(--ink-3); }
 	.counts {
 		margin-left: auto;
@@ -411,8 +428,8 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 
 	.other {
 		--tone: var(--hue-cc);
-		--tone-ink: var(--h-violet-ink);
-		--tone-wash: var(--h-violet-wash);
+		--tone-ink: var(--other-ink);
+		--tone-wash: var(--other-wash);
 	}
 
 	.view {
