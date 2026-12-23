@@ -59,7 +59,7 @@ Across 79 simulated tasks, Gemini 4 Argon wrote control scripts in 72–84% of a
 
 Across 79 tasks and three reasoning settings, we found 132 pairs where Gemini succeeded in Robo-Pi or one of three coding harnesses and failed in the other. Six reviewers examined a stratified sample of 60 pairs. In **53 of 60**, both runs used the same broad approach. How could similar plans play out so differently?
 
-### Timescale. Can the correction wait for another model turn?
+<h3 class="qh" id="timescale"><span class="qk"><span class="qn">Question 1</span>Timescale</span>Can the correction wait for another model turn?</h3>
 
 When a block slips, the robot has two ways to respond.
 
@@ -72,14 +72,14 @@ When a block slips, the robot has two ways to respond.
 
 Our simulator pauses between calls in Standard mode. In Realtime, a 50 Hz controller gets **100 control steps during a two-second model turn**.
 
-### Reversibility. Can we afford to discover the mistake afterward?
+<h3 class="qh" id="reversibility"><span class="qk"><span class="qn">Question 2</span>Reversibility</span>Can we afford to discover the mistake afterward?</h3>
 
 Would a faster model solve the problem? Imagine that the robot could report a placement error the instant the board fell. Gemini would still have to rebuild the tower, which took the rest of the hour in the Pi run. Rerunning the placement code would start with a pile of blocks where the pillars used to be.
 
 Now suppose the arm can hold the board steady over the pillars. The model can take its time examining the supports, provided it does so **before the gripper opens**. Moving that check earlier in the program can matter more than making it faster.
 
 <table class="rule2x2">
-	<thead><tr><th></th><th>Easy to reverse</th><th>Costly to reverse</th></tr></thead>
+	<thead><tr><th><span class="ax ax-r">Reversibility →</span><span class="ax ax-t">Timescale ↓</span></th><th>Easy to reverse</th><th>Costly to reverse</th></tr></thead>
 	<tbody>
 		<tr><th class="lp-model">Can wait</th><td>Recompute a 3D point.</td><td>Release a board.</td></tr>
 		<tr><th class="lp-fast">Time-critical</th><td>Update the ball's position estimate.</td><td>Catch a slipping block.</td></tr>
@@ -92,7 +92,7 @@ Now suppose the arm can hold the board steady over the pillars. The model can ta
 
 Down 1–4 at foosball, Sol could still revise its defense because **the previous controller kept playing**. A Python thread tracked the ball and moved the rods while Sol checked the score and rewrote the code. By the end of the match, Sol had gone from `Controller8` to `Controller13` and won 5–4.
 
-<Figure n={3} id="fig-foosball" caption="The match at six times speed. The grey card shows what Sol wrote at that moment of play; the gold bar below shows the controller version that was driving the rods. Sol replaced the controller twelve times, and the rods never stopped: each rewrite happened while the previous version kept playing. Click the clip to pause.">
+<Figure n={3} id="fig-foosball" caption="The match at six times speed. The blue card shows what Sol wrote at that moment of play; the gold bar below shows the controller version that was driving the rods. Sol replaced the controller twelve times, and the rods never stopped: each rewrite happened while the previous version kept playing. Click the clip to pause.">
 	<FoosballMatch />
 </Figure>
 
@@ -247,6 +247,10 @@ Even the bill can move in the opposite direction. On the same 79 tasks, Gemini u
 	table.rule2x2 thead th { color: var(--ink); font-weight: 700; border-bottom: 1px solid var(--rule-strong); }
 	table.rule2x2 tbody th { font-weight: 800; width: 8rem; }
 	table.rule2x2 td { color: var(--ink-2); }
+	table.rule2x2 .ax { display: block; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); line-height: 1.3; }
+	.qh { display: grid; gap: 0.3rem; }
+	.qh .qk { display: flex; align-items: baseline; gap: 0.6rem; font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); }
+	.qh .qn { padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); letter-spacing: 0.06em; }
 	.v5pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 	.v5pair figure { margin: 0; min-width: 0; }
 	.v5pair img, .v5pair video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--rule); }

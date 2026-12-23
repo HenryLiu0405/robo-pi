@@ -45,11 +45,11 @@ const turns = [                        // t_play, what Sol wrote in that turn (v
 		<div class="score"><span>Sol <b class="n-sol">0</b></span><span class="sep">·</span><span>Opponent <b class="n-opp">0</b></span><span class="ver">running: <b class="n-ver">Controller1</b></span></div>
 		<svg viewBox={`0 0 ${W} 92`} role="img" aria-label="Timeline of the match: goals for Sol and the opponent, and the thirteen controller versions Sol ran.">
 			{/* goals row */}
-			<text class="lab" x={L} y="12">Goals</text><circle cx={L + 44} cy="9" r="3.5" style="fill:var(--hue-fast)" /><text class="lg" x={L + 51} y="12">Sol</text><circle cx={L + 80} cy="9" r="3.5" style="fill:var(--other)" /><text class="lg" x={L + 87} y="12">opponent</text>
+			<text class="lab" x={L} y="12">Goals</text><circle cx={L + 44} cy="9" r="3.5" style="fill:var(--hue-fast)" /><text class="lg" x={L + 51} y="12">Sol</text><circle cx={L + 80} cy="9" r="3.5" style="fill:var(--ink-3)" /><text class="lg" x={L + 87} y="12">opponent</text>
 			<line x1={L} x2={R} y1="24" y2="24" style="stroke:var(--rule);stroke-width:1" />
 			{goals.map(([t, who, sc]) => (
 				<g class="goal" data-t={t}>
-					<circle cx={px(t)} cy="24" r="5" style={`fill:${who === "sol" ? "var(--hue-fast)" : "var(--other)"}`} />
+					<circle cx={px(t)} cy="24" r="5" style={`fill:${who === "sol" ? "var(--hue-fast)" : "var(--ink-3)"}`} />
 					{t > 40 && <text class="sc" x={px(t)} y={who === "sol" ? 44 : 14} text-anchor="middle">{sc}</text>}
 				</g>
 			))}
