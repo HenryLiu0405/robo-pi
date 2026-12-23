@@ -1,4 +1,5 @@
 @import "@fontsource-variable/nunito/index.css";
+@import "@fontsource-variable/source-sans-3/index.css";
 @import "@fontsource-variable/red-hat-mono/index.css";
 @import "./tokens.css";
 @import "./theme.css";
@@ -23,7 +24,7 @@ body {
 	color: var(--ink);
 	font-family: var(--font-serif);
 	font-size: var(--text-body);
-	font-weight: 430;
+	font-weight: 400;
 	line-height: 1.7;
 	font-kerning: normal;
 	text-rendering: optimizeLegibility;

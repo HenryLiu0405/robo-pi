@@ -2,7 +2,7 @@
 :root {
 	color-scheme: light;
 
-	--font-serif: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+	--font-serif: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
 	--font-sans: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "Red Hat Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -103,7 +103,7 @@
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
 	--text-ui: 0.9375rem;
-	--text-body: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+	--text-body: clamp(1.125rem, 1.05rem + 0.4vw, 1.25rem);
 	--text-lede: clamp(1.1875rem, 1.1rem + 0.4vw, 1.3125rem);
 	--text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem);
 	--text-h2: clamp(1.5rem, 1.25rem + 1vw, 1.95rem);
