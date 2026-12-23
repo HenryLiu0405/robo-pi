@@ -1,0 +1,1 @@
+import{n as e}from"./tip.BrN7JI7o.js";for(let t of document.querySelectorAll(`.as`))e(t);var t=matchMedia(`(prefers-reduced-motion: reduce)`).matches;for(let e of document.querySelectorAll(`.as-loop`))t||new IntersectionObserver(([t])=>t.isIntersecting?e.play().catch(()=>{}):e.pause(),{threshold:.3}).observe(e);
