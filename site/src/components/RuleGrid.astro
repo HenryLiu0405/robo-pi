@@ -1,0 +1,46 @@
+---
+// The two questions as a 2×2: Timescale down the side (who must respond), Reversibility across the top
+// (when to verify). Each cell is one example from the runs, with the rule it implies.
+const cells = [
+	{ row: "wait", col: "easy", ex: "Recompute a 3D point.", rule: "Redo it next turn." },
+	{ row: "wait", col: "costly", ex: "Release a board.", rule: "Check before acting." },
+	{ row: "fast", col: "easy", ex: "Update the ball's position estimate.", rule: "Delegate to a controller." },
+	{ row: "fast", col: "costly", ex: "Catch a slipping block.", rule: "Delegate, and check before the next step." },
+];
+---
+<div class="rg" role="table" aria-label="Two questions, four cases. Rows: can wait, time-critical. Columns: easy to reverse, costly to reverse.">
+	<div class="ax-top"><span class="ax-name">Reversibility</span><span class="ax-q">Can we afford to discover the mistake afterward?</span></div>
+	<div class="ax-left"><span class="ax-name">Timescale</span><span class="ax-q">Can the correction wait for another model turn?</span></div>
+	<div class="grid">
+		<div class="corner"></div>
+		<div class="col-h">Easy to reverse</div>
+		<div class="col-h">Costly to reverse</div>
+		<div class="row-h wait">Can wait</div>
+		{cells.slice(0, 2).map((c) => <div class:list={["cell", c.row, c.col]}><span class="ex">{c.ex}</span><span class="rule">{c.rule}</span></div>)}
+		<div class="row-h fast">Time-critical</div>
+		{cells.slice(2).map((c) => <div class:list={["cell", c.row, c.col]}><span class="ex">{c.ex}</span><span class="rule">{c.rule}</span></div>)}
+	</div>
+	<p class="foot"><b class="w">Timescale</b> tells us who must respond: the model next turn, or a controller now. <b class="r">Reversibility</b> tells us when to verify: afterward, or before acting.</p>
+</div>
+<style>
+	.rg { font-family: var(--font-sans); display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); grid-template-areas: ". top" "left grid" "foot foot"; column-gap: 0.75rem; row-gap: 0.6rem; }
+	.ax-top { grid-area: top; display: flex; align-items: baseline; gap: 0.6rem; padding-left: 0.25rem; }
+	.ax-left { grid-area: left; display: flex; flex-direction: column; gap: 0.2rem; justify-content: center; padding-right: 0.25rem; }
+	.ax-name { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+	.ax-q { font-size: var(--text-xs); color: var(--ink-3); }
+	.grid { grid-area: grid; display: grid; grid-template-columns: 7rem repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+	.col-h { font-size: var(--text-sm); font-weight: 700; color: var(--ink); padding: 0 0.2rem 0.2rem; }
+	.row-h { font-size: var(--text-sm); font-weight: 800; align-self: stretch; display: flex; align-items: center; padding: 0 0.2rem; }
+	.row-h.wait { color: var(--other-ink); }
+	.row-h.fast { color: var(--accent-ink); }
+	.cell { border-radius: 10px; padding: 0.7rem 0.85rem; display: grid; gap: 0.25rem; border: 1px solid var(--rule); background: var(--sunk); }
+	.cell.wait { background: var(--other-wash); border-color: color-mix(in oklab, var(--other) 35%, var(--rule)); }
+	.cell.fast { background: var(--accent-wash); border-color: color-mix(in oklab, var(--accent) 45%, var(--rule)); }
+	.cell.costly { border-width: 2px; }
+	.ex { font-size: var(--text-ui); color: var(--ink); font-weight: 600; }
+	.rule { font-size: var(--text-xs); color: var(--ink-2); }
+	.cell.costly .rule::before { content: "⚠ "; color: var(--h-coral-ink); }
+	.foot { grid-area: foot; margin: 0.4rem 0 0; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.5; }
+	.foot .w, .foot .r { color: var(--ink); }
+	@media (max-width: 40rem) { .rg { grid-template-columns: 1fr; grid-template-areas: "top" "left" "grid" "foot"; } .ax-left { flex-direction: row; gap: 0.6rem; } .grid { grid-template-columns: 5.5rem repeat(2, minmax(0, 1fr)); } }
+</style>

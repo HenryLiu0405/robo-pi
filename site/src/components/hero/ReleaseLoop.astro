@@ -10,7 +10,7 @@ const ends = [{ x: 372, w: 44, label: "left end" }, { x: 612, w: 44, label: "rig
 ---
 <div class="rl" data-n={N} data-hold={JSON.stringify(HOLD)}>
 	<div class="stage">
-		{frames.map((f, i) => <img src={f} alt="" class:list={["fr", { on: i === 0 }]} loading={i === 0 ? "eager" : "lazy"} decoding="async" />)}
+		{frames.map((f, i) => <img src={f} alt="" class:list={["fr", { on: i === 0 }]} loading="eager" decoding="async" />)}
 		<svg class="ov" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
 			{ends.map((e) => (
 				<g>
