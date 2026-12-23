@@ -33,72 +33,42 @@ Bring your own models, Skills and Tools. Robo-Pi builds on [Pi](https://github.c
 
 ## Get started
 
-Install the CLI on **macOS or Linux** with Git and curl.
+**Install** on macOS or Linux with Git and curl.
 
 ```sh
 curl -fsSL https://henryliu0405.github.io/robo-pi/install.sh | sh
 ```
 
-The installer puts `robo-pi` in `~/.local/bin`. It uses Node.js 22.19+ and npm if available, or installs a private copy on x64 and Arm64. Follow any PATH instructions it prints for your current terminal.
-
-Open the terminal UI from any folder.
+**Launch** Robo-Pi from any directory.
 
 ```sh
 robo-pi
 ```
 
-**Run your model on an EFE task.** Start Docker with Compose v2 and Buildx, or Podman with Compose. Then follow these steps in the [terminal UI](integrations/embodied/tui/README.md#first-live-task).
+**Connect your model.** Open **Models** to sign in with ChatGPT or add an API key. Already signed in to Pi? Choose **Use existing Pi login** or run `robo-pi login`.
 
-1. **Models** → **Use existing Pi login** or **Sign in with ChatGPT**. You can also run `robo-pi login` before opening the UI. To use an API key, enter the provider, model ID, base URL and key, then select **Save and use**. Typed keys are saved locally in plaintext with owner-only permissions (`0600`). The optional **Test connection** sends a request that may cost money.
-2. **Environments** → **Prepare environment**. Robo-Pi sets up Python, installs Harbor, downloads the pinned EFE tasks and builds the agent image.
-3. **Choose an EFE task** → search for `metaworldplus-reach-i00-standard` → press **Enter** to select it. Review the command, then press **Enter** to run or **p** to prepare without calling the model.
-
-**Try a replay first.** Choose **Replay a recorded trial** or open the **RoboCasa365 kitchen task** directly. Playback needs no Python, GPU, simulator or API key.
-
-```sh
-robo-pi replay demo
-```
-
-Go to **cell 28** for the arm’s first move, or start there with `robo-pi replay demo --step 49`. Compare the Python in the center with the camera view and action receipt on the right. Press `?` for controls.
+**Run a task.** With Docker or Podman running, select **Environments → Prepare environment**, then **Choose an EFE task** and run `metaworldplus-reach-i00-standard`.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tui-replay-dark.png">
     <img src="docs/assets/tui-replay-light.png" width="880" alt="Robo-Pi Replay at cell 28 of 66, with the Python trajectory, kitchen camera and receipt for 60 control steps.">
   </picture>
+  <br>
+  <sub>Run <code>robo-pi replay demo</code> to explore this kitchen task without an API key, GPU or simulator. The arm first moves at cell 28.</sub>
 </p>
 
-<details>
-<summary>Use your own Python environment</summary>
+<a name="two-ways-in"></a><a name="run-a-custom-tool-on-a-recorded-observation"></a>
+<a name="evaluate-on-efe"></a><a name="analyze-and-compare"></a>
 
-To use an existing Python 3.12+ virtual environment for the Library, analysis and EFE tasks, activate it and run
+[CLI reference](integrations/embodied/tui/README.md) · [EFE quickstart](integrations/embodied/tui/README.md#first-live-task) · [Custom Tools](integrations/embodied/GUIDE.md#run-a-custom-tool-on-a-recorded-observation) · [Batch runs](integrations/embodied/GUIDE.md#run-a-batch) · [Compare runs](integrations/embodied/GUIDE.md#analyze-and-compare-runs)
 
-```sh
-python -m pip install "$HOME/.local/share/robo-pi/current/repo/integrations/embodied[efe]"
-export ROBO_PI_PYTHON="$(command -v python)"
-robo-pi doctor
-```
-
-For live tasks, follow the [EFE quickstart](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task).
-
-</details>
+<a name="from-source"></a>
 
 <details>
-<summary>Update or remove the CLI</summary>
+<summary>From source</summary>
 
-| Command | What it does |
-| --- | --- |
-| `robo-pi --version` | Show the installed Git revision. |
-| `robo-pi update` | Install the latest `main` revision after checking that replay starts. |
-| `robo-pi uninstall` | Remove the managed CLI and its private runtime. Keep your runs and Pi settings. |
-
-The installer uses the repository lockfile with npm lifecycle scripts disabled. It stores the checkout under `~/.local/share/robo-pi`. Keep your own code and runs outside that directory. If needed, it adds `~/.local/bin` to your Bash or Zsh startup files. Set `ROBO_PI_NO_MODIFY_PATH=1` before installation to manage PATH yourself.
-
-</details>
-
-### From source
-
-For development or the [live EFE quickstart](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task), use a checkout with Node.js 22.19+ and npm.
+For development, use Git, Node.js 22.19+ and npm.
 
 ```sh
 git clone https://github.com/HenryLiu0405/robo-pi.git
@@ -107,17 +77,9 @@ npm ci --ignore-scripts
 bin/robo-pi
 ```
 
-Use the same setup screens, or follow the [Python quickstart](integrations/embodied/GUIDE.md#run-a-custom-tool-on-a-recorded-observation) for offline development.
+Run [your first EFE task](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task) with a custom Skill and Tool.
 
-<a name="two-ways-in"></a><a name="run-a-custom-tool-on-a-recorded-observation"></a>
-<a name="evaluate-on-efe"></a><a name="analyze-and-compare"></a>
-
-| Next step | Walkthrough |
-| :--- | :--- |
-| Try your own Tool without a simulator | [Run a Python function on a recorded observation](integrations/embodied/GUIDE.md#run-a-custom-tool-on-a-recorded-observation) |
-| Run your model on a robot task | [Reach a target in MetaWorld+ with an external Skill and Tool](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task) |
-| Evaluate on Embodied First Exam (EFE) | [Run a batch of tasks](integrations/embodied/GUIDE.md#run-a-batch) |
-| Compare two agents offline | [Inspect actions, success rates, latency and token usage](integrations/embodied/GUIDE.md#analyze-and-compare-runs) |
+</details>
 
 ## How it works
 
