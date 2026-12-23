@@ -2,7 +2,7 @@
 // Two loops share one Python session. Same structure as the diagram on the Robo-Pi README
 // (docs/assets/control-loops.svg): model ⇄ Python session ⇄ robot, one row, two clocks.
 // Colours follow the blog: model side blue, robot side gold, the session neutral.
-const W = 900, H = 236;
+const W = 900, H = 212;
 ---
 <div class="tl2">
 	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Two loops share one Python session. The model sends Python code and reads cell results once per turn. The controller sends actions and reads observations once per control step. Both loops meet in the Python session, which holds the skills, the tools and the action gate.">
@@ -40,7 +40,6 @@ const W = 900, H = 236;
 				<text class="label" x="805" y="154">Robot</text>
 			</g>
 		</g>
-		<text class="foot" x="450" y="222">While a controller is running, only that controller can move the robot.</text>
 	</svg>
 </div>
 <style>

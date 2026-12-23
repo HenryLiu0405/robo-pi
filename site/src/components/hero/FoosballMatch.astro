@@ -3,7 +3,7 @@
 // Sol swapped in each new controller version. The rods never stop while the version number climbs.
 import Replay from "../Replay.astro";
 const T = 144.15;                      // seconds of play in the match
-const RATE = 2;                        // replay speed: 1 s of video = 2 s of play
+const SEGS = [[0, 24, 14], [14, 126, 18.3]] as const; // [video start, play start, length]: the clip shows two passages at real speed
 const goals = [                        // t_play, who scored, score after
 	[8.39, "opp", "0–1"], [11.66, "opp", "0–2"], [17.51, "opp", "0–3"], [21.55, "sol", "1–3"],
 	[27.31, "opp", "1–4"], [44.47, "sol", "2–4"], [94.57, "sol", "3–4"], [128.47, "sol", "4–4"], [144.15, "sol", "5–4"],
@@ -34,16 +34,18 @@ const turns = [                        // t_play, what Sol wrote in that turn (v
 	[144.15, "We won 5–4, completing the comeback from 1–4."],
 ] as const;
 ---
-<div class="fm" data-rate={RATE} data-t={T} data-turns={JSON.stringify(turns)}>
-	<Replay src="/img/cases/c01-foosball-replay.mp4" poster="/img/cases/c01-foosball-replay.jpg" alt="Replay of the foosball match: Sol's blue rods against the opponent's red rods." speed="replay · 2×" />
+<div class="fm" data-segs={JSON.stringify(SEGS)} data-t={T} data-turns={JSON.stringify(turns)}>
+	<Replay src="/img/cases/c01-foosball-cuts.mp4" poster="/img/cases/c01-foosball-cuts.jpg" alt="Two passages of the foosball match at real speed: Sol's blue rods against the opponent's red rods." speed="replay · two passages · 1×" />
 	<div class="turn">
 		<div class="hd"><span class="who">Sol, between control steps</span><span class="at">at <b class="n-at">0</b> s of play</span></div>
 		<p class="say"><span class="n-say">{turns[0][1]}</span></p>
-		<div class="ft"><span class="dot"></span><span class="n-state">the controller keeps the rods moving while Sol writes</span></div>
+		<div class="ft"><span class="dot"></span><span class="n-state">the controller keeps the rods moving while Sol writes</span><span class="segnote">shaded on the timeline: the two passages in the clip</span></div>
 	</div>
 	<div class="strip">
 		<div class="score"><span>Sol <b class="n-sol">0</b></span><span class="sep">·</span><span>Opponent <b class="n-opp">0</b></span><span class="ver">running: <b class="n-ver">Controller1</b></span></div>
 		<svg viewBox={`0 0 ${W} 92`} role="img" aria-label="Timeline of the match: goals for Sol and the opponent, and the thirteen controller versions Sol ran.">
+			{/* the two passages the clip shows */}
+			{SEGS.map(([, p0, len]) => <rect x={px(p0)} y="2" width={px(p0 + len) - px(p0)} height="82" rx="4" class="seg" />)}
 			{/* goals row */}
 			<text class="lab" x={L} y="12">Goals</text><circle cx={L + 44} cy="9" r="3.5" style="fill:var(--hue-fast)" /><text class="lg" x={L + 51} y="12">Sol</text><circle cx={L + 80} cy="9" r="3.5" style="fill:var(--ink-3)" /><text class="lg" x={L + 87} y="12">opponent</text>
 			<line x1={L} x2={R} y1="24" y2="24" style="stroke:var(--rule);stroke-width:1" />
@@ -69,7 +71,8 @@ const turns = [                        // t_play, what Sol wrote in that turn (v
 <script>
 	for (const root of document.querySelectorAll<HTMLElement>(".fm")) {
 		const v = root.querySelector("video")!, head = root.querySelector<SVGLineElement>(".head")!;
-		const rate = Number(root.dataset.rate), T = Number(root.dataset.t);
+		const segs: [number, number, number][] = JSON.parse(root.dataset.segs!), T = Number(root.dataset.t);
+		const playT = (vt: number) => { let t = segs[0][1]; for (const [v0, p0, len] of segs) { if (vt >= v0) t = p0 + Math.min(len, vt - v0); } return Math.min(T, t); };
 		const goals = [...root.querySelectorAll<SVGGElement>(".goal")], vers = [...root.querySelectorAll<SVGGElement>(".ver")];
 		const nSol = root.querySelector(".n-sol")!, nOpp = root.querySelector(".n-opp")!, nVer = root.querySelector(".n-ver")!;
 		const nSay = root.querySelector(".n-say")!, nAt = root.querySelector(".n-at")!, turnBox = root.querySelector<HTMLElement>(".turn")!;
@@ -77,7 +80,7 @@ const turns = [                        // t_play, what Sol wrote in that turn (v
 		let lastTurn = -1;
 		const L = 20, R = 880;
 		const tick = () => {
-			const t = Math.min(T, v.currentTime * rate), x = L + ((R - L) * t) / T;
+			const t = playT(v.currentTime), x = L + ((R - L) * t) / T;
 			head.setAttribute("x1", String(x)); head.setAttribute("x2", String(x));
 			let s = 0, o = 0;
 			for (const g of goals) { const gt = Number(g.dataset.t); const on = gt <= t + 0.01; g.classList.toggle("on", on); if (on) { const sc = g.querySelector("text")!.textContent!.split("–"); s = +sc[0]; o = +sc[1]; } }
@@ -100,6 +103,7 @@ const turns = [                        // t_play, what Sol wrote in that turn (v
 	.hd .at b { font-variant-numeric: tabular-nums; }
 	.say { margin: 0.3rem 0 0.4rem; font-size: var(--text-ui); line-height: 1.45; color: var(--ink); }
 	.ft { display: flex; align-items: center; gap: 0.45rem; font-size: var(--text-xs); color: var(--accent-ink); font-weight: 600; }
+	.segnote { margin-left: auto; color: var(--ink-3); font-weight: 500; }
 	.ft .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
 	@keyframes pulse { 50% { transform: scale(1.5); opacity: 0.5; } }
 	.strip { font-family: var(--font-sans); }
@@ -118,5 +122,6 @@ const turns = [                        // t_play, what Sol wrote in that turn (v
 	.ver rect { opacity: 0.22; transition: opacity 0.2s; }
 	.ver.on rect { opacity: 0.45; }
 	.ver.cur rect { opacity: 1; }
+	.seg { fill: var(--accent); opacity: 0.1; }
 	.axis { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--ink-3); margin-top: 0.15rem; }
 </style>
