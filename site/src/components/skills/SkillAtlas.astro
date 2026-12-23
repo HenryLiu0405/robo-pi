@@ -1,7 +1,6 @@
 ---
 import data from "../../data/skills.json";
 import { checks, groupCopy, trialCopy } from "../../data/skills-copy";
-import { skillHueStyle } from "../../lib/skill-hues";
 
 const { groups, methods, replay, full9Trials, controlTasks } = data;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -54,7 +53,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 			<ul class="groups" role="list">
 				{
 					groups.map((g, gi) => (
-						<li class="group" data-group={g.key} style={"--i:" + gi + "; " + skillHueStyle(g.key)}>
+						<li class="group" data-group={g.key} style={"--i:" + gi}>
 							<button type="button" class="g-head" aria-expanded="false" aria-controls={"leaves-" + g.key + "-" + uid}>
 								<span class="g-range tabular">
 									{pad(g.range[0])}–{pad(g.range[1])}
@@ -111,7 +110,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 								const m = methods.find((x) => x.slug === slug)!;
 								return (
 									<li>
-										<button type="button" class="quick-btn" data-open={slug} style={skillHueStyle(m.group)}>
+										<button type="button" class="quick-btn" data-open={slug}>
 											<span class="l-num tabular">{pad(m.num)}</span>
 											<span>{slug}</span>
 											<span class="quick-why">{groupCopy[m.group].situation}</span>
@@ -124,7 +123,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 				</div>
 				{
 					methods.map((m) => (
-						<article class="panel" data-slug={m.slug} style={skillHueStyle(m.group)} hidden>
+						<article class="panel" data-slug={m.slug} hidden>
 							<p class="eyebrow panel-eyebrow">
 								Method {pad(m.num)} · {groupCopy[m.group].name}
 							</p>
@@ -579,7 +578,7 @@ const featured = ["seat-and-settle", "transfer-to-support", "instance-assignment
 		width: 1rem;
 		height: 0.3rem;
 		border-radius: 999px;
-		background: linear-gradient(90deg, var(--h-sky), var(--h-teal), var(--h-ochre), var(--h-coral));
+		background: var(--hue-skill);
 	}
 
 	.atlas[data-mode="browse"] .replay-only,

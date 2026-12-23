@@ -1,0 +1,74 @@
+/* Brand palette: one bright yellow that only ever means Robo-Pi, ink and slate for everything else.
+   Every text pairing reaches 4.5:1, every bar and meaningful edge 3:1. Yellow is 1.5:1 on the light page, so it is
+   never text or a thin line there: fills carry --brand-yellow-edge, links are ink over a yellow underline. */
+:root {
+	--brand-yellow: #ffc83d;
+	--brand-on-yellow: #1b1c20;
+	--brand-yellow-edge: #8f6400;
+	--brand-ink: #1b1c20;
+	--brand-ink-2: #4d4e55;
+	--brand-ink-3: #6c6d74;
+	--brand-link: var(--brand-ink);
+	--brand-slate: #8a8c94;
+	--brand-slate-ink: #5c5e66;
+	--brand-ok: #2f7a3a;
+	--brand-page: #fffefa;
+	--brand-card: #ffffff;
+	--brand-sunk: #f4f3ee;
+	--brand-rule: #e7e5de;
+	--brand-rule-strong: #d6d3ca;
+
+	/* Code and terminal blocks are dark in both themes, so their inks do not follow the page theme. */
+	--brand-code-bg: #1d1c18;
+	--brand-code-head: #27261f;
+	--brand-code-rule: #3a382f;
+	--brand-code-ink: #e8e5dc;
+	--brand-code-ink-3: #9a968a;
+	--brand-code-string: #d6cba8;
+	--brand-code-ok: #7ccb87;
+}
+
+:root[data-theme="dark"] {
+	--brand-yellow-edge: var(--brand-yellow);
+	--brand-ink: #f4f1e9;
+	--brand-ink-2: #b5b0a4;
+	--brand-ink-3: #8d897e;
+	--brand-link: var(--brand-yellow);
+	--brand-slate-ink: #a9abb3;
+	--brand-ok: #7ccb87;
+	--brand-page: #0d0c0a;
+	--brand-card: #17150f;
+	--brand-sunk: #13120e;
+	--brand-rule: #26241d;
+	--brand-rule-strong: #38352b;
+	--brand-code-bg: #1b1913;
+	--brand-code-head: #25231b;
+}
+
+/* A page opts in by putting class="brand-theme" on any element it renders; its site tokens then follow the palette.
+   The class is opt-in so that pages not yet recoloured keep their colours. */
+:root:has(.brand-theme) {
+	--bg: var(--brand-page);
+	--surface: var(--brand-card);
+	--sunk: var(--brand-sunk);
+	--ink: var(--brand-ink);
+	--ink-2: var(--brand-ink-2);
+	--ink-3: var(--brand-ink-3);
+	--rule: var(--brand-rule);
+	--rule-strong: var(--brand-rule-strong);
+	--other: var(--brand-slate);
+	--other-ink: var(--brand-slate-ink);
+	--other-wash: var(--brand-sunk);
+	--accent: var(--brand-yellow);
+	--accent-ink: var(--brand-link);
+	--accent-wash: color-mix(in srgb, var(--brand-yellow) 24%, var(--brand-page));
+	--hue-robopi: var(--brand-yellow);
+	--hue-cc: var(--brand-slate);
+	--hue-gate: var(--brand-yellow);
+	--chrome-rule: var(--brand-rule-strong);
+	--chrome-fill: var(--brand-sunk);
+}
+
+:root:has(.brand-theme) :focus-visible {
+	outline-color: var(--brand-ink);
+}

@@ -558,8 +558,11 @@ const ticks = [0, 5, 10, 15, 20, 25];
 		right: calc(100% + 0.6rem);
 	}
 
+	/* The label sits over the finished bar, so it brings its own ground. */
 	.lane[data-run="robo-pi"][data-ended] .end-text {
-		color: #fff;
+		padding: 0.05rem 0.4rem;
+		border-radius: 999px;
+		background: var(--bg);
 	}
 
 	.axis {

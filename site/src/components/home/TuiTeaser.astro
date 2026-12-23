@@ -15,8 +15,7 @@ const screens = [
 	{
 		screens.map((s, i) => (
 			<figure class="tui-shot" role="tabpanel" id={`tui-${s.key}`} aria-labelledby={`tui-tab-${s.key}`} hidden={i !== 0}>
-				<img class="on-dark" src={`/img/tui/${s.key}-dark.png`} alt={s.alt} width="1600" height={s.h} loading="lazy" decoding="async" />
-				<img class="on-light" src={`/img/tui/${s.key}-light.png`} alt="" width="1600" height={s.h} loading="lazy" decoding="async" />
+				<img src={`/img/tui/${s.key}-dark.png`} alt={s.alt} width="1600" height={s.h} loading="lazy" decoding="async" />
 				<figcaption>{s.title} · <code>{s.cmd}</code></figcaption>
 			</figure>
 		))
@@ -92,10 +91,6 @@ const screens = [
 		border-radius: 12px;
 		box-shadow: var(--shadow-pop);
 	}
-
-	.on-light { display: none; }
-	:global(:root[data-theme="light"]) .on-light { display: block; }
-	:global(:root[data-theme="light"]) .on-dark { display: none; }
 
 	figcaption {
 		margin-top: var(--flow-cap-sm);

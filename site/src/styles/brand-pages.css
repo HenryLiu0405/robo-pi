@@ -1,0 +1,139 @@
+/* How the blog, home, Skills, Moments and Methods pages use the palette in brand.css. They opt in with both
+   classes, brand-theme and brand-pages. Only Robo-Pi is yellow, so every other decorative hue turns ink or slate.
+   Green stays for pass and coral for failure. */
+:root:has(.brand-pages) {
+	/* Sky was Robo-Pi's hue across the components. */
+	--h-sky: var(--brand-yellow);
+	--h-sky-ink: var(--brand-link);
+	--h-sky-wash: var(--accent-wash);
+	--h-ochre: var(--brand-slate);
+	--h-ochre-ink: var(--brand-slate-ink);
+	--h-ochre-wash: var(--brand-sunk);
+	--h-orange: var(--brand-slate);
+	--h-orange-ink: var(--brand-slate-ink);
+	--h-orange-wash: var(--brand-sunk);
+	--h-teal: var(--brand-slate);
+	--h-teal-ink: var(--brand-slate-ink);
+	--h-teal-wash: var(--brand-sunk);
+	--h-peri: var(--brand-slate);
+	--h-peri-ink: var(--brand-slate-ink);
+	--h-peri-wash: var(--brand-sunk);
+	--h-violet: var(--brand-slate);
+	--h-violet-ink: var(--brand-slate-ink);
+	--h-violet-wash: var(--brand-sunk);
+	--h-green: var(--brand-ok);
+	--h-green-ink: var(--brand-ok);
+	--hue-codex: var(--brand-slate);
+	--hue-skill: var(--brand-slate);
+	--hue-skill-ink: var(--brand-ink-2);
+	--hue-skill-wash: var(--brand-sunk);
+	--hue-fast: var(--brand-ink);
+	--d-fast: var(--brand-ink);
+	--warn: var(--brand-slate-ink);
+}
+
+/* Selected tabs, playheads and progress marks are ink: yellow there would read as "Robo-Pi". */
+:root:has(.brand-pages) :is(.toc, .atlas, .mw, .tui, .sw, .ev-levels, .loops-cover) {
+	--accent: var(--brand-ink);
+	--accent-ink: var(--brand-ink);
+	--accent-wash: var(--brand-sunk);
+}
+
+:root:has(.brand-pages) .replay .playhead {
+	border-left-color: var(--brand-ink);
+}
+
+:root:has(.brand-pages) .replay .knob {
+	background: var(--brand-ink);
+}
+
+:root:has(.brand-pages) .tldr {
+	border-left-color: var(--brand-ink);
+}
+
+/* Yellow is 1.5:1 on the light page, so every yellow fill carries its edge (in dark the edge is the same yellow). */
+:root:has(.brand-pages) :is(.fm-rp .fm-bar, .hb-row[data-hue="blue"] .hb-fill, .replay .accent .fill, .rb-row[data-h="robo-pi"] .rb-fill, .sc-row.ctrl .sc-fill, .lat-dot, .profile .core .sw, .pm .cell:not(.model) .owner-dot) {
+	box-shadow: inset 0 0 0 1px var(--brand-yellow-edge);
+}
+
+:root:has(.brand-pages) .replay .accent .end-mark {
+	border-color: var(--brand-yellow-edge);
+}
+
+:root:has(.brand-pages) .latency .line {
+	stroke: var(--brand-yellow-edge);
+}
+
+:root:has(.brand-pages) .pm .cell:not(.model)[aria-pressed="true"] {
+	border-color: var(--brand-yellow-edge);
+	box-shadow: 0 0 0 1px var(--brand-yellow-edge), var(--shadow-pop);
+}
+
+/* The finished badge sits on a tint in both themes, so its text follows the tint's own ink. */
+:root:has(.brand-pages) .replay .badge {
+	color: var(--tone-ink);
+}
+
+/* At 70% these counts fall under 4.5:1. */
+:root:has(.brand-pages) .mw .mw-count {
+	opacity: 1;
+}
+
+/* Links are ink over a yellow underline, and yellow text in dark. :where keeps the weight of the plain
+   .prose a rule, so components that style their own links still win. */
+:where(:root:has(.brand-pages)) .prose a:not([class]) {
+	color: var(--brand-link);
+	text-decoration-color: var(--brand-yellow);
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.25em;
+}
+
+:root:has(.brand-pages) .one-line.flat h1 .title-to {
+	color: var(--brand-link);
+	text-decoration: underline;
+	text-decoration-color: var(--brand-yellow);
+	text-decoration-thickness: 0.14em;
+	text-underline-offset: 0.16em;
+}
+
+:root:has(.brand-pages) .one-line .meta a {
+	border-bottom: 2px solid var(--brand-yellow);
+}
+
+/* Code blocks are dark in both themes. Their parts read the site tokens, so the tokens change inside them. */
+:root:has(.brand-pages) :is(.prose pre, .hp-code .pane, .pl-code) {
+	--sunk: var(--brand-code-bg);
+	--ink: var(--brand-code-ink);
+	--ink-2: var(--brand-code-ink);
+	--ink-3: var(--brand-code-ink-3);
+	--rule: var(--brand-code-rule);
+	--rule-strong: var(--brand-code-rule);
+	--accent-ink: var(--brand-yellow);
+	--model-ink: var(--brand-code-string);
+	--c-violet-ink: var(--brand-code-ink);
+	--c-orange-ink: var(--brand-code-string);
+	--c-green-ink: var(--brand-code-ok);
+	background: var(--brand-code-bg);
+	color: var(--brand-code-ink);
+}
+
+:root:has(.brand-pages) .hp-code figcaption {
+	background: var(--brand-code-head);
+}
+
+/* Highlighted fences carry their theme's background inline. */
+:root:has(.brand-pages) .prose pre.astro-code {
+	background-color: var(--brand-code-bg) !important;
+}
+
+/* The dot's box-shadow is taken by its playing pulse, so its edge is a border. */
+:root:has(.brand-pages) .replay .accent .dot {
+	border: 1px solid var(--brand-yellow-edge);
+}
+
+/* These code blocks have no padding of their own, so dark text would touch the edge. A border pads them
+   without letting the line clamp on the quotes show half a line. */
+:root:has(.brand-pages) .prose :is(.m-quote pre, .nohd-code) {
+	border: 0.45rem solid var(--brand-code-bg);
+	border-radius: 6px;
+}

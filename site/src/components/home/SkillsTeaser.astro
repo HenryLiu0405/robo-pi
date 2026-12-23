@@ -1,7 +1,6 @@
 ---
 import post from "../../data/post.json";
 import { groupCopy } from "../../data/skills-copy";
-import { skillHueStyle } from "../../lib/skill-hues";
 
 const groups = Object.entries(post.skillGroups).map(([k, list]) => ({
 	key: k,
@@ -15,7 +14,7 @@ const total = groups.reduce((a, g) => a + g.list.length, 0);
 	<ul class="st-groups" role="list">
 		{
 			groups.map((g, i) => (
-				<li style={skillHueStyle(g.key) + `--d: ${i * 70}ms`}>
+				<li style={`--d: ${i * 70}ms`}>
 					<span class="st-n">{g.list.length}</span>
 					<span class="st-l">{g.label}</span>
 					<span class="st-eg">{g.list.slice(0, 2).map((s) => s.name.replace(/-/g, " ")).join(" · ")}</span>
@@ -49,7 +48,8 @@ const total = groups.reduce((a, g) => a + g.list.length, 0);
 		margin: 0;
 		padding: 1.15rem 1.3rem;
 		border-radius: 12px;
-		background: var(--hue-skill-wash);
+		background: var(--surface);
+		border: 1px solid var(--rule);
 		opacity: 0;
 		transform: translateY(6px);
 		transition: opacity 500ms var(--ease-out) var(--d), transform 500ms var(--ease-out) var(--d);
@@ -65,7 +65,7 @@ const total = groups.reduce((a, g) => a + g.list.length, 0);
 		font-size: 1.8rem;
 		font-weight: 800;
 		line-height: 1;
-		color: var(--hue-skill-ink);
+		color: var(--ink);
 		font-variant-numeric: tabular-nums;
 	}
 

@@ -8,10 +8,11 @@ interface Props {
 	title?: string;
 	description?: string;
 	toc?: boolean;
-	frontmatter?: { title: string; description: string; toc?: boolean };
+	brand?: boolean;
+	frontmatter?: { title: string; description: string; toc?: boolean; brand?: boolean };
 }
 
-const { title, description, toc = false } = Astro.props.frontmatter ?? (Astro.props as { title: string; description: string; toc?: boolean });
+const { title, description, toc = false, brand = false } = Astro.props.frontmatter ?? (Astro.props as { title: string; description: string; toc?: boolean; brand?: boolean });
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const links = [
 	{ href: "/blog/", label: "Blog" },
@@ -41,7 +42,7 @@ const links = [
 			})();
 		</script>
 	</head>
-	<body>
+	<body class:list={{ "brand-theme brand-pages": brand }}>
 		<header class="site-bar">
 			<a class="brand" href="/">
 				<svg viewBox="0 0 120 120" width="22" height="22" aria-hidden="true">

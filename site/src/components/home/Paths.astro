@@ -3,13 +3,13 @@ const readme = "https://github.com/HenryLiu0405/robo-pi#";
 ---
 
 <div class="paths">
-	<article data-hue="rose">
+	<article>
 		<p class="who">You build robot models</p>
 		<h3>VLA, world-action model, VLN or RL policy</h3>
 		<p>Wrap it as a Tool and let a language model decide when to call it. Every action it sends passes the same gate as the model's own and comes back as a receipt, and EFE scores the run with the same verifier as every number on this site.</p>
 		<a class="go" href={readme + "run-a-custom-tool-on-a-recorded-observation"}>Run your Tool on a recording →</a>
 	</article>
-	<article data-hue="violet">
+	<article>
 		<p class="who">You build agents or language models</p>
 		<h3>Any model, one tool, a robot task in simulation</h3>
 		<p>Point a model profile at Robo-Pi and it drives simulated robots through a Python REPL. Compare it on the same tasks the coding harnesses ran.</p>
@@ -26,21 +26,13 @@ const readme = "https://github.com/HenryLiu0405/robo-pi#";
 	}
 
 	article {
-		--hue: var(--hue-skill);
-		--hue-ink: var(--hue-skill-ink);
-		--hue-wash: var(--hue-skill-wash);
 		display: flex;
 		flex-direction: column;
 		gap: 0.8rem;
 		padding: clamp(1.75rem, 3vw, 2.25rem) clamp(1.5rem, 3vw, 2.25rem);
 		border-radius: 16px;
-		background: var(--hue-wash);
-	}
-
-	article[data-hue="violet"] {
-		--hue: var(--c-violet);
-		--hue-ink: var(--c-violet-ink);
-		--hue-wash: var(--c-violet-wash);
+		background: var(--surface);
+		border: 1px solid var(--rule);
 	}
 
 	.who {
@@ -49,7 +41,7 @@ const readme = "https://github.com/HenryLiu0405/robo-pi#";
 		font-size: 12px;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--hue-ink);
+		color: var(--ink-3);
 	}
 
 	h3 {
@@ -72,12 +64,13 @@ const readme = "https://github.com/HenryLiu0405/robo-pi#";
 		align-self: flex-start;
 		margin-top: 0.4rem;
 		font-weight: 800;
-		color: var(--hue-ink);
-		text-decoration: none;
+		color: var(--brand-link);
+		text-decoration: underline 2px var(--brand-yellow);
+		text-underline-offset: 0.25em;
 	}
 
 	.go:hover {
-		text-decoration: underline;
+		text-decoration-thickness: 4px;
 	}
 
 	@media (max-width: 48rem) {

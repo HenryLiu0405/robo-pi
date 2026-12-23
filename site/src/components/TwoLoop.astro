@@ -102,13 +102,12 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 
 <style>
 	.tl {
-		--slow: var(--model);
-		--slow-ink: var(--model-ink);
-		--slow-wash: var(--model-wash);
-		--fast: var(--h-green);
-		--fast-ink: var(--h-green-ink);
-		--fast-wash: var(--h-green-wash);
-		--gate: var(--h-sky);
+		--slow: var(--ink);
+		--slow-ink: var(--ink);
+		--slow-wash: var(--sunk);
+		--fast: var(--ink);
+		--fast-ink: var(--ink);
+		--fast-wash: var(--sunk);
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 13rem minmax(0, 1fr);
 		align-items: stretch;
@@ -169,7 +168,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 
 	.track {
 		fill: none;
-		stroke: color-mix(in srgb, var(--hue) 30%, var(--rule));
+		stroke: color-mix(in srgb, var(--hue) 55%, var(--rule));
 		stroke-width: 2;
 	}
 
@@ -303,20 +302,19 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 		gap: 3px;
 		padding: 0.7rem 0.8rem;
 		border-radius: 10px;
-		background: var(--h-sky-wash);
-		box-shadow: inset 0 0 0 1.5px var(--gate);
+		background: var(--brand-yellow);
 		text-align: center;
 	}
 
 	.gate-k {
 		font-weight: 800;
-		color: var(--h-sky-ink);
+		color: var(--brand-on-yellow);
 	}
 
 	.gate-v {
 		font-size: 12px;
 		line-height: 1.35;
-		color: var(--ink-2);
+		color: var(--brand-on-yellow);
 	}
 
 	.wire {
@@ -336,7 +334,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 		opacity: 0;
 	}
 
-	.pulse.act { background: var(--slow); left: 0; }
+	.pulse.act { background: var(--brand-yellow); box-shadow: 0 0 0 1px var(--brand-yellow-edge); left: 0; }
 	.pulse.rcpt { background: var(--c-green); left: 100%; }
 
 	.tl.in .pulse.act { animation: act 9s var(--ease-in-out) infinite; }

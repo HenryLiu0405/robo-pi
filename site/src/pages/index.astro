@@ -32,7 +32,7 @@ const ratios = (["codex", "claude-code", "pi"] as const).map((h) => Math.round((
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 ---
 
-<Post title={`Robo-Pi: ${copy.home.tagline.toLowerCase()}`} description={`${copy.home.lede} ${copy.home.support}`}>
+<Post brand title={`Robo-Pi: ${copy.home.tagline.toLowerCase()}`} description={`${copy.home.lede} ${copy.home.support}`}>
 	<section class="home-hero wide">
 		<div class="hero-text">
 			<h1 class="wordmark">Robo-Pi</h1>
@@ -235,13 +235,13 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 	}
 
 	.cta.primary {
-		background: var(--h-green-wash);
-		border-color: color-mix(in srgb, var(--h-green) 55%, var(--rule));
-		color: var(--h-green-ink);
+		background: var(--brand-yellow);
+		border-color: var(--brand-yellow-edge);
+		color: var(--brand-on-yellow);
 	}
 
 	.cta.primary:hover {
-		background: color-mix(in srgb, var(--h-green) 30%, var(--h-green-wash));
+		background: color-mix(in srgb, var(--brand-yellow) 82%, var(--brand-card));
 	}
 
 	.cta.quiet {
@@ -307,16 +307,8 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 	.how-head .eyebrow {
 		margin: 0 0 0.9rem;
-		color: var(--eyebrow, var(--accent-ink));
+		color: var(--ink-3);
 	}
-
-	#start { --eyebrow: var(--h-green-ink); }
-	#how { --eyebrow: var(--h-ochre-ink); }
-	#repl { --eyebrow: var(--h-orange-ink); }
-	#plug-in { --eyebrow: var(--h-violet-ink); }
-	#skills { --eyebrow: var(--h-rose-ink); }
-	#tui { --eyebrow: var(--h-teal-ink); }
-	#why-pi { --eyebrow: var(--h-peri-ink); }
 
 	.how-head h2 {
 		margin: 0;
@@ -354,7 +346,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 		font-size: clamp(1.35rem, 2.6vw, 1.9rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
-		color: var(--h-sky-ink);
+		color: var(--ink-2);
 	}
 
 	.lede strong {

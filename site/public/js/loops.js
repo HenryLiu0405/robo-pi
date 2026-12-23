@@ -60,7 +60,8 @@
   function render(ctx, t) {
     var cs = getComputedStyle(document.documentElement);
     var C = { paper: tok(cs, '--surface') || tok(cs, '--paper') || '#fff', ink: tok(cs, '--ink'), ink3: tok(cs, '--ink-3'), rule: tok(cs, '--rule'),
-              accent: tok(cs, '--hue-gate') || tok(cs, '--accent'), env: tok(cs, '--hue-fast') || tok(cs, '--h-green'), mod: tok(cs, '--hue-model') || tok(cs, '--ch-standard-2') };
+              accent: tok(cs, '--hue-gate') || tok(cs, '--accent'), env: tok(cs, '--hue-fast') || tok(cs, '--h-green'), mod: tok(cs, '--hue-model') || tok(cs, '--ch-standard-2'),
+              accentInk: tok(cs, '--h-sky-ink'), edge: tok(cs, '--brand-yellow-edge') };
     var TAU = Math.PI * 2, f = t / T;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     var k = ctx.canvas.width / W; ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -80,7 +81,13 @@
     ctx.strokeStyle = C.accent; ctx.lineWidth = 10; ctx.lineCap = 'round';
     for (var i = 0; i < nSeg; i++) {
       var s0 = a2 + i * TAU / nSeg + gap / 2, s1 = a2 + (i + 1) * TAU / nSeg - gap / 2;
-      ctx.globalAlpha = 0.28 + 0.5 * (i === 0 ? 1 : 0); ctx.beginPath(); ctx.arc(CX, CY, R2, s0, s1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(CX, CY, R2, s0, s1);
+      // Light yellow is too faint on paper by itself, so each cell gets an outline (in dark the edge is the same yellow).
+      if (C.edge && C.edge !== C.accent) {
+        ctx.globalAlpha = 1; ctx.strokeStyle = C.edge; ctx.lineWidth = 14; ctx.stroke();
+        ctx.strokeStyle = C.paper; ctx.lineWidth = 10; ctx.stroke(); ctx.strokeStyle = C.accent;
+      }
+      ctx.globalAlpha = 0.28 + 0.5 * (i === 0 ? 1 : 0); ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
@@ -116,8 +123,9 @@
     [[R3, -32, 'model', 'modS', C.mod], [R2, -4, 'harn', 'harS', C.accent], [R1, 24, 'ctrl', 'ctrS', C.env]].forEach(function (d) {
       var a = d[1] * Math.PI / 180, p = pt(d[0] + 18, a), y = p[1];
       ctx.strokeStyle = C.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p[0], y); ctx.lineTo(LX - 20, y); ctx.stroke();
+      if (d[4] === C.accent && C.edge) dot(ctx, p[0], y, 7, C.edge, 1);
       dot(ctx, p[0], y, 5, d[4], 1);
-      ctx.font = font(36, 700); ctx.fillStyle = d[4]; ctx.fillText(tx(d[2]), LX, y);
+      ctx.font = font(36, 700); ctx.fillStyle = d[4] === C.accent ? C.accentInk : d[4]; ctx.fillText(tx(d[2]), LX, y);
       var w = ctx.measureText(tx(d[2])).width;
       ctx.font = font(31, 400); ctx.fillStyle = C.ink3; ctx.fillText(tx(d[3]), LX + w, y);
     });
