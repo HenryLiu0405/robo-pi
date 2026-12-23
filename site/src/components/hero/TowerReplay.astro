@@ -51,9 +51,9 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 						<canvas class="dial" width="220" height="220" aria-hidden="true" data-kind={i === 0 ? "coding" : "robot"}></canvas>
 						<dl class="loops">
 							<div class="lp model"><dt>Model loop</dt><dd class="big">Seconds</dd><dd><b class="n-turn tabular">0</b> turns, one reply each</dd></div>
-							{i === 1 && <div class="lp harness"><dt>Harness</dt><dd class="big">One cell at a time</dd><dd><b class="n-obs tabular">0</b> camera checks</dd></div>}
+							{i === 1 && <div class="lp harness"><dt>Gate</dt><dd class="big">One cell at a time</dd><dd><b class="n-obs tabular">0</b> camera checks</dd></div>}
 							{i === 0 ? (
-								<div class="lp program"><dt>Program</dt><dd class="big">Waits for the reply</dd><dd><b class="n-step tabular">0</b> control steps, 20 ms each</dd></div>
+								<div class="lp program"><dt>Python cell</dt><dd class="big">Waits for the reply</dd><dd><b class="n-step tabular">0</b> control steps, 20 ms each</dd></div>
 							) : (
 								<div class="lp ctrl"><dt>Controller loop</dt><dd class="big">Milliseconds</dd><dd><b class="n-step tabular">0</b> control steps, 20 ms each</dd></div>
 							)}

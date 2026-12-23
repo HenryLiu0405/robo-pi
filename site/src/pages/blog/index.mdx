@@ -106,7 +106,7 @@ A coding agent can often run a test again with the original inputs. Rerunning th
 
 That is a problem of **reversibility**. Even when recovery is possible, it may take the rest of the trial. A second problem is **timescale**. In a game of foosball, the ball can cross the table while the model is deciding how to return it.
 
-<Figure n={3} id="fig-clocks" claim="Three loops, three clocks." caption="Commands travel inward and observations travel back out. The model thinks in seconds, the harness runs one Python cell at a time, and the controller acts every 20 ms at 50 Hz. A single Python cell can run many control steps before returning to the model. Click the picture to pause.">
+<Figure n={3} id="fig-clocks" claim="Two loops, one gate." caption="Commands travel inward and observations travel back out. The model loop turns in seconds, one reply per turn. The controller loop turns in milliseconds, one control step at a time. Between them the harness is a gate: it does not turn, it passes one Python cell at a time, and a single cell can run many control steps before returning to the model. Click the picture to pause.">
 	<LoopsCover />
 </Figure>
 
@@ -154,7 +154,7 @@ We use *core* for the part of the harness that runs programs and governs access 
 
 ### Two loops, two clocks
 
-Figure 3 separates the model, the harness and the controller by how often each runs. To see what we built into Robo-Pi, follow a single observation back from the robot. It can take one of two paths.
+Figure 3 separates the two loops by how often each turns and places the harness between them as a gate. To see what we built into Robo-Pi, follow a single observation back from the robot. It can take one of two paths.
 
 <Figure n={6} id="fig-loop" claim="Two loops, two clocks." caption="A model turn can take seconds while control steps take milliseconds. The fast loop can run inside a cell or, on supported robots, in a background controller while the model thinks. Actions and controller starts cross the action gate, and the model reads a receipt for each when its cell ends.">
 	<TwoLoop />

@@ -14,12 +14,12 @@
   var STILL_T = 2.1;                                     // both pulses in flight
 
   var L = {
-    model: ['model', '模型'],        modS: [' · thinks in seconds', ' · 以秒为单位思考'],
-    harn:  ['harness', 'harness'],   harS: [' · one cell at a time', ' · 一次一个 cell'],
-    ctrl:  ['controller', 'controller'], ctrS: [' · every 20 ms', ' · 每 20 ms 一步'],
+    model: ['model loop', '模型环'],   modS: [' · seconds per reply', ' · 每次回复以秒计'],
+    harn:  ['gate', 'gate'],         harS: [' · the harness, one cell at a time', ' · harness，一次一个 cell'],
+    ctrl:  ['controller loop', 'controller 环'], ctrS: [' · milliseconds per step', ' · 每步以毫秒计'],
     world: ['world', '世界'],
     act:   ['act', '动作'], look: ['look', '观测'],
-    aria:  ['Three concentric loops turning at different speeds: the model on the outside, slow; the harness in the middle; a controller on the inside, fast, around the world. Actions travel inward through the harness, observations travel back out.',
+    aria:  ['Two loops around the world, with a gate between them: the model loop on the outside, slow; the controller loop on the inside, fast. The gate is the harness; it does not turn, and one of its cells lights up as each action crosses it. Observations travel back out.',
             '三个以不同速度转动的同心圆环：外圈是模型，转得慢；中圈是 harness；内圈是 controller，围绕世界飞快地转。动作经由 harness 向内传递，观测再向外传回。']
   };
   function lang() { return document.documentElement.getAttribute('data-lang') === 'zh' ? 1 : 0; }
@@ -76,11 +76,12 @@
     comet(ctx, R3, a3, 1.1, 9, C.mod); comet(ctx, R3, a3 + Math.PI, 1.1, 9, C.mod);
 
     /* middle ring: the harness, cells as segments */
-    var a2 = TAU * REV2 * f, nSeg = 10, gap = 0.16;
+    var a2 = -Math.PI / 2 - TAU / 20, nSeg = 10, gap = 0.16; /* the gate does not turn: a cell lights up when an action crosses it */
     ctx.strokeStyle = C.accent; ctx.lineWidth = 10; ctx.lineCap = 'round';
     for (var i = 0; i < nSeg; i++) {
       var s0 = a2 + i * TAU / nSeg + gap / 2, s1 = a2 + (i + 1) * TAU / nSeg - gap / 2;
-      ctx.globalAlpha = 0.28 + 0.5 * (i === 0 ? 1 : 0); ctx.beginPath(); ctx.arc(CX, CY, R2, s0, s1); ctx.stroke();
+      var lit = 0; for (var h2 = 0; h2 < 2; h2++) { var ua = phase(t, h2 * T / 2, 2.2); if (ua >= 0.42 && ua <= 0.9 && i === 8) lit = 1 - (ua - 0.42) / 0.48; }
+      ctx.globalAlpha = 0.28 + 0.6 * lit; ctx.beginPath(); ctx.arc(CX, CY, R2, s0, s1); ctx.stroke();
     }
     ctx.globalAlpha = 1;
 

@@ -1,4 +1,5 @@
 ---
+import LoopGlyph from "./LoopGlyph.astro";
 interface Props {
 	compact?: boolean;
 }
@@ -10,8 +11,8 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 <div class:list={["tl", { compact }]} data-reveal>
 	<section class="loop slow" aria-labelledby="tl-slow">
 		<header class="loop-h">
-			<h3 id="tl-slow">Slow loop</h3>
-			<p>The model thinks. <b>Seconds to minutes</b> per turn.</p>
+			<h3 id="tl-slow"><LoopGlyph hi="model" />Model loop</h3>
+			<p>The slow loop: the model thinks, <b>seconds to minutes</b> per turn.</p>
 		</header>
 		<div class="ring">
 			<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -38,8 +39,8 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 
 	<div class="gate" aria-label="Between the loops">
 		<div class="gate-box">
-			<span class="gate-k">Action gate</span>
-			<span class="gate-v">first action waits until a method's full text has reached the model; a running controller owns movement</span>
+			<span class="gate-k"><LoopGlyph hi="gate" />Gate</span>
+			<span class="gate-v">the harness, one cell at a time: the first action waits until a method's full text has reached the model; a running controller owns movement</span>
 		</div>
 		<div class="wire" aria-hidden="true">
 			<span class="pulse act"></span>
@@ -50,8 +51,8 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 
 	<section class="loop fast" aria-labelledby="tl-fast">
 		<header class="loop-h">
-			<h3 id="tl-fast">Fast loop</h3>
-			<p>The robot moves. <b>Milliseconds</b> per step.</p>
+			<h3 id="tl-fast"><LoopGlyph hi="ctrl" />Controller loop</h3>
+			<p>The fast loop: the robot moves, <b>milliseconds</b> per step.</p>
 		</header>
 		<div class="ring">
 			<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -135,6 +136,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 	}
 
 	.loop-h h3 {
+		display: flex; align-items: center; gap: 0.45rem;
 		margin: 0;
 		font-size: 1.15rem;
 		font-weight: 800;
@@ -309,6 +311,7 @@ const ring = "M50 14 H18 Q10 14 10 22 V78 Q10 86 18 86 H82 Q90 86 90 78 V22 Q90 
 	}
 
 	.gate-k {
+		display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
 		font-weight: 800;
 		color: var(--h-sky-ink);
 	}
