@@ -1,34 +1,23 @@
 ---
-// A section's takeaway: a tinted card with a bold claim and one or two sentences of support.
+// A section's takeaway: a blue rule on the left, "Takeaway." inline, a bold claim and its support.
 interface Props { lead?: string }
 const { lead } = Astro.props;
 ---
 
-<aside class="tldr">
-	<span class="tag">Takeaway</span>
-	<p>{lead && <strong>{lead}</strong>} <slot /></p>
-</aside>
+<p class="tldr"><b>Takeaway.</b> {lead && <strong>{lead}</strong>} <slot /></p>
 
 <style>
 	.tldr {
 		margin: var(--space-5) 0 0;
-		padding: 1rem 1.25rem 1.05rem;
-		border-radius: 10px;
-		background: var(--accent-wash);
-		border-left: 4px solid var(--hue-fast);
+		padding: 0.15rem 0 0.15rem 1rem;
+		border-left: 3px solid var(--other);
 		font-family: var(--font-sans);
+		font-size: var(--text-lede);
+		line-height: 1.5;
+		color: var(--ink);
+		font-weight: 450;
 		text-wrap: pretty;
 	}
-	.tag {
-		display: inline-block;
-		margin-bottom: 0.4rem;
-		font-size: 0.72rem;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--accent-ink);
-	}
-	p { margin: 0; font-size: var(--text-lede); line-height: 1.5; color: var(--ink); font-weight: 450; }
-	strong { font-weight: 800; color: var(--ink); }
-	:global([data-theme="dark"]) .tldr { background: color-mix(in oklab, var(--hue-fast) 14%, var(--bg)); }
+	.tldr b { color: var(--other-ink); font-weight: 800; }
+	.tldr strong { font-weight: 700; color: var(--ink); }
 </style>
