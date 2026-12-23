@@ -5,8 +5,8 @@ const { hi, size = 22 } = Astro.props;
 const dim = (k: string) => (hi && hi !== k ? 0.22 : 1);
 ---
 <svg class="loop-glyph" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-	<circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity={dim("model")} />
-	<circle cx="12" cy="12" r="7.3" fill="none" stroke="var(--hue-robopi)" stroke-width="1.6" stroke-dasharray="2.2 1.6" opacity={dim("gate")} />
+	<circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--hue-model)" stroke-width="1.6" opacity={dim("model")} />
+	<circle cx="12" cy="12" r="7.3" fill="none" stroke="var(--hue-gate)" stroke-width="1.6" stroke-dasharray="2.2 1.6" opacity={dim("gate")} />
 	<circle cx="12" cy="12" r="4.4" fill="none" stroke="var(--hue-fast)" stroke-width="1.6" opacity={dim("ctrl")} />
 	<circle cx="12" cy="12" r="1.8" fill="var(--ink)" />
 </svg>

@@ -16,7 +16,7 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 				<section class:list={["pane", run.tone]} data-run={run.key} data-end={run.end} data-outcome={run.outcome} data-turns={JSON.stringify(ck[i].turns)} data-steps={JSON.stringify(ck[i].submits)} data-obs={JSON.stringify(ck[i].observes)} data-fall={run.events[0]?.t ?? -1}>
 					<header class="pane-head">
 						<h3 class="kind">{i === 0 ? "Coding harness" : "Robot-use harness"}</h3>
-						<p class="sub">{i === 0 ? "Each check waits for the model's next reply." : "The program checks each pose before the arm moves."}</p>
+						<p class="sub">{i === 0 ? "Reads the warnings after sending the arm its targets." : "Checks reachability before moving and measures each layer."}</p>
 						<p class="who"><span class="dot" aria-hidden="true" /><span class="harness">{run.harness}</span><span class="sep">·</span>Gemini 4 Argon<span class="clock tabular" aria-hidden="true">0:00</span></p>
 					</header>
 					<div class="view">
@@ -231,7 +231,7 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 			const cs = getComputedStyle(document.documentElement);
 			const tok = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
 			const ink = tok("--ink", "#26272b"), ink3 = tok("--ink-3", "#8a8a93"), rule = tok("--rule", "#e4e4e7"), surf = tok("--surface", "#fff");
-			const sky = tok("--hue-robopi", "#25a3e4"), green = tok("--hue-fast", "#66ad56"), coral = tok("--h-coral", "#e17174");
+			const sky = tok("--hue-gate", "#b49614"), green = tok("--hue-fast", "#25a3e4"), coral = tok("--h-coral", "#e17174"), model = tok("--hue-model", "#818fee");
 			const robot = c.dataset.kind === "robot";
 			const dpr = Math.min(2, window.devicePixelRatio || 1), S = 220;
 			if (c.width !== S * dpr) { c.width = S * dpr; c.height = S * dpr; }
@@ -241,12 +241,12 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 			const ring = (r: number, w: number, col: string, a: number, dash?: number[]) => { g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore(); };
 			const pt = (r: number, a: number) => [cx + r * Math.cos(a - Math.PI / 2), cy + r * Math.sin(a - Math.PI / 2)];
 			/* model ring with 12 notches and a sweeping hand */
-			ring(R3, 2.5, ink, 0.55);
-			for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, p = pt(R3 - 5, a), q = pt(R3 + 5, a); g.strokeStyle = ink; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.globalAlpha = 1; }
-			const h = pt(R3, v.hand); g.strokeStyle = ink; g.lineWidth = 2.5; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(h[0], h[1]); g.stroke();
+			ring(R3, 2.5, model, 0.7);
+			for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, p = pt(R3 - 5, a), q = pt(R3 + 5, a); g.strokeStyle = model; g.globalAlpha = 0.6; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.globalAlpha = 1; }
+			const h = pt(R3, v.hand); g.strokeStyle = model; g.lineWidth = 2.5; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(h[0], h[1]); g.stroke();
 			const flash = v.frac < 0.12 && !v.ended ? 1 - v.frac / 0.12 : 0;
-			if (flash) { g.save(); g.globalAlpha = 0.35 * flash; g.fillStyle = ink; g.beginPath(); g.arc(h[0], h[1], 5 + 9 * flash, 0, Math.PI * 2); g.fill(); g.restore(); }
-			g.fillStyle = ink; g.beginPath(); g.arc(h[0], h[1], 5, 0, Math.PI * 2); g.fill();
+			if (flash) { g.save(); g.globalAlpha = 0.35 * flash; g.fillStyle = model; g.beginPath(); g.arc(h[0], h[1], 5 + 9 * flash, 0, Math.PI * 2); g.fill(); g.restore(); }
+			g.fillStyle = model; g.beginPath(); g.arc(h[0], h[1], 5, 0, Math.PI * 2); g.fill();
 			/* harness ring: blue cells, one lights up at each camera check */
 			if (robot) {
 				ring(R2, 6, sky, 0.9, [9, 5]);
@@ -380,7 +380,7 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 
 	.pane-head { display: block; }
 	.kind { margin: 0; font-size: var(--text-h3); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
-	.pane.other .kind { color: var(--h-coral-ink); }
+	.pane.other .kind { color: var(--h-violet-ink); }
 	.pane.accent .kind { color: var(--h-sky-ink); }
 	.sub { margin: 0.15rem 0 0.45rem; font-size: var(--text-sm); color: var(--ink-2); }
 	.who { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: var(--text-xs); color: var(--ink-3); }
@@ -391,8 +391,8 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 	.loops { margin: 0; display: grid; gap: 0.55rem; }
 	.lp dd.big { font-size: var(--text-ui); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
 	.pane[data-alarm] .lp.program dd.big { color: var(--h-coral-ink); }
-	.lp { display: grid; gap: 0.05rem; padding-left: 0.7rem; border-left: 3px solid var(--lp, var(--ink)); }
-	.lp.harness { --lp: var(--hue-robopi); }
+	.lp { display: grid; gap: 0.05rem; padding-left: 0.7rem; border-left: 3px solid var(--lp, var(--hue-model)); }
+	.lp.harness { --lp: var(--hue-gate); }
 	.lp.ctrl { --lp: var(--hue-fast); }
 	.lp.program { --lp: var(--ink-3); border-left-style: dashed; }
 	.lp dt { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.01em; color: var(--ink-2); }
@@ -406,14 +406,14 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 	}
 	.counts b { font-weight: 600; color: var(--ink-2); }
 	.clk { position: absolute; inset: 0; pointer-events: none; }
-	.clk .tk { position: absolute; left: var(--x); top: -0.5rem; width: 1px; height: 0.38rem; background: var(--ink-3); opacity: 0.8; }
-	.clk .mv { position: absolute; left: var(--x); top: 0; height: 100%; width: var(--w); min-width: 3px; background: var(--hue-fast); border-radius: 2px; }
-	.clk .ob { position: absolute; left: var(--x); bottom: -0.45rem; width: 0.3rem; height: 0.3rem; margin-left: -0.15rem; border-radius: 50%; background: var(--hue-robopi); }
+	.clk .tk { position: absolute; left: var(--x); top: -0.5rem; width: 1px; height: 0.38rem; background: var(--hue-model); opacity: 0.8; }
+	.clk .mv { position: absolute; left: var(--x); top: 0; height: 100%; width: var(--w); min-width: 3px; background: var(--hue-fast); border-radius: 2px; outline: 1px solid var(--surface); }
+	.clk .ob { position: absolute; left: var(--x); bottom: -0.45rem; width: 0.3rem; height: 0.3rem; margin-left: -0.15rem; border-radius: 50%; background: var(--hue-gate); }
 	.clk-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 0.9rem; font-size: var(--text-xs); color: var(--ink-3); }
 	.clk-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
-	.clk-legend .tk { width: 1px; height: 0.7rem; background: var(--ink-3); }
+	.clk-legend .tk { width: 1px; height: 0.7rem; background: var(--hue-model); }
 	.clk-legend .mv { width: 0.9rem; height: 0.55rem; background: var(--hue-fast); border-radius: 2px; }
-	.clk-legend .ob { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--hue-robopi); }
+	.clk-legend .ob { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--hue-gate); }
 	.clock {
 		margin-left: auto;
 		flex: none;
@@ -429,8 +429,8 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 
 	.other {
 		--tone: var(--hue-cc);
-		--tone-ink: var(--h-ochre-ink);
-		--tone-wash: var(--h-ochre-wash);
+		--tone-ink: var(--h-violet-ink);
+		--tone-wash: var(--h-violet-wash);
 	}
 
 	.view {

@@ -1,13 +1,13 @@
 ---
 ---
 
-<p class="tldr"><slot /></p>
+<p class="tldr"><b>Takeaway.</b> <slot /></p>
 
 <style>
 	.tldr {
 		margin: var(--space-4) 0 0;
 		padding: 0.15rem 0 0.15rem 1rem;
-		border-left: 3px solid var(--accent);
+		border-left: 3px solid var(--hue-fast);
 		font-family: var(--font-sans);
 		font-size: var(--text-lede);
 		line-height: 1.5;
@@ -15,4 +15,5 @@
 		font-weight: 450;
 		text-wrap: pretty;
 	}
+	.tldr b { color: var(--h-sky-ink); font-weight: 800; }
 </style>
