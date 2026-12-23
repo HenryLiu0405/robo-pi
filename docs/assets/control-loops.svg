@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">Two loops share one Python session</title>
+  <desc id="desc">The model sends Python code and gets results on each turn. The Python controller sends actions and reads feedback at the robot's control rate.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-anchor: middle; font-size: 17px; fill: #435263; }
+    .surface { fill: #f6f8fa; }
+    .node { fill: #fff; stroke: #d9e0e7; }
+    .label { font-size: 20px; font-weight: 650; fill: #202832; }
+    .slow { color: #6853ab; }
+    .fast { color: #08775f; }
+    .python { color: #096b97; }
+    .time { font-weight: 600; fill: currentColor; }
+    .arrow { stroke: currentColor; fill: none; stroke-width: 2.1; }
+    .icon { stroke-width: 2.6; fill: none; stroke: currentColor; }
+    @media (prefers-color-scheme: dark) {
+      .surface { fill: #151b23; }
+      .node { fill: #202934; stroke: #374555; }
+      text { fill: #c5ced8; }
+      .label { fill: #f0f6fc; }
+      .slow { color: #c6b6ff; }
+      .fast { color: #79d9b9; }
+      .python { color: #76cdf8; }
+    }
+  </style>
+  <rect class="surface" width="900" height="220" rx="16"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <rect class="node" x="20" y="49" width="151" height="122" rx="14"/>
+    <rect class="node" x="350" y="36" width="200" height="148" rx="14"/>
+    <rect class="node" x="729" y="49" width="151" height="122" rx="14"/>
+    <g class="slow">
+      <g transform="translate(95 93)">
+        <path class="icon" d="M-21-10Q-21-17-14-17H14Q21-17 21-10V6Q21 13 14 13H-5L-15 21V13Q-21 13-21 6Z"/>
+        <g fill="currentColor"><circle cx="-9" cy="-2" r="2.1"/><circle cy="-2" r="2.1"/><circle cx="9" cy="-2" r="2.1"/></g>
+      </g>
+      <text class="label" x="95" y="146">Model</text>
+      <text class="time" x="260" y="32">Per turn</text>
+      <text x="260" y="76">python(code)</text>
+      <path class="arrow" d="M183 91H337l-7-6m7 6-7 6 M337 129H183l7-6m-7 6 7 6"/>
+      <text x="260" y="157">Cell results</text>
+    </g>
+    <g class="python">
+      <path class="icon" d="M433 62H467Q472 62 472 67V90Q472 95 467 95H433Q428 95 428 90V67Q428 62 433 62Z M437 72l7 6-7 6m13 0h11"/>
+      <text class="label" x="450" y="129">Python session</text>
+      <text x="450" y="155">Skills and Tools</text>
+    </g>
+    <g class="fast">
+      <text class="time" x="640" y="32">Per control step</text>
+      <text x="640" y="76">Actions</text>
+      <path class="arrow" d="M563 91H717l-7-6m7 6-7 6 M717 129H563l7-6m-7 6 7 6"/>
+      <text x="640" y="157">Observations</text>
+      <g class="icon" transform="translate(805 92)">
+        <circle cx="-10" cy="10" r="5"/><circle cx="-20" cy="-10" r="4.5"/>
+        <path d="M-24 21H4M-20 21l4-9m16 9-4-9M-16 7l-7-13m10 10-6-9M-16-14l21-5 3 6-23 6M7-16l7 5m-2 8 2-8 8-3m-10 11 5 4m5-15 5 4"/>
+      </g>
+      <text class="label" x="805" y="146">Robot</text>
+    </g>
+  </g>
+</svg>
