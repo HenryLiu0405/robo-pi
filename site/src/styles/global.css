@@ -69,6 +69,13 @@ svg {
 	grid-column: wide;
 }
 
+/* With the fixed table of contents on the left, keep wide figures clear of its rail. */
+@media (min-width: 64rem) {
+	.has-toc > .flow {
+		--wide: min(68rem, calc(100% - 11rem));
+	}
+}
+
 .flow > .full {
 	grid-column: full;
 }
