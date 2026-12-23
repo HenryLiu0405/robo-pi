@@ -13,7 +13,7 @@
   <a href="#contributing"><img src="docs/assets/nav/contribute.svg" height="28" alt="Contribute"></a>
 </p>
 
-**Robo-Pi gives a language model one persistent Python session to control a robot.** The model plans the motion. Robo-Pi executes it at the robot’s control rate and reports what happened.
+**Robo-Pi gives a vision-language model (VLM) one persistent Python session to control a robot.** The model plans the motion. Robo-Pi executes it at the robot’s control rate and reports what happened.
 
 Bring your own models, Skills and Tools. Robo-Pi builds on [Pi](https://github.com/earendil-works/pi) without changing its core packages.
 
