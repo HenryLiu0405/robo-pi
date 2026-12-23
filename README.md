@@ -26,7 +26,7 @@ Bring your own models, Skills and Tools. Robo-Pi builds on [Pi](https://github.c
     <img src="docs/assets/tower-comparison.webp" width="880" alt="Generic Pi timed out at 60:02 with the tower down. Robo-Pi placed the green roof and passed verification at 29:41.">
   </a>
   <br>
-  <sub>Selected frames from one pair of trials, sped up independently. <a href="https://henryliu0405.github.io/robo-pi/dev/">Watch both runs on a shared timeline</a></sub>
+  <sub>Both simulator recordings play at 4.8× speed. Times show total task duration. <a href="https://henryliu0405.github.io/robo-pi/dev/">Watch both runs on a shared timeline</a></sub>
 </p>
 
 <a name="replay-a-real-trial"></a><a name="terminal-ui"></a>
