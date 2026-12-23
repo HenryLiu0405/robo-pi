@@ -1,0 +1,404 @@
+---
+// One recorded cell from the RoboDojo tower trial (robodojo-build-tower-i00-standard, Gemini 4 Argon, cell 26) and the
+// receipt the runtime returned for it: the first cell of the run whose code produced a trajectory receipt (/submit).
+// Code, stdout and receipt fields are verbatim from the fixture
+// integrations/embodied/tui/fixtures/trials/robodojo-build-tower (sessions/*.jsonl, resources/repl-cells.jsonl,
+// resources/receipts.jsonl; request b85e2c6d5dbc4b34a875d31e672cde48, observation 211f02e167534055bd1370325bf8900f).
+interface Props {
+	/** Show the stdout pane the model reads when the cell ends. */
+	stdout?: boolean;
+	/** Fold lines [from, to] (1-based, inclusive) behind one line the reader can expand; the text stays verbatim. */
+	fold?: [number, number];
+	/** What the folded lines contain, shown on the fold line. */
+	foldNote?: string;
+}
+const { stdout: showStdout = true, fold, foldNote = "" } = Astro.props;
+
+const cell = 26;
+const cells = 46;
+const elapsed = "13.3 s";
+const code = [
+	"def solve_wp(l_pos, l_yaw, r_pos, r_yaw, seed=None):",
+	"    ql = top_down_quat(l_yaw)",
+	"    qr = top_down_quat(r_yaw)",
+	"    res_ik = r.ik({\"left_link6\": list(l_pos) + ql, \"right_link6\": list(r_pos) + qr}, seed=seed)",
+	"    assert res_ik[\"ok\"], f\"IK failed: {res_ik['error']}\"",
+	"    return res_ik[\"q\"]",
+	"",
+	"def make_seg(q_from, g_from, q_to, g_to, n_steps):",
+	"    rows = []",
+	"    for i in range(1, n_steps + 1):",
+	"        a = i / n_steps",
+	"        q = [(1 - a) * f + a * t for f, t in zip(q_from, q_to)]",
+	"        gl = (1 - a) * g_from[0] + a * g_to[0]",
+	"        gr = (1 - a) * g_from[1] + a * g_to[1]",
+	"        rows.append(q[:6] + [gl] + q[6:] + [gr])",
+	"    return rows",
+	"",
+	"# Let's build and verify the Stage 1 trajectory",
+	"q0 = [0.0]*12",
+	"q1_hover = solve_wp([p_b1[0], p_b1[1], 0.99], yaw_b1, [p_b6[0], p_b6[1], 0.99], yaw_b6, seed=q0)",
+	"q1_grasp = solve_wp([p_b1[0], p_b1[1], 0.933], yaw_b1, [p_b6[0], p_b6[1], 0.933], yaw_b6, seed=q1_hover)",
+	"q1_lift  = solve_wp([p_b1[0], p_b1[1], 1.00], yaw_b1, [p_b6[0], p_b6[1], 1.00], yaw_b6, seed=q1_grasp)",
+	"q1_move  = solve_wp([place_L[0], place_L[1], 1.00], yaw_place, [place_R[0], place_R[1], 1.00], yaw_place, seed=q1_lift)",
+	"q1_place = solve_wp([place_L[0], place_L[1], 0.934], yaw_place, [place_R[0], place_R[1], 0.934], yaw_place, seed=q1_move)",
+	"q1_pl_hold = solve_wp([place_L[0], place_L[1], 0.935], yaw_place, [place_R[0], place_R[1], 0.935], yaw_place, seed=q1_place)",
+	"q1_up    = solve_wp([place_L[0], place_L[1], 1.00], yaw_place, [place_R[0], place_R[1], 1.00], yaw_place, seed=q1_pl_hold)",
+	"",
+	"traj1 = []",
+	"traj1 += make_seg(q0, [1.0, 1.0], q1_hover, [1.0, 1.0], 30)",
+	"traj1 += make_seg(q1_hover, [1.0, 1.0], q1_grasp, [1.0, 1.0], 18)",
+	"traj1 += make_seg(q1_grasp, [1.0, 1.0], q1_grasp, [0.0, 0.0], 12)",
+	"traj1 += make_seg(q1_grasp, [0.0, 0.0], q1_lift, [0.0, 0.0], 18)",
+	"print(\"Approach+grasp+lift steps:\", len(traj1))",
+	"",
+	"# Wait: should we execute up to q1_lift first, or all of Stage 1?",
+	"# Let's check: if we execute all of Stage 1 (picking block1 & block6 and placing them at (-0.11, -0.115) & (+0.11, -0.115)), how many steps is it?",
+	"traj1 += make_seg(q1_lift, [0.0, 0.0], q1_move, [0.0, 0.0], 22)",
+	"traj1 += make_seg(q1_move, [0.0, 0.0], q1_place, [0.0, 0.0], 20)",
+	"traj1 += make_seg(q1_place, [0.0, 0.0], q1_pl_hold, [1.0, 1.0], 12)",
+	"traj1 += make_seg(q1_pl_hold, [1.0, 1.0], q1_up, [1.0, 1.0], 18)",
+	"print(\"Total Stage 1 steps:\", len(traj1))",
+	"",
+	"res1 = r.submit(\"joint_position\", np.array(traj1, dtype=np.float32), dt=0.04, video=\"none\", depth=\"none\")",
+	"print(\"Stage 1 meta:\", res1.meta[\"control_steps\"], \"steps_left:\", res1.meta[\"steps_left\"], \"clipped:\", res1.meta[\"clipped\"])",
+	"obs1 = r.get_obs(depth=True)",
+	"show(obs1.last[\"cam_head\"])",
+];
+const hidden = (i: number) => !!fold && i + 1 >= fold[0] && i + 1 <= fold[1];
+const shown = code.filter((_, i) => !hidden(i)).length;
+const folded = code.length - shown;
+let vis = 0;
+const stdout = [
+	"Approach+grasp+lift steps: 78",
+	"Total Stage 1 steps: 150",
+	"Stage 1 meta: 150 steps_left: 900 clipped: []",
+];
+const receipt = [
+	["tool", "/submit"],
+	["status", "completed"],
+	["control steps", "150"],
+	["executed rows", "150"],
+	["sim time", "6.0 s"],
+	["cameras", "cam_head · cam_left_wrist · cam_right_wrist"],
+];
+---
+
+<div class="cr" data-reveal data-cr style={`--n: ${shown + (fold ? 2 : 1)}`}>
+	<figure class="pane cell">
+		<figcaption><span class="who">The model writes</span><span class="file">python · cell {cell} of {cells}</span></figcaption>
+		<pre><code><span class="ln dim" style="--i: 0">⋮  top_down_quat(), the block positions p_b1 / p_b6, the places place_L / place_R and the yaws are defined in earlier cells of the same session</span>{code.map((l, i) => {
+			const out = [];
+			if (fold && i + 1 === fold[0]) { vis += 1; out.push(<button type="button" class="ln fold" data-cr-fold style={`--i: ${vis}`} aria-expanded="false"><span class="fold-closed">⋯  {folded} lines folded{foldNote ? `: ${foldNote}` : ""} · <u>show</u></span><span class="fold-open">⋯  <u>fold {folded} lines</u></span></button>); }
+			if (hidden(i)) { out.push(<span class="ln hid" style={`--i: ${vis}`}>{l}</span>); }
+			else { vis += 1; out.push(<span class="ln" style={`--i: ${vis}`}>{l}</span>); }
+			return out;
+		})}</code></pre>
+		<p class="state"><span class="badge run">running · {elapsed}</span><span class="badge done">done</span></p>
+	</figure>
+
+	<div class="gate" aria-hidden="true">
+		<span class="g-label top">action</span>
+		<span class="g-line"><span class="g-dot down"></span><span class="g-dot up"></span></span>
+		<span class="g-label mid">action gate</span>
+		<span class="g-label bottom">receipt</span>
+	</div>
+
+	<figure class="pane receipt">
+		<figcaption><span class="who">The runtime returns</span><span class="file">receipts.jsonl</span></figcaption>
+		<div class="r-body">
+			<dl>
+				{
+					receipt.map(([k, v], i) => (
+						<div class="r-row" style={`--i: ${i}`}>
+							<dt>{k}</dt>
+							<dd>{v}</dd>
+						</div>
+					))
+				}
+			</dl>
+			<div class="cams">
+				<figure>
+					<img src="/img/dev3-tower/cell26-before.jpg" width="640" height="480" alt="The head camera before the cell: both arms at rest, eight wooden blocks, two boards, a plank and a green roof lie flat on the table." loading="lazy" decoding="async" />
+					<figcaption>cam_head before · step 0</figcaption>
+				</figure>
+				<figure>
+					<img src="/img/dev3-tower/cell26-after.jpg" width="640" height="480" alt="The head camera after the 150-step trajectory: the two arms have lifted a pillar each and set them down at the build site, and are raised again." loading="lazy" decoding="async" />
+					<figcaption>cam_head after · step 150</figcaption>
+				</figure>
+			</div>
+		</div>
+	</figure>
+
+	{
+		showStdout && (
+			<figure class="pane out">
+				<figcaption><span class="who">What the model reads next</span><span class="file">stdout, when the cell ends</span></figcaption>
+				<pre><code>{stdout.map((l, i) => <span class="ln" style={`--i: ${i}`}>{l}</span>)}</code></pre>
+			</figure>
+		)
+	}
+
+	<button type="button" class="replay" data-cr-replay>Replay</button>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-cr]")) {
+		root.querySelector<HTMLButtonElement>("[data-cr-replay]")?.addEventListener("click", () => {
+			root.classList.remove("in");
+			void root.offsetWidth;
+			root.classList.add("in");
+		});
+		const fold = root.querySelector<HTMLButtonElement>("[data-cr-fold]");
+		fold?.addEventListener("click", () => {
+			const open = root.classList.toggle("open");
+			fold.setAttribute("aria-expanded", String(open));
+		});
+	}
+</script>
+
+<style>
+	/* Timeline: the code lines land one by one (--n of them, --step apart), then the cell runs, then the receipt comes back. */
+	.cr {
+		--step: 0.07s;
+		--t-run: calc(var(--n) * var(--step) + 0.3s);
+		--t-done: calc(var(--t-run) + 1.3s);
+		--t-receipt: calc(var(--t-done) + 0.4s);
+		--t-cams: calc(var(--t-receipt) + 0.8s);
+		--t-out: calc(var(--t-cams) + 0.4s);
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) 5.5rem minmax(0, 1fr);
+		grid-template-areas:
+			"cell gate receipt"
+			"out out out";
+		align-items: start;
+		gap: 1rem 0;
+		font-family: var(--font-sans);
+	}
+
+	.pane {
+		margin: 0;
+		min-width: 0;
+		border-radius: 12px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	.cell { grid-area: cell; --tone: var(--c-violet-ink); }
+	.receipt { grid-area: receipt; --tone: var(--h-teal-ink); }
+	.out { grid-area: out; --tone: var(--c-green-ink); }
+
+	.pane > figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		padding: 0.6rem 1rem;
+		border-bottom: 1px solid var(--rule);
+		font-size: 12.5px;
+	}
+
+	.who { font-weight: 800; color: var(--tone); }
+	.file { font-family: var(--font-mono); color: var(--ink-3); }
+
+	pre {
+		margin: 0;
+		padding: 0.9rem 1rem 0.6rem;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+
+	.ln {
+		display: block;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		opacity: 0;
+		transform: translateY(4px);
+		transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+		transition-delay: calc(var(--i) * var(--step));
+	}
+
+	.ln.dim { color: var(--ink-3); font-style: italic; }
+	/* Folded middle of a long cell: hidden until the fold line is clicked; the text is still the verbatim cell. */
+	.ln.hid { display: none; }
+	.cr:global(.open) .ln.hid { display: block; transition: none; opacity: 1; transform: none; }
+	.ln.fold { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--ink-3); font-style: italic; cursor: pointer; }
+	.ln.fold u { text-decoration-thickness: 1px; text-underline-offset: 2px; color: var(--accent-ink); }
+	.ln.fold .fold-open { display: none; }
+	.cr:global(.open) .ln.fold .fold-closed { display: none; }
+	.cr:global(.open) .ln.fold .fold-open { display: inline; }
+	/* Blank lines of the cell keep their height. */
+	.ln:empty::after { content: "\00a0"; }
+
+	.cr:global(.in) .ln { opacity: 1; transform: none; }
+
+	.state { display: flex; gap: 0.5rem; margin: 0; padding: 0 1rem 0.9rem; }
+
+	.badge {
+		display: inline-block;
+		padding: 2px 9px;
+		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 700;
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+
+	.badge.run { background: var(--c-amber-wash); color: var(--c-amber-ink); }
+	.badge.done { background: var(--c-green-wash); color: var(--c-green-ink); }
+	.cr:global(.in) .badge.run { opacity: 1; transition-delay: var(--t-run); }
+	.cr:global(.in) .badge.done { opacity: 1; transition-delay: var(--t-done); }
+
+	/* The gate between the two panes: the action goes down to the fast loop, the receipt comes back. */
+	.gate {
+		grid-area: gate;
+		position: relative;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		justify-items: center;
+		padding: 2.6rem 0 1rem;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.g-line {
+		position: relative;
+		width: 2px;
+		min-height: 6rem;
+		height: 14rem;
+		margin: 0.4rem 0;
+		background: var(--rule-strong);
+		border-radius: 1px;
+	}
+
+	.g-label.mid {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		padding: 3px 7px;
+		border-radius: 999px;
+		background: var(--h-teal-wash);
+		color: var(--h-teal-ink);
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.g-dot {
+		position: absolute;
+		left: 50%;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		transform: translate(-50%, -50%);
+		opacity: 0;
+	}
+
+	.g-dot.down { background: var(--c-violet); }
+	.g-dot.up { background: var(--h-teal); }
+
+	.cr:global(.in) .g-dot.down { animation: travel-down 1s var(--ease-in-out) var(--t-run) both; }
+	.cr:global(.in) .g-dot.up { animation: travel-up 1s var(--ease-in-out) calc(var(--t-run) + 1s) both; }
+
+	@keyframes travel-down {
+		0% { top: 0; opacity: 0; }
+		15% { opacity: 1; }
+		85% { opacity: 1; }
+		100% { top: 100%; opacity: 0; }
+	}
+
+	@keyframes travel-up {
+		0% { top: 100%; opacity: 0; }
+		15% { opacity: 1; }
+		85% { opacity: 1; }
+		100% { top: 0; opacity: 0; }
+	}
+
+	.r-body { padding: 0.8rem 1rem 1rem; }
+
+	.r-body dl { display: grid; gap: 0.25rem; margin: 0; }
+
+	.r-row {
+		display: grid;
+		grid-template-columns: 7.5rem minmax(0, 1fr);
+		gap: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		opacity: 0;
+		transform: translateX(6px);
+		transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+		transition-delay: calc(var(--t-receipt) + var(--i) * 0.14s);
+	}
+
+	.cr:global(.in) .r-row { opacity: 1; transform: none; }
+
+	.r-row dt { color: var(--ink-3); }
+	.r-row dd { margin: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+	.r-row:nth-child(2) dd { color: var(--c-green-ink); }
+
+	.cams {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+		margin-top: 0.9rem;
+		opacity: 0;
+		transition: opacity 0.6s var(--ease-out) var(--t-cams);
+	}
+
+	.cr:global(.in) .cams { opacity: 1; }
+
+	.cams figure { margin: 0; }
+	.cams img { width: 100%; height: auto; border-radius: 8px; }
+	.cams figcaption {
+		margin-top: 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--ink-3);
+	}
+
+	.out pre { color: var(--c-green-ink); padding-bottom: 0.9rem; }
+	.out .ln { transition-delay: calc(var(--t-out) + var(--i) * 0.2s); }
+
+	.replay {
+		position: absolute;
+		right: 0;
+		top: -2.4rem;
+		appearance: none;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		background: none;
+		padding: 0.3rem 0.8rem;
+		font: inherit;
+		font-size: 12.5px;
+		font-weight: 700;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+
+	.replay:hover { border-color: var(--accent); color: var(--ink); }
+
+	@media (max-width: 56rem) {
+		.cr {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: "cell" "gate" "receipt" "out";
+		}
+		.gate { padding: 0.5rem 0; }
+		.g-line { min-height: 4rem; height: 4rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ln, .r-row, .cams, .badge.done { opacity: 1 !important; transform: none !important; transition: none !important; }
+		.badge.run { display: none; }
+		.g-dot { animation: none !important; }
+		.replay { display: none; }
+	}
+</style>

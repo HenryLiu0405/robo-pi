@@ -10,6 +10,9 @@ const versions = [
 	{ key: "v7", label: "v7 · v6 opening + new-version body", src: "/dev/v7/" },
 	{ key: "v8", label: "v8 · v1 minus Skills, plus the cell", src: "/dev/v8/" },
 	{ key: "v9", label: "v9 · five blocks", src: "/dev/v9/" },
+	{ key: "v10", label: "v10 · everything follows the tower", src: "/dev/v10/" },
+	{ key: "v11", label: "v11 · v10 with one palette", src: "/dev/v11/" },
+	{ key: "v12", label: "v12 · v11 in the brand yellow", src: "/dev/v12/" },
 	{ key: "shelved", label: "shelved · blocks taken off the dev page", src: "/dev/shelved/" },
 ];
 ---
@@ -39,13 +42,13 @@ const versions = [
 				<a data-open="l" href="/">open</a>
 			</div>
 			<div>
-				<select data-side="r" aria-label="Right page">{versions.map((v) => <option value={v.key} selected={v.key === "v9"}>{v.label}</option>)}</select>
-				<a data-open="r" href="/dev/v9/">open</a>
+				<select data-side="r" aria-label="Right page">{versions.map((v) => <option value={v.key} selected={v.key === "v12"}>{v.label}</option>)}</select>
+				<a data-open="r" href="/dev/v12/">open</a>
 			</div>
 		</header>
 		<main>
 			<iframe data-frame="l" src="/" title="Left page"></iframe>
-			<iframe data-frame="r" src="/dev/v9/" title="Right page"></iframe>
+			<iframe data-frame="r" src="/dev/v12/" title="Right page"></iframe>
 		</main>
 		<script define:vars={{ versions }}>
 			const src = Object.fromEntries(versions.map((v) => [v.key, v.src]));
