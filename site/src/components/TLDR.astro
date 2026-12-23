@@ -1,11 +1,13 @@
 ---
+interface Props { lead?: string }
+const { lead } = Astro.props;
 ---
 
-<p class="tldr"><b>Takeaway.</b> <slot /></p>
+<p class="tldr"><b>Takeaway.</b> {lead && <strong>{lead}</strong>} <slot /></p>
 
 <style>
 	.tldr {
-		margin: var(--space-4) 0 0;
+		margin: var(--space-5) 0 0;
 		padding: 0.15rem 0 0.15rem 1rem;
 		border-left: 3px solid var(--hue-fast);
 		font-family: var(--font-sans);
@@ -16,4 +18,5 @@
 		text-wrap: pretty;
 	}
 	.tldr b { color: var(--h-sky-ink); font-weight: 800; }
+	.tldr strong { font-weight: 700; color: var(--ink); }
 </style>

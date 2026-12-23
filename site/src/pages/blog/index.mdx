@@ -28,13 +28,13 @@ General-purpose models are already controlling robots. Give a coding agent acces
 
 What makes this especially useful for robotics is that **a coding agent can write a controller that reacts faster than the model itself**. A model that takes seconds to reply can write a program that adjusts a grip every few milliseconds. While that program keeps the object steady, the model can inspect the grasp and decide whether to try a different one.
 
-If a coding agent can build so much of its own control system, **what should a robot harness provide?** We explored this question by extending the Pi coding harness into Robo-Pi. Here is what happened when we gave Gemini the same tower to build in each.
+If a coding agent can build so much of its own control system, **what should a robot harness provide?** We explored this question by extending the Pi coding harness into Robo-Pi. Our guiding principle was to keep the model free to invent a solution while giving it a reliable way to run, observe and revise that solution as the robot moves.
 
-<Figure n={1} id="fig-tower" caption="Same model, prompt and starting scene. In Pi (left), the tower fell at minute 35. In Robo-Pi (right), the simulator verified the tower in under 27 minutes. The dial shows which loop is acting: the model hand sweeps through each turn, the gate ring flashes at a camera check, the controller ring spins while the arm moves. Press play or drag the timeline.">
+<Figure n={1} id="fig-tower" caption="Gemini building a three-level tower in Pi (left) and Robo-Pi (right) from the same prompt and starting scene. The dial shows which loop is acting: the model hand sweeps through each turn, the gate ring flashes at a camera check, the controller ring spins while the arm moves. Press play or drag the timeline.">
 	<TowerReplay />
 </Figure>
 
-The difference that caught our attention was when Gemini checked its work. That timing matters in two ways. *How long can a decision wait? How costly would it be to discover a mistake afterward?* These questions guide how we divide the work between the model, the controller and the harness.
+We gave Gemini the same tower to build in both harnesses. In Pi the tower fell at minute 35. In Robo-Pi the simulator verified it in under 27 minutes. Looking at when Gemini checked each placement led us to two questions. *How long can a decision wait? How costly would it be to discover a mistake afterward?* These questions guide how we divide the work between the model, the controller and the harness.
 
 <p class="rm-label">Contents</p>
 <ol class="roadmap">
@@ -47,19 +47,17 @@ The difference that caught our attention was when Gemini checked its work. That 
 
 <SectionHead n="1" id="coding" short="A coding harness on a robot">How does a coding harness get a robot task done?</SectionHead>
 
-<TLDR>Just as a failed test can guide a code change, a camera image can guide the next move.</TLDR>
-
-A coding harness lets a model run programs and inspect their effects. When a function returns the wrong value, the model can read the error and revise the code. It can also write a smaller test to isolate the problem. Each run helps the agent decide what to try next.
+When a test fails, a coding agent can change the program or write a smaller test to isolate the error. The harness runs the code and returns the result. A robot API lets the agent use that same loop to investigate what happened in the world.
 
 To stack bowls in Claude Code, GPT-6.1 Sol read the robot client's source code and wrote a tool to move the arm. After lifting, it inspected a camera image. Even a successful call to the robot client could have left the gripper holding nothing.
 
-Writing control code was common. Across 79 simulated tasks, Gemini 4 Argon wrote control scripts in 72–84% of attempts, depending on the coding harness. In the tower runs in Figure 1, both agents could move the arm. What differed was **when feedback could still change the move**. In Pi, Gemini read warnings after sending the arm its targets. A 2.2 cm miss left a board on the edge of a pillar. In Robo-Pi, Gemini checked reachability before moving and measured each layer as it built the tower.
+Across 79 simulated tasks, Gemini 4 Argon wrote control scripts in 72–84% of attempts, depending on the coding harness. In the tower runs, the revealing detail was when Gemini checked its work. In Pi, Gemini read warnings after sending the arm its targets. A 2.2 cm miss left a board on the edge of a pillar. In Robo-Pi, Gemini checked reachability before moving and measured each layer as it built the tower.
+
+<TLDR lead="What carries over from coding is the ability to write a test for the task at hand.">The same camera can help an agent check whether a bowl rose with the gripper or whether a board rests on both pillars. A robot harness should preserve that freedom to define the check. The physical world puts a deadline on when the answer can still help.</TLDR>
 
 <SectionHead n="2" id="assumptions" short="Assumptions that break">Which coding assumptions break in the physical world?</SectionHead>
 
-<TLDR>A robot may have to react while the model is still thinking. Even when a decision can wait, the robot may get only one chance to make it.</TLDR>
-
-We compared Gemini in Robo-Pi and three coding harnesses across 79 tasks and three reasoning settings. In 132 pairs, one run succeeded and the other failed. Six reviewers examined a stratified sample of 60 such pairs and found that **both runs used the same broad approach in 53 of 60 pairs**. How could similar plans play out so differently?
+Across 79 tasks and three reasoning settings, we found 132 pairs where Gemini succeeded in Robo-Pi or one of three coding harnesses and failed in the other. Six reviewers examined a stratified sample of 60 pairs. In **53 of 60**, both runs used the same broad approach. How could similar plans play out so differently?
 
 ### Timescale. Can the correction wait for another model turn?
 
@@ -78,7 +76,7 @@ Our simulator pauses between calls in Standard mode. In Realtime, a 50 Hz contro
 
 Would a faster model solve the problem? Imagine that the robot could report a placement error the instant the board fell. Gemini would still have to rebuild the tower, which took the rest of the hour in the Pi run. Rerunning the placement code would start with a pile of blocks where the pillars used to be.
 
-Now suppose the arm can hold the board steady over the pillars. The model can take its time examining the supports, provided it does so **before the gripper opens**. Moving that check earlier in the program can matter more than making it faster. This gives us a second question to ask about any operation, even one that has no urgent deadline.
+Now suppose the arm can hold the board steady over the pillars. The model can take its time examining the supports, provided it does so **before the gripper opens**. Moving that check earlier in the program can matter more than making it faster.
 
 <table class="rule2x2">
 	<thead><tr><th></th><th>Easy to reverse</th><th>Costly to reverse</th></tr></thead>
@@ -88,11 +86,9 @@ Now suppose the arm can hold the board steady over the pillars. The model can ta
 	</tbody>
 </table>
 
-**Timescale** tells us which decisions to delegate to a controller. **Reversibility** tells us when to check before acting.
+<TLDR lead="Timescale determines who must respond. Reversibility determines when to verify.">A robot harness should let the model delegate a correction that cannot wait for another turn. When recovery is costly, it should also give the model a chance to inspect the placement before release, even if the controller can react instantly.</TLDR>
 
 <SectionHead n="3" id="core" short="What a harness should provide">What should a robot harness provide?</SectionHead>
-
-<TLDR>The model can write its own controller. The harness should manage control of the robot and preserve the evidence the model needs to check each move.</TLDR>
 
 Down 1–4 at foosball, Sol could still revise its defense because **the previous controller kept playing**. A Python thread tracked the ball and moved the rods while Sol checked the score and rewrote the code. By the end of the match, Sol had gone from `Controller8` to `Controller13` and won 5–4.
 
@@ -124,13 +120,11 @@ A background controller introduces another failure mode. A program can stop prod
 
 In an earlier sweep of six models, **none of 1,080 medium-effort attempts used our controller service**. Agents managing their own threads had to detect crashes themselves. When Sonnet's controller crashed on startup during a window-opening task, its foreground program spent 52 minutes waiting for a line in the log.
 
-The foosball and window runs illustrate the tradeoff. Giving agents the freedom to start a thread lets them build a controller on the fly. It also leaves them responsible for finding out whether that thread is alive. We would like an agent to be able to inspect a controller's status as easily as it can read the score.
+The foosball and window runs expose a gap in our design. An agent that starts an ordinary Python thread can keep playing while it thinks, but it also takes on the job of detecting a crash. A monitoring service helps only if it covers the way agents actually launch their controllers.
 
-That raises a related question for tools the model could write itself. When is it worth supplying one anyway?
+<TLDR lead="Let the model rewrite the controller. Give the harness responsibility for the handoff.">The strategy can change between rallies, but the robot still needs one program in control. Across revisions, the harness should let the model tell which version is running, see what it did and notice when it stops. That support has to reach the programs agents actually run.</TLDR>
 
 <SectionHead n="4" id="findings" short="What makes a good harness">What makes a good harness for robot-use agents?</SectionHead>
-
-<TLDR>A good harness reduces the work of getting started and helps the agent check whether its actions worked.</TLDR>
 
 When Sol stacked bowls, we wanted to save it the work of reading the robot client while keeping the check that would catch an empty gripper. That distinction guided how we evaluated agents on the Embodied First Exam, a suite of simulated robot tasks.
 
@@ -144,13 +138,13 @@ We removed Robo-Pi's spatial tools while keeping the depth maps and camera calib
 	<NoAction />
 </Figure>
 
-Sol moved the robot in all 50 trials in both settings. On the 18 tasks it solved both ways, however, it used 12.2% more model calls without the tools. Recomputing one point is cheap. Rebuilding the whole procedure can take up much of the trial.
+On 50 tasks with matching starts, Gemini never moved the robot in 22 trials without spatial tools and four with them. Sol acted in all 50 in both settings but used 12.2% more model calls without the tools on the 18 tasks it solved both ways.
 
-This adds a consideration to our two design questions. Timescale and reversibility help us decide what the core must guarantee. For an optional tool, we also ask **how reliably the model can replace it within the available budget**.
+Timescale and reversibility help us decide what the core must guarantee. For an optional tool, we also ask **how reliably the model can replace it within the available budget**.
 
 ### Fewer model calls can support more robot interaction
 
-One model reply can request several tools. Counting model calls separately revealed a shift on the 35 RoboDojo tasks Astra solved in all three settings. In Robo-Pi, Astra made **7.4% fewer model calls and sent 40.1% more action sequences** than in native Codex. Those sequences averaged 37 control steps each, down from 49.
+One model reply can request several tools. Counting model calls separately revealed a shift on the 35 RoboDojo tasks Astra solved in native Codex, Codex with 20 images and Robo-Pi. In Robo-Pi, Astra made **7.4% fewer model calls and sent 40.1% more action sequences** than in native Codex. Those sequences averaged 37 control steps each, down from 49.
 
 <Figure n={6} id="fig-astra-interaction" caption="Across the 35 shared successes, Astra made 158 fewer model calls before its first action and 69 more afterward in Robo-Pi than in native Codex.">
 	<AstraCalls />
@@ -162,17 +156,17 @@ Across all 180 tasks, Astra made slightly more model calls per trial in Robo-Pi.
 
 **A shorter run can also mean an earlier failure.** In Claude Code, Gemini spent 3.4 minutes inspecting a kitchen without ever moving the robot. The run in Robo-Pi took 27 minutes, but by then the fish was on the cutting board.
 
-An average over every trial mixes the time it takes to finish with the time it takes to abandon an attempt. To compare time to completion, we looked at tasks Sol finished in both harnesses at medium reasoning effort. Sol solved 26 of 79 tasks in each, but only 17 successes overlapped. Robo-Pi trials were 17.0% shorter on average across all 79 tasks. **On the 17 shared successes, Sol finished just 1.7% sooner.** The <a href="#supplement">supplement</a> follows the tokens and the bill.
+At medium effort, Sol solved 26 of 79 tasks in Codex and 26 in Robo-Pi, with 17 successes in common. Robo-Pi trials were 17.0% shorter on average across all 79 tasks. **On the 17 shared successes, Sol finished just 1.7% sooner.** The <a href="#supplement">supplement</a> follows the tokens and the bill.
 
 ### Did the arm go where the model asked?
 
-An arm that misses a target by 2 mm and one that misses by 2 cm might both knock the tower down. To see what the final score misses, we varied Sol's reasoning effort and compared the positions it requested with the positions the arms reached.
+We also varied Sol's reasoning effort on 44 RoboDojo tasks with matching starts and motion logs. The share of submissions in which either arm missed a waypoint by over 1 cm fell from 34.5% at medium effort to 19.7% at extra-high effort.
 
-<Figure n={7} id="fig-motion-error" caption="Sol on 44 RoboDojo tasks with matching starts and motion logs. We counted a miss if either arm missed a waypoint by more than 1 cm. Below, one dot per task Sol failed at both settings.">
+<Figure n={7} id="fig-motion-error" caption="Motion accuracy at two reasoning settings. Lower is better. Below, one dot per task Sol failed at both settings.">
 	<MotionError />
 </Figure>
 
-On **16 of the 17 tasks Sol failed at both settings**, large errors accounted for a smaller share of submissions at extra-high effort. If we had looked only at the final scores, all 17 tasks would have appeared unchanged. The motion logs let us ask a narrower question about progress even when the task remains out of reach.
+On **16 of the 17 tasks Sol failed at both settings**, large errors accounted for a smaller share of submissions at extra-high effort. The success rate missed this improvement.
 
 Even a perfectly executed movement can leave the task unfinished. Our sitting skill recommends checking pelvis height as the robot lowers itself. One agent followed that advice exactly and ended up sitting **6.98 meters from the requested sofa**.
 
@@ -183,11 +177,9 @@ Even a perfectly executed movement can leave the task unfinished. Our sitting sk
 	</div>
 </Figure>
 
-Pelvis height told the agent when to stop lowering its body. To end the trial, it also needed to identify the sofa. Who should decide when the evidence is enough?
+<TLDR lead="Choose tools by asking what the agent loses when it has to rebuild them.">For Gemini, the cost could be a trial without a single move. For Sol, it was extra turns on tasks it still finished. A useful harness saves effort on repeated setup while preserving the observations the agent needs to check the goal, down to which sofa it sat on.</TLDR>
 
 <SectionHead n="5" id="open" short="What is still open">What is still open?</SectionHead>
-
-<TLDR>The model needs evidence it can trust before it stops. For the controller, the open question is when a learned policy can do better than code the model writes.</TLDR>
 
 ### Who decides when the task is done?
 
@@ -214,11 +206,13 @@ We would compare a model-written controller, a model calling a learned policy an
 
 Imagine giving Gemini another chance at the tower. While the controller holds the board steady, the model could use a calibrated depth image to measure how much of each end rests on a pillar. If one end barely touches its support, the model could ask for a small shift before the gripper opens.
 
-<Figure n={10} id="fig-support" caption="A proposed check before release. The circle marks the end that needs more support. Geometry is illustrative.">
+<Figure n={10} id="fig-support" caption="A proposed check before release. The red circle marks the end that needs more support. Geometry is illustrative.">
 	<SupportCheck />
 </Figure>
 
-A different tower might call for a new plan, but we should be able to change arms and keep the same check. If the harness keeps the controller running and preserves the observations the model needs, the next agent can start with **the geometry of the tower** instead of the source code of the robot client.
+Two choices remain open in this example. The model might write the code that steadies the board or call a learned policy. It also needs a way to decide how much overlap counts as safe for this particular board. Whatever the answers, the harness has to keep the arm under control and make the evidence available before release.
+
+<TLDR lead="A coding harness lets a model revise a program after seeing what it did. A robot harness must also support revision while the program is acting.">The model needs a way to examine the placement, change the target and keep the board steady throughout. If the harness makes that possible across different arms, the next agent can start with **the geometry of the tower** instead of the source code of the robot client.</TLDR>
 
 <p class="next-reads">Read next: the <a href="/skills/">Skill Atlas</a>, 21 <a href="/moments/">Moments</a> from the runs, and <a href="/methods/">Methods & Data</a>.</p>
 
