@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { TerminalCapabilities } from "@earendil-works/pi-tui";
 import {
 	type AppModel,
@@ -26,7 +27,7 @@ import { homeItems } from "./screens/home.ts";
 import { LIBRARY_TABS, type LibraryTab } from "./screens/library.ts";
 import { resolveThemeChoice, type ThemeChoice } from "./theme/detect.ts";
 
-export const TUI_DIRECTORY = new URL(".", import.meta.url).pathname;
+export const TUI_DIRECTORY = fileURLToPath(new URL(".", import.meta.url));
 export const EMBODIED_DIRECTORY = resolve(TUI_DIRECTORY, "..");
 export const REPOSITORY_ROOT = resolve(EMBODIED_DIRECTORY, "../..");
 /** The recorded trial Home offers first, and the recorded run of its "Run your Tool on a recording" command. */
@@ -48,6 +49,11 @@ export const USAGE = [
 	"  robo-pi replay DIR            Replay a trial directory (Harbor trial, agent/pi-embodied, or local --output)",
 	"  robo-pi doctor [REPORT.json]  Check this machine, or show a saved 'doctor --json' report",
 	"  robo-pi watch DIR             Watch a running trial as it writes DIR (read-only; the trial keeps running)",
+	"",
+	"CLI installation (bin/robo-pi or the installed robo-pi command):",
+	"  robo-pi --version             Show the Robo-Pi Git revision",
+	"  robo-pi update                Update a managed installation from main",
+	"  robo-pi uninstall             Remove the managed CLI and keep recorded runs",
 	"",
 	"Options:",
 	"  --profiles FILE               Model profiles for the Library, New run and Doctor",
@@ -219,7 +225,14 @@ type ScreenOptions = Pick<LaunchOptions, "command" | "target" | "dev" | "step"> 
 	>;
 
 function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	const message = error instanceof Error ? error.message : String(error);
+	if (
+		process.env.ROBO_PI_MANAGED === "1" &&
+		/spawn .* ENOENT|ModuleNotFoundError|ImportError|SyntaxError/.test(message)
+	) {
+		return `Replay works without Python. For the Library and doctor, use Python 3.12+ and install the integration. See README → Get started → Enable the Library.\n${message}`;
+	}
+	return message;
 }
 
 /** The bundled trial, with its first and last camera frames from the agent view camera when there is one. */
@@ -440,6 +453,6 @@ export async function openScreen(
 	try {
 		return { model: doctorModel(await recheck()), recheck };
 	} catch (error) {
-		return { model: doctorModel(null, error instanceof Error ? error.message : String(error)), recheck };
+		return { model: doctorModel(null, errorText(error)), recheck };
 	}
 }

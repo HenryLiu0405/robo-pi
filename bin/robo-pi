@@ -1,7 +1,35 @@
 #!/usr/bin/env bash
 # Run the offline reports with Python alone. The interactive commands use the TypeScript sources.
 set -euo pipefail
-root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+# Resolve the global link without GNU readlink -f. Preserve the caller's working directory.
+script=${BASH_SOURCE[0]}
+while [[ -L $script ]]; do
+  link=$(readlink "$script")
+  if [[ $link == /* ]]; then script=$link; else script="$(dirname "$script")/$link"; fi
+done
+root="$(cd -P "$(dirname "$script")/.." && pwd -P)"
+if [[ -f "$root/../.installed" && "$root" -ef "$HOME/.local/share/robo-pi/current/repo" ]]; then
+  export ROBO_PI_MANAGED=1
+  # Resolve management commands with the caller's PATH, so updates never depend on the old private runtime.
+  if [[ -x "$root/../node/bin/node" && ${1:-} != update ]]; then
+    export PATH="$root/../node/bin:$PATH"
+  fi
+else
+  unset ROBO_PI_MANAGED
+fi
+case ${1:-} in
+  --version|update|uninstall)
+    if [[ $# != 1 ]]; then echo "Usage: robo-pi $1" >&2; exit 2; fi
+    if [[ $1 != --version ]]; then exec sh "$root/install.sh" "$1" "$root"; fi
+    if [[ ${ROBO_PI_MANAGED:-} == 1 ]]; then
+      revision=$(cat "$root/../.installed")
+    else
+      revision=$(git -C "$root" rev-parse HEAD)
+    fi
+    printf 'Robo-Pi %s\n' "${revision:0:12}"
+    exit 0
+    ;;
+esac
 if [[ ${1:-} == analyze || ${1:-} == compare ]]; then
   python=${ROBO_PI_PYTHON:-$(command -v python3.12 || command -v python3 || command -v python)}
   # Use this checkout even when invoked from a directory containing another copy of pi_embodied.

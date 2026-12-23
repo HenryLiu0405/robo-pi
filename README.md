@@ -33,7 +33,66 @@ Bring your own models, Skills and Tools. Robo-Pi builds on [Pi](https://github.c
 
 ## Get started
 
-Replay a recorded **RoboCasa365 kitchen task** in your terminal. You need Git and Node.js 22.19+ for playback. No GPU, simulator or API key required.
+Install the CLI on **macOS or Linux** with Git and curl.
+
+```sh
+curl -fsSL https://henryliu0405.github.io/robo-pi/install.sh | sh
+```
+
+The installer puts `robo-pi` in `~/.local/bin`. It uses Node.js 22.19+ and npm if available, or installs a private copy on x64 and Arm64. Follow any PATH instructions it prints for your current terminal.
+
+Open the terminal UI from any folder.
+
+```sh
+robo-pi
+```
+
+Choose **Replay a recorded trial** or open the **RoboCasa365 kitchen task** directly. Playback needs no Python, GPU, simulator or API key.
+
+```sh
+robo-pi replay demo
+```
+
+Go to **cell 28** for the arm’s first move, or start there with `robo-pi replay demo --step 49`. Compare the Python in the center with the camera view and action receipt on the right. Press `?` for controls.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tui-replay-dark.png">
+    <img src="docs/assets/tui-replay-light.png" width="880" alt="Robo-Pi Replay at cell 28 of 66, with the Python trajectory, kitchen camera and receipt for 60 control steps.">
+  </picture>
+</p>
+
+<details>
+<summary>Enable the Library, analysis and environment checks</summary>
+
+These features need Python 3.12+ and the Python integration. With a Python 3.12+ virtual environment active, run
+
+```sh
+python -m pip install "$HOME/.local/share/robo-pi/current/repo/integrations/embodied"
+export ROBO_PI_PYTHON="$(command -v python)"
+robo-pi doctor
+```
+
+For live tasks, follow the [EFE quickstart](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task).
+
+</details>
+
+<details>
+<summary>Update or remove the CLI</summary>
+
+| Command | What it does |
+| --- | --- |
+| `robo-pi --version` | Show the installed Git revision. |
+| `robo-pi update` | Install the latest `main` revision after checking that replay starts. |
+| `robo-pi uninstall` | Remove the managed CLI and its private runtime. Keep your runs and Pi settings. |
+
+The installer uses the repository lockfile with npm lifecycle scripts disabled. It stores the checkout under `~/.local/share/robo-pi`. Keep your own code and runs outside that directory. If needed, it adds `~/.local/bin` to your Bash or Zsh startup files. Set `ROBO_PI_NO_MODIFY_PATH=1` before installation to manage PATH yourself.
+
+</details>
+
+### From source
+
+For development or the [live EFE quickstart](integrations/embodied/GUIDE.md#run-an-external-skill-and-tool-on-an-efe-task), use a checkout with Node.js 22.19+ and npm.
 
 ```sh
 git clone https://github.com/HenryLiu0405/robo-pi.git
@@ -42,14 +101,7 @@ npm ci --ignore-scripts
 bin/robo-pi replay demo
 ```
 
-Go to **cell 28** for the arm’s first move. Compare the Python in the center with the camera view and action receipt on the right. Press `?` for controls.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tui-replay-dark.png">
-    <img src="docs/assets/tui-replay-light.png" width="880" alt="Robo-Pi Replay at cell 28 of 66, with the Python trajectory, kitchen camera and receipt for 60 control steps.">
-  </picture>
-</p>
+Install the [Python integration](integrations/embodied/GUIDE.md#run-a-custom-tool-on-a-recorded-observation) in your development environment to use `bin/robo-pi doctor` and `bin/robo-pi analyze demo`.
 
 <a name="two-ways-in"></a><a name="run-a-custom-tool-on-a-recorded-observation"></a>
 <a name="evaluate-on-efe"></a><a name="analyze-and-compare"></a>

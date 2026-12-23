@@ -69,14 +69,19 @@ export function homeItems(workspace: Workspace): HomeItem[] {
 	];
 }
 
+const managed = process.env.ROBO_PI_MANAGED === "1";
+const cli = managed ? "robo-pi" : "bin/robo-pi";
+
 /** Commands shown as they would be typed: "$ " starts a command, other lines continue it. */
 const LOCAL_COMMAND = [
-	"$ E=integrations/embodied/examples",
-	"$ python -m pi_embodied local --tool $E/policies \\",
-	"    --observation $E/observation.json \\",
+	managed
+		? '$ E="$HOME/.local/share/robo-pi/current/repo/integrations/embodied/examples"'
+		: "$ E=integrations/embodied/examples",
+	'$ python -m pi_embodied local --tool "$E/policies" \\',
+	'    --observation "$E/observation.json" \\',
 	"    --output /tmp/robo-local \\",
 	...`    --code ${shellQuote(DEMO_CODE)}`.split("\n"),
-	"$ bin/robo-pi replay /tmp/robo-local",
+	`$ ${cli} replay /tmp/robo-local`,
 ];
 
 const LIVE_COMMAND = [
@@ -108,7 +113,10 @@ const MARK: Record<CheckStatus, [string, Token]> = {
 function readiness(theme: Theme, workspace: Workspace): string {
 	const { doctor } = workspace;
 	if (doctor.status === "loading") return theme.fg("skill", "⠋ checking this machine");
-	if (doctor.status === "error") return theme.fg("error", "doctor could not run");
+	if (doctor.status === "error") {
+		if (managed && workspace.demo) return theme.fg("skill", "Replay ready · see doctor for setup");
+		return theme.fg("error", "doctor could not run");
+	}
 	const report = doctor.value;
 	const parts: [string, CheckStatus][] = [
 		["python", check(report, "python")?.status ?? "skip"],
@@ -335,7 +343,7 @@ function replayPreview(
 	rows.push(
 		"",
 		...wrap(
-			`${theme.fg("dim", "Same as  ")}${theme.fg("text", `bin/robo-pi replay ${demo.command}`)}`,
+			`${theme.fg("dim", "Same as  ")}${theme.fg("text", `${cli} replay ${managed ? "demo" : demo.command}`)}`,
 			width,
 			"         ",
 		),
@@ -423,7 +431,7 @@ function doctorPreview(theme: Theme, workspace: Workspace, width: number): Previ
 			theme.fg("dim", `${report.host.name} · ${report.host.os} · ${report.elapsed_seconds.toFixed(1)} s`),
 		);
 	}
-	rows.push("", `${theme.fg("dim", "Same as  ")}${theme.fg("text", "bin/robo-pi doctor")}`);
+	rows.push("", `${theme.fg("dim", "Same as  ")}${theme.fg("text", `${cli} doctor`)}`);
 	return { rows };
 }
 
@@ -563,7 +571,7 @@ function runPreview(theme: Theme, run: RunSummary, width: number): Preview {
 			fact("Started", run.started),
 			"",
 			...wrap(
-				`${theme.fg("dim", "Same as  ")}${theme.fg("text", `bin/robo-pi replay ${shortPath(run.path, 200)}`)}`,
+				`${theme.fg("dim", "Same as  ")}${theme.fg("text", `${cli} replay ${shortPath(run.path, 200)}`)}`,
 				width,
 				"         ",
 			),
