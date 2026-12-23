@@ -1,0 +1,83 @@
+---
+import data from "../../data/methods.json";
+
+const labels: Record<string, string> = {
+	spatial_off: "No spatial helpers",
+	cap50: "Image cap 50",
+	optional_robot_tools_off: "No optional helpers",
+	action_helpers_off: "No action helpers",
+	control: "Full harness",
+};
+const rows = Object.entries(data.slow);
+const max = Math.max(...rows.map(([, n]) => n));
+---
+
+<ul class="sc" role="list" aria-label="Trials with at least one slow request, out of 180">
+	{
+		rows.map(([k, n]) => (
+			<li class:list={["sc-row", { ctrl: k === "control" }]} style={`--v:${n / max}`}>
+				<span class="sc-label">{labels[k]}</span>
+				<span class="sc-track"><span class="sc-fill" /></span>
+				<span class="sc-val">{n}<span class="visually-hidden"> of 180 trials</span></span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.sc {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+	}
+
+	.sc-row {
+		display: grid;
+		grid-template-columns: 10rem minmax(0, 1fr) 2.5rem;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+	}
+
+	.sc-label {
+		color: var(--ink-2);
+	}
+
+	.sc-track {
+		height: 0.6rem;
+		border-radius: 999px;
+		background: var(--sunk);
+		overflow: hidden;
+	}
+
+	.sc-fill {
+		display: block;
+		height: 100%;
+		width: calc(var(--v) * 100%);
+		border-radius: inherit;
+		background: var(--warn);
+	}
+
+	.ctrl .sc-fill {
+		background: var(--hue-robopi);
+	}
+
+	.sc-val {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+		color: var(--ink);
+	}
+
+	@media (max-width: 36rem) {
+		.sc-row {
+			grid-template-columns: 8.5rem minmax(0, 1fr) 2rem;
+			gap: 0.5rem;
+		}
+	}
+</style>

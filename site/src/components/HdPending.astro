@@ -1,0 +1,28 @@
+---
+interface Props {
+	what: string;
+	need?: string;
+	ratio?: string;
+	still?: boolean;
+}
+
+const { what, need } = Astro.props;
+---
+
+<div class="nohd sim-standin" data-hd-slot={need}>
+	<p>{what}</p>
+</div>
+
+<style>
+	.sim-standin {
+		display: block;
+		padding: var(--space-4) var(--space-5);
+	}
+
+	.sim-standin p {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+</style>

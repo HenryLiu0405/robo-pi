@@ -1,0 +1,58 @@
+---
+layout: ../layouts/Post.astro
+title: "Moments: what frontier models do when they drive robots"
+description: "Twenty-one moments from more than 5,600 robot runs, from a 666-line monologue to a fridge shut by the robot's own arm, and the harness job each one points to."
+---
+
+import HeroHead from "../components/HeroHead.astro";
+import SectionHead from "../components/SectionHead.astro";
+import TLDR from "../components/TLDR.astro";
+import Summary from "../components/Summary.astro";
+import Term from "../components/Term.astro";
+import Gloss from "../components/moments/Gloss.astro";
+import MomentWall from "../components/moments/MomentWall.astro";
+import moments from "../data/moments.json";
+
+export const by = Object.fromEntries(moments.exhibits.map((e) => [e.n, e]));
+export const c = moments.corpus;
+
+<HeroHead eyebrow="Robo-Pi · Moments">
+	<Fragment slot="title">The odd moments are jobs the harness left to the model.</Fragment>
+	<Fragment slot="dek">{moments.count} moments from more than {c.total} runs of frontier models driving simulated robots: a monologue hundreds of lines long, a note to a future self that nobody reads, a fridge door shut by the robot's own arm. Each comes with the model's own words and a count of how common it is.</Fragment>
+</HeroHead>
+
+<TLDR>Models misreport their own results in both directions, spend budgets they never check, and rebuild missing tools in every run, so a robot harness has to keep the facts, the budget and the finish line itself.</TLDR>
+
+<p class="eyebrow">How to read the wall</p>
+
+Take moment {by["06"].n}. The grading service returned `failed_check`; two minutes later Gemini told the user it had completed the folding. The garment on the table says otherwise. A card shows that much: the replay frame, what happened, and the model's own words, verbatim. Open it and you get the number behind it: Gemini's claims of success are right only {by["06"].stat.value} of the time, far below Opus and Sol.
+
+The runs come from three places. {c.v05} runs of Robo-Pi v0.5 with Gemini 4 Argon, where the model works in a persistent REPL and every <Gloss k="cell">cell</Gloss> it writes is kept, comments included. {c.coding} runs of three coding harnesses, Claude Code, Codex and Pi, driving the same robots with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon at several <Gloss k="effort">reasoning efforts</Gloss>. And {c.antigravity} runs of Gemini in Antigravity. Pass or fail is always the <Gloss k="verifier">verifier</Gloss>'s call, never the model's. Each configuration ran each task once, so a single run is an example, not a pattern; the counts are the pattern. {moments.revisits} moments revisit cases from the [main report](/).
+
+<SectionHead n="01" id="wall">Models misjudge their results, their budgets and the room</SectionHead>
+
+Filter by the kind of trouble. **Honesty** is about what a model says happened. **Patience** is how it spends time, resets and actions. **Physical misunderstandings** are the moments where correct code met an uncooperative simulation. **Character** is how models, and the same model at different efforts, take the same job differently. A moment can carry two labels.
+
+<MomentWall />
+
+<SectionHead n="02" id="takeaways">Three jobs a robot harness should take off the model</SectionHead>
+
+Most of these moments are not failures of intelligence. Opus diagnoses an empty grasp from one number, Sol sets up a research lab inside an hour, Gemini reasons through a room in hundreds of lines. They fail at bookkeeping that nobody gave them: what actually happened, what is left, and when it is over.
+
+<Summary>
+	<ol>
+		<li><strong>Ground the ending in facts.</strong> Gemini's claims of success are right {by["06"].stat.value} of the time, and Opus called {by["05"].stat.value.replace(" / ", " of its ")} successes probable failures. The stop decision has to read the verifier and the receipts, not the last message.</li>
+		<li><strong>Keep the budget for the model.</strong> Resets ran out before time did (moments 04 and 10), and whole hours went to sleep calls and re-reading photos (13 and 14). Resets, actions and time left belong in every receipt.</li>
+		<li><strong>Ship the services once.</strong> Local simulators, offline training, subagents and memory notes are rebuilt run after run and thrown away with the container. The parts worth keeping belong in the harness, as skills and a method library.</li>
+	</ol>
+</Summary>
+
+<section class="methods" id="methods">
+	<p class="eyebrow">How the moments were found</p>
+	<p>The counts come from pattern searches over v0.5 cell comments, print strings and output, over everything the models said and ran in the coding-harness timelines, and over Antigravity replies, followed by exact recounts of the patterns we kept. A pattern search counts what was said, not what happened: moment 17 counts collisions the model reported, and the hedges in moment 05 include ordinary caution. Frames come from the verifier replay, which runs in control steps rather than the model's wall-clock time, so captions give a position in the replay. Robot frames appear as their HD renders land; until then a marked slot stands in for each one.</p>
+</section>
+
+<style>{`
+	.methods { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--rule); font-family: var(--font-sans); font-size: var(--text-sm); line-height: 1.6; color: var(--ink-2); }
+	.methods strong { color: var(--ink); }
+`}</style>

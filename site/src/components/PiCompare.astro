@@ -1,0 +1,109 @@
+---
+const rows: { what: string; status: "same" | "added" | "optional"; note: string }[] = [
+	{ what: "Agent loop, providers, TUI", status: "same", note: "All 11 packages, byte for byte" },
+	{ what: "Tools the model sees", status: "added", note: "python(code) only; built-ins off" },
+	{ what: "Python REPL", status: "added", note: "Keeps state across cells; bounded by the trial deadline" },
+	{ what: "Action receipts", status: "added", note: "One per robot action" },
+	{ what: "Action gate", status: "added", note: "First action waits until a method's text reaches the model" },
+	{ what: "Background controller", status: "added", note: "Realtime tasks: runs between turns; model can stop it" },
+	{ what: "Deadline", status: "added", note: "Wall clock and image cap" },
+	{ what: "35 skills", status: "optional", note: "read_method(); --skill-reading off" },
+	{ what: "Robot tools (IK, pixel_to_world)", status: "optional", note: "--official-tools off" },
+];
+const label = { same: "Same as Pi", added: "Added", optional: "Optional" };
+---
+
+<div class="pc" role="table" aria-label="What Robo-Pi keeps from Pi, adds, and makes optional">
+	<div class="pc-row pc-head" role="row">
+		<span role="columnheader">Part</span>
+		<span role="columnheader">Status</span>
+		<span role="columnheader">In the code</span>
+	</div>
+	{
+		rows.map((r) => (
+			<div class="pc-row" role="row" data-s={r.status}>
+				<span class="pc-what" role="cell">{r.what}</span>
+				<span role="cell"><span class="pc-tag">{label[r.status]}</span></span>
+				<span class="pc-note" role="cell">{r.note}</span>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.pc {
+		display: grid;
+		grid-template-columns: max-content max-content minmax(0, max-content);
+		column-gap: 1.5rem;
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+		font-family: var(--font-sans);
+		font-size: 14px;
+	}
+
+	.pc-row {
+		--hue: var(--h-peri);
+		--hue-wash: var(--h-peri-wash);
+		--hue-ink: var(--h-peri-ink);
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		row-gap: 0.4rem;
+		align-items: baseline;
+		padding: 0.65rem 0;
+		border-top: 1px solid var(--rule);
+	}
+
+	.pc-row[data-s="added"] { --hue: var(--h-sky); --hue-wash: var(--h-sky-wash); --hue-ink: var(--h-sky-ink); }
+	.pc-row[data-s="optional"] { --hue: var(--hue-skill); --hue-wash: var(--hue-skill-wash); --hue-ink: var(--hue-skill-ink); }
+
+	.pc-head {
+		border-top: 0;
+		padding-top: 0;
+		font-size: var(--text-xs);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.pc-what {
+		font-weight: 700;
+	}
+
+	.pc-tag {
+		display: inline-block;
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--hue-ink);
+		background: var(--hue-wash);
+		white-space: nowrap;
+	}
+
+	.pc-note {
+		color: var(--ink-2);
+		line-height: 1.45;
+	}
+
+	@media (max-width: 40rem) {
+		.pc {
+			grid-template-columns: minmax(0, 1fr) auto;
+			width: auto;
+		}
+
+		.pc-row {
+			grid-template-columns: subgrid;
+		}
+
+		.pc-note {
+			grid-column: 1 / -1;
+		}
+
+		.pc-head span:last-child {
+			display: none;
+		}
+	}
+</style>

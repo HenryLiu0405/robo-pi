@@ -1,0 +1,731 @@
+---
+import TuiTeaser from "../home/TuiTeaser.astro";
+
+const policyVariants = [
+	{
+		id: "local",
+		label: "Local Python handler",
+		leftTitle: "my-policies/tools.py",
+		rightTitle: "python -m pi_embodied local",
+		leftCode: `import numpy as np
+from pi_embodied.registry import Tool
+from pi_embodied.schemas import obj
+
+XYZ = {
+    "type": "array",
+    "items": {"type": "number"},
+    "minItems": 3,
+    "maxItems": 3,
+}
+
+def policy(ctx, args):
+    goal = np.asarray(args["goal"])
+    raw = (goal - args["position"]) * 8
+    delta = np.clip(raw, -1, 1)
+    return {
+        "action_type": "ee_delta",
+        "actions": [[*delta, 0.0]],
+    }
+
+def register(add):
+    add(Tool(
+        "demo_rl",
+        "Propose one ee_delta row from TCP and goal.",
+        obj({"position": XYZ, "goal": XYZ},
+            "position", "goal"),
+        policy,
+    ))`,
+		rightCode: `obs = json.loads(
+    Path("observation.json").read_text()
+)
+proposal = robot.call("demo_rl", {
+    "position": obs["position"],
+    "goal": obs["goal"],
+})
+print(proposal["value"])
+
+# Output on bundled observation.json:
+# {
+#   "action_type": "ee_delta",
+#   "actions": [[0.662, 1.0, -0.796, 0.0]]
+# }`,
+	},
+	{
+		id: "http",
+		label: "Remote GPU service",
+		leftTitle: "my-policies/tools.py",
+		rightTitle: "Harbor staging with --tool-host",
+		leftCode: `import json
+from urllib.request import Request, urlopen
+from pi_embodied.registry import Tool
+from pi_embodied.schemas import VECTOR, obj
+
+def infer(ctx, args):
+    body = json.dumps(args).encode()
+    hdrs = {"Content-Type": "application/json"}
+    req = Request(
+        "https://inference.example/policy",
+        data=body,
+        headers=hdrs,
+    )
+    with urlopen(req, timeout=ctx.remaining()) as r:
+        return json.load(r)
+
+def register(add):
+    add(Tool(
+        "my_policy",
+        "Suggest joint targets from state.",
+        obj({"state": VECTOR}, "state"),
+        infer,
+        requires=("action:joint_position",),
+        version="my-policy-v1",
+    ))`,
+		rightCode: `python -m pi_embodied prepare \\
+  --environment docker \\
+  --efe-root "$EFE_ROOT" \\
+  --task metaworldplus-reach-i00-standard \\
+  --profiles my-models.json \\
+  --profile my-model \\
+  --agent-image \\
+    "$RUN_ROOT/image/agent-image.json" \\
+  --tool "$RUN_ROOT/my-policies" \\
+  --tool-host inference.example \\
+  --output "$RUN_ROOT/reach"`,
+	},
+	{
+		id: "skill",
+		label: "Paired SKILL.md + receipt",
+		leftTitle: "my-skill/SKILL.md",
+		rightTitle: "Cell linking proposal_id -> receipt",
+		leftCode: `---
+name: reach-feedback
+description: >
+  Use when an arm has a public target point
+  and accepts Cartesian delta commands.
+---
+
+Read the target and named TCP readings.
+Call demo_rl for one normalized step, submit
+with proposal_id, and check the receipt.`,
+		rightCode: `tcp = [state["tcp_" + a] for a in "xyz"]
+proposal = robot.call("demo_rl", {
+    "position": tcp,
+    "goal": obs.meta["task"]["target_pos"],
+})
+action = proposal["value"]
+receipt = robot.submit(
+    action["action_type"],
+    action["actions"],
+    cameras=[],
+    proposal_id=proposal["call_id"],
+)
+steps = receipt.feedback.get("control_steps")
+print(receipt.status, receipt.request_id, steps)`,
+	},
+];
+
+const evidenceFiles = [
+	{
+		id: "manifest",
+		name: "manifest.json · harness-result.json",
+		role: "Pinned trial identity & loaded bundles",
+		joinKey: "efe_commit · task_digest · skills · tools",
+		record: `{
+  "task": "robocasa365-retrieve-meat-i00-standard",
+  "efe_commit": "1d2b88129a18da4eae5e9867113d02f7462410b0",
+  "model": "gemini-4-argon",
+  "skills_loaded": 35,
+  "official_tools_version": "827b236d8746598a..."
+}`,
+		note: "Confirms two runs share the exact EFE commit, task digest, and bundle SHA-256 hashes before bin/robo-pi compare pairs them.",
+	},
+	{
+		id: "cells",
+		name: "resources/repl-cells.jsonl",
+		role: "Every Python cell executed in the shared worker",
+		joinKey: "cell -> methods · robotics_tools · state_preserved",
+		record: `{
+  "cell": 1,
+  "methods": ["transfer-to-support"],
+  "robotics_tools": {"robot_spec": {"calls": 2, "errors": 0}},
+  "actions": [],
+  "state_preserved": true,
+  "status": "ok"
+}`,
+		note: "Movement stays locked in cell 1 while read_method() queues the full Skill text for the next model request.",
+	},
+	{
+		id: "calls",
+		name: "model-requests.jsonl · tool-calls.jsonl",
+		role: "Skill delivery confirmation & Tool call outputs",
+		joinKey: "methods_delivered · call_id -> output resource",
+		record: `{
+  "request_index": 2,
+  "methods_delivered": ["transfer-to-support"],
+  "call_id": "call_01J9DEMO_RL",
+  "tool": "pixel_to_world",
+  "is_error": false
+}`,
+		note: "Proves the model received the Skill text and chose your Tool on a natural task prompt that left the Tool unnamed.",
+	},
+	{
+		id: "receipts",
+		name: "resources/receipts.jsonl",
+		role: "Gated simulator submissions & measured feedback",
+		joinKey: "proposal_id -> request_id -> feedback.control_steps",
+		record: `{
+  "tool": "execute_joint_trajectory",
+  "status": "completed",
+  "http_status": 200,
+  "feedback": {
+    "ok": true,
+    "control_steps": 916,
+    "sim_time_s": 45.8,
+    "done": false
+  }
+}`,
+		note: "Every action path, whether from the model cell, a controller, or ctx.call(\"submit_actions\"), lands in this file.",
+	},
+	{
+		id: "verdict",
+		name: "verifier/reward.txt · analyze verdicts",
+		role: "World state score separated from runtime errors",
+		joinKey: "PASSED (>=1) · FAILED (<1) | excluded: ERROR · UNSCORED",
+		record: `$ bin/robo-pi analyze demo
+robocasa365-retrieve-meat-i00-standard  PASSED  reward 1
+  Requests: 67   Python cells: 66   Submissions: 15 (916 steps)
+  Skills read: transfer-to-support x1
+  Tools: pixel_to_world x31, read_proprioception x16`,
+		note: "Provider 429s, container crashes, and local recorded cells are labeled ERROR or UNSCORED so they never skew pass rates.",
+	},
+];
+---
+
+<section id="workbench" class="dev-spotlight" aria-labelledby="wb-heading">
+	<div class="wb-intro">
+		<span class="dev-kicker light">Interactive workbench</span>
+		<h2 id="wb-heading">Three workflows, <em>one receipt trail.</em></h2>
+		<p>Switch views on the workbench to inspect how a policy registers as a Tool, how the five trial files trace a prompt to simulator feedback, and how realtime controllers and the terminal UI operate.</p>
+		<dl class="wb-facts">
+			<div>
+				<dt>Offline Tool test</dt>
+				<dd>Python 3.12+, zero keys, exits <code>1</code> on schema error</dd>
+			</div>
+			<div>
+				<dt>Controller regression</dt>
+				<dd><code>compare_recorded_actions</code> spends <code>0</code> resets</dd>
+			</div>
+			<div>
+				<dt>Batch comparison</dt>
+				<dd>Pairs by task ID, seed, and task digest offline</dd>
+			</div>
+		</dl>
+		<a class="dev-textlink light" href="#install">Jump to CLI setup &amp; commands <span aria-hidden="true">↓</span></a>
+	</div>
+
+	<div class="wb-panel" data-wb>
+		<div class="wb-top">
+			<span class="wb-eyebrow">DEVELOPER INSPECTOR</span>
+			<div class="wb-switch" role="tablist" aria-label="Developer workflows">
+				<button type="button" role="tab" id="wbt-policy" aria-controls="wbp-policy" aria-selected="true">1 · Wrap a Policy</button>
+				<button type="button" role="tab" id="wbt-files" aria-controls="wbp-files" aria-selected="false">2 · Receipt Files</button>
+				<button type="button" role="tab" id="wbt-control" aria-controls="wbp-control" aria-selected="false">3 · Control &amp; TUI</button>
+			</div>
+		</div>
+
+		<div class="wb-view" role="tabpanel" id="wbp-policy" aria-labelledby="wbt-policy">
+			<div class="sub-bar" role="tablist" aria-label="Policy patterns" data-subtabs>
+				{
+					policyVariants.map((v, idx) => (
+						<button
+							type="button"
+							role="tab"
+							id={`pvar-${v.id}`}
+							aria-controls={`ppan-${v.id}`}
+							aria-selected={idx === 0 ? "true" : "false"}
+						>
+							{v.label}
+						</button>
+					))
+				}
+			</div>
+			{
+				policyVariants.map((v, idx) => (
+					<div class="pvar-grid" role="tabpanel" id={`ppan-${v.id}`} aria-labelledby={`pvar-${v.id}`} hidden={idx !== 0}>
+						<div class="code-card">
+							<div class="code-head">
+								<span>{v.leftTitle}</span>
+								<button type="button" class="mini-copy" data-copy={v.leftCode}>Copy</button>
+							</div>
+							<pre><code>{v.leftCode}</code></pre>
+						</div>
+						<div class="code-card alt">
+							<div class="code-head">
+								<span>{v.rightTitle}</span>
+								<button type="button" class="mini-copy" data-copy={v.rightCode}>Copy</button>
+							</div>
+							<pre><code>{v.rightCode}</code></pre>
+						</div>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="wb-view" role="tabpanel" id="wbp-files" aria-labelledby="wbt-files" hidden>
+			<div class="sub-bar" role="tablist" aria-label="Trial artifact files" data-subtabs>
+				{
+					evidenceFiles.map((f, idx) => (
+						<button
+							type="button"
+							role="tab"
+							id={`ef-${f.id}`}
+							aria-controls={`efp-${f.id}`}
+							aria-selected={idx === 0 ? "true" : "false"}
+						>
+							{f.id === "verdict" ? "reward & verdicts" : f.name.split(" · ")[0].replace("resources/", "")}
+						</button>
+					))
+				}
+			</div>
+			{
+				evidenceFiles.map((f, idx) => (
+					<div class="file-detail" role="tabpanel" id={`efp-${f.id}`} aria-labelledby={`ef-${f.id}`} hidden={idx !== 0}>
+						<div class="fd-meta">
+							<div>
+								<strong>{f.role}</strong>
+								<code class="fd-path">{f.name}</code>
+							</div>
+							<span class="fd-join">Join: <code>{f.joinKey}</code></span>
+						</div>
+						<div class="code-card">
+							<div class="code-head">
+								<span>Recorded sample (c3_3a-retrieve-meat)</span>
+								<button type="button" class="mini-copy" data-copy={f.record}>Copy</button>
+							</div>
+							<pre><code>{f.record}</code></pre>
+						</div>
+						<p class="fd-note">{f.note}</p>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="wb-view" role="tabpanel" id="wbp-control" aria-labelledby="wbt-control" hidden>
+			<div class="sub-bar" role="tablist" aria-label="Realtime control and TUI" data-subtabs>
+				<button type="button" role="tab" id="ct-tui" aria-controls="ctp-tui" aria-selected="true">5-screen Terminal UI</button>
+				<button type="button" role="tab" id="ct-rt" aria-controls="ctp-rt" aria-selected="false">Realtime controller &amp; zero-reset diff</button>
+			</div>
+
+			<div role="tabpanel" id="ctp-tui" aria-labelledby="ct-tui" class="tui-embed">
+				<TuiTeaser />
+			</div>
+
+			<div role="tabpanel" id="ctp-rt" aria-labelledby="ct-rt" class="pvar-grid" hidden>
+				<div class="code-card">
+					<div class="code-head">
+						<span>Channel ownership (compose_action)</span>
+						<button type="button" class="mini-copy" data-copy={`from pi_embodied.actions import compose_action\nfrom pi_embodied.balance import balance_hold\n\nsupport = balance_hold(spec, stance_rad)\nrow = compose_action(\n    spec["action_types"]["joint_position"],\n    obs,\n    reference,\n    (BALANCE_CHANNELS, support),\n    (arm_channels, arm_update),\n)\nr.submit("joint_position", row, cameras=[])`}>Copy</button>
+					</div>
+					<pre><code>{`from pi_embodied.actions import compose_action
+from pi_embodied.balance import balance_hold
+
+support = balance_hold(spec, stance_rad)
+row = compose_action(
+    spec["action_types"]["joint_position"],
+    obs,
+    reference,
+    (BALANCE_CHANNELS, support),
+    (arm_channels, arm_update),
+)
+r.submit("joint_position", row, cameras=[])`}</code></pre>
+				</div>
+				<div class="code-card alt">
+					<div class="code-head">
+						<span>Archived run &amp; 0-reset offline diff</span>
+						<button type="button" class="mini-copy" data-copy={`from pi_embodied.client import RobotTools\nfrom pi_embodied.replay import compare_recorded_actions\n\n# 1. Diff policy math offline (0 control steps, 0 resets)\ndiff = compare_recorded_actions(\n    prev["record"], old_policy, new_policy,\n    params="params.json",\n)\n\n# 2. Launch at control rate behind the gate\nreport = RobotTools().run_episode(\n    "gen.py", params="params.json",\n    compare_to=prev["record"],\n)`}>Copy</button>
+					</div>
+					<pre><code>{`from pi_embodied.client import RobotTools
+from pi_embodied.replay import compare_recorded_actions
+
+# 1. Diff policy math offline (0 steps, 0 resets)
+diff = compare_recorded_actions(
+    prev["record"], old_policy, new_policy,
+    params="params.json",
+)
+
+# 2. Launch at control rate behind the gate
+report = RobotTools().run_episode(
+    "gen.py", params="params.json",
+    compare_to=prev["record"],
+)`}</code></pre>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	function wireTabGroup(bar: HTMLElement, scope: HTMLElement) {
+		const tabs = [...bar.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]')];
+		const select = (btn: HTMLButtonElement) => {
+			for (const t of tabs) {
+				const on = t === btn;
+				t.setAttribute("aria-selected", String(on));
+				t.tabIndex = on ? 0 : -1;
+				const id = t.getAttribute("aria-controls");
+				const panel = id ? scope.querySelector<HTMLElement>(`#${id}`) : null;
+				if (panel) panel.hidden = !on;
+			}
+		};
+		tabs.forEach((t, i) => {
+			t.tabIndex = i === 0 ? 0 : -1;
+			t.addEventListener("click", () => select(t));
+			t.addEventListener("keydown", (e) => {
+				const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+				if (!d) return;
+				e.preventDefault();
+				const next = tabs[(i + d + tabs.length) % tabs.length];
+				next.focus();
+				select(next);
+			});
+		});
+	}
+
+	for (const wb of document.querySelectorAll<HTMLElement>("[data-wb]")) {
+		const mainSwitch = wb.querySelector<HTMLElement>(".wb-switch");
+		if (mainSwitch) wireTabGroup(mainSwitch, wb);
+		for (const sub of wb.querySelectorAll<HTMLElement>("[data-subtabs]")) {
+			if (sub.parentElement) wireTabGroup(sub, sub.parentElement);
+		}
+	}
+</script>
+
+<style>
+	.dev-spotlight {
+		padding: clamp(3rem, 5vw, 5rem) 0;
+		background: #171923;
+		box-shadow: 0 0 0 100vmax #171923;
+		clip-path: inset(0 -100vmax);
+		display: grid;
+		grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.52fr);
+		gap: clamp(1.75rem, 4vw, 3.5rem);
+		align-items: start;
+		color: #f4f5f8;
+		font-family: var(--font-sans);
+	}
+
+	:global(:root[data-theme="dark"]) .dev-spotlight {
+		background: #11131a;
+		box-shadow: 0 0 0 100vmax #11131a;
+	}
+
+	.dev-kicker.light {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #9ec5ff;
+	}
+
+	.dev-kicker.light::before {
+		content: "";
+		width: 24px;
+		height: 1px;
+		background: currentColor;
+	}
+
+	.wb-intro h2 {
+		margin: 0.9rem 0 0.85rem;
+		font-size: clamp(2rem, 3.3vw, 2.85rem);
+		font-weight: 800;
+		line-height: 1.04;
+		letter-spacing: -0.03em;
+		color: #ffffff;
+	}
+
+	.wb-intro h2 em {
+		display: block;
+		font-style: normal;
+		color: #9ec5ff;
+	}
+
+	.wb-intro p {
+		margin: 0;
+		color: #cbd2e1;
+		font-size: 0.98rem;
+		line-height: 1.58;
+	}
+
+	.wb-facts {
+		margin: 1.35rem 0 1.35rem;
+		display: grid;
+		gap: 0.65rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		padding-top: 1rem;
+	}
+
+	.wb-facts div {
+		display: grid;
+		gap: 0.15rem;
+	}
+
+	.wb-facts dt {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: #9ec5ff;
+	}
+
+	.wb-facts dd {
+		margin: 0;
+		font-size: 0.88rem;
+		color: #e2e7f1;
+	}
+
+	.wb-facts code {
+		font-family: var(--font-mono);
+		font-size: 0.82em;
+		background: rgba(255, 255, 255, 0.1);
+		border: 0;
+		color: #fff;
+		padding: 0.08em 0.35em;
+		border-radius: 4px;
+	}
+
+	.dev-textlink.light {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: #ffffff;
+		font-weight: 700;
+		font-size: 0.92rem;
+		text-decoration: none;
+	}
+
+	.dev-textlink.light:hover {
+		color: #9ec5ff;
+		text-decoration: underline;
+	}
+
+	.wb-panel {
+		background: var(--surface);
+		color: var(--ink);
+		border: 1px solid var(--rule);
+		border-radius: 14px;
+		padding: 0.95rem 1.1rem 1.1rem;
+		box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+		min-width: 0;
+	}
+
+	.wb-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.65rem;
+		padding-bottom: 0.8rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.wb-eyebrow {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--ink-3);
+	}
+
+	.wb-switch {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		padding: 3px;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		border-radius: 9px;
+	}
+
+	.wb-switch button {
+		appearance: none;
+		border: 0;
+		background: transparent;
+		color: var(--ink-2);
+		font-family: var(--font-sans);
+		font-size: 0.83rem;
+		font-weight: 700;
+		padding: 0.42rem 0.78rem;
+		border-radius: 6px;
+		cursor: pointer;
+	}
+
+	.wb-switch button[aria-selected="true"] {
+		background: var(--h-sky-ink);
+		color: #ffffff;
+	}
+
+	.sub-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0.85rem 0;
+	}
+
+	.sub-bar button {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg);
+		color: var(--ink-2);
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 650;
+		padding: 0.34rem 0.72rem;
+		border-radius: 999px;
+		cursor: pointer;
+	}
+
+	.sub-bar button[aria-selected="true"] {
+		background: var(--h-sky-wash);
+		border-color: color-mix(in srgb, var(--h-sky) 55%, var(--rule));
+		color: var(--h-sky-ink);
+	}
+
+	.wb-panel :global([hidden]) {
+		display: none !important;
+	}
+
+	.pvar-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+
+	.code-card {
+		min-width: 0;
+		border-radius: 10px;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		overflow: hidden;
+	}
+
+	.code-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.42rem 0.75rem;
+		border-bottom: 1px solid var(--rule);
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		color: var(--h-sky-ink);
+	}
+
+	.code-card.alt .code-head {
+		color: var(--h-violet-ink);
+	}
+
+	.mini-copy {
+		appearance: none;
+		border: 1px solid var(--rule-strong);
+		background: var(--surface);
+		color: var(--ink-2);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		padding: 0.16rem 0.5rem;
+		border-radius: 5px;
+		cursor: pointer;
+	}
+
+	.mini-copy:hover {
+		border-color: var(--h-sky);
+		color: var(--ink);
+	}
+
+	.code-card pre {
+		margin: 0;
+		padding: 0.75rem 0.85rem;
+		background: transparent;
+		border: 0;
+		color: var(--ink);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		line-height: 1.48;
+		overflow-x: auto;
+	}
+
+	.file-detail {
+		display: grid;
+		gap: 0.7rem;
+	}
+
+	.fd-meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.4rem 1rem;
+	}
+
+	.fd-meta strong {
+		display: block;
+		font-size: 0.96rem;
+		color: var(--ink);
+	}
+
+	.fd-path {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--h-sky-ink);
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+
+	.fd-join {
+		font-size: 0.78rem;
+		color: var(--ink-3);
+	}
+
+	.fd-join code {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		padding: 0.1rem 0.35rem;
+		border-radius: 4px;
+		color: var(--ink-2);
+	}
+
+	.fd-note {
+		margin: 0;
+		font-size: 0.85rem;
+		color: var(--ink-2);
+		line-height: 1.5;
+	}
+
+	.tui-embed :global(.tui) {
+		margin-top: 0.25rem;
+	}
+
+	@media (max-width: 62rem) {
+		.dev-spotlight {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 48rem) {
+		.wb-panel :global([hidden]) {
+		display: none !important;
+	}
+
+	.pvar-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

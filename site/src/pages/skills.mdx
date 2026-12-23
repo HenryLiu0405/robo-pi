@@ -1,0 +1,116 @@
+---
+layout: ../layouts/Post.astro
+title: "Skill Atlas: what each of Robo-Pi's 35 skills asks the model to check"
+description: "Removing all 35 skills costs 15 of 180 tasks. Browse every skill by the situation that calls for it, see the check it asks for and how often it was read, and replay recorded trials through the tree."
+---
+
+import HeroHead from "../components/HeroHead.astro";
+import Figure from "../components/Figure.astro";
+import NumberCards from "../components/NumberCards.astro";
+import SectionHead from "../components/SectionHead.astro";
+import TLDR from "../components/TLDR.astro";
+import Summary from "../components/Summary.astro";
+import SkillTerm from "../components/skills/SkillTerm.astro";
+import SkillAtlas from "../components/skills/SkillAtlas.astro";
+import RemovalChart from "../components/skills/RemovalChart.astro";
+import SofaPair from "../components/skills/SofaPair.astro";
+import data from "../data/skills.json";
+import { noiseBand } from "../data/ablations";
+
+export const by = Object.fromEntries(data.methods.map((m) => [m.slug, m]));
+export const ns = data.noSkills;
+export const ext = data.external;
+export const seat = by["seat-and-settle"];
+export const inst = by["instance-assignment"];
+export const tts = by["transfer-to-support"];
+export const p2 = (p) => p.toFixed(p < 0.1 ? 3 : 2).replace(/0$/, "");
+import { delta } from "../lib/phrase";
+export const wb = data.methods.filter((m) => m.group === "whole-body-realtime");
+export const wbRead = wb.reduce((a, m) => a + m.full9.read, 0);
+export const wbSolved = wb.reduce((a, m) => a + m.full9.readSolved, 0);
+export const never = data.methods.filter((m) => m.full9.read === 0);
+export const rare = data.methods.filter((m) => m.full9.read > 0 && m.full9.read <= 3);
+
+<HeroHead eyebrow="Robo-Pi · Skill Atlas">
+	<Fragment slot="title">A skill is worth the check it asks for.</Fragment>
+	<Fragment slot="dek">Robo-Pi ships 35 skills, sorted by the situation a robot is in. Open the tree to see what each one asks the model to verify and how often it was read, or replay a recorded trial through it.</Fragment>
+</HeroHead>
+
+<TLDR>Without its 35 skills, Robo-Pi solves {delta(ns.net, ns.pairs)} (p = {p2(ns.p)}), and almost half of that loss came from one skill: the one that tells a humanoid to read its pelvis height before sitting any lower.</TLDR>
+
+<p class="eyebrow">In 30 seconds</p>
+
+A humanoid is asked to sit on the living-room sofa. Before it may move, Robo-Pi makes the model pick a <SkillTerm k="skill">skill</SkillTerm>, so it reads `seat-and-settle`. Most of that skill is one <SkillTerm k="feedback-cell">feedback cell</SkillTerm>: sit once, read how far the pelvis dropped, and sit lower only if it is still dropping over the seat. The model did exactly that and sat down. With skills removed, the same model backed up and sat in a single call, checked nothing, and stopped in front of the sofa.
+
+The pattern holds across the sitting tasks. With skills, the model called `recall_ego`, the tool that saves a view of the target seat and compares later views with it, in {data.sitRecall.control} of {data.sitRecall.tasks} of them; without, in {data.sitRecall.without}. Over all {ns.pairs} tasks, removing the skills lost {ns.losses} tasks and gained {ns.gains}: {delta(ns.net, ns.pairs)} solved (p = {p2(ns.p)}).
+
+<div class="wide">
+<NumberCards
+	cards={[
+		{ value: "35", unit: "skills", label: "in 8 groups. Each group has a standard skill index that links to its method notes.", tone: "ink" },
+		{ value: String(Math.abs(ns.net)), unit: "fewer", label: "of " + ns.pairs + " tasks solved without the 35 skills (p = " + p2(ns.p) + ").", tone: "model" },
+		{ value: String(data.methodsPerControlTask), label: "skills read per task on average. A skill is a single read, before the first action.", tone: "ink" },
+		{ value: String(Math.abs(ext.net)), unit: ext.net < 0 ? "fewer" : "more", label: "of " + ext.pairs + " tasks solved after adding 19 external robotics skills. Inside the rerun noise (p = " + p2(ext.p) + ").", tone: "other" },
+	]}
+/>
+</div>
+
+<Figure n={1} width="wide" id="fig-atlas" claim="Every skill, sorted by the situation that calls for it." caption={"Open a situation, then a method, to see when it triggers, what it asks the model to check, how often it was read and what removing skills did on the tasks it led. Switch to Replay to follow a recorded trial cell by cell. Read counts cover the nine full-harness runs (" + data.full9Trials.toLocaleString("en-US") + " trials, Gemini 4 Argon); success rates are correlations, because the model picks the method to fit the task."}>
+	<SkillAtlas />
+</Figure>
+
+The bars show how unevenly the library is used. Three skills, `seat-and-settle`, `transfer-to-support` and `search-and-reacquire`, account for most reads, because each is the obvious match for a whole benchmark: sitting, kitchen pick-and-place, and walking to a target. The <SkillTerm k="gate">first-action gate</SkillTerm> is why the replay always lights up a method in the first cell: the model has to read one before the robot may move.
+
+<SectionHead n="01" id="check">The skills that paid off name a reading to take</SectionHead>
+
+<TLDR>The loss from removing skills is concentrated in a few of them, and what those share is a short feedback cell with a decision in it, not more knowledge about the task.</TLDR>
+
+Here is the whole feedback cell of `seat-and-settle`, the shortest in the library at {seat.cellStats.lines} lines, {seat.cellStats.ifs} if-statements and {seat.cellStats.params} values for the model to fill in:
+
+<pre><code>{seat.cell}</code></pre>
+
+It does not explain how sitting works. It names one number to read after the action, `delta_cm`, and says what to do with it. On the {seat.removal.tasks} tasks where the <SkillTerm k="control">control run</SkillTerm> opened with this skill, removing skills lost {seat.removal.losses} and gained {seat.removal.gains}. The next largest effect is `instance-assignment`, whose check is to match every new detection to an old identity before moving on: {inst.removal.gains} tasks gained and {inst.removal.losses} lost on its {inst.removal.tasks} tasks.
+
+<Figure n={2} width="text" claim="Two skills account for most of the net loss." caption="Each row is a skill the control run read first, with the number of tasks it led. Bars show tasks lost and gained when the same tasks were rerun with skills removed. One run per task, so single tasks are noise; the pattern is in the long bars.">
+	<RemovalChart />
+</Figure>
+
+The counterexample is the most-read manipulation skill. `transfer-to-support` was read in {tts.full9.read} trials, yet on its {tts.removal.tasks} tasks removing skills came out even: {tts.removal.gains} gained, {tts.removal.losses} lost. Its check, unload partway and see whether the object stays put, is something the model already does after placing an object, so the skill repeats a habit.
+
+So a skill earns its place when it names a check the model would otherwise skip. Rules and background knowledge the model brings anyway; what it does not bring is the habit of reading back one specific measurement at the right moment.
+
+### Some skills are never opened
+
+<code>{never.map((m) => m.slug).join(", ")}</code> was never read in {data.full9Trials.toLocaleString("en-US")} trials, and <code>{rare[0].slug}</code> and <code>{rare[1].slug}</code> only {rare[0].full9.read} and {rare[1].full9.read} times. The five whole-body skills were read {wbRead} times and preceded a success {wbSolved} times. Those humanoid tasks were nearly unsolved in every configuration, so the number says more about the tasks than about the skills, but it does mean the atlas has nothing to show for them yet.
+
+<SectionHead n="02" id="wrong-sofa">A skill followed exactly can still sit on the wrong sofa</SectionHead>
+
+<TLDR>A feedback check tells the model whether the action worked, not whether it acted on the right object; that needs a check of its own.</TLDR>
+
+<Figure n={3} width="text" claim="Same task, same skill: one run sat on the wrong sofa." caption="HumanCLAW sit-couch-i199, Gemini 4 Argon. The run on the left had the action helpers switched off, which does not touch the skills. HumanCLAW replays are not deterministic, so this case is shown as the skill line and the measured result.">
+	<SofaPair />
+</Figure>
+
+In this run the model read `seat-and-settle` and copied its feedback cell line by line. The pelvis reading said the body had settled, so it stopped. It was seated on a blue sofa in the bedroom, 6.98 m from the white sofa the task asked for. <a href="#fig-atlas" data-replay="action_helpers_off:humanclaw-sit-couch-i199-standard">Replay this run in the atlas</a>.
+
+The skill had warned about this in prose: *"The floor or another object can produce a similar reading. If the support surface is unclear, obtain a view that distinguishes it before choosing the next action."* Prose was not enough, because the cell itself never asks which sofa it is on. The fix is to make that a check too: before stopping, compare the current view with the saved view of the target seat, and refuse to stop if they disagree.
+
+<Summary>
+	<ol>
+		<li><strong>Without skills, Robo-Pi solves {delta(ns.net, ns.pairs)}</strong> (p = {p2(ns.p)}), and nearly half of that comes from sitting. Adding 19 external skills on top changed nothing measurable.</li>
+		<li><strong>What carries the effect is the check.</strong> The skills that mattered name one reading to take after acting and what to do with it; the most-read manipulation skill repeats a habit the model already has, and comes out even.</li>
+		<li><strong>A check on the action is not a check on the target.</strong> A faithfully followed skill sat on the wrong sofa. Each skill should verify its preconditions as well as its result.</li>
+	</ol>
+</Summary>
+
+<section class="methods" id="methods">
+	<p class="eyebrow">Notes</p>
+	<p>All runs use Gemini 4 Argon on Robo-Pi v0.5, one run per task. Removing skills removes the index, the method reads and the first-action gate together, so the {Math.abs(ns.net)} fewer tasks cannot be split between them. Rerunning the same {ns.pairs} tasks moves the count by up to about {noiseBand.hi} tasks either way.</p>
+</section>
+
+<style>{`
+	main.prose { overflow-x: clip; }
+	.prose .cards > li { margin: 0; padding-left: 0; }
+	.methods { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--rule); font-family: var(--font-sans); font-size: var(--text-sm); line-height: 1.6; color: var(--ink-2); }
+	.methods strong { color: var(--ink); }
+`}</style>

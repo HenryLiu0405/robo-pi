@@ -1,0 +1,197 @@
+{
+	"source": "tables/A_v05/sensitivity.csv (bench=ALL)",
+	"arms": {
+		"action_helpers_off": {
+			"all": {
+				"pairs": 180,
+				"gains": 15,
+				"losses": 41,
+				"net": -26,
+				"p": 0.0007
+			},
+			"clean": {
+				"pairs": 144,
+				"gains": 14,
+				"losses": 29,
+				"net": -15,
+				"p": 0.0315
+			}
+		},
+		"optional_robot_tools_off": {
+			"all": {
+				"pairs": 180,
+				"gains": 11,
+				"losses": 31,
+				"net": -20,
+				"p": 0.0029
+			},
+			"clean": {
+				"pairs": 144,
+				"gains": 10,
+				"losses": 19,
+				"net": -9,
+				"p": 0.136
+			}
+		},
+		"spatial_off": {
+			"all": {
+				"pairs": 180,
+				"gains": 17,
+				"losses": 34,
+				"net": -17,
+				"p": 0.0241
+			},
+			"clean": {
+				"pairs": 134,
+				"gains": 14,
+				"losses": 19,
+				"net": -5,
+				"p": 0.4869
+			}
+		},
+		"no_skills": {
+			"all": {
+				"pairs": 180,
+				"gains": 12,
+				"losses": 27,
+				"net": -15,
+				"p": 0.0237
+			},
+			"clean": {
+				"pairs": 166,
+				"gains": 12,
+				"losses": 27,
+				"net": -15,
+				"p": 0.0237
+			}
+		},
+		"effort_low": {
+			"all": {
+				"pairs": 180,
+				"gains": 16,
+				"losses": 33,
+				"net": -17,
+				"p": 0.0213
+			},
+			"clean": {
+				"pairs": 147,
+				"gains": 15,
+				"losses": 27,
+				"net": -12,
+				"p": 0.0884
+			}
+		},
+		"cap50": {
+			"all": {
+				"pairs": 180,
+				"gains": 13,
+				"losses": 29,
+				"net": -16,
+				"p": 0.0195
+			},
+			"clean": {
+				"pairs": 143,
+				"gains": 12,
+				"losses": 19,
+				"net": -7,
+				"p": 0.281
+			}
+		},
+		"gdm_skills_on": {
+			"all": {
+				"pairs": 180,
+				"gains": 20,
+				"losses": 32,
+				"net": -12,
+				"p": 0.1263
+			},
+			"clean": {
+				"pairs": 172,
+				"gains": 19,
+				"losses": 30,
+				"net": -11,
+				"p": 0.1524
+			}
+		},
+		"sam3_on": {
+			"all": {
+				"pairs": 180,
+				"gains": 18,
+				"losses": 30,
+				"net": -12,
+				"p": 0.1114
+			},
+			"clean": {
+				"pairs": 161,
+				"gains": 18,
+				"losses": 27,
+				"net": -9,
+				"p": 0.2327
+			}
+		},
+		"cap5": {
+			"all": {
+				"pairs": 180,
+				"gains": 17,
+				"losses": 23,
+				"net": -6,
+				"p": 0.4296
+			},
+			"clean": {
+				"pairs": 160,
+				"gains": 16,
+				"losses": 21,
+				"net": -5,
+				"p": 0.5114
+			}
+		},
+		"cap10": {
+			"all": {
+				"pairs": 180,
+				"gains": 21,
+				"losses": 26,
+				"net": -5,
+				"p": 0.5601
+			},
+			"clean": {
+				"pairs": 160,
+				"gains": 21,
+				"losses": 24,
+				"net": -3,
+				"p": 0.766
+			}
+		},
+		"embodied_prompt": {
+			"all": {
+				"pairs": 180,
+				"gains": 21,
+				"losses": 24,
+				"net": -3,
+				"p": 0.766
+			},
+			"clean": {
+				"pairs": 160,
+				"gains": 18,
+				"losses": 21,
+				"net": -3,
+				"p": 0.7493
+			}
+		},
+		"effort_high": {
+			"all": {
+				"pairs": 180,
+				"gains": 23,
+				"losses": 13,
+				"net": 10,
+				"p": 0.1325
+			},
+			"clean": {
+				"pairs": 158,
+				"gains": 22,
+				"losses": 11,
+				"net": 11,
+				"p": 0.0801
+			}
+		}
+	}
+}

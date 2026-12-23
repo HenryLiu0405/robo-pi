@@ -1,0 +1,130 @@
+---
+import methods from "../../data/methods.json";
+
+const s = methods.sol;
+const parts = [
+	{ key: "ok", label: "Scored: success", n: s.success },
+	{ key: "fail", label: "Scored: failure", n: s.verdict - s.success },
+	{ key: "cap", label: "429 cooldown past the deadline", n: s.cooldown },
+	{ key: "never", label: "Never launched", n: s.neverLaunched },
+	{ key: "run", label: "Still running", n: s.running },
+	{ key: "sim", label: `Infra failure (${s.infraVerifier} verifier, ${s.infraNoResult} no harness result)`, n: s.infraVerifier + s.infraNoResult },
+];
+const total = parts.reduce((a, p) => a + p.n, 0);
+const cells = parts.flatMap((p) => Array.from({ length: p.n }, () => p.key));
+---
+
+<div class="sa" data-reveal>
+	<div class="sa-grid" role="img" aria-label={parts.map((p) => `${p.n} ${p.label.toLowerCase()}`).join(", ")}>
+		{cells.map((k, i) => <span class="c" data-k={k} style={`--i: ${i}`} />)}
+	</div>
+	<ul class="sa-key">
+		{
+			parts.map((p) => (
+				<li data-k={p.key}>
+					<span class="sw" />
+					<span class="n">{p.n}</span>
+					{p.label}
+				</li>
+			))
+		}
+	</ul>
+	<p class="sa-note">{total} tasks. Only the {parts[0].n + parts[1].n} with a verdict are compared; none of the unscored runs traces to a Robo-Pi request.</p>
+	<p class="src">Counted attempts only, grouped by how each one ended.</p>
+</div>
+
+<style>
+	.sa {
+		display: grid;
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+		gap: 1rem 2rem;
+		align-items: start;
+		font-family: var(--font-sans);
+	}
+
+	.sa-grid {
+		display: grid;
+		grid-template-columns: repeat(37, minmax(0, 1fr));
+		gap: 2px;
+	}
+
+	.c {
+		aspect-ratio: 1;
+		border-radius: 2px;
+		background: var(--rule-strong);
+		opacity: 0;
+		transition: opacity 400ms var(--ease-out) calc(var(--i) * 2ms);
+	}
+
+	.sa.in .c {
+		opacity: 1;
+	}
+
+	[data-k="ok"] .sw,
+	.c[data-k="ok"] { background: var(--hue-ok); }
+	[data-k="fail"] .sw,
+	.c[data-k="fail"] { background: color-mix(in srgb, var(--hue-ok) 28%, var(--surface)); }
+	[data-k="cap"] .sw,
+	.c[data-k="cap"] { background: var(--warn); }
+	[data-k="never"] .sw,
+	.c[data-k="never"] { background: var(--rule-strong); }
+	[data-k="run"] .sw,
+	.c[data-k="run"] { background: var(--other); }
+	[data-k="sim"] .sw,
+	.c[data-k="sim"] { background: var(--danger); }
+
+	.sa-key {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 6px;
+		font-size: 13.5px;
+		color: var(--ink-2);
+	}
+
+	.sa-key li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+	}
+
+	.sw {
+		width: 11px;
+		height: 11px;
+		border-radius: 3px;
+		flex: none;
+	}
+
+	.n {
+		min-width: 2.2rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		text-align: right;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.sa-note {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+
+	.sa .src {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c { opacity: 1; transition: none; }
+	}
+
+	@media (max-width: 44rem) {
+		.sa { grid-template-columns: minmax(0, 1fr); }
+		.sa-grid { grid-template-columns: repeat(26, minmax(0, 1fr)); }
+	}
+</style>

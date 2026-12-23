@@ -1,0 +1,629 @@
+---
+const items = [
+	{ name: "robot_spec", cat: "obs", catLabel: "Observation", req: "any", desc: "Read declared cameras, action layouts, joint ranges, and runnable Standard or Realtime examples.", repl: 'robot.capabilities()["spec"]' },
+	{ name: "observe_rgbd", cat: "obs", catLabel: "Observation", req: "cameras", desc: "Capture calibrated RGB and optional depth frames into a saved observation resource ID.", repl: "robot.observe(cameras=[cam], depth=True)" },
+	{ name: "read_proprioception", cat: "obs", catLabel: "Observation", req: "proprio", desc: "Read named joint angles, velocities, TCP coordinates, IMU readings, and target residuals.", repl: "robot.read_proprioception()" },
+	{ name: "save_observation", cat: "obs", catLabel: "Observation", req: "any", desc: "Persist a native rcb_client observation so geometry and grounding Tools can reference its ID.", repl: "robot.save_observation(observation=obs)" },
+	{ name: "recall_ego", cat: "obs", catLabel: "Observation", req: "ego + skill", desc: "Bookmark a target view (such as a chair) and compare later egocentric views and pelvis shifts.", repl: 'robot.recall_ego(label="seat", role="target")' },
+	{ name: "pixel_to_world", cat: "geom", catLabel: "Geometry", req: "depth", desc: "Back-project 2D camera pixels [u, v] into 3D world coordinates in meters from calibrated depth.", repl: "robot.pixel_to_world(observation=oid, camera=cam, pixels=[[320, 240]])" },
+	{ name: "depth_to_pointcloud", cat: "geom", catLabel: "Geometry", req: "depth", desc: "Convert a saved depth frame or crop into a filtered 3D point cloud in the world or camera frame.", repl: "robot.depth_to_pointcloud(observation=oid, camera=cam)" },
+	{ name: "stereo_triangulate", cat: "geom", catLabel: "Geometry", req: "stereo pair", desc: "Triangulate matched left/right pixels across a calibrated stereo rig and report reprojection error.", repl: "robot.stereo_triangulate(observation=oid, left_camera=l, right_camera=r, ...)" },
+	{ name: "transform_pose", cat: "geom", catLabel: "Geometry", req: "any", desc: "Compose 3D poses with XYZ in meters and quaternions in wxyz order across coordinate frames.", repl: "robot.transform_pose(pose=[0,0,0,1,0,0,0], transform=[0.1,0,0,1,0,0,0])" },
+	{ name: "fit_geometry", cat: "geom", catLabel: "Geometry", req: "depth", desc: "Fit planes, boxes, or cylinders to 3D point sets for grasp alignment and support checks.", repl: "robot.fit_geometry(points=pts, kind=\"box\")" },
+	{ name: "generate_pose_path", cat: "geom", catLabel: "Geometry", req: "any", desc: "Interpolate collision-aware Cartesian waypoints between approach, grasp, and placement poses.", repl: "robot.generate_pose_path(start=p0, goal=p1, steps=12)" },
+	{ name: "solve_ik", cat: "geom", catLabel: "Geometry", req: "ik endpoint", desc: "Solve inverse kinematics against the simulator endpoint and inspect position/orientation residuals.", repl: "robot.solve_ik(targets=[pose])" },
+	{ name: "forward_kinematics", cat: "geom", catLabel: "Geometry", req: "fk endpoint", desc: "Compute link and end-effector poses in world meters for candidate joint configurations.", repl: "robot.forward_kinematics(joints=q)" },
+	{ name: "preview_action", cat: "geom", catLabel: "Geometry", req: "preview", desc: "Simulate or check a proposed trajectory boundary without committing an irreversible movement.", repl: "robot.preview_action(action_type=\"joint_position\", actions=rows)" },
+	{ name: "execute_joint_trajectory", cat: "act", catLabel: "Action", req: "gated", desc: "Step a multi-row joint trajectory at the control rate through the action gate and return a receipt.", repl: "robot.execute_joint_trajectory(trajectory=rows)" },
+	{ name: "submit_actions", cat: "act", catLabel: "Action", req: "gated", desc: "Submit raw native action rows (or link a policy proposal_id) through the single delivery gate.", repl: 'robot.submit("ee_delta", rows, proposal_id=p["call_id"])' },
+	{ name: "move_end_effector", cat: "act", catLabel: "Action", req: "ee_pose", desc: "Drive native Cartesian end-effector pose targets and report measured ee_residual.", repl: "robot.move_end_effector(pose=target_pose)" },
+	{ name: "gripper_control", cat: "act", catLabel: "Action", req: "gripper", desc: "Open or close the gripper and measure post-action width to confirm grasp contact.", repl: 'robot.gripper_control(command="close")' },
+	{ name: "watch", cat: "act", catLabel: "Action", req: "gated", desc: "Advance simulation steps passively to let objects settle while recording camera feedback.", repl: "robot.watch(steps=20, cameras=[cam])" },
+	{ name: "return_to_pose", cat: "act", catLabel: "Action", req: "gated", desc: "Return safely to a saved pose, defaulting to the episode's initial measured configuration.", repl: "robot.return_to_pose()" },
+	{ name: "ground_object", cat: "ground", catLabel: "Grounding", req: "local / sam3", desc: "Segment or localize named objects in a saved camera view via local masks or a SAM 3 endpoint.", repl: 'robot.ground_object(observation=oid, camera=cam, prompt="handle")' },
+	{ name: "ground_feature", cat: "ground", catLabel: "Grounding", req: "local / sam3", desc: "Pinpoint graspable parts, edges, or landmarks inside a region of interest for 3D projection.", repl: 'robot.ground_feature(observation=oid, camera=cam, prompt="rim")' },
+	{ name: "demo_vla", cat: "policy", catLabel: "Policy bundle", req: "examples/policies", desc: "Template VLA adapter: takes an RGB array and language instruction, returns camera-relative action rows.", repl: 'robot.call("demo_vla", {"rgb": obs["rgb"], "instruction": "reach"})' },
+	{ name: "demo_wam", cat: "policy", catLabel: "Policy bundle", req: "examples/policies", desc: "Template world-action model: predicts next 3D state and score for each candidate action delta.", repl: 'robot.call("demo_wam", {"position": p, "goal": g, "candidates": ds})' },
+	{ name: "demo_vln", cat: "policy", catLabel: "Policy bundle", req: "examples/policies", desc: "Template VLN navigator: takes planar XY and waypoint, returns velocity_xy and stop boolean.", repl: 'robot.call("demo_vln", {"position": xy, "waypoint": wp})' },
+	{ name: "demo_rl", cat: "policy", catLabel: "Policy bundle", req: "examples/policies", desc: "Template RL policy: maps measured 3D TCP position and goal to one normalized ee_delta row in [-1, 1].", repl: 'robot.call("demo_rl", {"position": obs["position"], "goal": obs["goal"]})' },
+];
+
+const filters = [
+	{ key: "all", label: "All", count: 26 },
+	{ key: "obs", label: "Observations", count: 5 },
+	{ key: "geom", label: "Geometry & IK", count: 9 },
+	{ key: "act", label: "Actions & time", count: 6 },
+	{ key: "ground", label: "Grounding", count: 2 },
+	{ key: "policy", label: "Policy templates", count: 4 },
+];
+---
+
+<section id="catalog" class="dev-catalog" aria-labelledby="cat-heading" data-catalog>
+	<div class="cat-header">
+		<div>
+			<span class="dev-kicker">Runtime &amp; extension surface</span>
+			<h2 id="cat-heading">Capability catalog<sup>26</sup></h2>
+		</div>
+		<p class="cat-lead">22 official robot Tools and 4 policy bundle templates. Every entry shares <code>robot.call()</code> in the Python cell and <code>RobotTools()</code> inside controllers.</p>
+	</div>
+
+	<div class="cat-controls">
+		<div class="cat-pills" role="group" aria-label="Filter capabilities by category">
+			{
+				filters.map((f, idx) => (
+					<button type="button" data-cat={f.key} aria-pressed={idx === 0 ? "true" : "false"}>
+						{f.label} <span>{f.count}</span>
+					</button>
+				))
+			}
+		</div>
+		<label class="cat-search">
+			<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+				<circle cx="8.5" cy="8.5" r="5.5"></circle>
+				<path d="M13 13l4.5 4.5" stroke-linecap="round"></path>
+			</svg>
+			<input type="search" placeholder="Search tool, unit, capability..." aria-label="Search capabilities" data-cat-search />
+		</label>
+	</div>
+
+	<ul class="cat-grid" role="list">
+		{
+			items.map((it) => (
+				<li class="cat-card" data-item-cat={it.cat} data-item-text={`${it.name} ${it.catLabel} ${it.req} ${it.desc} ${it.repl}`.toLowerCase()}>
+					<div class="cc-top">
+						<span class="cc-badge" data-b={it.cat}>
+							<i aria-hidden="true" class="cc-shape" />
+							{it.catLabel}
+						</span>
+						<span class="cc-req">req: {it.req}</span>
+					</div>
+					<h3><code>{it.name}</code></h3>
+					<p>{it.desc}</p>
+					<div class="cc-repl">
+						<code>{it.repl}</code>
+						<button type="button" class="mini-copy" data-copy={it.repl} aria-label={`Copy ${it.name} call`}>Copy</button>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+	<p class="cat-empty" data-cat-empty hidden>No capability matched your filter. Clear the search box or switch to All.</p>
+
+	<div class="ref-matrix">
+		<div class="ref-box">
+			<div class="ref-head">
+				<span class="ref-tag">CLI &amp; TUI SELECTION FLAGS</span>
+				<h3>Toggle Skills, Tools &amp; reading gate</h3>
+			</div>
+			<table class="ref-table">
+				<thead>
+					<tr>
+						<th>Intent</th>
+						<th>Skills (35 in 8 groups)</th>
+						<th>Tools (22 official)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th>Base set</th>
+						<td><code>--general-skills on|off</code></td>
+						<td><code>--official-tools on|off</code></td>
+					</tr>
+					<tr>
+						<th>Pick one</th>
+						<td><code>--include-skill NAME</code></td>
+						<td><code>--include-tool NAME</code></td>
+					</tr>
+					<tr>
+						<th>Add local</th>
+						<td><code>--skill DIR</code> (<code>SKILL.md</code>)</td>
+						<td><code>--tool DIR</code> (<code>tools.py</code>)</td>
+					</tr>
+					<tr>
+						<th>Override</th>
+						<td><code>--replace-skill DIR</code></td>
+						<td><code>--replace-tool NAME</code></td>
+					</tr>
+					<tr>
+						<th>Remove</th>
+						<td><code>--exclude-skill NAME</code></td>
+						<td><code>--exclude-tool NAME</code></td>
+					</tr>
+					<tr>
+						<th>Gate mode</th>
+						<td colspan="2"><code>--skill-reading required_before_first_action</code> (default) | <code>on_demand</code> | <code>off</code></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="ref-box">
+			<div class="ref-head">
+				<span class="ref-tag">MODEL PROFILES &amp; IMAGE RELAY</span>
+				<h3>Built-in &amp; custom deployments</h3>
+			</div>
+			<table class="ref-table">
+				<thead>
+					<tr>
+						<th>Profile</th>
+						<th>Model ID</th>
+						<th>Img cap</th>
+						<th>Credentials</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th><code>astra</code></th>
+						<td><code>gpt-6-astra</code></td>
+						<td>20 / req</td>
+						<td><code>AZURE_OPENAI_API_KEY</code></td>
+					</tr>
+					<tr>
+						<th><code>sol</code></th>
+						<td><code>gpt-6.1-sol</code></td>
+						<td>50 / req</td>
+						<td><code>AZURE_API_KEY_1</code></td>
+					</tr>
+					<tr>
+						<th><code>terra</code></th>
+						<td><code>gpt-6.1-terra</code></td>
+						<td>50 / req</td>
+						<td><code>AZURE_API_KEY_2</code></td>
+					</tr>
+					<tr>
+						<th><code>gemini</code></th>
+						<td><code>gemini-4-argon</code></td>
+						<td>20 / req</td>
+						<td><code>GEMINI_API_KEY</code></td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="ref-foot">Pass <code>--profiles my-models.json</code> (or set <code>ROBO_PI_PROFILES</code>) for any OpenAI Responses or Gemini endpoint. The local relay trims older tool frames to <code>max_images</code> while preserving disk artifacts.</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-catalog]")) {
+		const btns = [...root.querySelectorAll<HTMLButtonElement>(".cat-pills button")];
+		const search = root.querySelector<HTMLInputElement>("[data-cat-search]");
+		const cards = [...root.querySelectorAll<HTMLElement>(".cat-card")];
+		const empty = root.querySelector<HTMLElement>("[data-cat-empty]");
+		let activeCat = "all";
+
+		const apply = () => {
+			const q = (search?.value ?? "").trim().toLowerCase();
+			let shown = 0;
+			for (const c of cards) {
+				const catOk = activeCat === "all" || c.dataset.itemCat === activeCat;
+				const textOk = !q || (c.dataset.itemText ?? "").includes(q);
+				const vis = catOk && textOk;
+				c.hidden = !vis;
+				if (vis) shown++;
+			}
+			if (empty) empty.hidden = shown > 0;
+		};
+
+		for (const b of btns) {
+			b.addEventListener("click", () => {
+				activeCat = b.dataset.cat ?? "all";
+				for (const o of btns) o.setAttribute("aria-pressed", String(o === b));
+				apply();
+			});
+		}
+		search?.addEventListener("input", apply);
+	}
+</script>
+
+<style>
+	.dev-catalog {
+		padding: clamp(3rem, 5vw, 4.75rem) 0;
+		border-top: 1px solid var(--rule);
+		font-family: var(--font-sans);
+	}
+
+	.dev-kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--h-sky-ink);
+	}
+
+	.dev-kicker::before {
+		content: "";
+		width: 28px;
+		height: 1px;
+		background: currentColor;
+	}
+
+	.cat-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.cat-header h2 {
+		margin: 0.45rem 0 0;
+		font-size: clamp(2rem, 3.6vw, 3rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+
+	.cat-header sup {
+		font-family: var(--font-mono);
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--h-sky-ink);
+		margin-left: 0.45rem;
+		vertical-align: super;
+	}
+
+	.cat-lead {
+		margin: 0;
+		max-width: 34rem;
+		font-size: 0.95rem;
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.cat-lead code,
+	.ref-table code,
+	.ref-foot code {
+		font-family: var(--font-mono);
+		font-size: 0.84em;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		padding: 0.06em 0.32em;
+		border-radius: 4px;
+	}
+
+	.cat-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.85rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.cat-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.cat-pills button {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--surface);
+		color: var(--ink-2);
+		font-family: var(--font-sans);
+		font-size: 0.84rem;
+		font-weight: 650;
+		padding: 0.48rem 0.9rem;
+		border-radius: 999px;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.cat-pills button span {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		color: var(--ink-3);
+	}
+
+	.cat-pills button[aria-pressed="true"] {
+		background: var(--h-sky-ink);
+		border-color: var(--h-sky-ink);
+		color: #ffffff;
+	}
+
+	.cat-pills button[aria-pressed="true"] span {
+		color: rgba(255, 255, 255, 0.82);
+	}
+
+	.cat-search {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: var(--surface);
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		padding: 0 0.85rem;
+		color: var(--ink-3);
+	}
+
+	.cat-search input {
+		border: 0;
+		background: none;
+		outline: none;
+		height: 38px;
+		width: 220px;
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+		color: var(--ink);
+	}
+
+	.cat-search:focus-within {
+		border-color: var(--h-sky);
+		box-shadow: 0 0 0 2px var(--h-sky-wash);
+	}
+
+	.dev-catalog :global([hidden]) {
+		display: none !important;
+	}
+
+	.cat-grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.9rem;
+	}
+
+	.cat-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		padding: 1rem 1.05rem;
+		border-radius: 12px;
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		transition: border-color var(--dur-1), box-shadow var(--dur-1);
+	}
+
+	.cat-card:hover {
+		border-color: var(--rule-strong);
+		box-shadow: var(--shadow-1);
+	}
+
+	.cc-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.cc-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.38rem;
+		font-family: var(--font-mono);
+		font-size: 0.69rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		padding: 0.16rem 0.48rem;
+		border-radius: 5px;
+		background: var(--h-sky-wash);
+		color: var(--h-sky-ink);
+	}
+
+	/* Dual shape + color cues for colorblind accessibility */
+	.cc-shape {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		background: currentColor;
+		border-radius: 50%;
+	}
+
+	.cc-badge[data-b="geom"] {
+		background: var(--h-violet-wash);
+		color: var(--h-violet-ink);
+	}
+	.cc-badge[data-b="geom"] .cc-shape {
+		border-radius: 1px;
+	}
+
+	.cc-badge[data-b="act"] {
+		background: var(--h-green-wash);
+		color: var(--h-green-ink);
+	}
+	.cc-badge[data-b="act"] .cc-shape {
+		border-radius: 0;
+		clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+	}
+
+	.cc-badge[data-b="ground"] {
+		background: var(--h-ochre-wash);
+		color: var(--h-ochre-ink);
+	}
+	.cc-badge[data-b="ground"] .cc-shape {
+		border-radius: 0;
+		transform: rotate(45deg) scale(0.88);
+	}
+
+	.cc-badge[data-b="policy"] {
+		background: var(--h-rose-wash);
+		color: var(--h-rose-ink);
+	}
+	.cc-badge[data-b="policy"] .cc-shape {
+		background: transparent;
+		border: 1.8px solid currentColor;
+		border-radius: 2px;
+	}
+
+	.cc-req {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--ink-3);
+	}
+
+	.cat-card h3 {
+		margin: 0;
+		font-size: 1.02rem;
+		font-weight: 750;
+	}
+
+	.cat-card h3 code {
+		font-family: var(--font-mono);
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--ink);
+	}
+
+	.cat-card p {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.48;
+		color: var(--ink-2);
+		flex: 1;
+	}
+
+	.cc-repl {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.45rem;
+		margin-top: 0.25rem;
+		padding: 0.4rem 0.55rem;
+		border-radius: 7px;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+	}
+
+	.cc-repl code {
+		font-family: var(--font-mono);
+		font-size: 0.73rem;
+		color: var(--ink);
+		background: none;
+		border: 0;
+		padding: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.cc-repl .mini-copy {
+		flex: none;
+		appearance: none;
+		border: 1px solid var(--rule-strong);
+		background: var(--surface);
+		color: var(--ink-2);
+		font-family: var(--font-mono);
+		font-size: 0.67rem;
+		font-weight: 600;
+		padding: 0.14rem 0.46rem;
+		border-radius: 5px;
+		cursor: pointer;
+	}
+
+	.cat-empty {
+		margin: 1.5rem 0 0;
+		padding: 1.25rem;
+		text-align: center;
+		border-radius: 10px;
+		background: var(--sunk);
+		color: var(--ink-2);
+		font-size: 0.9rem;
+	}
+
+	.ref-matrix {
+		margin-top: 2.25rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.1rem;
+	}
+
+	.ref-box {
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: 12px;
+		padding: 1.15rem 1.25rem;
+		min-width: 0;
+		overflow-x: auto;
+	}
+
+	.ref-tag {
+		font-family: var(--font-mono);
+		font-size: 0.69rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--h-teal-ink);
+	}
+
+	.ref-head h3 {
+		margin: 0.25rem 0 0.85rem;
+		font-size: 1.15rem;
+		font-weight: 800;
+		letter-spacing: -0.015em;
+	}
+
+	.ref-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.82rem;
+	}
+
+	.ref-table th,
+	.ref-table td {
+		padding: 0.46rem 0.5rem;
+		text-align: left;
+		border-bottom: 1px solid var(--rule);
+		vertical-align: top;
+	}
+
+	.ref-table thead th {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ink-3);
+		background: var(--sunk);
+	}
+
+	.ref-table tbody tr:last-child th,
+	.ref-table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.ref-foot {
+		margin: 0.75rem 0 0;
+		font-size: 0.8rem;
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 62rem) {
+		.dev-catalog :global([hidden]) {
+		display: none !important;
+	}
+
+	.cat-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.ref-matrix {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 42rem) {
+		.dev-catalog :global([hidden]) {
+		display: none !important;
+	}
+
+	.cat-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.cat-search,
+		.cat-search input {
+			width: 100%;
+		}
+	}
+</style>

@@ -1,0 +1,264 @@
+---
+import Post from "../layouts/Post.astro";
+import Ev from "../components/Ev.astro";
+import Figure from "../components/Figure.astro";
+import NumberCards from "../components/NumberCards.astro";
+import SectionHead from "../components/SectionHead.astro";
+import Summary from "../components/Summary.astro";
+import Term from "../components/Term.astro";
+import TLDR from "../components/TLDR.astro";
+
+const colors = [
+	["--bg", "Page"],
+	["--surface", "Surface"],
+	["--sunk", "Sunk"],
+	["--ink", "Ink"],
+	["--ink-2", "Ink 2"],
+	["--ink-3", "Ink 3"],
+	["--rule", "Rule"],
+	["--accent", "Robo-Pi"],
+	["--accent-wash", "Robo-Pi wash"],
+	["--other", "Coding harness"],
+	["--other-wash", "Coding wash"],
+	["--model", "Model / extension"],
+	["--model-wash", "Model wash"],
+	["--danger", "Failure"],
+];
+const scale = [
+	["--text-h1", "Display", "Same model. Different harness."],
+	["--text-h2", "Section claim", "What can't wait belongs to the runtime"],
+	["--text-h3", "Subsection", "One number nearly fooled us"],
+	["--text-lede", "TL;DR and dek", "Ask two questions of any feature."],
+	["--text-body", "Body", "The model was not the problem. What differed was everything around the plan."],
+];
+---
+
+<Post title="Design system · Robo-Pi research" description="Tokens and components for the Robo-Pi research blog.">
+	<header class="ds-head wide">
+		<p class="eyebrow">Design system</p>
+		<h1>Quiet page, loud evidence</h1>
+		<p class="dek">
+			One rounded sans for reading, one mono for numbers and code, one accent for Robo-Pi. Color carries meaning, never
+			decoration: blue (lime in dark) is Robo-Pi and its runtime, slate is the coding harnesses, teal (cyan in dark) is what the
+			model or an extension owns.
+		</p>
+	</header>
+
+	<h2 class="ds-h">Color</h2>
+	<div class="swatches wide">
+		{
+			colors.map(([v, name]) => (
+				<div class="sw">
+					<span class="chip" style={`background: var(${v})`} />
+					<span class="sw-name">{name}</span>
+					<code>{v}</code>
+				</div>
+			))
+		}
+	</div>
+
+	<h2 class="ds-h">Type</h2>
+	<p class="ds-note sans">
+		Nunito for headings, body, captions and UI; Red Hat Mono for code, labels and tabular numbers. Sizes are fluid between
+		375 px and 1440 px.
+	</p>
+	<div class="scale wide">
+		{
+			scale.map(([v, name, sample]) => (
+				<div class="sc">
+					<span class="sc-meta sans">
+						{name}
+						<code>{v}</code>
+					</span>
+					<span class="sc-sample" style={`font-size: var(${v})`}>
+						{sample}
+					</span>
+				</div>
+			))
+		}
+	</div>
+
+	<h2 class="ds-h">Section anatomy</h2>
+	<p class="ds-note sans">Every section: a claim as the title, one TL;DR line, example before abstraction, and a summary box of at most three points.</p>
+
+	<SectionHead n="02" id="demo">Without a robot driver, the model rebuilds one every episode</SectionHead>
+	<TLDR>Left alone, a capable model writes its own robot driver, keeps a process alive and takes notes. It works, and it is paid for again in every episode.</TLDR>
+	<p>
+		Body copy reads at 17 to 19 px with a 40 rem measure. Terms are explained once, on hover, without interrupting the
+		reader who already knows them: <Term k="ik">IK</Term>, a <Term k="noise-band">noise band</Term>. Claims carry a quiet evidence mark: a direct count<Ev k="direct" />, a correlation<Ev k="correlation" />, or
+		our reading of a trajectory<Ev k="inference" />.
+	</p>
+	<Summary>
+		<ol>
+			<li><strong>Models rebuild infrastructure:</strong> 72–84% write a control script, 88–93% read the client source.</li>
+			<li><strong>It works, at a price:</strong> success is level, and Robo-Pi uses 43–68% of the tokens.</li>
+		</ol>
+	</Summary>
+
+	<h2 class="ds-h">Numbers</h2>
+	<NumberCards
+		cards={[
+			{ value: "0 → done", label: "Hero contrast, Robo-Pi tone.", tone: "accent" },
+			{ value: "43–68", unit: "%", label: "Measured quantity with evidence mark.", tone: "accent", ev: "direct" },
+			{ value: "72–84", unit: "%", label: "Coding-harness tone.", tone: "other" },
+			{ value: "−15", unit: "tasks", label: "Model or extension tone.", tone: "model" },
+		]}
+	/>
+
+	<h2 class="ds-h">Figures and data charts</h2>
+	<Figure n={4} claim="A caption opens with the claim the figure proves." caption="Then it says what is plotted, the unit, and how to read it. Captions use Inter at 14 px, and the figure number anchors a link.">
+		<div class="theme-chart" aria-label="Sample bar chart in the site Plotly theme"></div>
+	</Figure>
+
+	<h2 class="ds-h">Hover glossary</h2>
+	<p class="ds-note sans">Open state, as on hover, focus or tap.</p>
+	<p class="pinned">
+		A robot harness runs the closed loop the model is too slow to run.
+	</p>
+</Post>
+
+<script>
+	import { baseConfig, baseLayout, loadPlotly, onThemeChange, palette } from "../lib/plotly-theme";
+
+	document.querySelector(".pinned .hc")?.setAttribute("data-open", "");
+
+	const el = document.querySelector<HTMLElement>(".theme-chart")!;
+	const draw = async () => {
+		const Plotly = await loadPlotly();
+		const c = palette();
+		const base = baseLayout(c);
+		const harnesses = ["Robo-Pi", "Codex", "Claude Code", "Generic Pi"];
+		await Plotly.react(
+			el,
+			[
+				{
+					type: "bar",
+					orientation: "h",
+					y: harnesses,
+					x: [67, 66, 59, 54],
+					marker: { color: [c.accent, c.ink3, c.ink3, c.ink3] },
+					text: ["67", "66", "59", "54"],
+					textposition: "outside",
+					cliponaxis: false,
+					textfont: { family: c.sans, size: 12, color: c.ink },
+					hovertemplate: "%{y}: %{x} of 237<extra></extra>",
+				},
+			],
+			{
+				...base,
+				height: 220,
+				bargap: 0.45,
+				margin: { l: 8, r: 30, t: 8, b: 36 },
+				xaxis: { ...base.xaxis, range: [0, 80], title: { text: "Solved, of 237 attempts", font: { size: 11, color: c.ink3 } } },
+				yaxis: { ...base.yaxis, autorange: "reversed" },
+			},
+			baseConfig,
+		);
+	};
+	draw();
+	onThemeChange(draw);
+</script>
+
+<style>
+	.ds-head {
+		padding: clamp(3rem, 7vw, 5rem) 0 1rem;
+	}
+
+	.ds-head h1 {
+		margin: 0.6rem 0 0;
+		font-size: var(--text-h1);
+		font-weight: 450;
+		line-height: 1.02;
+		letter-spacing: -0.028em;
+	}
+
+	.dek {
+		max-width: 38rem;
+		font-size: var(--text-lede);
+		color: var(--ink-2);
+	}
+
+	.ds-h {
+		font-family: var(--font-sans);
+		font-size: var(--text-xs) !important;
+		font-weight: 600 !important;
+		letter-spacing: 0.1em !important;
+		text-transform: uppercase;
+		color: var(--ink-3);
+		margin: var(--space-8) 0 var(--space-4) !important;
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--rule);
+	}
+
+	.ds-note {
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.swatches {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+		gap: 1rem;
+		font-family: var(--font-sans);
+	}
+
+	.sw {
+		display: grid;
+		gap: 0.3rem;
+	}
+
+	.sw .chip {
+		height: 3.25rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--rule);
+	}
+
+	.sw-name {
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.sw code,
+	.sc code {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--ink-3);
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+
+	.scale {
+		display: grid;
+		gap: 1.4rem;
+	}
+
+	.sc {
+		display: grid;
+		grid-template-columns: 10rem 1fr;
+		gap: 1rem;
+		align-items: baseline;
+	}
+
+	.sc-meta {
+		display: grid;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.sc-sample {
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+
+	@media (max-width: 36rem) {
+		.sc {
+			grid-template-columns: 1fr;
+			gap: 0.3rem;
+		}
+	}
+
+	.pinned {
+		padding-bottom: 9rem;
+	}
+</style>

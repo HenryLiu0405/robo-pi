@@ -1,0 +1,22 @@
+---
+import { type EvidenceKind, evidence } from "../data/glossary";
+
+interface Props {
+	k: EvidenceKind;
+}
+
+const { k } = Astro.props;
+const e = evidence[k];
+const id = `ev-${k}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<sup class="hc ev" data-kind={k} tabindex="0" aria-describedby={id}
+	><span aria-hidden="true">{e.glyph}</span><span class="visually-hidden">{e.label}</span><span
+		class="hc-card"
+		role="tooltip"
+		id={id}
+		><span class="hc-title"><span class="ev-glyph" aria-hidden="true">{e.glyph}</span>{e.label}</span><span
+			class="hc-body">{e.def}</span
+		><a class="hc-link" href="/methods/#evidence">How we label evidence</a></span
+	></sup
+>

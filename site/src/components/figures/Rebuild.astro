@@ -1,0 +1,156 @@
+---
+import post from "../../data/post.json";
+
+const H = [
+	["robo-pi", "Robo-Pi"],
+	["codex", "Codex"],
+	["claude-code", "Claude Code"],
+	["pi", "Generic Pi"],
+] as const;
+const p = post.profile;
+const m = post.matched;
+const maxTok = Math.max(...H.map(([h]) => m[h].pooled.inputM));
+const maxTurns = Math.max(...H.map(([h]) => p[h].turns));
+const coding = H.slice(1).map(([h]) => h);
+const range = (f: (h: (typeof coding)[number]) => number) => {
+	const v = coding.map(f);
+	return Math.round(Math.min(...v) * 100) + "–" + Math.round(Math.max(...v) * 100) + "%";
+};
+---
+
+<div class="rb" data-reveal>
+	<div class="rb-grid" role="table" aria-label="Tasks solved, input tokens and turns per attempt for each harness">
+		<div class="rb-head" role="row">
+			<span role="columnheader">Harness</span>
+			<span role="columnheader">Solved of {m["robo-pi"].pooled.n}</span>
+			<span role="columnheader">Input tokens per attempt</span>
+			<span role="columnheader">Turns per attempt</span>
+		</div>
+		{
+			H.map(([h, label], i) => (
+				<div class="rb-row" data-h={h} role="row" style={"--d: " + i * 90 + "ms"}>
+					<span class="rb-name" role="rowheader">{label}</span>
+					<span class="rb-solved" role="cell">{m[h].pooled.successes}</span>
+					<span class="rb-bar" role="cell">
+						<span class="rb-track"><span class="rb-fill grow" style={"width: " + (m[h].pooled.inputM / maxTok) * 100 + "%; transition-delay: var(--d)"} /></span>
+						<span class="rb-val">{m[h].pooled.inputM.toFixed(2)}M</span>
+					</span>
+					<span class="rb-bar" role="cell">
+						<span class="rb-track"><span class="rb-fill grow" style={"width: " + (p[h].turns / maxTurns) * 100 + "%; transition-delay: var(--d)"} /></span>
+						<span class="rb-val">{p[h].turns}</span>
+					</span>
+				</div>
+			))
+		}
+	</div>
+	<p class="rb-note">
+		<strong>Where the coding harnesses' extra tokens go:</strong> in {range((h) => p[h].readClientSrc)} of their attempts the model first read the robot client's source code, and in {range((h) => p[h].writesScript)} it wrote its own robot control script. Robo-Pi ships the client with the runtime, so its attempts have no control script to write.
+	</p>
+</div>
+
+<style>
+	.rb {
+		font-family: var(--font-sans);
+	}
+
+	.rb-grid {
+		display: grid;
+		gap: 0.25rem;
+		max-width: 46rem;
+		margin-inline: auto;
+	}
+
+	.rb-head,
+	.rb-row {
+		display: grid;
+		grid-template-columns: 7rem 4.5rem minmax(0, 1fr) minmax(0, 0.8fr);
+		align-items: center;
+		gap: 0.9rem;
+	}
+
+	.rb-head {
+		padding-bottom: 0.4rem;
+		font-size: var(--text-xs);
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.rb-row {
+		--tone: var(--other);
+		height: 1.9rem;
+	}
+
+	.rb-row[data-h="robo-pi"] { --tone: var(--hue-robopi); }
+	.rb-row[data-h="codex"] { --tone: var(--hue-codex); }
+	.rb-row[data-h="claude-code"] { --tone: var(--hue-cc); }
+	.rb-row[data-h="pi"] { --tone: var(--hue-pi); }
+
+	.rb-name {
+		font-size: 13px;
+		font-weight: 650;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+
+	.rb-row[data-h="robo-pi"] .rb-name {
+		color: var(--h-sky-ink);
+	}
+
+	.rb-solved,
+	.rb-val {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
+	}
+
+	.rb-bar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 3.2rem;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.rb-val {
+		text-align: right;
+	}
+
+	.rb-track {
+		height: 0.7rem;
+		border-radius: 999px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	.rb-fill {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--tone);
+	}
+
+	.rb-note {
+		max-width: 46rem;
+		margin: 1.2rem auto 0;
+		font-size: 13px;
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 40rem) {
+		.rb-head,
+		.rb-row {
+			grid-template-columns: 5.5rem 2.2rem minmax(0, 1fr) minmax(0, 1fr);
+			gap: 0.5rem;
+		}
+
+		.rb-head span:nth-child(2) { font-size: 0; }
+		.rb-head span:nth-child(2)::after { content: "✓"; font-size: 12px; }
+		.rb-bar { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+		.rb-val { text-align: left; font-size: 11px; }
+		.rb-row { height: auto; padding: 0.3rem 0; }
+	}
+</style>

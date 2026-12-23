@@ -1,0 +1,159 @@
+---
+---
+
+<div class="hp-code" data-reveal>
+	<figure class="pane">
+		<figcaption><span class="file">my-policies/tools.py</span><span class="who">your model, registered as a Tool</span></figcaption>
+		<pre><code><span class="k">import</span> json
+<span class="k">from</span> urllib.request <span class="k">import</span> Request, urlopen
+<span class="k">from</span> pi_embodied.registry <span class="k">import</span> Tool
+<span class="k">from</span> pi_embodied.schemas <span class="k">import</span> obj, VECTOR
+
+<span class="k">def</span> <span class="f">infer</span>(ctx, args):
+    request = Request(<span class="s">"https://inference.example/policy"</span>, data=json.dumps(args).encode(),
+                      headers=&#123;<span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>&#125;)
+    <span class="k">with</span> urlopen(request, timeout=ctx.remaining()) <span class="k">as</span> reply:
+        <span class="k">return</span> json.load(reply)
+
+<span class="k">def</span> <span class="f">register</span>(add):
+    add(Tool(<span class="s">"my_policy"</span>, <span class="s">"Suggest joint targets from measured state."</span>,
+             obj(&#123;<span class="s">"state"</span>: VECTOR&#125;, <span class="s">"state"</span>), infer,
+             requires=(<span class="s">"action:joint_position"</span>,), version=<span class="s">"my-policy-v1"</span>))</code></pre>
+	</figure>
+	<figure class="pane cell">
+		<figcaption><span class="file">python(code)</span><span class="who">a cell the language model writes</span></figcaption>
+		<pre><code>obs = json.loads(Path(<span class="s">"observation.json"</span>).read_text())
+proposal = robot.<span class="f">call</span>(<span class="s">"demo_rl"</span>,
+    &#123;<span class="s">"position"</span>: obs[<span class="s">"position"</span>], <span class="s">"goal"</span>: obs[<span class="s">"goal"</span>]&#125;)
+print(proposal[<span class="s">"value"</span>])</code></pre>
+		<pre class="out"><code><span class="c"># one ee_delta row, about</span>
+[0.662, 1.0, -0.796, 0.0]</code></pre>
+	</figure>
+	<ol class="steps" role="list">
+		<li><b>Register</b> any Python function or inference service with <code>register(add)</code>.</li>
+		<li><b>Try it</b> on a recorded observation: no simulator, credential or weights needed.</li>
+		<li><b>Let a model choose it</b> on a live EFE task. Actions it sends, or returns for the model to send, pass the same gate and receipts as the model's own.</li>
+	</ol>
+</div>
+
+<style>
+	.hp-code {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		gap: 1rem 1.25rem;
+		font-family: var(--font-sans);
+	}
+
+	.pane {
+		margin: 0;
+		min-width: 0;
+		border-radius: 12px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	.pane:first-child {
+		grid-row: 1 / 3;
+	}
+
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		padding: 0.6rem 1rem;
+		border-bottom: 1px solid var(--rule);
+		font-size: 12.5px;
+	}
+
+	.file {
+		font-family: var(--font-mono);
+		font-weight: 600;
+		color: var(--accent-ink);
+	}
+
+	.cell .file {
+		color: var(--c-violet-ink);
+	}
+
+	.who {
+		color: var(--ink-3);
+	}
+
+	pre {
+		margin: 0;
+		padding: 0.9rem 1rem 1rem;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+
+	pre.out {
+		border-top: 1px dashed var(--rule-strong);
+		color: var(--c-green-ink);
+	}
+
+	.k { color: var(--c-violet-ink); font-weight: 600; }
+	.f { color: var(--accent-ink); }
+	.s { color: var(--c-orange-ink); }
+	.c { color: var(--ink-3); }
+
+	.steps {
+		display: grid;
+		gap: 0.7rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: s;
+		align-self: start;
+	}
+
+	.steps li {
+		counter-increment: s;
+		position: relative;
+		margin: 0;
+		padding-left: 2.2rem;
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.steps li::before {
+		content: counter(s);
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: 50%;
+		background: var(--accent-wash);
+		color: var(--accent-ink);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.steps b {
+		color: var(--ink);
+	}
+
+	.steps code {
+		font-size: 0.9em;
+	}
+
+	@media (max-width: 56rem) {
+		.hp-code {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.pane:first-child {
+			grid-row: auto;
+		}
+	}
+</style>

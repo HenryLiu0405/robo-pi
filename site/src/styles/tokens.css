@@ -1,0 +1,249 @@
+/* Robo-Pi site tokens. Light is Bench (zinc neutrals), dark is Night shift; both share one eight-hue OKLCH palette with stable roles. */
+:root {
+	color-scheme: light;
+
+	--font-serif: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+	--font-sans: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "Red Hat Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+	--bg: #fafafa;
+	--surface: #ffffff;
+	--sunk: #f4f4f5;
+	--ink: #26272b;
+	--ink-2: #52525b;
+	--ink-3: #8a8a93;
+	--rule: #e4e4e7;
+	--rule-strong: #d4d4d8;
+
+	--other: #71717a;
+	--other-ink: #52525b;
+	--other-wash: #f4f4f5;
+	--c-slate: #8a8a93;
+
+	/* Nine hues from Leo's reference at matched OKLCH lightness and chroma. Roles: sky = Robo-Pi and the core, orange = Claude Code, teal = Codex, periwinkle = generic Pi, violet = the language model, ochre = gate and budget, green = success and receipts, coral = failure and irreversible, rose = skills and robot Tools. Chrome (buttons, eyebrows, TOC, boxes) takes soft tints and spreads them so no hue dominates a section. */
+	--h-coral: oklch(0.680 0.140 19.8);
+	--h-coral-ink: oklch(0.500 0.120 19.8);
+	--h-coral-wash: oklch(0.960 0.019 19.8);
+	--h-orange: oklch(0.680 0.140 48.7);
+	--h-orange-ink: oklch(0.500 0.120 48.7);
+	--h-orange-wash: oklch(0.960 0.021 48.7);
+	--h-ochre: oklch(0.680 0.135 93.7);
+	--h-ochre-ink: oklch(0.500 0.100 93.7);
+	--h-ochre-wash: oklch(0.960 0.028 93.7);
+	--h-green: oklch(0.680 0.140 140.0);
+	--h-green-ink: oklch(0.500 0.120 140.0);
+	--h-green-wash: oklch(0.960 0.028 140.0);
+	--h-teal: oklch(0.680 0.119 180.6);
+	--h-teal-ink: oklch(0.500 0.088 180.6);
+	--h-teal-wash: oklch(0.960 0.028 180.6);
+	--h-sky: oklch(0.680 0.140 237.8);
+	--h-sky-ink: oklch(0.500 0.107 237.8);
+	--h-sky-wash: oklch(0.960 0.021 237.8);
+	--h-peri: oklch(0.680 0.140 275.7);
+	--h-peri-ink: oklch(0.500 0.120 275.7);
+	--h-peri-wash: oklch(0.960 0.018 275.7);
+	--h-violet: oklch(0.680 0.140 319.0);
+	--h-violet-ink: oklch(0.500 0.120 319.0);
+	--h-violet-wash: oklch(0.960 0.028 319.0);
+	--h-rose: oklch(0.680 0.140 352.0);
+	--h-rose-ink: oklch(0.500 0.120 352.0);
+	--h-rose-wash: oklch(0.960 0.024 352.0);
+
+	--accent: var(--h-ochre);
+	--accent-ink: var(--h-ochre-ink);
+	--accent-wash: var(--h-ochre-wash);
+	--model: var(--h-violet);
+	--model-ink: var(--h-violet-ink);
+	--model-wash: var(--h-violet-wash);
+	--warn: var(--h-ochre);
+	--danger: var(--h-coral);
+	--band: color-mix(in srgb, var(--ink) 6%, transparent);
+
+	--hue-robopi: var(--h-sky);
+	--hue-cc: var(--h-orange);
+	--hue-codex: var(--h-teal);
+	--hue-pi: var(--h-peri);
+	--hue-model: var(--h-violet);
+	--hue-gate: var(--h-ochre);
+	--hue-skill: var(--h-rose);
+	--hue-skill-ink: var(--h-rose-ink);
+	--hue-skill-wash: var(--h-rose-wash);
+	--hue-ok: var(--h-green);
+	--hue-fail: var(--h-coral);
+
+	--c-blue: var(--h-sky);
+	--c-teal: var(--h-teal);
+	--c-amber: var(--h-ochre);
+	--c-violet: var(--h-violet);
+	--c-coral: var(--h-coral);
+	--c-green: var(--h-green);
+	--c-orange: var(--h-orange);
+	--c-peri: var(--h-peri);
+	--c-blue-wash: var(--h-sky-wash);
+	--c-teal-wash: var(--h-teal-wash);
+	--c-amber-wash: var(--h-ochre-wash);
+	--c-violet-wash: var(--h-violet-wash);
+	--c-coral-wash: var(--h-coral-wash);
+	--c-green-wash: var(--h-green-wash);
+	--c-orange-wash: var(--h-orange-wash);
+	--c-peri-wash: var(--h-peri-wash);
+	--c-blue-ink: var(--h-sky-ink);
+	--c-teal-ink: var(--h-teal-ink);
+	--c-amber-ink: var(--h-ochre-ink);
+	--c-violet-ink: var(--h-violet-ink);
+	--c-coral-ink: var(--h-coral-ink);
+	--c-green-ink: var(--h-green-ink);
+	--c-orange-ink: var(--h-orange-ink);
+	--c-peri-ink: var(--h-peri-ink);
+
+	--shadow-1: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 16px rgba(9, 9, 11, 0.05);
+	--shadow-pop: 0 2px 6px rgba(9, 9, 11, 0.08), 0 16px 40px rgba(9, 9, 11, 0.12);
+
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-ui: 0.9375rem;
+	--text-body: clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem);
+	--text-lede: clamp(1.1875rem, 1.06rem + 0.5vw, 1.375rem);
+	--text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem);
+	--text-h2: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+	--text-h1: clamp(2.375rem, 1.6rem + 3.2vw, 4rem);
+	--text-numeral: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem);
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--space-7: 3rem;
+	--space-8: 4.5rem;
+	--space-9: 7rem;
+
+	/* Soft chrome: rules and fills for boxes, buttons and markers. Never solid ink, never all one hue. */
+	--chrome-rule: color-mix(in srgb, var(--h-ochre) 55%, var(--rule));
+	--chrome-fill: color-mix(in srgb, var(--h-ochre-wash) 70%, transparent);
+
+	/* Vertical rhythm. One scale for every page: text to text, text to a block (figure, table,
+	   callout), figure to its caption, heading to text, and section breaks. */
+	--flow-text: 1.15rem;
+	--flow-block: 3.25rem;
+	--flow-cap: 1rem;
+	--flow-cap-sm: 0.625rem;
+	--flow-head: 1.125rem;
+	--flow-sub: 3.25rem;
+	--flow-section: 7.25rem;
+
+	--radius-sm: 6px;
+	--radius: 12px;
+	--radius-lg: 18px;
+
+	--gutter: clamp(1.25rem, 5vw, 2rem);
+	--measure: 40rem;
+	--wide: 68rem;
+
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--dur-1: 160ms;
+	--dur-2: 320ms;
+	--dur-3: 640ms;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #07080a;
+	--surface: #0e1013;
+	--sunk: #050607;
+	--ink: #eef0ea;
+	--ink-2: #a3a9b2;
+	--ink-3: #6f757e;
+	--rule: #1a1d22;
+	--rule-strong: #2a2e35;
+	--other: #6b7a8f;
+	--other-ink: #95a3b6;
+	--other-wash: #121720;
+	--c-slate: #6f757e;
+	--h-coral: oklch(0.750 0.130 19.8);
+	--h-coral-ink: oklch(0.840 0.085 19.8);
+	--h-coral-wash: oklch(0.290 0.050 19.8);
+	--h-orange: oklch(0.750 0.130 48.7);
+	--h-orange-ink: oklch(0.840 0.090 48.7);
+	--h-orange-wash: oklch(0.290 0.050 48.7);
+	--h-ochre: oklch(0.750 0.130 93.7);
+	--h-ochre-ink: oklch(0.840 0.090 93.7);
+	--h-ochre-wash: oklch(0.290 0.050 93.7);
+	--h-green: oklch(0.750 0.130 140.0);
+	--h-green-ink: oklch(0.840 0.090 140.0);
+	--h-green-wash: oklch(0.290 0.050 140.0);
+	--h-teal: oklch(0.750 0.130 180.6);
+	--h-teal-ink: oklch(0.840 0.090 180.6);
+	--h-teal-wash: oklch(0.290 0.050 180.6);
+	--h-sky: oklch(0.750 0.130 237.8);
+	--h-sky-ink: oklch(0.840 0.088 237.8);
+	--h-sky-wash: oklch(0.290 0.050 237.8);
+	--h-peri: oklch(0.750 0.125 275.7);
+	--h-peri-ink: oklch(0.840 0.077 275.7);
+	--h-peri-wash: oklch(0.290 0.050 275.7);
+	--h-violet: oklch(0.750 0.130 319.0);
+	--h-violet-ink: oklch(0.840 0.090 319.0);
+	--h-violet-wash: oklch(0.290 0.050 319.0);
+	--h-rose: oklch(0.750 0.130 352.0);
+	--h-rose-ink: oklch(0.840 0.090 352.0);
+	--h-rose-wash: oklch(0.290 0.050 352.0);
+
+	--accent: var(--h-ochre);
+	--accent-ink: var(--h-ochre-ink);
+	--accent-wash: var(--h-ochre-wash);
+	--model: var(--h-violet);
+	--model-ink: var(--h-violet-ink);
+	--model-wash: var(--h-violet-wash);
+	--warn: var(--h-ochre);
+	--danger: var(--h-coral);
+	--band: color-mix(in srgb, var(--ink) 6%, transparent);
+
+	--hue-robopi: var(--h-sky);
+	--hue-cc: var(--h-orange);
+	--hue-codex: var(--h-teal);
+	--hue-pi: var(--h-peri);
+	--hue-model: var(--h-violet);
+	--hue-gate: var(--h-ochre);
+	--hue-skill: var(--h-rose);
+	--hue-skill-ink: var(--h-rose-ink);
+	--hue-skill-wash: var(--h-rose-wash);
+	--hue-ok: var(--h-green);
+	--hue-fail: var(--h-coral);
+
+	--c-blue: var(--h-sky);
+	--c-teal: var(--h-teal);
+	--c-amber: var(--h-ochre);
+	--c-violet: var(--h-violet);
+	--c-coral: var(--h-coral);
+	--c-green: var(--h-green);
+	--c-orange: var(--h-orange);
+	--c-peri: var(--h-peri);
+	--c-blue-wash: var(--h-sky-wash);
+	--c-teal-wash: var(--h-teal-wash);
+	--c-amber-wash: var(--h-ochre-wash);
+	--c-violet-wash: var(--h-violet-wash);
+	--c-coral-wash: var(--h-coral-wash);
+	--c-green-wash: var(--h-green-wash);
+	--c-orange-wash: var(--h-orange-wash);
+	--c-peri-wash: var(--h-peri-wash);
+	--c-blue-ink: var(--h-sky-ink);
+	--c-teal-ink: var(--h-teal-ink);
+	--c-amber-ink: var(--h-ochre-ink);
+	--c-violet-ink: var(--h-violet-ink);
+	--c-coral-ink: var(--h-coral-ink);
+	--c-green-ink: var(--h-green-ink);
+	--c-orange-ink: var(--h-orange-ink);
+	--c-peri-ink: var(--h-peri-ink);
+	--shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.25);
+	--shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--dur-1: 0ms;
+		--dur-2: 0ms;
+		--dur-3: 0ms;
+	}
+}

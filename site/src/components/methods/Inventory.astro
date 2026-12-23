@@ -1,0 +1,23 @@
+---
+import data from "../../data/methods.json";
+---
+
+<table>
+	<caption>Analysis tables behind this site</caption>
+	<thead>
+		<tr>
+			<th scope="col">What one row holds</th>
+			<th scope="col" class="num">Rows</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			data.inventory.map((r) => (
+				<tr>
+					<td>{r.what}</td>
+					<td class="num">{r.rows.toLocaleString("en-US")}</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>

@@ -1,0 +1,161 @@
+---
+import "../../lib/iso/iso.css";
+import { buildControlLoop } from "../../lib/iso/control-loop.mjs";
+
+interface Props {
+	fig?: string;
+}
+
+const { fig = "Fig 4" } = Astro.props;
+const { svg, live } = buildControlLoop();
+const keys = [
+	["1", "Model console: thinks in seconds to minutes"],
+	["2", "Python cell: state survives between cells"],
+	["3", "Skills, read on demand"],
+	["4", "Tools the cell can call"],
+	["5", "Controller: runs in milliseconds"],
+	["6", "Robot"],
+];
+---
+
+<control-loop class="cl iso" data-live={JSON.stringify(live)}>
+	<div class="cl-plate">
+		<span class="cl-corner" data-corner="fig">{fig}</span>
+		<span class="cl-corner" data-corner="title">Robo-Pi runtime</span>
+		<div class="cl-stage" set:html={svg} />
+		<span class="cl-corner" data-corner="hint">Two loops, two clocks</span>
+		<span class="cl-corner" data-corner="readout" aria-live="off">outer · cell 0 &nbsp; inner · 0 ticks</span>
+	</div>
+	<ol class="cl-keys">
+		{keys.map(([n, text]) => <li><span class="cl-n">{n}</span>{text}</li>)}
+		<li class="cl-loop slow"><span class="cl-swatch"></span>Slow loop: model, cell, controller</li>
+		<li class="cl-loop fast"><span class="cl-swatch"></span>Fast loop: controller and robot</li>
+	</ol>
+</control-loop>
+
+<script>
+	import { lineOnTop, translateAlong } from "../../lib/iso/iso-kit.mjs";
+
+	const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+	class ControlLoop extends HTMLElement {
+		connectedCallback() {
+			const L = JSON.parse(this.dataset.live!);
+			const slow = this.querySelector<SVGPathElement>('[data-part="slow-needle"]')!;
+			const fast = this.querySelector<SVGPathElement>('[data-part="fast-needle"]')!;
+			const carriage = this.querySelector<SVGGElement>('[data-part="carriage"]')!;
+			const readout = this.querySelector<HTMLElement>('[data-corner="readout"]')!;
+			const needle = (dial: number[], r: number, z: number, turn: number) => {
+				const a = turn * Math.PI * 2;
+				return lineOnTop([dial[0] - Math.sin(a) * 3, dial[1] + Math.cos(a) * 3], [dial[0] + Math.sin(a) * (r - 4), dial[1] - Math.cos(a) * (r - 4)], z + 0.2, L.P);
+			};
+			const ROUND = 6;
+			let frame = 0;
+			let start = 0;
+			const draw = (t: number) => {
+				const round = Math.floor(t / ROUND);
+				const phase = (t % ROUND) / ROUND;
+				const travel = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+				const ease = travel * travel * (3 - 2 * travel);
+				const y = L.travel[0] + (L.travel[1] - L.travel[0]) * ease;
+				carriage.setAttribute("transform", translateAlong(L.P, [0, y, 0]));
+				slow.setAttribute("d", needle(L.slowDial, L.slowR, L.slowZ, t / (ROUND * 4)));
+				fast.setAttribute("d", needle(L.fastDial, L.fastR, L.fastZ, t * 2.2));
+				readout.textContent = `outer · cell ${round + 1}   inner · ${Math.floor(t * 500).toLocaleString("en-US")} ticks`;
+			};
+			const tick = (now: number) => {
+				if (!start) start = now;
+				draw((now - start) / 1000);
+				frame = requestAnimationFrame(tick);
+			};
+			if (still.matches) {
+				draw(ROUND * 0.25);
+				return;
+			}
+			new IntersectionObserver((entries) => {
+				const visible = entries[entries.length - 1].isIntersecting;
+				if (visible && !frame) frame = requestAnimationFrame(tick);
+				if (!visible && frame) {
+					cancelAnimationFrame(frame);
+					frame = 0;
+					start = 0;
+				}
+			}, { rootMargin: "120px 0px" }).observe(this);
+		}
+	}
+
+	customElements.define("control-loop", ControlLoop);
+</script>
+
+<style is:global>
+	.cl {
+		display: block;
+		--anatomy-blue: var(--d-slow, #3e63dd);
+		--anatomy-green: var(--d-fast, #30a46c);
+	}
+
+	.cl-plate {
+		position: relative;
+		padding: 30px 0;
+		--anatomy-paper: var(--bg);
+	}
+
+	.cl-corner {
+		position: absolute;
+		font-family: var(--anatomy-mono);
+		font-size: 10.5px;
+		line-height: 1;
+		letter-spacing: 0.04em;
+		color: var(--anatomy-muted);
+		white-space: pre;
+	}
+
+	.cl-corner[data-corner="fig"], .cl-corner[data-corner="title"] { display: none; }
+	.cl-corner[data-corner="title"] { top: 18px; right: 20px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.1em; }
+	.cl-corner[data-corner="hint"] { bottom: 18px; left: 20px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.1em; }
+	.cl-corner[data-corner="readout"] { bottom: 18px; right: 20px; color: var(--anatomy-text); font-variant-numeric: tabular-nums; }
+
+	.cl .iso-line[data-flow] { animation-duration: var(--flow-dur, 1600ms); }
+	.cl [data-loop="slow"] .iso-line[data-flow], .cl .iso-wire[data-tone="blue"] .iso-line { --flow-dur: 5200ms; stroke-width: 1.1; }
+	.cl [data-loop="fast"] .iso-line[data-flow] { --flow-dur: 380ms; stroke-width: 1.1; }
+	.cl .iso-wire[data-tone="blue"] .iso-wire-end { stroke: var(--anatomy-blue); }
+	.cl .iso-wire[data-tone="green"] .iso-wire-end { stroke: var(--anatomy-green); }
+
+	.cl-keys {
+		list-style: none;
+		margin: 14px 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 18px;
+		font-family: var(--font-sans);
+		font-size: 13px;
+		line-height: 1.5;
+		font-weight: 550;
+		color: var(--ink-2);
+	}
+
+	.cl-keys li { display: inline-flex; align-items: center; gap: 7px; }
+
+	.cl-n {
+		display: inline-grid;
+		place-items: center;
+		width: 16px;
+		height: 16px;
+		font-family: var(--anatomy-mono);
+		font-size: 10px;
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--ink-3);
+		border-radius: 3px;
+	}
+
+	.cl-swatch { width: 18px; height: 0; border-top: 2px dashed currentColor; }
+	.cl-loop.slow { color: var(--model-ink); }
+	.cl-loop.fast { color: var(--h-sky-ink); }
+
+	@media (max-width: 560px) {
+		.cl-plate { padding: 44px 8px 64px; overflow: hidden; }
+		.cl-stage { margin: 0 -9%; }
+		.cl-corner[data-corner="hint"] { bottom: 38px; }
+	}
+</style>

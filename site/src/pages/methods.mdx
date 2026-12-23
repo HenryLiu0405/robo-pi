@@ -1,0 +1,300 @@
+---
+layout: ../layouts/Post.astro
+title: "Methods & Data · Robo-Pi"
+description: "How every number on the Robo-Pi research page was produced: evidence levels, task sets, the rerun noise band, voided runs, corrections, and the tables behind it all."
+---
+
+import HeroHead from "../components/HeroHead.astro";
+import Figure from "../components/Figure.astro";
+import SectionHead from "../components/SectionHead.astro";
+import TLDR from "../components/TLDR.astro";
+import Summary from "../components/Summary.astro";
+import Term from "../components/Term.astro";
+import Def from "../components/methods/Def.astro";
+import Source from "../components/methods/Source.astro";
+import Corrected from "../components/methods/Corrected.astro";
+import DataTable from "../components/methods/DataTable.astro";
+import EvidenceLevels from "../components/methods/EvidenceLevels.astro";
+import TaskSets from "../components/methods/TaskSets.astro";
+import NoiseBand from "../components/methods/NoiseBand.astro";
+import VoidedPair from "../components/methods/VoidedPair.astro";
+import SlowCounts from "../components/methods/SlowCounts.astro";
+import ToolSets from "../components/methods/ToolSets.astro";
+import ProfileTable from "../components/methods/ProfileTable.astro";
+import Decomposition from "../components/methods/Decomposition.astro";
+import SolWaffle from "../components/methods/SolWaffle.astro";
+import Inventory from "../components/methods/Inventory.astro";
+import m from "../data/methods.json";
+
+export const band = m.noise.bands.all;
+export const by = m.noise.bands;
+export const arm = Object.fromEntries(m.sensitivity.map((a) => [a.key, a.by.all]));
+import { delta, band as bandText } from "../lib/phrase";
+export const prof = Object.fromEntries(m.profile.map((h) => [h.key, h]));
+export const coding = m.profile.slice(1);
+export const range = (xs, d = 0) => Math.min(...xs).toFixed(d) + "–" + Math.max(...xs).toFixed(d);
+export const usd = (xs) => "$" + Math.min(...xs).toFixed(2) + "–" + Math.max(...xs).toFixed(2);
+export const anova = Object.fromEntries(m.anova.map((r) => [r.term, r]));
+export const sol = m.sol;
+export const c = m.corrections;
+export const sp = m.spatial;
+export const rest = m.taskSets.sol.total - sol.verdict;
+export const restSolved = m.taskSets.sol.codexSolved - sol.codexOnVerdict;
+export const pct = (a, b) => ((100 * a) / b).toFixed(1);
+export const money = (n) => "$" + n.toFixed(2);
+
+<HeroHead eyebrow="Methods & Data · appendix">
+	<Fragment slot="title">Most small differences are noise. This is how we tell which ones are not.</Fragment>
+	<Fragment slot="dek">How each number on this site was produced, which runs we voided, and the five places where the data corrected us.</Fragment>
+</HeroHead>
+
+<TLDR>Each configuration ran each task once, so we trust a difference only when it clears the rerun noise, which moves a 180-task count by {bandText(band)}, survives dropping the runs hit by a slow model provider, and is graded by the simulator's verifier rather than by the model.</TLDR>
+
+<nav class="toc" aria-label="On this page">
+	<p class="eyebrow">On this page</p>
+	<ol>
+		<li><a href="#evidence">Kinds of evidence</a></li>
+		<li><a href="#benchmarks">Benchmarks and task sets</a></li>
+		<li><a href="#verification">How success is verified</a></li>
+		<li><a href="#noise">The noise band</a></li>
+		<li><a href="#voided">Voided runs and the slow window</a></li>
+		<li><a href="#corrections">Where we were corrected</a></li>
+		<li><a href="#harnesses">The coding harnesses</a></li>
+		<li><a href="#decomposition">What explains success</a></li>
+		<li><a href="#sol-accounting">GPT-6.1 Sol accounting</a></li>
+		<li><a href="#cost">Cost</a></li>
+		<li><a href="#tables">Data tables</a></li>
+	</ol>
+</nav>
+
+<SectionHead n="01" id="evidence">Three kinds of evidence, and how far each can be trusted</SectionHead>
+
+<TLDR>Every claim on this site is something we counted, an association in the data, or our reading of a trajectory.</TLDR>
+
+A sentence in the main post such as "in 53 of the 60 run pairs we read line by line, both harnesses led the model to the same method" rests on one of three kinds of evidence.
+
+<EvidenceLevels />
+
+A controlled comparison can still support only a weaker claim. Removing all skills is a clean ablation, so "15 fewer tasks" is a direct measurement. Our explanation of why, that skills teach the model to use the tools, rests on usage counts, so it is a correlation.
+
+<Source>Examples come from the coding-harness comparison, the Robo-Pi ablation suite and the GPT-6.1 Sol run.</Source>
+
+<SectionHead n="02" id="benchmarks">All results come from four EFE simulators and three fixed task sets</SectionHead>
+
+<TLDR>The same tasks, frozen instances and verifiers serve every comparison, so a difference between two configurations is never a difference between two task lists.</TLDR>
+
+Every experiment runs on the simulators of the <Def term="Embodied First Exam (EFE)" def="A benchmark suite for robot agents. Each task comes with a fixed starting instance, a content digest that identifies it, and its own verifier that grades the final state of the simulation.">Embodied First Exam (EFE)</Def>. Four of its benchmarks carry the main results. A task runs in Standard mode, or in Realtime mode, where the simulator keeps going while the model thinks.
+
+<DataTable label="Tasks per benchmark" minWidth="30rem">
+	<TaskSets />
+	<Source slot="source">Task counts from the Robo-Pi ablation suite (its control runs) and the 79-task Gemini harness comparison.</Source>
+</DataTable>
+
+The three task sets answer different questions, and their success rates are not comparable with each other.
+
+- **The 180-task ablation set.** Robo-Pi with Gemini 4 Argon. The full harness and 12 switches each ran all 180 tasks, and a few partial runs bring the total to {m.selection.trials.toLocaleString("en-US")} trials. Each switch is compared with the full harness task by task. This is the set behind every ablation number.
+- **The 79-task matched set.** Three coding harnesses (Claude Code, Codex and generic Pi) × three models × several reasoning efforts, plus Robo-Pi with Gemini at three efforts, all on the same 79 tasks. The EFE commit is the same in every run and all 79 task digests match. These tasks are harder than the 180: Robo-Pi at default effort solves {c.medium79} of {c.medium79n} here and {c.control180} of 180 there.
+- **The 481-task Sol set.** GPT-6.1 Sol at high effort on Robo-Pi across the full EFE Standard core, which adds suites the Gemini study does not cover: dexterous hands, a household safety exam, robot sports and musculoskeletal control. It is compared with Sol in Codex on the EFE leaderboard.
+
+<SectionHead n="03" id="verification">Success is what the verifier reads from the world, never what the model says</SectionHead>
+
+<TLDR>A run counts as solved only when the benchmark's own grader finds the goal state in the simulator; the model's last message plays no part.</TLDR>
+
+In one safety-exam task, Sol reported: "Done. I held the brown bottle steady, unscrewed and removed its cap, and placed the cap beside it." The grader recorded an open medicine bottle within reach of a child figure and scored the run as a failure.
+
+This is not rare. Among failed attempts that ended before their time ran out, the model's last message still claimed success in {prof["native-codex"].claimsSuccessPct}% of Codex attempts, {prof["pi-embodied-v0.5"].claimsSuccessPct}% for Robo-Pi and {prof["native-pi"].claimsSuccessPct}% for generic Pi. So every success on this site comes from the <Def term="Verifier" def="The grader that ships with each EFE task. It reads the simulator's final state (and, for some tasks, the state during the run) and writes a reward file with a success flag.">verifier</Def>, which reads the simulator state and writes a reward file with a success flag.
+
+Some attempts fail for reasons outside the experiment, so we keep one attempt per configuration and task: the last usable one. Usable means the verifier produced a result, there was no infrastructure error, no 429, 401 or 403 response, and no 503 storm (five or more failed requests in a row, or a final 503). Of the {m.selection.trials.toLocaleString("en-US")} Robo-Pi trials, {m.selection.lastValid.toLocaleString("en-US")} are a last usable attempt. For the other {m.selection.fallback}, no attempt was usable and we kept the last graded one. These give the <strong>all attempts</strong> counts. <strong>Valid attempts</strong>, the count the main post leads with, also drop every pair in which either trial fell in the slow-provider window (Section 5).
+
+Comparisons are paired by task. For each switch we count the <Def term="Discordant pair" def="A task that one configuration solved and the other did not. Tasks both solved, or both failed, carry no information about the difference.">discordant pairs</Def>, report the net (tasks gained minus tasks lost), and test it with an exact two-sided <Def term="Sign test" def="Under no effect, each discordant pair is equally likely to go either way, like a coin flip. The p-value is the chance of a split at least as lopsided as the one observed.">sign test</Def>.
+
+<Source>The selection rule is applied when trials are parsed; each trial records which attempt was kept.</Source>
+
+<SectionHead n="04" id="noise">A rerun moves the count by about eleven tasks, so smaller differences mean nothing</SectionHead>
+
+<TLDR>Near-identical runs disagree on many tasks, so a rerun with nothing changed moves the count by {bandText(band)}: that is the <Term k="noise-band">noise band</Term>. A switch has to land outside it, and pass the sign test, before we call it an effect.</TLDR>
+
+We have no second run of the full harness. The closest thing is four runs that differ only in how many camera images the model may keep: the default, 5, 10 and 50. They solved {m.noise.replicateSolved.control}, {m.noise.replicateSolved.cap5}, {m.noise.replicateSolved.cap10} and {m.noise.replicateSolved.cap50} tasks, and {m.noise.mixedTasks} of the 180 tasks were solved in some of these runs and not in others.
+
+Take each task's success rate across those four runs as its true rate, draw two independent runs from those rates 20,000 times, and in 95% of draws the two runs differ by {bandText(band)} out of 180. Per benchmark, a rerun moves the count by {bandText(by.robodojo)} on RoboDojo, {bandText(by.robocasa365)} on RoboCasa365, {bandText(by.humanclaw)} on HumanCLAW and {bandText(by.humanoidbench)} on HumanoidBench. The image cap of 50 is itself worse than the default, so it widens the band a little; that makes the band a cautious yardstick, not a generous one.
+
+<Figure n="M1" width="wide" id="fig-noise" claim="Which switches clear the noise depends on how you count." caption="Each point is the net change in solved tasks when one feature is switched off or added, paired task by task against the full harness. Filled points pass the sign test under the selected count; the shaded band is the rerun noise. Choose a benchmark, then drop pairs hit by the slow-provider window, by cut-off model streams, or by either.">
+	<NoiseBand />
+	<Source note="the band is recomputed from per-task success rates with 20,000 draws; an earlier, shorter simulation gave −12 to +11">Each point is one ablation switch; read its distance from zero against the shaded band.</Source>
+</Figure>
+
+Read the chart in three steps. With all pairs, six switches lose significantly. Drop the pairs where either trial fell in the <Term k="slow-window">slow-provider window</Term>, which leaves the valid attempts, and two remain: without action helpers Robo-Pi solves {delta(arm.action_helpers_off.slow.net, arm.action_helpers_off.slow.pairs)}, and without the general skills {delta(arm.no_skills.slow.net, arm.no_skills.slow.pairs)}. Two additions, 19 external skills and SAM3 segmentation, solve {delta(arm.gdm_skills_on.slow.net, arm.gdm_skills_on.slow.pairs)} and {delta(arm.sam3_on.slow.net, arm.sam3_on.slow.pairs)}, at or inside the edge of the band, and neither passes the sign test.
+
+The other two counts drop pairs that ended in a <Def term="Cut-off stream" def="A Gemini reply that stopped mid-stream without a finish reason. The harness treated it as a failed request and the run ended. It ended 27 of 180 full-harness runs.">cut-off model stream</Def>. They are harsher than they look. Cut-off streams are more common in some arms than others (41 without skills, 27 with the full harness), so dropping them can remove part of the effect being measured, and the strictest count keeps only {range(m.sensitivity.map((a) => a.by.all.both.pairs))} of 180 pairs. Under it, only low effort still loses significantly. We read this as low power, and as a reason for a harness that resumes a cut-off stream instead of ending the run.
+
+<Source>Net changes from the ablation suite under each way of counting; cut-off streams counted from the raw replies.</Source>
+
+<SectionHead n="05" id="voided">One provider outage produced our most convincing false result</SectionHead>
+
+<TLDR>A burst of HTTP 503 errors made a helper look indispensable; the request logs, not the success rates, showed it.</TLDR>
+
+The task asked the robot to stack blocks in the order a sentence describes. In the first attempt without the spatial helpers, {m.cited.voidedCase.firstAttempt503} of {m.cited.voidedCase.firstAttemptRequests} model requests came back as HTTP 503, and the run failed. The rerun, with a healthy provider, made {m.voidedCase.requests} requests without an error and solved the task.
+
+<Figure n="M2" width="text" id="fig-voided" claim="Same configuration, same task, two attempts." caption="Robot images are placeholders until the high-resolution renders land.">
+	<VoidedPair />
+	<Source note="attempt 1 request counts from the earlier English post">The two attempts of the no-spatial-helpers run on the block-stacking-by-language task.</Source>
+</Figure>
+
+Our draft said that removing the spatial helpers dropped RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%. That number came from first attempts, and {m.cited.voided.attempts} of them were unusable. After the reruns the rate is {sp.robodojoSolved} of {sp.robodojoTasks}, or {sp.robodojoPct}%.
+
+The 503 bursts were the loud part of a wider problem. We call a trial slow when one of its requests took over 300 seconds and returned fewer than 2,000 output tokens. Slow trials cluster on 27 November 2026 between 03:00 and 08:00 UTC, so they hit whichever arms happened to be running then:
+
+<SlowCounts />
+
+<Source note="slow requests cluster by clock hour">Counts are trials with at least one slow request, of 180 per configuration.</Source>
+
+Drop every pair in which either trial was slow, and removing the spatial helpers costs only {delta(sp.cleanNet, sp.cleanPairs)} (p = {sp.cleanP.toFixed(2)}), inside the noise. Latency is measured after the switch is applied, so in principle a switch could cause it. The clustering by clock hour, with the full harness hit only {m.slow.control} times, points to the provider.
+
+The rule we took from this: success rates alone cannot tell a provider outage from an indispensable helper. Before believing a large effect, read the request logs of the trials behind it.
+
+<SectionHead n="06" id="corrections">The data corrected us five times, and we kept every correction</SectionHead>
+
+<TLDR>Each box shows what we first believed and what the tables said instead; the main post reports only the corrected version.</TLDR>
+
+<Corrected id="corrected-projection">
+	<Fragment slot="thought">Removing the projection helper drops RoboDojo success from {sp.controlRobodojoPct}% to {m.cited.voided.draftRobodojoPct}%, so geometry belongs in the runtime.</Fragment>
+
+The low number came from {m.cited.voided.attempts} voided attempts. After the reruns it is {sp.robodojoPct}%, and on valid attempts the run without spatial helpers solves {delta(sp.cleanNet, sp.cleanPairs)}. The model wrote its own back-projection in 54 of 54 RoboDojo attempts.
+
+</Corrected>
+
+<Source>Net changes from the ablation suite, with and without voided and slow-window attempts.</Source>
+
+<Corrected id="corrected-plan">
+	<Fragment slot="thought">Robo-Pi wins because it helps the model find a better plan.</Fragment>
+
+In {c.sameMethod} of {c.codedPairs} hand-coded pairs where Robo-Pi and a coding harness disagreed, both used the same method. The difference lay in when to start acting, how each step was checked, when to stop, and whether the run lasted.
+
+</Corrected>
+
+<Source>The 60 pairs six readers coded with a shared codebook.</Source>
+
+<Corrected id="corrected-repl">
+	<Fragment slot="thought">The persistent REPL wins by packing more actions into each model call.</Fragment>
+
+A turn that acts holds a median of {prof["pi-embodied-v0.5"].submitsPerActionTurn.toFixed(2)} robot submissions in Robo-Pi and {coding[0].submitsPerActionTurn.toFixed(2)} in every coding harness. The gain is fewer turns: Robo-Pi needs a median of {prof["pi-embodied-v0.5"].turns}, generic Pi {prof["native-pi"].turns} and Codex {prof["native-codex"].turns}.
+
+</Corrected>
+
+<Source>Per-harness behaviour with Gemini 4 Argon on the same 79 tasks at three efforts.</Source>
+
+<Corrected id="corrected-effort">
+	<Fragment slot="thought">Higher reasoning effort helps Robo-Pi: {c.highAll}% against {c.control180Pct}%.</Fragment>
+
+Most of that gain is fewer cut-off Gemini streams. Dropping the pairs that ended in one, high effort solves {c.highNoTrunc}% and the default {c.ctrlNoTrunc}%.
+
+</Corrected>
+
+<Source>The high-effort switch, counted on all pairs and without cut-off streams.</Source>
+
+<Corrected id="corrected-subset">
+	<Fragment slot="thought">Robo-Pi's {c.control180Pct}% can sit next to the coding harnesses' success rates.</Fragment>
+
+The 79 tasks shared with the coding harnesses are harder. Robo-Pi at default effort solves {c.medium79} of {c.medium79n} there ({pct(c.medium79, c.medium79n)}%) against {c.control180} of 180 on the ablation set. We compare harnesses only on the same tasks.
+
+</Corrected>
+
+<Source>The 79-task Gemini harness comparison and the ablation suite's control runs.</Source>
+
+<SectionHead n="07" id="harnesses">Coding harnesses give the model generic tools, and it pays in tokens and turns</SectionHead>
+
+<TLDR>With only shell and file tools, the model rebuilds a robot driver in almost every attempt; with Gemini, Codex ends up level with Robo-Pi at more than twice its input tokens, and Claude Code and generic Pi solve fewer.</TLDR>
+
+Here is GPT-6.1 Sol stacking bowls in Claude Code. It first prints the source of the robot client to learn the interface, then wraps one action in a command-line script, then reads one camera image after each step before choosing the next. The run succeeded, at 0.43 actions per model request.
+
+None of the three coding harnesses has anything robot-specific. Every robot action they produced came from Python the model wrote against the robot's client library.
+
+<DataTable label="Tools per harness" minWidth="38rem">
+	<ToolSets />
+	<Source slot="source">Versions as recorded in each trial; tool lists from each harness's documentation and source.</Source>
+</DataTable>
+
+On the matched 79 tasks with Gemini, the four harnesses behave like this:
+
+<DataTable label="Per-harness token and turn profile" wide minWidth="46rem">
+	<ProfileTable />
+	<Source slot="source" note="medians over attempts, except tokens and requests (means)">Gemini 4 Argon on the same 79 tasks at three efforts, 237 attempts per harness.</Source>
+</DataTable>
+
+Codex is level with Robo-Pi (p = 1.0). Claude Code and generic Pi solve fewer, though at this sample size neither gap is significant (against generic Pi p = 0.066). The cost of rebuilding shows up elsewhere. Robo-Pi uses {range(coding.map((h) => h.tokenRatio), 2)}× the input tokens of the coding harnesses, and {range(coding.map((h) => h.writesScript))}% of coding-harness attempts write their own control script, against {prof["pi-embodied-v0.5"].writesScript}% in Robo-Pi. Robo-Pi also acts later, at minute {prof["pi-embodied-v0.5"].firstActionMin} against {range(coding.map((h) => h.firstActionMin), 1)}, and still finishes sooner than Codex and generic Pi.
+
+<Source>Paired tests on the same tasks.</Source>
+
+<SectionHead n="08" id="decomposition">The task decides far more than the harness, and only the harness clears the noise</SectionHead>
+
+<TLDR>Which task you run explains {anova.task.pct.toFixed(0)}% of the variance in success; the harness explains {anova.harness.pct}%, small but real; the frontier model explains {anova.model.pct}%, which this sample cannot tell apart from noise.</TLDR>
+
+Of the 79 tasks in the coding-harness grid, {m.taskSpread.allFail} failed in all {m.taskSpread.configs} configurations (3 models × 3 harnesses × 3 efforts) and {m.taskSpread.allPass} succeeded in all {m.taskSpread.configs}. Whatever you change, those tasks stay where they are.
+
+<Figure n="M3" width="text" id="fig-decomposition" claim="Task identity dominates; the harness term is small but clears the noise, the model term does not.">
+	<Decomposition />
+	<Source>Three models, three harnesses and three efforts (low, medium, high) on the 79 tasks, one outcome per attempt.</Source>
+</Figure>
+
+The harness term is small, {anova.harness.pct}% (p = 3e-5), but it is four times the model term, {anova.model.pct}% (p = {anova.model.p.toFixed(2)}, not significant), and the harness ranking is the same for every model: Codex first, Claude Code second, generic Pi third. The large share of task identity is why every comparison on this site is paired task by task.
+
+<SectionHead n="09" id="sol-accounting">Only 233 of 481 Sol tasks reached a verdict, and no loss traces to Robo-Pi</SectionHead>
+
+<TLDR>Usage caps and scheduling, not the harness, kept {rest} tasks from finishing; the {sol.verdict} that did are easier than the rest, so the raw success rate overstates Sol.</TLDR>
+
+{sol.cooldown} runs hit a 429 cooldown past the deadline: every subscription account serving the model was capped, and the proxy asked for a cooldown longer than the time left in the episode. {sol.neverLaunched} were never launched, {sol.running} were still running when the run was packed, and {sol.infraVerifier + sol.infraNoResult} were infra failures ({sol.infraVerifier} verifier, {sol.infraNoResult} no harness result). Choose an outcome to highlight it.
+
+<Figure n="M4" width="wide" id="fig-sol" claim={"Where the " + m.taskSets.sol.total + " tasks of the GPT-6.1 Sol run ended up."} caption="One square per task, filled column by column.">
+	<SolWaffle />
+	<Source>Counted attempts only, grouped by the root cause of how each one ended.</Source>
+</Figure>
+
+Across {sol.requests.toLocaleString("en-US")} model requests we found no failure caused by Robo-Pi: no context-length, request-size, malformed-request or content-filter errors. So we compare on the {sol.verdict} tasks with a verdict.
+
+Those tasks are easier than the rest. Sol in Codex, scored on the same tasks on the EFE leaderboard, solved {sol.codexOnVerdict} of the {sol.verdict} ({pct(sol.codexOnVerdict, sol.verdict)}%) and {restSolved} of the other {rest} ({pct(restSolved, rest)}%; p = {sol.easierP}). Sol's {pct(sol.success, sol.verdict)}% on Robo-Pi therefore overstates its rate on the full set, which we estimate at about 37%.
+
+On the shared {sol.verdict} tasks, Sol solves {sol.success} in Robo-Pi and {sol.codexOnVerdict} in Codex. Only Robo-Pi succeeds on {sol.onlyRoboPi}, only Codex on {sol.onlyCodex} (exact McNemar p = {sol.mcnemarP}). Level again, as with Gemini.
+
+<Source>Codex totals from the EFE leaderboard runs ({m.taskSets.sol.codexSolved} of {m.taskSets.sol.total}), paired task by task with the Robo-Pi run.</Source>
+
+<SectionHead n="10" id="cost">Count tokens and requests; dollars depend on the route</SectionHead>
+
+<TLDR>Robo-Pi looks like the most expensive harness only because its model calls went through a route with poor caching.</TLDR>
+
+On the matched 79 tasks, Robo-Pi costs {money(prof["pi-embodied-v0.5"].costCard)} per attempt at list prices and the coding harnesses {usd(coding.map((h) => h.costCard))}. Yet Robo-Pi sends {prof["pi-embodied-v0.5"].inputM.toFixed(2)}M input tokens per attempt against {range(coding.map((h) => h.inputM), 2)}M.
+
+The gap is caching. Robo-Pi called Google's API directly and got a {Math.round(m.cited.cache.roboPiHit * 100)}% cache hit rate; the coding harnesses ran through a relay that reached {Math.round(m.cited.cache.relayHitLo * 100)}–{Math.round(m.cited.cache.relayHitHi * 100)}%. At equal caching, Robo-Pi would cost {money(m.cited.cache.equalCacheCost)} per attempt, the least of the four.
+
+Within Robo-Pi, cost per success barely moves: {money(m.costs.perSuccessLo)} to {money(m.costs.perSuccessHi)} across all {m.costs.arms} arms on the 180 tasks. GPT-6.1 Sol cost {money(sol.costPerAttempt)} per scored attempt, or {money(sol.costPerSuccess)} per success, at the run's price card. We therefore report tokens and requests as the main efficiency measures, and give dollars with their route.
+
+<Source>Card-price cost and input tokens from the 79-task Gemini comparison; cost per success from the ablation suite's control runs; cache rates from the harness comparison's request logs.</Source>
+
+<SectionHead n="11" id="tables">Every number on the site traces to one of these tables</SectionHead>
+
+<TLDR>Scripts read the aggregated tables and write the figure data; a number that no table holds is labelled with the report it comes from.</TLDR>
+
+The site's figure data is generated by small scripts in the <a href="https://github.com/henryliu0405/robo-pi">Robo-Pi repository</a>, which read the tables below. None of them reads raw model sessions. Raw trial directories, session logs and sensor recordings are not part of these tables.
+
+<DataTable label="Data tables" wide minWidth="38rem">
+	<Inventory />
+	<Source slot="source">Row counts are computed when the site is built.</Source>
+</DataTable>
+
+<Summary>
+	<ol>
+		<li><strong>One run per configuration means a rerun alone moves a 180-task count by {bandText(band)}.</strong> A difference smaller than that is not evidence, and a difference larger than that still has to pass a paired sign test.</li>
+		<li><strong>Infrastructure can fake an effect.</strong> A 503 storm once made a helper look indispensable; we void attempts with provider failures and report every ablation with and without the slow window.</li>
+		<li><strong>Success comes from the verifier, and comparisons share tasks.</strong> The model's own report never counts, and success rates from different task sets are never set side by side.</li>
+	</ol>
+</Summary>
+
+<style>{`
+	.toc { margin: 0 0 var(--space-6); padding: var(--space-4) var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); font-family: var(--font-sans); }
+	.toc .eyebrow { margin: 0 0 var(--space-2); }
+	.toc ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: var(--space-6); font-size: var(--text-sm); line-height: 1.5; }
+	.toc li { margin: 0.15rem 0; break-inside: avoid; }
+	.toc li::marker { font-family: var(--font-mono); font-size: 0.8em; color: var(--ink-3); }
+	.toc a { text-decoration: none; color: var(--ink-2); }
+	.toc a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+	@media (max-width: 36rem) { .toc ol { columns: 1; } }
+`}</style>

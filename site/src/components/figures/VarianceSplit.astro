@@ -1,0 +1,212 @@
+---
+import post from "../../data/post.json";
+
+const s = post.swing;
+const bars = [
+	{ k: "Task", v: s.shares.task, tone: "task" },
+	{ k: "Harness", v: s.shares.harness, tone: "harness" },
+	{ k: "Effort", v: s.shares.effort, tone: "small" },
+	{ k: "Model", v: s.shares.model, tone: "model" },
+	{ k: "Pairs of factors", v: s.shares.interactions, tone: "pairs" },
+	{ k: "Unexplained", v: s.shares.residual, tone: "rest" },
+];
+const NAMES: Record<string, string> = { codex: "Codex", "claude-code": "Claude Code", pi: "Generic Pi", sol: "Sol", gemini: "Gemini", opus: "Opus" };
+const groups = [
+	{ k: "Change the harness", sub: "best minus worst harness, for each model", tone: "harness", mean: s.harnessGapMean, items: Object.entries(s.harnessGap) },
+	{ k: "Change the model", sub: "best minus worst model, for each harness", tone: "model", mean: s.modelGapMean, items: Object.entries(s.modelGap) },
+];
+const MAX = 10;
+---
+
+<div class="vs">
+	<p class="vs-h">Extra tasks solved, of {s.tasks}, per model-and-effort setting</p>
+	<div class="vs-groups">
+		{
+			groups.map((g) => (
+				<div class="vs-g" data-tone={g.tone} role="img" aria-label={g.k + ": " + g.items.map(([n, v]) => NAMES[n] + " " + v).join(", ") + "; average " + g.mean}>
+					<p class="vs-l">
+						{g.k}
+						<span>{g.sub}</span>
+					</p>
+					{g.items.map(([n, v]) => (
+						<div class="vs-row">
+							<span class="vs-n">{NAMES[n]}</span>
+							<span class="vs-track">
+								<span class="vs-fill" style={"width: " + (v / MAX) * 100 + "%"} />
+							</span>
+							<span class="vs-v">{v.toFixed(1)}</span>
+						</div>
+					))}
+					<p class="vs-mean">
+						average <b>{g.mean.toFixed(1)}</b> tasks
+					</p>
+				</div>
+			))
+		}
+	</div>
+
+	<p class="vs-h">Share of the variance in pass or fail</p>
+	<div class="vs-bar" role="img" aria-label={bars.map((b) => b.k + " " + b.v + "%").join(", ")}>
+		{bars.map((b) => <span class="seg" data-tone={b.tone} style={"--w: " + b.v} />)}
+	</div>
+	<ul class="vs-key">
+		{
+			bars.map((b) => (
+				<li data-tone={b.tone}>
+					<i />
+					{b.k} <b>{b.v}%</b>
+				</li>
+			))
+		}
+	</ul>
+	<p class="vs-gloss"><b>Pairs of factors</b> are the combinations: {Object.entries(s.pairs).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.replace(" x ", " × ") + " " + v + "%").join(", ")}. <b>Unexplained</b> is what the factors don't account for, including run-to-run randomness; each configuration ran once, so we can't separate the two.</p>
+</div>
+
+<style>
+	.vs {
+		font-family: var(--font-sans);
+		font-size: 13px;
+		--c-task: color-mix(in srgb, var(--ink-3) 55%, var(--sunk));
+		--c-pairs: color-mix(in srgb, var(--ink-3) 30%, var(--sunk));
+		--c-rest: var(--sunk);
+	}
+
+	[data-tone="task"] { --tone: var(--c-task); }
+	[data-tone="harness"] { --tone: var(--h-teal); --tone-ink: var(--h-teal-ink); }
+	[data-tone="model"] { --tone: var(--model); --tone-ink: var(--model-ink); }
+	[data-tone="small"] { --tone: var(--ink-3); }
+	[data-tone="pairs"] { --tone: var(--c-pairs); }
+	[data-tone="rest"] { --tone: var(--c-rest); }
+
+	.vs-h {
+		margin: 0 0 0.8rem;
+		font-size: var(--text-xs);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.vs-groups {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem 2.5rem;
+		margin-bottom: 2.4rem;
+	}
+
+	.vs-l {
+		margin: 0 0 0.6rem;
+		font-weight: 700;
+		color: var(--tone-ink);
+	}
+
+	.vs-l span {
+		display: block;
+		font-size: 11.5px;
+		font-weight: 400;
+		color: var(--ink-3);
+	}
+
+	.vs-row {
+		display: grid;
+		grid-template-columns: 5.6rem minmax(0, 1fr) 2.2rem;
+		align-items: center;
+		gap: 0.5rem;
+		height: 1.6rem;
+	}
+
+	.vs-n {
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+
+	.vs-track {
+		height: 0.7rem;
+		border-radius: 999px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		overflow: hidden;
+	}
+
+	.vs-fill {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--tone);
+	}
+
+	.vs-v {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.vs-mean {
+		margin: 0.5rem 0 0;
+		color: var(--ink-3);
+	}
+
+	.vs-mean b {
+		font-family: var(--font-mono);
+		font-size: 15px;
+		color: var(--tone-ink);
+	}
+
+	.vs-bar {
+		display: flex;
+		height: 22px;
+		border-radius: 4px;
+		overflow: hidden;
+		border: 1px solid var(--rule);
+	}
+
+	.seg {
+		flex: 0 0 calc(var(--w) * 1%);
+		min-width: 2px;
+		background: var(--tone);
+	}
+
+	.vs-key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.1rem;
+		margin: 0.7rem 0 0;
+		padding: 0;
+		list-style: none;
+		color: var(--ink-2);
+	}
+
+	.vs-key i {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		margin-right: 0.35rem;
+		border-radius: 2px;
+		background: var(--tone);
+		border: 1px solid var(--rule);
+		vertical-align: -1px;
+	}
+
+	.vs-key b {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--tone-ink, var(--ink));
+	}
+
+	.vs-gloss {
+		margin: 0.9rem 0 0;
+		font-size: 12.5px;
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.vs-gloss b {
+		font-weight: 650;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 40rem) {
+		.vs-groups { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

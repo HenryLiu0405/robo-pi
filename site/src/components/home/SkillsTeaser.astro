@@ -1,0 +1,105 @@
+---
+import post from "../../data/post.json";
+import { groupCopy } from "../../data/skills-copy";
+import { skillHueStyle } from "../../lib/skill-hues";
+
+const groups = Object.entries(post.skillGroups).map(([k, list]) => ({
+	key: k,
+	label: groupCopy[k].name,
+	list: list as { name: string; num: number }[],
+}));
+const total = groups.reduce((a, g) => a + g.list.length, 0);
+---
+
+<div class="st" data-reveal>
+	<ul class="st-groups" role="list">
+		{
+			groups.map((g, i) => (
+				<li style={skillHueStyle(g.key) + `--d: ${i * 70}ms`}>
+					<span class="st-n">{g.list.length}</span>
+					<span class="st-l">{g.label}</span>
+					<span class="st-eg">{g.list.slice(0, 2).map((s) => s.name.replace(/-/g, " ")).join(" · ")}</span>
+				</li>
+			))
+		}
+	</ul>
+	<p class="st-foot"><b>{total} method notes in {groups.length} groups.</b> Each says when it applies and which feedback to check. They are plain bundles the model opens with <code>read_method()</code>, and <code>--skill-reading off</code> turns them off.</p>
+</div>
+
+<style>
+	.st {
+		font-family: var(--font-sans);
+	}
+
+	.st-groups {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.st-groups li {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-rows: auto auto;
+		column-gap: 0.7rem;
+		align-items: baseline;
+		margin: 0;
+		padding: 1.15rem 1.3rem;
+		border-radius: 12px;
+		background: var(--hue-skill-wash);
+		opacity: 0;
+		transform: translateY(6px);
+		transition: opacity 500ms var(--ease-out) var(--d), transform 500ms var(--ease-out) var(--d);
+	}
+
+	.st:global(.in) li {
+		opacity: 1;
+		transform: none;
+	}
+
+	.st-n {
+		grid-row: 1 / 3;
+		font-size: 1.8rem;
+		font-weight: 800;
+		line-height: 1;
+		color: var(--hue-skill-ink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.st-l {
+		font-weight: 800;
+		font-size: 0.98rem;
+		line-height: 1.25;
+	}
+
+	.st-eg {
+		margin-top: 0.2rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+
+	.st-foot {
+		margin: 1rem 0 0;
+		max-width: 44rem;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.st-foot b {
+		color: var(--ink);
+	}
+
+	@media (max-width: 60rem) {
+		.st-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.st-groups li { opacity: 1; transform: none; transition: none; }
+	}
+</style>

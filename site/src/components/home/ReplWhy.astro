@@ -1,0 +1,376 @@
+---
+import methods from "../../data/methods.json";
+
+const repl = methods.repl;
+const prof = methods.profile;
+const us = prof.find((p) => p.key === "pi-embodied-v0.5")!;
+const others = prof.filter((p) => p !== us);
+const span = (f: (p: (typeof prof)[number]) => number, d = 0) => {
+	const v = others.map(f);
+	return Math.min(...v).toFixed(d) + "–" + Math.max(...v).toFixed(d);
+};
+const calls = [
+	{ n: 9, code: 'pick("fish")' },
+	{ n: 15, code: 'pick("bowl")' },
+	{ n: 22, code: "pick(mug)" },
+];
+---
+
+<div class="rw3" data-reveal>
+	<article class="rc" data-hue="sky">
+		<div class="viz nb" aria-hidden="true">
+			<div class="cell def a" style="--d: 0">
+				<span class="cn">In [4]</span>
+				<code><b>def</b> pick(obj):<br />&nbsp;&nbsp;look → grasp → check receipt</code>
+			</div>
+			<div class="gap a" style="--d: 1">⋮</div>
+			{
+				calls.map((c, i) => (
+					<div class="cell use a" style={"--d: " + (1.4 + i * 1.1)}>
+						<span class="cn">In [{c.n}]</span>
+						<code>{c.code}</code>
+						<span class="link" />
+					</div>
+				))
+			}
+		</div>
+		<h3>It writes robot functions once and keeps them.</h3>
+		<p>A helper the model writes early in the episode is still there twenty cells later, so it calls the helper instead of writing it again.</p>
+		<p class="fact"><b>{repl.trialsCallingOwnFunctions} of {repl.trials}</b> recorded trials define a function that later cells call. <b>{Math.round(repl.cellsReusingShare * 100)}%</b> of cells use a variable an earlier cell set.</p>
+	</article>
+
+	<article class="rc" data-hue="teal">
+		<div class="viz obs" aria-hidden="true">
+			<div class="box sess">
+				<span class="bl">Session</span>
+				<div class="var a" style="--d: 0"><span class="img"><i /><i /><i /><i /><i /><i /></span><code>frame</code></div>
+				<div class="var a" style="--d: 0.5"><span class="dep" /><code>depth</code></div>
+				<div class="var a" style="--d: 1"><span class="pose">xyz</span><code>pose</code></div>
+			</div>
+			<div class="flow"><span class="dot a" style="--d: 1.6" /></div>
+			<div class="box ctx">
+				<span class="bl">What the model reads</span>
+				<div class="got a" style="--d: 2.3"><span class="mini"><i /></span>a crop</div>
+				<div class="got a" style="--d: 3.1"><code>0.42 m</code></div>
+			</div>
+		</div>
+		<h3>Observations live in variables, not in the prompt.</h3>
+		<p>Camera frames, depth and poses are Python objects in the session. The model prints a number or opens a crop only when a step needs it.</p>
+		<p class="fact"><b>{us.imagesViewed}</b> images viewed per attempt, against {span((p) => p.imagesViewed)} in coding harnesses. <b>{us.inputM.toFixed(2)}M</b> input tokens, against {span((p) => p.inputM, 2)}M.</p>
+	</article>
+
+	<article class="rc" data-hue="ochre">
+		<div class="viz eps" aria-hidden="true">
+			<p class="every">At the start of every episode</p>
+			<div class="lane">
+				<span class="ll">Coding harness</span>
+				<div class="steps">
+					<span class="st other a" style="--d: 0">read client source</span>
+					<span class="st other a" style="--d: 0.9">write control script</span>
+					<span class="st task a" style="--d: 1.8">the task</span>
+				</div>
+			</div>
+			<div class="lane">
+				<span class="ll">Robo-Pi</span>
+				<div class="steps">
+					<span class="st have a" style="--d: 0">client already in the session</span>
+					<span class="st task wide a" style="--d: 0.9">the task</span>
+				</div>
+			</div>
+		</div>
+		<h3>Nothing is rebuilt at the start of an episode.</h3>
+		<p>The robot client ships with the runtime, so the model's turns go to the task rather than to rebuilding a driver and a control script.</p>
+		<p class="fact"><b>{us.turns}</b> turns per attempt, the fewest of the four harnesses we ran ({span((p) => p.turns)} for the others).</p>
+	</article>
+	<p class="rw3-src">Same 79 tasks with Gemini 4 Argon for the image, token and turn counts; function and variable reuse from {repl.trials} Robo-Pi trials. Every number is from the <a href="/methods/">published tables</a>.</p>
+</div>
+
+<style>
+	.rw3 {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(1.5rem, 3vw, 2.5rem);
+		font-family: var(--font-sans);
+	}
+
+	.rc {
+		--hue: var(--h-sky);
+		--hue-ink: var(--h-sky-ink);
+		--hue-wash: var(--h-sky-wash);
+		display: grid;
+		align-content: start;
+		gap: 0.8rem;
+		padding-top: 1rem;
+		border-top: 2px solid var(--hue);
+	}
+
+	.rc[data-hue="teal"] { --hue: var(--h-teal); --hue-ink: var(--h-teal-ink); --hue-wash: var(--h-teal-wash); }
+	.rc[data-hue="ochre"] { --hue: var(--h-ochre); --hue-ink: var(--h-ochre-ink); --hue-wash: var(--h-ochre-wash); }
+
+	.rc h3 {
+		margin: 0.4rem 0 0;
+		font-size: 1.1rem;
+		font-weight: 700;
+		line-height: 1.3;
+		text-wrap: balance;
+	}
+
+	.rc p {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.rc .fact {
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+
+	.fact b {
+		color: var(--hue-ink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rw3-src {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: 12.5px;
+		color: var(--ink-3);
+	}
+
+	.viz {
+		position: relative;
+		height: 11.5rem;
+		padding: 0.9rem;
+		border-radius: 10px;
+		background: var(--hue-wash);
+		font-size: 11.5px;
+		overflow: hidden;
+	}
+
+	code {
+		font-family: var(--font-mono);
+		font-size: 11px;
+	}
+
+	.cell {
+		position: relative;
+		display: grid;
+		grid-template-columns: 3.4rem 1fr;
+		align-items: baseline;
+		padding: 0.3rem 0.5rem;
+		border-radius: 6px;
+		background: var(--bg, white);
+		border: 1px solid var(--rule);
+	}
+
+	.cell + .cell { margin-top: 0.3rem; }
+
+	.cell.def {
+		border-color: var(--hue);
+		box-shadow: inset 3px 0 0 var(--hue);
+	}
+
+	.cell.def b { color: var(--hue-ink); }
+
+	.cn {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		color: var(--ink-3);
+	}
+
+	.gap {
+		margin: 0.1rem 0 0.2rem 1.2rem;
+		line-height: 1;
+		color: var(--ink-3);
+	}
+
+	.use code { color: var(--hue-ink); font-weight: 600; }
+
+	.link {
+		position: absolute;
+		left: -0.55rem;
+		top: 50%;
+		width: 0.55rem;
+		border-top: 1.5px solid var(--hue);
+	}
+
+	.nb::before {
+		content: "";
+		position: absolute;
+		left: 0.35rem;
+		top: 2.2rem;
+		bottom: 1.6rem;
+		border-left: 1.5px solid var(--hue);
+		opacity: 0.6;
+	}
+
+	.obs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 1.6rem minmax(0, 1fr);
+		align-items: stretch;
+		gap: 0.3rem;
+	}
+
+	.box {
+		display: grid;
+		align-content: start;
+		gap: 0.35rem;
+		padding: 0.5rem;
+		border-radius: 8px;
+		background: var(--bg, white);
+		border: 1px solid var(--rule);
+	}
+
+	.bl {
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.var, .got {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--ink-2);
+	}
+
+	.img {
+		display: grid;
+		grid-template-columns: repeat(3, 9px);
+		gap: 1px;
+	}
+
+	.img i, .mini i {
+		display: block;
+		width: 9px;
+		height: 7px;
+		background: color-mix(in srgb, var(--hue) 45%, var(--sunk));
+	}
+
+	.img i:nth-child(5) { background: var(--hue); }
+
+	.dep {
+		width: 29px;
+		height: 15px;
+		background: linear-gradient(90deg, var(--sunk), color-mix(in srgb, var(--hue) 55%, var(--sunk)));
+	}
+
+	.pose {
+		width: 29px;
+		font-family: var(--font-mono);
+		font-size: 9.5px;
+		text-align: center;
+		color: var(--ink-3);
+		border: 1px dashed var(--rule);
+	}
+
+	.mini i { width: 10px; height: 8px; background: var(--hue); }
+
+	.flow {
+		position: relative;
+		display: grid;
+		align-content: center;
+		gap: 1.6rem;
+		justify-items: center;
+	}
+
+	.flow::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 50%;
+		border-top: 1.5px dashed color-mix(in srgb, var(--hue) 60%, transparent);
+	}
+
+	.dot {
+		position: relative;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--hue);
+	}
+
+	.eps {
+		display: grid;
+		align-content: center;
+		gap: 0.7rem;
+	}
+
+	.ll {
+		display: block;
+		margin-bottom: 0.3rem;
+		font-weight: 700;
+		color: var(--ink-2);
+	}
+
+	.steps {
+		display: flex;
+		gap: 3px;
+	}
+
+	.st {
+		flex: 1 1 0;
+		padding: 0.35rem 0.45rem;
+		border-radius: 5px;
+		line-height: 1.25;
+		background: var(--bg, white);
+		border: 1px solid var(--rule);
+		color: var(--ink-2);
+	}
+
+	.st.other { border-style: dashed; color: var(--ink-3); }
+	.st.have { flex: 1.4 1 0; border-color: var(--hue); color: var(--hue-ink); font-weight: 600; }
+	.st.task { background: color-mix(in srgb, var(--hue) 22%, var(--bg, white)); border-color: var(--hue); color: var(--ink); font-weight: 700; }
+	.st.task.wide { flex: 1.6 1 0; }
+
+	.every {
+		margin: 0;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.a {
+		animation: rw3-in 0.7s var(--ease-out) both;
+		animation-delay: calc(var(--d) * 0.6s + 0.2s);
+		animation-play-state: paused;
+	}
+
+	.dot.a { animation-name: rw3-send; animation-duration: 1.1s; }
+	.st.a { animation-name: rw3-grow; transform-origin: left; }
+
+	:global(.in).rw3 .a {
+		animation-play-state: running;
+	}
+
+	@keyframes rw3-in {
+		from { opacity: 0; transform: translateY(6px); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@keyframes rw3-send {
+		from { opacity: 0; transform: translateX(-0.9rem); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@keyframes rw3-grow {
+		from { opacity: 0; transform: scaleX(0.6); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.a { animation: none; }
+	}
+
+	@media (max-width: 60rem) {
+		.rw3 { grid-template-columns: minmax(0, 1fr); }
+		.rc { max-width: 34rem; }
+	}
+</style>

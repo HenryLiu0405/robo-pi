@@ -1,0 +1,105 @@
+---
+const screens = [
+	{ key: "home", title: "Home and library", cmd: "bin/robo-pi", h: 1002, alt: "Robo-Pi TUI home: start-here actions, skills, tools, models and recent runs, with a replay preview of the bundled fish trial." },
+	{ key: "skills", title: "Skills library", cmd: "bin/robo-pi skills", h: 1002, alt: "Robo-Pi TUI skills library: the general skills grouped by family, with what each method covers and when to read it." },
+	{ key: "newrun", title: "New run", cmd: "bin/robo-pi run", h: 1002, alt: "Robo-Pi TUI new-run screen: a step-by-step form for a local, batch or EFE run with a live command preview." },
+	{ key: "watch", title: "Live trial view", cmd: "bin/robo-pi watch", h: 1002, alt: "Robo-Pi TUI watch screen: the trial timeline, the model's transcript and the evidence pane with budgets and the latest receipt." },
+	{ key: "replay", title: "Replay and doctor", cmd: "bin/robo-pi replay", h: 1002, alt: "Robo-Pi TUI replay screen: step through what the model thought, the Python it ran, the Tools it called and what the simulator measured." },
+];
+---
+
+<div class="tui" data-tui>
+	<div class="tui-tabs" role="tablist" aria-label="TUI screens">
+		{screens.map((s, i) => <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} aria-controls={`tui-${s.key}`} id={`tui-tab-${s.key}`}>{s.title}</button>)}
+	</div>
+	{
+		screens.map((s, i) => (
+			<figure class="tui-shot" role="tabpanel" id={`tui-${s.key}`} aria-labelledby={`tui-tab-${s.key}`} hidden={i !== 0}>
+				<img class="on-dark" src={`/img/tui/${s.key}-dark.png`} alt={s.alt} width="1600" height={s.h} loading="lazy" decoding="async" />
+				<img class="on-light" src={`/img/tui/${s.key}-light.png`} alt="" width="1600" height={s.h} loading="lazy" decoding="async" />
+				<figcaption>{s.title} · <code>{s.cmd}</code></figcaption>
+			</figure>
+		))
+	}
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-tui]")) {
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const select = (t: HTMLButtonElement) => {
+			for (const o of tabs) {
+				const on = o === t;
+				o.setAttribute("aria-selected", String(on));
+				o.tabIndex = on ? 0 : -1;
+				root.querySelector<HTMLElement>(`#${o.getAttribute("aria-controls")}`)!.hidden = !on;
+			}
+		};
+		tabs.forEach((t, i) => {
+			t.tabIndex = i ? -1 : 0;
+			t.addEventListener("click", () => select(t));
+			t.addEventListener("keydown", (e) => {
+				const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+				if (!d) return;
+				const n = tabs[(i + d + tabs.length) % tabs.length];
+				select(n);
+				n.focus();
+			});
+		});
+	}
+</script>
+
+<style>
+	.tui {
+		--accent: var(--h-teal);
+		--accent-ink: var(--h-teal-ink);
+		--accent-wash: var(--h-teal-wash);
+		--chrome-rule: color-mix(in srgb, var(--h-teal) 55%, var(--rule));
+		font-family: var(--font-sans);
+	}
+
+	.tui-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-bottom: 1rem;
+	}
+
+	.tui-tabs button {
+		padding: 0.45rem 0.9rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		background: none;
+		color: var(--ink-2);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.tui-tabs button[aria-selected="true"] {
+		border-color: var(--accent);
+		background: var(--accent-wash);
+		color: var(--accent-ink);
+	}
+
+	.tui-shot {
+		margin: 0;
+	}
+
+	.tui-shot img {
+		width: 100%;
+		height: auto;
+		border-radius: 12px;
+		box-shadow: var(--shadow-pop);
+	}
+
+	.on-light { display: none; }
+	:global(:root[data-theme="light"]) .on-light { display: block; }
+	:global(:root[data-theme="light"]) .on-dark { display: none; }
+
+	figcaption {
+		margin-top: var(--flow-cap-sm);
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+</style>

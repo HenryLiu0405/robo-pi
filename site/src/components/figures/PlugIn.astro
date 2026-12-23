@@ -1,0 +1,131 @@
+---
+const nodes = [
+	{ label: "Language model", sub: "understands the task", tone: "model" },
+	{ label: "python(code)", sub: "persistent REPL", tone: "core" },
+	{ label: "Your Tool", sub: "VLA, WAM, VLN or RL policy", tone: "you" },
+	{ label: "Robo-Pi runtime", sub: "scheduler · gate · receipts", tone: "core" },
+	{ label: "Robot", sub: "or simulator", tone: "world" },
+];
+---
+
+<div class="pl" data-reveal>
+	<ol class="pl-flow" aria-label="A call flows from the language model through the Python REPL to your policy; every action it sends passes the Robo-Pi runtime's gate before it reaches the robot, and receipts flow back to the model.">
+		{
+			nodes.map((n, i) => (
+				<li class="node" data-tone={n.tone} style={`--i: ${i}`}>
+					<span class="nl">{n.label}</span>
+					<span class="ns">{n.sub}</span>
+				</li>
+			))
+		}
+	</ol>
+	<p class="pl-back"><span aria-hidden="true">↺</span> receipts back to the model: what ran, what the world reported, budget left</p>
+	<pre class="pl-code"><code><span class="c"># tools.py: register your model as a Tool</span>
+<span class="k">def</span> register(add):
+    add(Tool(<span class="s">"my_policy"</span>, <span class="s">"Propose one ee_delta row from position and goal."</span>,
+             obj(&#123;<span class="s">"position"</span>: XYZ, <span class="s">"goal"</span>: XYZ&#125;, <span class="s">"position"</span>, <span class="s">"goal"</span>), infer))
+
+<span class="c"># in the model's python(code) cell</span>
+proposal = robot.call(<span class="s">"my_policy"</span>, &#123;<span class="s">"position"</span>: obs[<span class="s">"position"</span>], <span class="s">"goal"</span>: obs[<span class="s">"goal"</span>]&#125;)</code></pre>
+</div>
+
+<style>
+	.pl {
+		font-family: var(--font-sans);
+	}
+
+	.pl-flow {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 1.6rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.node {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding: 0.85rem 0.9rem;
+		border: 1.2px solid var(--rule-strong);
+		border-radius: 12px;
+		background: var(--surface);
+		text-align: center;
+	}
+
+	.node:not(:last-child)::after {
+		content: "→";
+		position: absolute;
+		top: 50%;
+		right: -1.35rem;
+		transform: translateY(-50%);
+		color: var(--ink-3);
+		font-size: 15px;
+	}
+
+	.node[data-tone="core"] { border-color: var(--hue-robopi); }
+	.node[data-tone="model"] { border-color: var(--model); }
+	.node[data-tone="you"] {
+		border: 1.2px dashed var(--chrome-rule);
+		background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+	}
+
+	.nl { font-weight: 800; font-size: 14px; color: var(--ink); }
+	.node[data-tone="core"] .nl { font-family: var(--font-mono); font-weight: 500; font-size: 13px; }
+	.ns { font-size: 12px; line-height: 1.35; color: var(--ink-2); }
+
+	.pl.in .node { animation: lit 7.5s var(--ease-in-out) infinite; animation-delay: calc(var(--i) * 0.9s); }
+
+	@keyframes lit {
+		0%, 16%, 100% { box-shadow: 0 0 0 0 transparent; }
+		6% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pl.in .node { animation: none; }
+	}
+
+	.pl-back {
+		margin: 0.9rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--ink-3);
+		text-align: center;
+	}
+
+	.pl-code {
+		margin: 1.25rem 0 0;
+		padding: 1rem 1.2rem;
+		border-radius: 10px;
+		background: var(--sunk);
+		box-shadow: inset 0 0 0 1px var(--rule);
+		font-family: var(--font-mono);
+		font-size: 13px;
+		line-height: 1.65;
+		overflow-x: auto;
+	}
+
+	.c { color: var(--ink-3); }
+	.s { color: var(--model-ink); }
+	.k { color: var(--accent-ink); }
+
+	@media (max-width: 52rem) {
+		.pl-flow {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.3rem;
+		}
+
+		.node:not(:last-child)::after {
+			content: "↓";
+			top: auto;
+			right: auto;
+			bottom: -1.2rem;
+			left: 50%;
+			transform: translateX(-50%);
+		}
+
+		.pl-code { font-size: 12px; }
+	}
+</style>

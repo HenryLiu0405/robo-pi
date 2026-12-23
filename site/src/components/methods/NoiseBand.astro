@@ -1,0 +1,390 @@
+---
+import data from "../../data/methods.json";
+import { band as bandText } from "../../lib/phrase";
+
+const benches = [
+	{ key: "all", label: "All 180" },
+	{ key: "robodojo", label: "RoboDojo" },
+	{ key: "robocasa365", label: "RoboCasa365" },
+	{ key: "humanclaw", label: "HumanCLAW" },
+	{ key: "humanoidbench", label: "HumanoidBench" },
+];
+const filters = [
+	{ key: "all", label: "All pairs" },
+	{ key: "slow", label: "No slow window" },
+	{ key: "mrf", label: "No cut-off streams" },
+	{ key: "both", label: "Neither" },
+];
+const uid = Math.random().toString(36).slice(2, 7);
+const band = data.noise.bands.all;
+---
+
+<noise-band class="nb" data-bench="all" data-filter="all">
+	<div class="nb-controls">
+		<div class="nb-group">
+			<p class="nb-q" id={`nb-b-${uid}`}>Tasks</p>
+			<div class="seg" role="radiogroup" aria-labelledby={`nb-b-${uid}`}>
+				{
+					benches.map((b, i) => (
+						<button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-bench={b.key}>
+							{b.label}
+						</button>
+					))
+				}
+			</div>
+		</div>
+		<div class="nb-group">
+			<p class="nb-q" id={`nb-f-${uid}`}>Pairs counted</p>
+			<div class="seg" role="radiogroup" aria-labelledby={`nb-f-${uid}`}>
+				{
+					filters.map((f, i) => (
+						<button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-filter={f.key}>
+							{f.label}
+						</button>
+					))
+				}
+			</div>
+		</div>
+	</div>
+
+	<p class="nb-readout" aria-live="polite">
+		<span class="nb-stat"><b class="tabular nb-out">–</b> of 12 outside the band</span>
+		<span class="nb-stat"><b class="tabular nb-sig">–</b> significant at p &lt; 0.05</span>
+		<span class="nb-stat nb-band-text">noise: <b class="tabular nb-band">{bandText(band)}</b></span>
+	</p>
+
+	<div class="nb-plot" aria-hidden="true"></div>
+
+	<ul class="nb-legend" aria-hidden="true">
+		<li><span class="lg-dot fewer"></span>Significantly fewer tasks</li>
+		<li><span class="lg-dot more"></span>Significantly more tasks</li>
+		<li><span class="lg-dot ns"></span>Inside the noise</li>
+		<li><span class="lg-dot ghost"></span>All pairs, for comparison</li>
+		<li><span class="lg-band"></span>Rerun noise</li>
+	</ul>
+
+	<div class="visually-hidden"><table>
+		<caption>Net tasks gained or lost against the full harness, for the selected tasks and pairs</caption>
+		<thead><tr><th>Switch</th><th>Tasks solved</th><th>Gains</th><th>Losses</th><th>Pairs</th><th>p</th></tr></thead>
+		<tbody class="nb-table"></tbody>
+	</table></div>
+</noise-band>
+
+<script>
+	import { inView } from "motion";
+	import data from "../../data/methods.json";
+	import { band as bandText, delta } from "../../lib/phrase";
+	import { baseConfig, baseLayout, connectors, dot, loadPlotly, onThemeChange, type Palette, palette, shift } from "../../lib/plotly-theme";
+	import { bindPlotlyTip } from "../../lib/tip";
+
+	type Bench = keyof typeof data.noise.bands;
+	type Filter = "all" | "slow" | "mrf" | "both";
+	type Pair = { pairs: number; gains: number; losses: number; net: number; p: number };
+	type Arm = { key: string; label: string; by: Record<string, Record<Filter, Pair>> };
+
+	const arms = data.sensitivity as Arm[];
+	const rows = [...arms].reverse();
+	const labels = rows.map((a) => a.label);
+	const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const signed = (n: number) => (n > 0 ? "+" + n : n === 0 ? "0" : "−" + Math.abs(n));
+	const fmtP = (p: number) => (p < 0.001 ? p.toExponential(0).replace("e-", "e−") : p.toFixed(p < 0.01 ? 3 : 2));
+
+	class NoiseBand extends HTMLElement {
+		bench: Bench = "all";
+		filter: Filter = "all";
+		plot: HTMLElement | null = null;
+		mounted = false;
+
+		connectedCallback() {
+			for (const group of this.querySelectorAll<HTMLElement>("[role=radiogroup]")) {
+				const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
+				buttons.forEach((b, i) => {
+					b.addEventListener("click", () => this.pick(b));
+					b.addEventListener("keydown", (e) => {
+						const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+						if (!step) return;
+						e.preventDefault();
+						const next = buttons[(i + step + buttons.length) % buttons.length];
+						next.focus();
+						this.pick(next);
+					});
+				});
+			}
+			this.plot = this.querySelector<HTMLElement>(".nb-plot");
+			this.update();
+			inView(this, () => {
+				if (this.mounted) return;
+				this.mounted = true;
+				this.draw(true);
+				onThemeChange(() => this.draw());
+			}, { margin: "0px 0px 300px 0px" });
+		}
+
+		pick(b: HTMLButtonElement) {
+			const group = b.closest("[role=radiogroup]")!;
+			for (const o of group.querySelectorAll<HTMLButtonElement>("button")) {
+				const on = o === b;
+				o.setAttribute("aria-checked", String(on));
+				o.tabIndex = on ? 0 : -1;
+			}
+			if (b.dataset.bench) this.bench = b.dataset.bench as Bench;
+			if (b.dataset.filter) this.filter = b.dataset.filter as Filter;
+			this.dataset.bench = this.bench;
+			this.dataset.filter = this.filter;
+			this.update();
+			if (this.mounted) this.draw();
+		}
+
+		cell(a: Arm, f: Filter = this.filter) {
+			return a.by[this.bench][f];
+		}
+
+		update() {
+			const band = data.noise.bands[this.bench];
+			const cells = arms.map((a) => this.cell(a));
+			this.querySelector(".nb-out")!.textContent = String(cells.filter((c) => c.net < band.lo || c.net > band.hi).length);
+			this.querySelector(".nb-sig")!.textContent = String(cells.filter((c) => c.p < 0.05).length);
+			this.querySelector(".nb-band")!.textContent = bandText(band);
+			this.querySelector(".nb-table")!.innerHTML = arms
+				.map((a) => {
+					const c = this.cell(a);
+					return `<tr><td>${a.label}</td><td>${delta(c.net, c.pairs)}</td><td>${c.gains}</td><td>${c.losses}</td><td>${c.pairs}</td><td>${fmtP(c.p)}</td></tr>`;
+				})
+				.join("");
+		}
+
+		build(c: Palette) {
+			const band = data.noise.bands[this.bench];
+			const cur = rows.map((a) => this.cell(a));
+			const ref = rows.map((a) => this.cell(a, "all"));
+			const sig = cur.map((x) => x.p < 0.05);
+			const every = arms.flatMap((a) => (["all", "slow", "mrf", "both"] as Filter[]).map((f) => this.cell(a, f).net));
+			const lo = Math.min(band.lo, ...every) - 3;
+			const hi = Math.max(band.hi, ...every) + 3;
+			const showRef = this.filter !== "all";
+			const seg = connectors(this.plot!, [lo, hi], rows.map((a, i) => ({ a: ref[i].net, b: cur[i].net, y: a.label })));
+			const hover = rows.map((a, i) => {
+				const x = cur[i];
+				return `<b>${a.label}</b><br>solves ${delta(x.net, x.pairs)}<br>${x.gains} gained, ${x.losses} lost, p = ${fmtP(x.p)}`;
+			});
+			const data_ = [
+				{ type: "scatter", mode: "lines", x: showRef ? seg.x : [], y: showRef ? seg.y : [], line: { color: c.ruleStrong, width: 1.5 }, hoverinfo: "skip" },
+				{
+					type: "scatter",
+					mode: "markers",
+					x: showRef ? ref.map((x) => x.net) : [],
+					y: showRef ? labels : [],
+					marker: dot.ghost(c),
+					hoverinfo: "skip",
+				},
+				{
+					type: "scatter",
+					mode: "markers+text",
+					x: cur.map((x) => x.net),
+					y: labels,
+					text: cur.map((x, i) => (sig[i] ? (x.net < 0 ? `${-x.net} fewer` : `${x.net} more`) : "")),
+					textposition: "top center",
+					textfont: { family: c.mono, size: 11, color: c.ink2 },
+					cliponaxis: false,
+					marker: {
+						size: dot.filled(c.ink).size,
+						color: cur.map((x, i) => (sig[i] ? shift(c, x.net) : c.bg)),
+						line: { color: cur.map((x, i) => (sig[i] ? shift(c, x.net) : c.ink3)), width: sig.map((s) => (s ? 0 : 1.75)) },
+					},
+					customdata: hover,
+					hoverinfo: "none",
+				},
+			];
+			const base = baseLayout(c);
+			const ticks: number[] = [];
+			for (let t = Math.ceil(lo / 10) * 10; t <= hi; t += 10) ticks.push(t);
+			const narrow = (this.plot?.clientWidth ?? 600) < 480;
+			const layout = {
+				...base,
+				height: narrow ? 400 : 420,
+				margin: { l: 8, r: 12, t: 24, b: 44 },
+				xaxis: {
+					...base.xaxis,
+					range: [lo, hi],
+					tickvals: ticks,
+					ticktext: ticks.map(signed),
+					tickfont: { family: c.mono, size: 10.5, color: c.ink3 },
+					title: { text: "Change in tasks solved, against the full harness", font: { size: 11, color: c.ink3 }, standoff: 10 },
+				},
+				yaxis: { ...base.yaxis, categoryorder: "array", categoryarray: labels, tickfont: { size: narrow ? 11 : 12, color: c.ink2 } },
+				shapes: [
+					{ type: "rect", xref: "x", yref: "paper", x0: band.lo, x1: band.hi, y0: 0, y1: 1, fillcolor: c.band, line: { width: 0 }, layer: "below" },
+					{ type: "line", xref: "x", yref: "paper", x0: 0, x1: 0, y0: 0, y1: 1, line: { color: c.ruleStrong, width: 1 }, layer: "below" },
+				],
+				annotations: [
+					{ xref: "x", yref: "paper", x: (band.lo + band.hi) / 2, y: 1, yanchor: "bottom", text: "rerun noise", showarrow: false, font: { size: 10.5, color: c.ink3 } },
+				],
+				...(reduced() ? {} : { transition: { duration: 500, easing: "cubic-in-out" } }),
+			};
+			return { data: data_, layout };
+		}
+
+		async draw(first = false) {
+			if (!this.plot) return;
+			const Plotly = await loadPlotly();
+			const next = this.build(palette(this));
+			if (first) {
+				await Plotly.newPlot(this.plot, next.data, next.layout, baseConfig);
+				bindPlotlyTip(this.plot);
+			}
+			else await Plotly.react(this.plot, next.data, next.layout, baseConfig);
+		}
+	}
+
+	customElements.define("noise-band", NoiseBand);
+</script>
+
+<style>
+	.nb {
+		display: block;
+		font-family: var(--font-sans);
+	}
+
+	.nb-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-5);
+		margin-bottom: var(--space-4);
+	}
+
+	.nb-group {
+		display: grid;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+
+	.nb-q {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.seg {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 2px;
+		padding: 3px;
+		border-radius: 18px;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		max-width: 100%;
+	}
+
+	.seg button {
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		padding: 0.32rem 0.75rem;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--ink-2);
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			background-color var(--dur-2) var(--ease-out),
+			color var(--dur-2) var(--ease-out),
+			box-shadow var(--dur-2) var(--ease-out);
+	}
+
+	.seg button:hover {
+		color: var(--ink);
+	}
+
+	.seg button[aria-checked="true"] {
+		background: var(--surface);
+		color: var(--ink);
+		box-shadow: var(--shadow-1);
+	}
+
+	.nb-readout {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.25rem;
+		margin: 0 0 0.25rem;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.nb-readout b {
+		font-family: var(--font-mono);
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.nb-plot {
+		min-height: 420px;
+	}
+
+	.nb-legend {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.1rem;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		font-size: var(--text-xs);
+		color: var(--ink-3);
+	}
+
+	.nb-legend li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.lg-dot {
+		width: 10px;
+		height: 10px;
+		box-sizing: border-box;
+		border-radius: 50%;
+	}
+
+	.lg-dot.fewer {
+		background: var(--hue-fail);
+	}
+
+	.lg-dot.more {
+		background: var(--hue-ok);
+	}
+
+	.lg-dot.ns {
+		border: 1.75px solid var(--ink-3);
+	}
+
+	.lg-dot.ghost {
+		border: 1.5px solid var(--rule-strong);
+	}
+
+	.lg-band {
+		width: 1rem;
+		height: 0.6rem;
+		border-radius: 2px;
+		background: var(--band);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--model) 25%, transparent);
+	}
+
+	@media (max-width: 36rem) {
+		.nb-controls {
+			gap: var(--space-3);
+		}
+
+		.seg button {
+			font-size: 0.72rem;
+			padding: 0.3rem 0.6rem;
+		}
+
+		.nb-plot {
+			min-height: 400px;
+		}
+	}
+</style>

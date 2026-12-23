@@ -1,0 +1,333 @@
+---
+import post from "../../data/post.json";
+
+const lat = post.latency.map((b) => ({ ...b, rate: b.successes / b.n }));
+const W = 320;
+const H = 132;
+const PAD = { l: 8, r: 8, t: 26, b: 22 };
+const yMax = 0.5;
+const xs = lat.map((_, i) => PAD.l + 18 + (i * (W - PAD.l - PAD.r - 36)) / (lat.length - 1));
+const ys = lat.map((b) => PAD.t + (1 - b.rate / yMax) * (H - PAD.t - PAD.b));
+const line = xs.map((x, i) => `${i ? "L" : "M"}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(" ");
+const area = `${line} L${xs.at(-1)!.toFixed(1)} ${H - PAD.b} L${xs[0].toFixed(1)} ${H - PAD.b} Z`;
+
+const MODELS = [
+	["gemini", "Gemini", "coral"],
+	["opus", "Opus", "violet"],
+	["sol", "Sol", "teal"],
+] as const;
+const HN = { "claude-code": "Claude Code", codex: "Codex", pi: "generic Pi" } as Record<string, string>;
+const ackOf = (m: string) => post.ack.filter((a) => a.model === m);
+const pct = (x: number) => Math.round(x * 100);
+
+const b = post.budget;
+const histMax = Math.max(...b.histFail, ...b.histSuccess);
+const bins = b.histFail.length;
+---
+
+<div class="as" data-reveal>
+	<article class="as-card" data-hue="blue">
+		<header>
+			<span class="as-n">1</span>
+			<div>
+				<p class="as-old">Coding assumes the environment waits</p>
+				<h4>The world runs on its own clock</h4>
+			</div>
+		</header>
+		<div class="as-data">
+			<p class="as-q">Success rate by the attempt's median model latency</p>
+			<div class="lat-wrap">
+			<svg class="chart latency" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={lat.map((b) => `${b.label}: ${pct(b.rate)}%`).join(", ")}>
+				<defs>
+					<linearGradient id="lat-fill" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" class="g0" />
+						<stop offset="1" class="g1" />
+					</linearGradient>
+				</defs>
+				{[0.25, 0.5].map((v) => <line class="grid" x1="0" x2={W} y1={PAD.t + (1 - v / yMax) * (H - PAD.t - PAD.b)} y2={PAD.t + (1 - v / yMax) * (H - PAD.t - PAD.b)} />)}
+				<path class="area" d={area} />
+				<path class="line" d={line} pathLength="1" />
+				{
+					lat.map((b, i) => (
+						<g class="pt" style={`--d: ${300 + i * 140}ms`} tabindex="0" data-tip={`<b>Median request ${b.label}</b>${b.successes} of ${b.n.toLocaleString("en-US")} attempts succeeded (${pct(b.rate)}%)`}>
+							<circle cx={xs[i]} cy={ys[i]} r="5" />
+							<text class="v" x={xs[i]} y={ys[i] - 11} text-anchor="middle">{pct(b.rate)}%</text>
+							<text class="x" x={xs[i]} y={H - 6} text-anchor="middle">{b.label}</text>
+						</g>
+					))
+				}
+			</svg>
+			{lat.map((_, i) => <span class="lat-dot" aria-hidden="true" style={"left: " + (xs[i] / W) * 100 + "%; top: " + (ys[i] / H) * 100 + "%; --d: " + (300 + i * 140) + "ms"} />)}
+			</div>
+		</div>
+		<p class="src">{lat.reduce((a, x) => a + x.n, 0).toLocaleString("en-US")} Robo-Pi attempts, grouped by their median wait per model request; each point is the share that succeeded.</p>
+	</article>
+
+	<article class="as-card" data-hue="coral">
+		<header>
+			<span class="as-n">2</span>
+			<div>
+				<p class="as-old">Coding assumes mistakes can be undone</p>
+				<h4>What is done stays done</h4>
+			</div>
+		</header>
+		<div class="pair">
+			<figure><img src="/img/cases/e17-fridge-start.jpg" width="1280" height="960" alt="Start: the fridge door stands open beside the robot." loading="lazy" decoding="async" /><figcaption>Before: door open</figcaption></figure>
+			<figure><video class="as-loop" src="/img/cases/e17-fridge-loop.mp4" poster="/img/cases/e17-fridge-end.jpg" muted loop playsinline preload="none" width="1280" height="960" aria-label="The last 8 seconds, real time: the arm swings past the fridge and the door ends up shut, with the arm against it."></video><figcaption>After: the arm pushed it shut</figcaption></figure>
+		</div>
+		<blockquote class="as-quote">“Fridge (my mistake): while moving the base back toward the fridge with the arm stretched out, the arm hit the fridge door and pushed it shut.”<cite>Claude Opus 5.5</cite></blockquote>
+	</article>
+
+	<article class="as-card" data-hue="violet">
+		<header>
+			<span class="as-n">3</span>
+			<div>
+				<p class="as-old">Coding assumes someone checks when the model says done</p>
+				<h4>Nobody checks, and the model's account drifts</h4>
+			</div>
+		</header>
+		<div class="as-data">
+			<p class="as-q">After the environment reported failure, share of final messages that do not admit it</p>
+			<div class="dots">
+				{
+					MODELS.map(([m, label, hue]) => {
+						const rows = ackOf(m);
+						const lo = Math.min(...rows.map((a) => a.notAcknowledged));
+						const hi = Math.max(...rows.map((a) => a.notAcknowledged));
+						return (
+							<div class="dot-row">
+								<span class="dot-l">{label}</span>
+								<span class="dot-axis">
+									<span class="range" style={`left: ${lo * 100}%; width: ${(hi - lo) * 100}%`} />
+									{rows.map((a) => (
+										<span class="dot" data-h={a.harness} style={`left: ${a.notAcknowledged * 100}%`} tabindex="0" data-tip={`<b>${label} in ${HN[a.harness]}</b>${pct(a.notAcknowledged)}% of ${a.n} final messages do not admit the failure`} />
+									))}
+								</span>
+								<span class="dot-v">{pct(lo)}–{pct(hi)}%</span>
+							</div>
+						);
+					})
+				}
+				<div class="dot-row ticks"><span /><span class="dot-axis"><i style="left:0">0</i><i style="left:50%">50%</i><i style="left:100%">100%</i></span><span /></div>
+			</div>
+		</div>
+		<p class="dot-key"><span><i style="background: var(--hue-cc)"></i>Claude Code</span><span><i style="background: var(--hue-codex)"></i>Codex</span><span><i style="background: var(--hue-pi)"></i>generic Pi</span></p>
+		<p class="src">Failed coding-harness attempts that ended on their own; each dot is one model in one harness.</p>
+	</article>
+
+	<article class="as-card" data-hue="amber">
+		<header>
+			<span class="as-n">4</span>
+			<div>
+				<p class="as-old">Coding assumes retrying is cheap</p>
+				<h4>Every retry spends a finite budget</h4>
+			</div>
+		</header>
+		<div class="as-data">
+			<p class="as-q">HumanCLAW sitting tasks: actions used out of {b.limit}</p>
+			<svg class="chart hist" viewBox="0 0 320 120" role="img" aria-label={`Succeeded attempts used a median of ${b.medianSuccess} actions; failed ones ${b.medianFail}.`}>
+				{
+					b.histFail.map((f, i) => {
+						const x = (i * 320) / bins;
+						const w = 320 / bins;
+						const hs = (b.histSuccess[i] / histMax) * 84;
+						const hf = (f / histMax) * 84;
+						return (
+							<g style={`--d: ${i * 50}ms`}>
+								<rect class="hb ok" x={x + 2} y={96 - hs} width={w / 2 - 3} height={hs} rx="2" />
+								<rect class="hb fail" x={x + w / 2 + 1} y={96 - hf} width={w / 2 - 3} height={hf} rx="2" />
+							</g>
+						);
+					})
+				}
+				<line class="base" x1="0" x2="320" y1="96" y2="96" />
+				<g class="med ok" transform={`translate(${(b.medianSuccess / b.limit) * 320} 0)`}><line y1="4" y2="96" /><text x="4" y="12">median {b.medianSuccess}</text></g>
+				<g class="med fail" transform={`translate(${(b.medianFail / b.limit) * 320} 0)`}><line y1="4" y2="96" /><text x="-4" y="12" text-anchor="end">median {b.medianFail}</text></g>
+				<text class="x" x="0" y="112">0</text>
+				<text class="x" x="160" y="112" text-anchor="middle">50</text>
+				<text class="x" x="320" y="112" text-anchor="end">{b.limit}</text>
+			</svg>
+			<p class="h-key"><span class="k ok" />succeeded ({b.nSuccess}) <span class="k fail" />failed ({b.nFail})</p>
+		</div>
+		<p class="src">{b.nSuccess + b.nFail} Robo-Pi attempts at the HumanCLAW sit tasks, counted by robot actions used.</p>
+	</article>
+</div>
+
+<script>
+	import { bindTips } from "../../lib/tip";
+
+	for (const el of document.querySelectorAll<HTMLElement>(".as")) bindTips(el);
+
+	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	for (const v of document.querySelectorAll<HTMLVideoElement>(".as-loop")) {
+		if (still) continue;
+		new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.3 }).observe(v);
+	}
+</script>
+
+<style>
+	.as {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem 2.5rem;
+		font-family: var(--font-sans);
+	}
+
+	.as-card {
+		--hue: var(--c-amber);
+		--hue-ink: var(--c-amber-ink);
+		--hue-wash: var(--c-amber-wash);
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1.25rem 0 1.25rem;
+		border-top: 2px solid var(--hue);
+	}
+
+	.as-card[data-hue="coral"] { --hue: var(--c-coral); --hue-ink: var(--c-coral-ink); --hue-wash: var(--c-coral-wash); }
+	.as-card[data-hue="violet"] { --hue: var(--c-violet); --hue-ink: var(--c-violet-ink); --hue-wash: var(--c-violet-wash); }
+	.as-card[data-hue="blue"] { --hue: var(--c-blue); --hue-ink: var(--c-blue-ink); --hue-wash: var(--c-blue-wash); }
+
+	header {
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-start;
+	}
+
+	.as-n {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 1.7rem;
+		height: 1.7rem;
+		border-radius: 50%;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--hue-ink);
+		background: var(--hue-wash);
+	}
+
+	.as-old {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+		text-decoration: line-through;
+		text-decoration-color: color-mix(in srgb, var(--ink-2) 60%, transparent);
+	}
+
+	h4 {
+		margin: 0.15rem 0 0;
+		font-size: 1.12rem;
+		font-weight: 800;
+		letter-spacing: -0.015em;
+		line-height: 1.2;
+	}
+
+	.chart text {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		fill: var(--ink-3);
+	}
+
+	.latency .grid { stroke: var(--rule); }
+	.latency .g0 { stop-color: var(--hue-robopi); stop-opacity: 0.35; }
+	.latency .g1 { stop-color: var(--hue-robopi); stop-opacity: 0; }
+	.latency .area { fill: url(#lat-fill); opacity: 0; transition: opacity 900ms var(--ease-out) 300ms; }
+	.latency .line { fill: none; stroke: var(--hue-robopi); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease-out); }
+	.latency .pt circle { fill: transparent; }
+	.lat-wrap { position: relative; }
+	.lat-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--hue-robopi); opacity: 0; transition: opacity 400ms var(--ease-out) var(--d); }
+	.as.in .lat-dot { opacity: 1; }
+	.latency .pt { outline: none; }
+	.latency .pt:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
+	.latency .pt { opacity: 0; transition: opacity 400ms var(--ease-out) var(--d); }
+	.latency .v { font-family: var(--font-sans); font-size: 13px; font-weight: 800; fill: var(--ink); }
+	.as.in .latency .area { opacity: 1; }
+	.as.in .latency .line { stroke-dashoffset: 0; }
+	.as.in .latency .pt { opacity: 1; }
+
+	.dots { display: grid; gap: 12px; }
+	.dot-row { --hue: var(--c-violet); display: grid; grid-template-columns: 3.6rem minmax(0, 1fr) 3.6rem; align-items: center; gap: 0.7rem; }
+	.dot[data-h="claude-code"] { background: var(--hue-cc); }
+	.dot[data-h="codex"] { background: var(--hue-codex); }
+	.dot[data-h="pi"] { background: var(--hue-pi); }
+	.dot-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0.6rem 0 0; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+	.dot-key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+	.dot-l { font-size: 13px; font-weight: 700; color: var(--ink); }
+	.dot-axis { position: relative; height: 14px; background: linear-gradient(var(--rule-strong), var(--rule-strong)) 0 50% / 100% 1px no-repeat; }
+	.range { position: absolute; top: 3px; height: 8px; min-width: 8px; border-radius: 4px; background: color-mix(in srgb, var(--hue) 25%, transparent); }
+	.dot { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 2px var(--bg); }
+	.dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+	.dot-v { font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+	.ticks .dot-axis { background: none; height: 14px; }
+	.dot-axis i { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--font-mono); font-style: normal; color: var(--ink-3); font-size: 10px; }
+	.dot-axis i:first-child { transform: none; }
+	.dot-axis i:last-child { transform: translateX(-100%); }
+
+	.hist .hb { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform 900ms var(--ease-out) var(--d); }
+	.as.in .hist .hb { transform: none; }
+	.hist .hb.ok { fill: var(--hue-ok); }
+	.hist .hb.fail { fill: var(--c-coral); }
+	.hist .base { stroke: var(--rule-strong); }
+	.hist .med line { stroke-width: 1.5; stroke-dasharray: 3 3; }
+	.hist .med.ok line { stroke: var(--hue-ok); }
+	.hist .med.fail line { stroke: var(--c-coral); }
+	.hist .med text { font-family: var(--font-sans); font-size: 11px; font-weight: 800; }
+	.hist .med.ok text { fill: var(--c-green-ink); }
+	.hist .med.fail text { fill: var(--c-coral-ink); }
+
+	.h-key { margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+	.k { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-left: 6px; }
+	.k.ok { background: var(--hue-ok); margin-left: 0; }
+	.k.fail { background: var(--c-coral); }
+
+	.as-data { flex: 1; }
+
+	.as-q {
+		margin: 0 0 0.6rem;
+		font-size: 12.5px;
+		line-height: 1.35;
+		color: var(--ink-2);
+	}
+
+	.chart { width: 100%; height: auto; overflow: visible; }
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+
+	.pair figure { margin: 0; }
+	.pair img, .pair video { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--sunk); }
+	.pair figcaption { margin-top: var(--flow-cap-sm); font-size: 12px; color: var(--ink-2); }
+
+	.as-quote {
+		margin: 0;
+		padding-left: 0.8rem;
+		border-left: 2px solid var(--hue);
+		font-size: 13.5px;
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.as-quote cite {
+		display: block;
+		margin-top: 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-style: normal;
+		color: var(--ink-3);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.latency .area, .latency .pt, .lat-dot { opacity: 1; transition: none; }
+		.latency .line { stroke-dashoffset: 0; transition: none; }
+		.hist .hb { transform: none; transition: none; }
+	}
+
+	@media (max-width: 52rem) {
+		.as { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

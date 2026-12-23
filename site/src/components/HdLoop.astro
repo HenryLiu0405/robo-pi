@@ -1,0 +1,46 @@
+---
+interface Props {
+	src: string;
+	poster: string;
+	label: string;
+	alt: string;
+}
+
+const { src, poster, label, alt } = Astro.props;
+---
+
+<figure class="hd-loop">
+	<video src={src} poster={poster} muted loop playsinline preload="none" width="1280" height="960" aria-label={alt}></video>
+	<figcaption>{label}</figcaption>
+</figure>
+
+<script>
+	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	for (const v of document.querySelectorAll<HTMLVideoElement>(".hd-loop video")) {
+		if (still) continue;
+		new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.3 }).observe(v);
+	}
+</script>
+
+<style>
+	.hd-loop {
+		margin: 0;
+		min-width: 0;
+	}
+
+	video {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 10px;
+		background: var(--sunk);
+	}
+
+	figcaption {
+		margin-top: var(--flow-cap-sm);
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+</style>

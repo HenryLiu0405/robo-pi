@@ -1,0 +1,302 @@
+.src {
+	margin: 0.6rem 0 0;
+	font-family: var(--font-mono);
+	font-size: 10.5px;
+	line-height: 1.4;
+	color: var(--ink-3);
+	overflow-wrap: anywhere;
+}
+
+/* Elements marked data-reveal animate once when scrolled into view (see scripts/reveal.ts). */
+[data-reveal] .grow {
+	transform-origin: left center;
+	transform: scaleX(0);
+	transition: transform 900ms var(--ease-out);
+}
+
+[data-reveal].in .grow {
+	transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-reveal] .grow {
+		transform: none;
+		transition: none;
+	}
+}
+
+/* Figure language. Light: Bench (hairline plates on a dot grid, mono labels). Dark: Night shift (soft glow plates, lit edges). */
+
+.iso {
+	--anatomy-mono: var(--font-mono);
+	--anatomy-card: var(--surface);
+	--anatomy-page: var(--bg);
+	--anatomy-text: var(--ink-2);
+	--anatomy-strong: var(--ink);
+	--anatomy-muted: var(--ink-3);
+}
+
+:root[data-theme="light"] .iso {
+	--anatomy-paper: var(--surface);
+	--anatomy-face: #ffffff;
+	--anatomy-top: #ffffff;
+	--anatomy-shade-0: color-mix(in srgb, var(--ink) 14%, var(--surface));
+	--anatomy-shade-1: color-mix(in srgb, var(--ink) 10%, var(--surface));
+	--anatomy-shade-2: color-mix(in srgb, var(--ink) 7%, var(--surface));
+	--anatomy-shade-3: color-mix(in srgb, var(--ink) 4%, var(--surface));
+	--anatomy-lit-top: #ffffff;
+	--anatomy-lit-shade: color-mix(in srgb, var(--accent) 10%, #ffffff);
+	--anatomy-hi: color-mix(in srgb, var(--ink) 88%, var(--surface));
+	--anatomy-mid: color-mix(in srgb, var(--ink) 48%, var(--surface));
+	--anatomy-lo: color-mix(in srgb, var(--ink) 30%, var(--surface));
+	--anatomy-faint: color-mix(in srgb, var(--ink) 16%, var(--surface));
+	--anatomy-lit: var(--accent);
+	--anatomy-halo: color-mix(in srgb, var(--ink) 50%, var(--surface));
+	--anatomy-halo-opacity: 0.32;
+	--anatomy-dot: var(--ink);
+}
+
+:root[data-theme="dark"] .iso {
+	--anatomy-paper: var(--surface);
+	--anatomy-face: color-mix(in srgb, var(--ink) 9%, var(--surface));
+	--anatomy-top: color-mix(in srgb, var(--ink) 9%, var(--surface));
+	--anatomy-shade-0: color-mix(in srgb, #000 30%, var(--surface));
+	--anatomy-shade-1: color-mix(in srgb, #000 15%, var(--surface));
+	--anatomy-shade-2: var(--surface);
+	--anatomy-shade-3: color-mix(in srgb, var(--ink) 3%, var(--surface));
+	--anatomy-lit-top: color-mix(in srgb, var(--accent) 22%, var(--surface));
+	--anatomy-lit-shade: color-mix(in srgb, var(--accent) 12%, var(--surface));
+	--anatomy-hi: color-mix(in srgb, var(--ink) 82%, var(--surface));
+	--anatomy-mid: color-mix(in srgb, var(--ink) 40%, var(--surface));
+	--anatomy-lo: color-mix(in srgb, var(--ink) 24%, var(--surface));
+	--anatomy-faint: color-mix(in srgb, var(--ink) 13%, var(--surface));
+	--anatomy-lit: var(--accent);
+	--anatomy-halo: #000;
+	--anatomy-halo-opacity: 0.85;
+	--anatomy-dot: var(--ink);
+}
+
+:root {
+	--d-radius: 10px;
+	--d-slow: var(--model);
+	--d-fast: var(--h-sky);
+}
+
+.fig-body {
+	padding: 0;
+	background: none;
+}
+
+.hero-head h1 {
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 0.98;
+	max-width: 15ch;
+}
+
+.pm .cell {
+	background: var(--surface);
+	border: 1px solid var(--rule);
+	border-radius: 12px;
+	box-shadow: none;
+}
+
+.pm .cell[aria-pressed="true"] {
+	border-color: var(--tone);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+:root[data-theme="dark"] .pm .cell {
+	background: color-mix(in srgb, var(--tone) 5%, var(--surface));
+	border-color: color-mix(in srgb, var(--tone) 18%, var(--rule));
+	border-radius: 16px;
+}
+
+:root[data-theme="dark"] .pm .cell[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+	border-color: var(--tone);
+	box-shadow: 0 0 0 1px var(--tone), 0 18px 50px -20px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.pm .cell-title,
+.pm .verdict {
+	font-weight: 750;
+	letter-spacing: -0.02em;
+}
+
+.pm .owner,
+.pm .chip,
+.replay .clock,
+.replay .end-text,
+.replay .tick,
+.replay .veil-stats {
+	font-family: var(--font-mono);
+}
+
+.pm .chip {
+	border-radius: 6px;
+	font-size: 0.7rem;
+}
+
+:root[data-theme="dark"] .pm .chip {
+	background: transparent;
+}
+
+.replay .view {
+	border-radius: 8px;
+	box-shadow: 0 0 0 1px var(--rule-strong);
+}
+
+:root[data-theme="dark"] .replay .view {
+	border-radius: 14px;
+	box-shadow: 0 0 0 1px var(--rule-strong), 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .replay .badge {
+	color: #0b0c0e;
+}
+
+.replay .veil-title {
+	font-weight: 750;
+	letter-spacing: -0.02em;
+}
+
+.replay .track {
+	height: 0.45rem;
+}
+
+:root[data-theme="dark"] .replay .fill {
+	box-shadow: 0 0 12px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+
+.prose > table {
+	width: auto;
+	max-width: 100%;
+	margin-inline: auto;
+	border-collapse: collapse;
+	font-size: var(--text-sm);
+	line-height: 1.45;
+}
+
+.prose > table th {
+	padding: 0 0.9rem 0.6rem 0;
+	border-bottom: 1px solid var(--chrome-rule);
+	font-weight: 750;
+	text-align: left;
+	vertical-align: bottom;
+}
+
+.prose > table td {
+	padding: 0.6rem 0.9rem 0.6rem 0;
+	border-bottom: 1px solid var(--rule);
+	color: var(--ink-2);
+	vertical-align: top;
+}
+
+.prose > table td:first-child {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+	.prose > table {
+		display: block;
+		overflow-x: auto;
+	}
+}
+
+
+main.prose {
+	overflow-x: clip;
+}
+
+
+/* Text stand-in for a sim slot without an HD render yet. Neutral so it carries no series meaning.
+   data-hd-slot keeps the hd-needed ids so HD can replace it later. */
+.nohd {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: var(--space-4) var(--space-6);
+	padding: var(--space-5) var(--space-5) var(--space-4);
+	border-top: 2px solid var(--rule-strong);
+	background: var(--sunk);
+	border-radius: 0 0 var(--radius) var(--radius);
+	font-family: var(--font-sans);
+}
+
+.nohd > div {
+	min-width: 0;
+}
+
+.nohd .eyebrow {
+	margin: 0 0 var(--space-2);
+}
+
+.nohd * + .eyebrow {
+	margin-top: var(--space-4);
+}
+
+.nohd-quote {
+	margin: 0;
+	font-size: var(--text-ui);
+	font-style: italic;
+	line-height: 1.5;
+	color: var(--ink);
+}
+
+.nohd-who {
+	margin: var(--space-2) 0 0;
+	font-size: var(--text-sm);
+	line-height: 1.45;
+	color: var(--ink-2);
+}
+
+.nohd .nohd-code {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	overflow: visible;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	line-height: 1.55;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--ink-2);
+}
+
+.nohd-facts {
+	display: grid;
+	gap: var(--space-2);
+	margin: 0;
+}
+
+.nohd-facts > div {
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 1fr);
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	line-height: 1.45;
+}
+
+.nohd-facts dt {
+	color: var(--ink-3);
+}
+
+.nohd-facts dd {
+	margin: 0;
+	color: var(--ink);
+}
+
+.nohd-fail {
+	font-weight: 700;
+	color: var(--h-coral-ink) !important;
+}
+
+/* Tables size to their content and sit centred in the column; wide ones scroll inside their wrapper. */
+main.prose table:not(.visually-hidden table) {
+	width: auto;
+	max-width: 100%;
+	margin-inline: auto;
+}

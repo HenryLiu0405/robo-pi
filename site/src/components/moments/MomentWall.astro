@@ -1,0 +1,1102 @@
+---
+import HdPending from "../HdPending.astro";
+import Monologue from "../Monologue.astro";
+import WrongCouch from "../WrongCouch.astro";
+import moments from "../../data/moments.json";
+
+type Exhibit = (typeof moments.exhibits)[number];
+type Image = Exhibit["images"][number];
+
+const labels = Object.fromEntries(moments.filters.map((f) => [f.key, f.label]));
+const uid = Math.random().toString(36).slice(2, 7);
+
+const noHd: Record<string, { plate: string; slots: string }> = {
+	e02: { plate: "666 lines", slots: "P3-02" },
+	e18: { plate: "6.98 m", slots: "P3-17" },
+};
+const wide = (im: Image) => im.w / im.h > 1.6;
+const cardImages = (e: Exhibit) => {
+	if (!e.images.length || noHd[e.id]) return [];
+	if (!wide(e.images[0])) return e.images.slice(0, 2);
+	return [e.images.find((im) => im.label.startsWith("Final")) ?? e.images[0]];
+};
+const outcomeClass = (o: string | null) => (o === "passed" ? "ok" : o ? "bad" : "");
+const inline = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean);
+---
+
+<moment-wall class="mw wide" data-filter="all">
+	<div class="mw-bar">
+		<div class="mw-filters" role="group" aria-label="Filter moments by kind">
+			<button type="button" class="mw-f" data-f="all" aria-pressed="true">All <span class="mw-count tabular">{moments.count}</span></button>
+			{
+				moments.filters.map((f) => (
+					<button type="button" class="mw-f" data-f={f.key} aria-pressed="false">
+						{f.label} <span class="mw-count tabular">{f.count}</span>
+					</button>
+				))
+			}
+		</div>
+		<p class="mw-status" aria-live="polite">Showing all {moments.count} moments</p>
+	</div>
+
+	<ul class="mw-grid" role="list">
+		{
+			moments.exhibits.map((e) => {
+				const imgs = cardImages(e);
+				const q = e.cardQuote === null ? null : e.quotes[e.cardQuote];
+				return (
+					<li class="m-card" id={`m-${e.n}`} data-tags={e.filters.join(" ")}>
+						<article aria-labelledby={`m-${e.n}-t`}>
+							<div class:list={["m-plate", { solo: imgs.length === 1, empty: !imgs.length }]}>
+								{imgs.map((im) => (im.hdPending ? <HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} /> : <img src={im.src} alt={im.alt} width={im.w} height={im.h} loading="lazy" decoding="async" />))}
+								{!imgs.length && noHd[e.id] && <span class="m-plate-stat tabular" data-hd-slot={noHd[e.id].slots}>{noHd[e.id].plate}</span>}
+								{!imgs.length && !noHd[e.id] && e.stat && <span class="m-plate-stat tabular">{e.stat.value}</span>}
+								<span class="m-no tabular" aria-hidden="true">{e.n}</span>
+								
+							</div>
+							<div class="m-body">
+								<p class="m-kick">
+									<span class="m-name">{e.name}</span>
+									<span class="m-tags">{e.filters.map((f) => labels[f]).join(" · ")}</span>
+								</p>
+								<h3 class="m-title" id={`m-${e.n}-t`}>
+									<span class="visually-hidden">Moment {e.n}: </span>
+									{e.title}
+								</h3>
+								<p class="m-what">{e.what}</p>
+								{q && (
+									<blockquote class:list={["m-quote", { code: q.code }]}>
+										{q.code ? <pre>{q.text}</pre> : <p>{inline(q.text).map((p) => (p.startsWith("**") ? <strong>{p.slice(2, -2)}</strong> : p.startsWith("`") ? <code>{p.slice(1, -1)}</code> : p))}</p>}
+										<footer>{q.who}</footer>
+									</blockquote>
+								)}
+								{e.table && (
+									<ul class="m-records" role="list">
+										{e.table.slice(0, 4).map((row) => (
+											<li>
+												<span>{row[0]}</span>
+												<span class="tabular">{row[1]}</span>
+											</li>
+										))}
+									</ul>
+								)}
+								<ul class="m-chips" role="list" aria-label="Models, harnesses and benchmark">
+									{e.models.map((m) => (
+										<li class="chip model">{m}</li>
+									))}
+									{e.harnesses.map((h) => (
+										<li class:list={["chip", h.kind]}>{h.label}</li>
+									))}
+									{e.bench && <li class="chip bench">{e.bench}</li>}
+								</ul>
+								<div class="m-foot">
+									<p class="m-meta">
+										{e.meta.join(" · ")}
+										{e.outcome && <span class:list={["m-out", outcomeClass(e.outcome)]}>{e.outcome}</span>}
+									</p>
+									<button type="button" class="m-open" data-open={e.n} aria-haspopup="dialog">
+										Details
+										<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+											<path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+										<span class="visually-hidden">for moment {e.n}</span>
+									</button>
+								</div>
+							</div>
+						</article>
+					</li>
+				);
+			})
+		}
+	</ul>
+
+	<dialog class="m-dialog" aria-labelledby={`m-dlg-title-${uid}`}>
+		<div class="d-top">
+			<p class="eyebrow d-eyebrow" id={`m-dlg-title-${uid}`}>Moment</p>
+			<button type="button" class="d-close" data-close aria-label="Close details">
+				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+			</button>
+		</div>
+		{
+			moments.exhibits.map((e) => (
+				<article class="d-panel" data-n={e.n} data-label={`Moment ${e.n} · ${e.room}`} hidden>
+					<p class="d-room">
+						<span>{e.name}</span>
+						{e.revisit && <span class="d-revisit">Revisit of a published case</span>}
+					</p>
+					<h2 class="d-title">{e.title}</h2>
+					<p class="d-what">{e.what}</p>
+					{e.id === "e02" && <Monologue slots="P3-02" />}
+					{e.id === "e18" && <WrongCouch slots="P3-17" />}
+					{e.images.length > 0 && !noHd[e.id] && (
+						<div class:list={["d-figs", { one: e.images.length === 1 || wide(e.images[0]) }]}>
+							{e.images.map((im) => (
+								<figure>
+									<div class="d-img">
+										{im.hdPending ? <HdPending what={im.alt} ratio={`${im.w} / ${im.h}`} /> : <img src={im.src} alt={im.alt} width={im.w} height={im.h} loading="lazy" decoding="async" />}
+									</div>
+									<figcaption>
+										<span class="d-fig-label">{im.label}</span> {im.alt}
+									</figcaption>
+								</figure>
+							))}
+						</div>
+					)}
+					{e.stat && (
+						<div class="d-stat">
+							<span class="d-stat-v tabular">{e.stat.value}</span>
+							<p class="d-stat-t">{e.stat.text}</p>
+						</div>
+					)}
+					{e.table && (
+						<div class="d-table-wrap">
+							<table class="d-table">
+								<caption class="visually-hidden">Records across all runs</caption>
+								<thead>
+									<tr>
+										<th scope="col">Record</th>
+										<th scope="col">Value</th>
+										<th scope="col">Held by</th>
+										<th scope="col">For comparison</th>
+									</tr>
+								</thead>
+								<tbody>
+									{e.table.map((row) => (
+										<tr>
+											<th scope="row">{row[0]}</th>
+											<td class="tabular">{row[1]}</td>
+											<td>{row[2]}</td>
+											<td class="tabular">{row[3]}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					)}
+					{e.quotes.length > 0 && (
+						<div class="d-quotes">
+							<p class="eyebrow">In its own words</p>
+							{e.quotes.map((q) => (
+								<blockquote class:list={["m-quote", "full", { code: q.code }]}>
+									{q.code ? <pre>{q.text}</pre> : <p>{inline(q.text).map((p) => (p.startsWith("**") ? <strong>{p.slice(2, -2)}</strong> : p.startsWith("`") ? <code>{p.slice(1, -1)}</code> : p))}</p>}
+									<footer>{q.who}</footer>
+								</blockquote>
+							))}
+						</div>
+					)}
+					<div class="d-notes">
+						<p class="eyebrow">What it means</p>
+						{e.notes.map((n) => (
+							<p>
+								{n.text}
+							</p>
+						))}
+					</div>
+					<ul class="m-chips" role="list" aria-label="Models, harnesses and benchmark">
+						{e.models.map((m) => (
+							<li class="chip model">{m}</li>
+						))}
+						{e.harnesses.map((h) => (
+							<li class:list={["chip", h.kind]}>{h.label}</li>
+						))}
+						{e.bench && <li class="chip bench">{e.bench}</li>}
+						{e.meta.map((m) => (
+							<li class="chip bench">{m}</li>
+						))}
+						{e.outcome && <li class:list={["chip", "bench", "m-out", outcomeClass(e.outcome)]}>{e.outcome}</li>}
+					</ul>
+				</article>
+			))
+		}
+		<nav class="d-nav" aria-label="Other moments">
+			<button type="button" data-step="-1"><span aria-hidden="true">←</span> <span class="d-nav-l">Previous</span></button>
+			<span class="d-pos tabular" aria-hidden="true"></span>
+			<button type="button" data-step="1"><span class="d-nav-l">Next</span> <span aria-hidden="true">→</span></button>
+		</nav>
+	</dialog>
+</moment-wall>
+
+<script>
+	const KEYS = ["honesty", "patience", "physical", "character"];
+	const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+	const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	class MomentWall extends HTMLElement {
+		cards: HTMLElement[] = [];
+		dialog!: HTMLDialogElement;
+		current = "";
+		run = 0;
+
+		connectedCallback() {
+			this.cards = [...this.querySelectorAll<HTMLElement>(".m-card")];
+			this.dialog = this.querySelector("dialog")!;
+
+			for (const b of this.querySelectorAll<HTMLButtonElement>(".mw-f")) {
+				b.addEventListener("click", () => {
+					const f = b.dataset.f!;
+					history.replaceState(null, "", f === "all" ? location.pathname + location.search : "#" + f);
+					this.apply(f, true);
+				});
+			}
+			for (const b of this.querySelectorAll<HTMLButtonElement>(".m-open")) {
+				b.addEventListener("click", () => this.open(b.dataset.open!));
+			}
+			this.querySelector("[data-close]")!.addEventListener("click", () => this.dialog.close());
+			for (const b of this.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+				b.addEventListener("click", () => this.step(Number(b.dataset.step)));
+			}
+			this.dialog.addEventListener("click", (e) => {
+				if (e.target === this.dialog) this.dialog.close();
+			});
+			this.dialog.addEventListener("keydown", (e) => {
+				if ((e.target as HTMLElement).closest(".hc")) return;
+				if (e.key === "ArrowRight") this.step(1);
+				if (e.key === "ArrowLeft") this.step(-1);
+			});
+
+			this.apply(this.hashFilter() ?? "all", false);
+			window.addEventListener("hashchange", () => {
+				const f = this.hashFilter();
+				if (f) this.apply(f, true);
+				else this.reveal(location.hash.slice(1));
+			});
+			if (location.hash.startsWith("#m-")) this.reveal(location.hash.slice(1));
+		}
+
+		hashFilter() {
+			const h = location.hash.slice(1);
+			return KEYS.includes(h) ? h : h === "" ? "all" : null;
+		}
+
+		reveal(id: string) {
+			const card = this.cards.find((c) => c.id === id);
+			if (card?.hidden) this.apply("all", false);
+		}
+
+		visible() {
+			return this.cards.filter((c) => !c.hidden);
+		}
+
+		async apply(f: string, animate: boolean) {
+			const run = ++this.run;
+			const show = (c: HTMLElement) => f === "all" || c.dataset.tags!.split(" ").includes(f);
+			this.dataset.filter = f;
+			for (const b of this.querySelectorAll<HTMLButtonElement>(".mw-f")) {
+				b.setAttribute("aria-pressed", String(b.dataset.f === f));
+			}
+			const n = this.cards.filter(show).length;
+			const label = this.querySelector<HTMLButtonElement>(`.mw-f[data-f="${f}"]`)!.firstChild!.textContent!.trim();
+			this.querySelector(".mw-status")!.textContent =
+				f === "all" ? `Showing all ${n} moments` : `Showing ${n} of ${this.cards.length} moments: ${label}`;
+
+			if (!animate || reduced()) {
+				for (const c of this.cards) c.hidden = !show(c);
+				return;
+			}
+
+			for (const c of this.cards) c.getAnimations().forEach((a) => a.cancel());
+			const leaving = this.visible().filter((c) => !show(c));
+			if (leaving.length) {
+				await Promise.all(
+					leaving.map((c) => c.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(0.98)" }], { duration: 180, easing: "ease-out", fill: "forwards" }).finished.catch(() => {})),
+				);
+				if (run !== this.run) return;
+			}
+			const before = new Map(this.visible().map((c) => [c, c.getBoundingClientRect()]));
+			for (const c of this.cards) {
+				c.hidden = !show(c);
+				c.getAnimations().forEach((a) => a.cancel());
+			}
+			let entering = 0;
+			for (const c of this.visible()) {
+				const a = before.get(c);
+				const b = c.getBoundingClientRect();
+				if (a && !c.hidden && before.has(c) && !leaving.includes(c)) {
+					const dx = a.left - b.left;
+					const dy = a.top - b.top;
+					if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 520, easing: EASE });
+				} else {
+					c.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], {
+						duration: 420,
+						delay: 120 + Math.min(entering++, 8) * 40,
+						easing: EASE,
+						fill: "backwards",
+					});
+				}
+			}
+		}
+
+		open(n: string) {
+			this.show(n);
+			if (!this.dialog.open) this.dialog.showModal();
+			this.dialog.querySelector<HTMLElement>(".d-close")!.focus();
+		}
+
+		show(n: string) {
+			this.current = n;
+			let label = "";
+			for (const p of this.dialog.querySelectorAll<HTMLElement>(".d-panel")) {
+				p.hidden = p.dataset.n !== n;
+				if (!p.hidden) label = p.dataset.label!;
+			}
+			this.dialog.querySelector(".d-eyebrow")!.textContent = label;
+			const ids = this.visible().map((c) => c.id.slice(2));
+			const i = ids.indexOf(n);
+			this.dialog.querySelector(".d-pos")!.textContent = i >= 0 ? `${i + 1} / ${ids.length}` : "";
+			this.dialog.scrollTop = 0;
+		}
+
+		step(d: number) {
+			const ids = this.visible().map((c) => c.id.slice(2));
+			const i = ids.indexOf(this.current);
+			const next = ids[(i + d + ids.length) % ids.length];
+			this.show(next);
+			const panel = this.dialog.querySelector<HTMLElement>(`.d-panel[data-n="${next}"]`)!;
+			if (!reduced()) panel.animate([{ opacity: 0, transform: `translateX(${d * 12}px)` }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE });
+		}
+	}
+
+	customElements.define("moment-wall", MomentWall);
+</script>
+
+<style>
+	.mw {
+		display: block;
+		margin: 0;
+		font-family: var(--font-sans);
+	}
+
+	.mw-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3) var(--space-5);
+		margin-bottom: var(--space-5);
+	}
+
+	.mw-filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.mw-f {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.42rem 0.8rem;
+		font: inherit;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--ink-2);
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: 999px;
+		cursor: pointer;
+		transition:
+			color var(--dur-1),
+			border-color var(--dur-2) var(--ease-out),
+			background-color var(--dur-2) var(--ease-out),
+			box-shadow var(--dur-2) var(--ease-out);
+	}
+
+	.mw-f:hover {
+		color: var(--ink);
+		border-color: var(--rule-strong);
+	}
+
+	.mw-f[aria-pressed="true"] {
+		color: var(--accent-ink);
+		background: var(--accent-wash);
+		border-color: var(--chrome-rule);
+	}
+
+	.mw-count {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		opacity: 0.7;
+	}
+
+	.mw-status {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--ink-3);
+	}
+
+	.mw-grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+		gap: var(--space-4);
+	}
+
+	.m-card {
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+		scroll-margin-top: var(--space-8);
+	}
+
+	.m-card[hidden] {
+		display: none;
+	}
+
+	.m-card article {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		transition:
+			border-color var(--dur-2) var(--ease-out),
+			box-shadow var(--dur-2) var(--ease-out);
+	}
+
+	.m-card article:hover {
+		border-color: var(--rule-strong);
+		box-shadow: var(--shadow-1);
+	}
+
+	.m-card:target article {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
+	}
+
+	:global(:root[data-theme="dark"]) .m-card article {
+		border-color: transparent;
+		box-shadow: 0 0 0 1px var(--rule);
+	}
+
+	:global(:root[data-theme="dark"]) .m-card article:hover {
+		box-shadow: 0 0 0 1px var(--rule-strong), 0 18px 50px -24px rgba(0, 0, 0, 0.7);
+	}
+
+	.m-plate {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: minmax(0, 1fr);
+		gap: 0.5rem;
+		align-items: center;
+		aspect-ratio: 2 / 1;
+		overflow: hidden;
+		padding: 0.85rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.m-plate.solo {
+		grid-template-columns: 1fr;
+	}
+
+	.m-plate img {
+		width: 100%;
+		height: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: var(--radius-sm);
+		min-height: 0;
+	}
+
+	.m-plate.empty {
+		place-items: center;
+		grid-template-columns: 1fr;
+	}
+
+	.m-plate-stat {
+		font-family: var(--font-mono);
+		font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		color: var(--ink);
+	}
+
+	.m-no {
+		position: absolute;
+		top: 0.6rem;
+		left: 0.7rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: var(--ink-2);
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: 5px;
+		padding: 0.1rem 0.35rem;
+		line-height: 1.3;
+	}
+
+	.m-hd {
+		position: absolute;
+		right: 0.6rem;
+		bottom: 0.55rem;
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--warn);
+		background: color-mix(in srgb, var(--surface) 88%, transparent);
+		border: 1px dashed color-mix(in srgb, var(--warn) 60%, var(--rule));
+		border-radius: 5px;
+		padding: 0.08rem 0.35rem;
+		line-height: 1.4;
+	}
+
+	.m-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		gap: 0.7rem;
+		padding: var(--space-4) var(--space-5) var(--space-4);
+	}
+
+	.m-kick {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 0.75rem;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.m-name {
+		color: var(--ink-2);
+	}
+
+	.m-title {
+		margin: 0;
+		font-size: 1.15rem;
+		font-weight: 750;
+		line-height: 1.28;
+		letter-spacing: -0.015em;
+		text-wrap: balance;
+	}
+
+	.m-what {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+
+	.m-quote {
+		position: relative;
+		margin: 0;
+		padding: 0.6rem 0.75rem 0.6rem 0.85rem;
+		font-style: normal;
+		color: var(--ink);
+		background: var(--sunk);
+		border: 0;
+		border-left: 2px solid var(--model);
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+	}
+
+	.m-quote p,
+	.m-quote pre {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.5;
+	}
+
+	.m-quote p::before {
+		content: "“";
+	}
+
+	.m-quote p::after {
+		content: "”";
+	}
+
+	.m-quote strong {
+		font-weight: 700;
+	}
+
+	.m-quote code {
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+	}
+
+	.m-quote pre {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+
+	.m-quote:not(.full) p,
+	.m-quote:not(.full) pre {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 6;
+		overflow: hidden;
+	}
+
+	.m-quote footer {
+		margin-top: 0.4rem;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		line-height: 1.4;
+		color: var(--ink-3);
+	}
+
+	.m-records {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.2rem;
+		font-size: var(--text-xs);
+	}
+
+	.m-records li {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.3rem 0;
+		border-bottom: 1px dashed var(--rule);
+		color: var(--ink-2);
+	}
+
+	.m-records li span:last-child {
+		font-family: var(--font-mono);
+		color: var(--ink);
+		text-align: right;
+	}
+
+	.m-chips {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+
+	.chip {
+		margin: 0;
+		padding: 0.2rem 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		line-height: 1.3;
+		border-radius: 6px;
+		border: 1px solid var(--rule);
+		color: var(--ink-2);
+	}
+
+	.chip.model {
+		color: var(--model-ink);
+		background: var(--model-wash);
+		border-color: color-mix(in srgb, var(--model) 30%, var(--rule));
+	}
+
+	.chip.core {
+		color: var(--h-sky-ink);
+		background: var(--h-sky-wash);
+		border-color: color-mix(in srgb, var(--h-sky) 30%, var(--rule));
+	}
+
+	.chip.coding {
+		color: var(--other-ink);
+		background: var(--other-wash);
+		border-color: color-mix(in srgb, var(--other) 30%, var(--rule));
+	}
+
+	:global(:root[data-theme="dark"]) .chip {
+		background: transparent;
+	}
+
+	.m-foot {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-top: auto;
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--rule);
+	}
+
+	.m-meta {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		line-height: 1.45;
+		color: var(--ink-3);
+	}
+
+	.m-out {
+		margin-left: 0.4em;
+		font-weight: 600;
+	}
+
+	.m-meta .m-out::before {
+		content: "· ";
+		color: var(--ink-3);
+		font-weight: 400;
+	}
+
+	.m-out.bad {
+		color: var(--danger);
+	}
+
+	.m-out.ok {
+		color: var(--h-green-ink);
+	}
+
+	.m-open {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.35rem 0.7rem;
+		font: inherit;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink);
+		background: var(--surface);
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		cursor: pointer;
+		transition:
+			border-color var(--dur-1),
+			background-color var(--dur-1);
+	}
+
+	.m-open:hover {
+		border-color: var(--ink-3);
+		background: var(--sunk);
+	}
+
+	.m-open svg {
+		transition: transform var(--dur-2) var(--ease-out);
+	}
+
+	.m-open:hover svg {
+		transform: translateX(2px);
+	}
+
+	.m-dialog {
+		width: min(48rem, calc(100vw - 2rem));
+		max-height: min(52rem, calc(100dvh - 3rem));
+		padding: 0;
+		color: var(--ink);
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-pop);
+		overflow: auto;
+		overscroll-behavior: contain;
+		font-family: var(--font-sans);
+	}
+
+	.m-dialog[open] {
+		animation: d-in var(--dur-2) var(--ease-out);
+	}
+
+	.m-dialog::backdrop {
+		background: color-mix(in srgb, var(--ink) 28%, transparent);
+		backdrop-filter: blur(3px);
+	}
+
+	:global(:root[data-theme="dark"]) .m-dialog::backdrop {
+		background: rgba(0, 0, 0, 0.6);
+	}
+
+	:global(html:has(.m-dialog[open])) {
+		overflow: hidden;
+	}
+
+	@keyframes d-in {
+		from {
+			opacity: 0;
+			transform: translateY(10px) scale(0.99);
+		}
+	}
+
+	.d-top {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 1rem 0.75rem clamp(1.1rem, 3vw, 1.75rem);
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
+		backdrop-filter: blur(10px);
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.d-eyebrow {
+		margin: 0;
+	}
+
+	.d-close {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		color: var(--ink-2);
+		background: none;
+		border: 1px solid var(--rule);
+		border-radius: 50%;
+		cursor: pointer;
+	}
+
+	.d-close:hover {
+		color: var(--ink);
+		border-color: var(--rule-strong);
+	}
+
+	.d-panel {
+		padding: clamp(1.1rem, 3vw, 1.75rem);
+		display: grid;
+		gap: 1.1rem;
+	}
+
+	.d-panel[hidden] {
+		display: none;
+	}
+
+	.d-room {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-2);
+	}
+
+	.d-revisit {
+		padding: 0.1rem 0.4rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: 5px;
+		color: var(--ink-3);
+	}
+
+	.d-title {
+		margin: 0;
+		font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem);
+		font-weight: 750;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.d-what {
+		margin: 0;
+		font-size: var(--text-ui);
+		line-height: 1.6;
+		color: var(--ink-2);
+	}
+
+	.d-figs {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.d-figs.one {
+		grid-template-columns: 1fr;
+	}
+
+	.d-figs figure {
+		margin: 0;
+	}
+
+	.d-img {
+		position: relative;
+		display: grid;
+		place-items: center;
+		padding: 0.6rem;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+	}
+
+	.d-img img {
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 22rem;
+		border-radius: var(--radius-sm);
+	}
+
+	.d-figs:not(.one) .d-img img {
+		width: 100%;
+	}
+
+	.d-figs figcaption {
+		margin-top: var(--flow-cap-sm);
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.d-fig-label {
+		font-family: var(--font-mono);
+		color: var(--ink);
+	}
+
+	.d-stat {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: baseline;
+		gap: 0.4rem 1.1rem;
+		padding: 1rem 1.1rem;
+		border-top: 2px solid var(--chrome-rule);
+		background: linear-gradient(var(--chrome-fill), transparent 120%);
+		border-radius: 0 0 var(--radius) var(--radius);
+	}
+
+	.d-stat-v {
+		font-family: var(--font-mono);
+		font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+	}
+
+	.d-stat-t {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.d-quotes,
+	.d-notes {
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	.d-quotes .eyebrow,
+	.d-notes .eyebrow {
+		margin: 0;
+	}
+
+	.d-notes p:not(.eyebrow) {
+		margin: 0;
+		font-size: var(--text-ui);
+		line-height: 1.6;
+		color: var(--ink-2);
+	}
+
+	.d-table-wrap {
+		overflow-x: auto;
+	}
+
+	.d-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--text-xs);
+		line-height: 1.45;
+	}
+
+	.d-table th,
+	.d-table td {
+		padding: 0.45rem 0.6rem 0.45rem 0;
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.d-table thead th {
+		font-family: var(--font-mono);
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		font-size: 0.66rem;
+		color: var(--ink-3);
+	}
+
+	.d-table tbody th {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.d-table td {
+		color: var(--ink-2);
+	}
+
+	.d-table td.tabular:nth-child(2) {
+		font-family: var(--font-mono);
+		color: var(--ink);
+	}
+
+	.d-nav {
+		position: sticky;
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.7rem clamp(1.1rem, 3vw, 1.75rem);
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
+		backdrop-filter: blur(10px);
+		border-top: 1px solid var(--rule);
+	}
+
+	.d-nav button {
+		font: inherit;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		padding: 0.35rem 0.75rem;
+		color: var(--ink);
+		background: var(--surface);
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+
+	.d-nav button:hover {
+		background: var(--sunk);
+	}
+
+	.d-pos {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--ink-3);
+	}
+
+	@media (max-width: 36rem) {
+		.m-dialog {
+			width: 100vw;
+			max-width: 100vw;
+			max-height: 100dvh;
+			height: 100dvh;
+			margin: 0;
+			border-radius: 0;
+			border: 0;
+		}
+
+		.d-figs {
+			grid-template-columns: 1fr;
+		}
+
+		.d-stat {
+			grid-template-columns: 1fr;
+		}
+
+		.m-body {
+			padding: var(--space-4);
+		}
+	}
+</style>

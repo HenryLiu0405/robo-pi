@@ -1,0 +1,1010 @@
+{
+	"sources": {
+		"grid": "tables/B_crossharness/pr8_config_summary.csv",
+		"anova": "tables/B_crossharness/pr8_anova.csv (all3models_lmh)",
+		"swing": "tables/B_crossharness/pr8_config_summary.csv (low, medium, high) and pr8_anova.csv (all3models_lmh)",
+		"profile": "tables/F_cases/figures_data/harness_behaviour_profile_gemini79.csv",
+		"matched": "tables/B_crossharness/gemini_harness_summary_79.csv",
+		"twin": "tables/D_native_behavior/figures_data/fig9_digital_twin.csv (robocasa365)",
+		"latency": "tables/A_v05/trial_latency.csv joined with tables/A_v05/trials.csv",
+		"ack": "tables/D_native_behavior/figures_data/fig8_failure_acknowledgement.csv (visible_verdict)",
+		"budget": "tables/E_v05_behavior/trial_behavior.csv (humanclaw sit, hc_actions_used)",
+		"skills": "skill_paths/methods_catalog.json"
+	},
+	"grid": [
+		{
+			"model": "opus",
+			"harness": "pi",
+			"effort": "low",
+			"n": 79,
+			"successes": 10,
+			"tokensM": 2.22,
+			"requests": 65.5,
+			"noAction": 2,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "pi",
+			"effort": "medium",
+			"n": 79,
+			"successes": 18,
+			"tokensM": 3.97,
+			"requests": 86.2,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "pi",
+			"effort": "high",
+			"n": 79,
+			"successes": 21,
+			"tokensM": 4.27,
+			"requests": 88.8,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "pi",
+			"effort": "xhigh",
+			"n": 79,
+			"successes": 26,
+			"tokensM": 4.18,
+			"requests": 88.3,
+			"noAction": 0,
+			"timeouts": 1
+		},
+		{
+			"model": "opus",
+			"harness": "pi",
+			"effort": "max",
+			"n": 79,
+			"successes": 27,
+			"tokensM": 3.56,
+			"requests": 75.8,
+			"noAction": 0,
+			"timeouts": 2
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"effort": "low",
+			"n": 79,
+			"successes": 14,
+			"tokensM": 3.14,
+			"requests": 68.2,
+			"noAction": 1,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"effort": "medium",
+			"n": 79,
+			"successes": 24,
+			"tokensM": 4.97,
+			"requests": 85.9,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"effort": "high",
+			"n": 79,
+			"successes": 26,
+			"tokensM": 5.47,
+			"requests": 88.4,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"effort": "xhigh",
+			"n": 79,
+			"successes": 30,
+			"tokensM": 5.53,
+			"requests": 91.4,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"effort": "max",
+			"n": 79,
+			"successes": 23,
+			"tokensM": 4.15,
+			"requests": 73.8,
+			"noAction": 2,
+			"timeouts": 1
+		},
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"effort": "low",
+			"n": 79,
+			"successes": 16,
+			"tokensM": 2.56,
+			"requests": 45.4,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"effort": "medium",
+			"n": 79,
+			"successes": 22,
+			"tokensM": 4.11,
+			"requests": 57.4,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"effort": "high",
+			"n": 79,
+			"successes": 23,
+			"tokensM": 5.26,
+			"requests": 60.9,
+			"noAction": 0,
+			"timeouts": 1
+		},
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"effort": "xhigh",
+			"n": 79,
+			"successes": 31,
+			"tokensM": 7.65,
+			"requests": 75.3,
+			"noAction": 0,
+			"timeouts": 1
+		},
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"effort": "max",
+			"n": 79,
+			"successes": 38,
+			"tokensM": 9.0,
+			"requests": 77.5,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"effort": "low",
+			"n": 79,
+			"successes": 14,
+			"tokensM": 3.83,
+			"requests": 104.0,
+			"noAction": 0,
+			"timeouts": 6
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"effort": "medium",
+			"n": 79,
+			"successes": 18,
+			"tokensM": 7.05,
+			"requests": 137.8,
+			"noAction": 0,
+			"timeouts": 6
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"effort": "high",
+			"n": 79,
+			"successes": 23,
+			"tokensM": 11.58,
+			"requests": 171.2,
+			"noAction": 0,
+			"timeouts": 4
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"effort": "xhigh",
+			"n": 79,
+			"successes": 25,
+			"tokensM": 11.89,
+			"requests": 169.2,
+			"noAction": 0,
+			"timeouts": 6
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"effort": "max",
+			"n": 79,
+			"successes": 28,
+			"tokensM": 15.54,
+			"requests": 179.1,
+			"noAction": 0,
+			"timeouts": 7
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"effort": "low",
+			"n": 79,
+			"successes": 23,
+			"tokensM": 11.22,
+			"requests": 142.6,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"effort": "medium",
+			"n": 79,
+			"successes": 26,
+			"tokensM": 10.1,
+			"requests": 126.3,
+			"noAction": 0,
+			"timeouts": 1
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"effort": "high",
+			"n": 79,
+			"successes": 32,
+			"tokensM": 10.42,
+			"requests": 124.9,
+			"noAction": 0,
+			"timeouts": 0
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"effort": "xhigh",
+			"n": 79,
+			"successes": 27,
+			"tokensM": 10.48,
+			"requests": 123.8,
+			"noAction": 0,
+			"timeouts": 2
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"effort": "max",
+			"n": 79,
+			"successes": 38,
+			"tokensM": 9.52,
+			"requests": 108.3,
+			"noAction": 0,
+			"timeouts": 1
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"effort": "low",
+			"n": 79,
+			"successes": 17,
+			"tokensM": 10.12,
+			"requests": 136.6,
+			"noAction": 0,
+			"timeouts": 1
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"effort": "medium",
+			"n": 79,
+			"successes": 20,
+			"tokensM": 17.61,
+			"requests": 194.7,
+			"noAction": 0,
+			"timeouts": 5
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"effort": "high",
+			"n": 79,
+			"successes": 26,
+			"tokensM": 20.91,
+			"requests": 225.2,
+			"noAction": 0,
+			"timeouts": 6
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"effort": "xhigh",
+			"n": 79,
+			"successes": 28,
+			"tokensM": 22.01,
+			"requests": 227.6,
+			"noAction": 0,
+			"timeouts": 4
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"effort": "max",
+			"n": 79,
+			"successes": 26,
+			"tokensM": 28.08,
+			"requests": 260.1,
+			"noAction": 0,
+			"timeouts": 9
+		},
+		{
+			"model": "gemini",
+			"harness": "pi",
+			"effort": "low",
+			"n": 79,
+			"successes": 21,
+			"tokensM": 6.16,
+			"requests": 78.9,
+			"noAction": 0,
+			"timeouts": 35
+		},
+		{
+			"model": "gemini",
+			"harness": "pi",
+			"effort": "medium",
+			"n": 79,
+			"successes": 19,
+			"tokensM": 5.46,
+			"requests": 74.4,
+			"noAction": 1,
+			"timeouts": 27
+		},
+		{
+			"model": "gemini",
+			"harness": "pi",
+			"effort": "high",
+			"n": 79,
+			"successes": 14,
+			"tokensM": 5.03,
+			"requests": 74.2,
+			"noAction": 1,
+			"timeouts": 44
+		},
+		{
+			"model": "gemini",
+			"harness": "codex",
+			"effort": "low",
+			"n": 79,
+			"successes": 21,
+			"tokensM": 8.51,
+			"requests": 93.5,
+			"noAction": 0,
+			"timeouts": 26
+		},
+		{
+			"model": "gemini",
+			"harness": "codex",
+			"effort": "medium",
+			"n": 79,
+			"successes": 22,
+			"tokensM": 8.65,
+			"requests": 94.5,
+			"noAction": 0,
+			"timeouts": 28
+		},
+		{
+			"model": "gemini",
+			"harness": "codex",
+			"effort": "high",
+			"n": 79,
+			"successes": 23,
+			"tokensM": 9.25,
+			"requests": 102.3,
+			"noAction": 0,
+			"timeouts": 31
+		},
+		{
+			"model": "gemini",
+			"harness": "claude-code",
+			"effort": "low",
+			"n": 79,
+			"successes": 21,
+			"tokensM": 5.55,
+			"requests": 64.2,
+			"noAction": 8,
+			"timeouts": 31
+		},
+		{
+			"model": "gemini",
+			"harness": "claude-code",
+			"effort": "medium",
+			"n": 79,
+			"successes": 20,
+			"tokensM": 6.65,
+			"requests": 70.2,
+			"noAction": 8,
+			"timeouts": 26
+		},
+		{
+			"model": "gemini",
+			"harness": "claude-code",
+			"effort": "high",
+			"n": 79,
+			"successes": 18,
+			"tokensM": 5.98,
+			"requests": 69.0,
+			"noAction": 4,
+			"timeouts": 33
+		}
+	],
+	"anova": {
+		"task": {
+			"pct": 45.11,
+			"p": 1.54451e-218
+		},
+		"model": {
+			"pct": 0.12,
+			"p": 0.0760345
+		},
+		"harness": {
+			"pct": 0.48,
+			"p": 3.36492e-05
+		}
+	},
+	"swing": {
+		"tasks": 79,
+		"efforts": [
+			"low",
+			"medium",
+			"high"
+		],
+		"settings": 9,
+		"harnessMean": {
+			"claude-code": 20.3,
+			"codex": 23.4,
+			"pi": 17.6
+		},
+		"modelMean": {
+			"gemini": 19.9,
+			"opus": 19.3,
+			"sol": 22.1
+		},
+		"harnessCellSwing": 6.1,
+		"modelCellSwing": 6.4,
+		"piLast": 8,
+		"allTied": 1,
+		"harnessGap": {
+			"gemini": 4.0,
+			"opus": 5.0,
+			"sol": 8.7
+		},
+		"modelGap": {
+			"claude-code": 1.3,
+			"codex": 5.7,
+			"pi": 2.0
+		},
+		"harnessGapMean": 5.9,
+		"modelGapMean": 3.0,
+		"five": {
+			"efforts": 5,
+			"harnessGapMean": 6.6,
+			"modelGapMean": 3.2,
+			"solAhead": 2
+		},
+		"shares": {
+			"task": 45.11,
+			"harness": 0.48,
+			"model": 0.12,
+			"effort": 0.43,
+			"interactions": 17.31,
+			"residual": 36.55
+		},
+		"pairs": {
+			"task x model": 7.57,
+			"task x harness": 4.5,
+			"task x effort": 4.61,
+			"model x harness": 0.09,
+			"model x effort": 0.51,
+			"harness x effort": 0.04
+		},
+		"pairing": {
+			"lmh": {
+				"pct": 0.09,
+				"p": 0.441791
+			},
+			"opusSol5": {
+				"pct": 0.22,
+				"p": 0.0061727
+			},
+			"totals5": {
+				"opus": {
+					"claude-code": 130,
+					"codex": 117,
+					"pi": 102
+				},
+				"sol": {
+					"claude-code": 117,
+					"codex": 146,
+					"pi": 108
+				}
+			}
+		},
+		"n": 2133
+	},
+	"profile": {
+		"robo-pi": {
+			"n": 237,
+			"successes": 67,
+			"turns": 61.0,
+			"firstActionMin": 9.53,
+			"agentMin": 43.39,
+			"readClientSrc": 0.295,
+			"writesScript": 0.0,
+			"neverActed": 0.068
+		},
+		"pi": {
+			"n": 237,
+			"successes": 54,
+			"turns": 74.0,
+			"firstActionMin": 3.51,
+			"agentMin": 52.48,
+			"readClientSrc": 0.92,
+			"writesScript": 0.717,
+			"neverActed": 0.008
+		},
+		"codex": {
+			"n": 237,
+			"successes": 66,
+			"turns": 93.0,
+			"firstActionMin": 3.95,
+			"agentMin": 47.39,
+			"readClientSrc": 0.878,
+			"writesScript": 0.785,
+			"neverActed": 0.0
+		},
+		"claude-code": {
+			"n": 237,
+			"successes": 59,
+			"turns": 62.0,
+			"firstActionMin": 4.92,
+			"agentMin": 29.69,
+			"readClientSrc": 0.928,
+			"writesScript": 0.84,
+			"neverActed": 0.072
+		}
+	},
+	"matched": {
+		"robo-pi": {
+			"low": {
+				"successes": 18,
+				"n": 79,
+				"inputM": 2.9,
+				"requests": 61.4
+			},
+			"medium": {
+				"successes": 24,
+				"n": 79,
+				"inputM": 4.34,
+				"requests": 76.8
+			},
+			"high": {
+				"successes": 25,
+				"n": 79,
+				"inputM": 4.03,
+				"requests": 69.7
+			},
+			"pooled": {
+				"successes": 67,
+				"n": 237,
+				"inputM": 3.76,
+				"requests": 69.3
+			}
+		},
+		"pi": {
+			"low": {
+				"successes": 21,
+				"n": 79,
+				"inputM": 6.16,
+				"requests": 78.9
+			},
+			"medium": {
+				"successes": 19,
+				"n": 79,
+				"inputM": 5.46,
+				"requests": 74.4
+			},
+			"high": {
+				"successes": 14,
+				"n": 79,
+				"inputM": 5.03,
+				"requests": 74.2
+			},
+			"pooled": {
+				"successes": 54,
+				"n": 237,
+				"inputM": 5.55,
+				"requests": 75.8
+			}
+		},
+		"codex": {
+			"low": {
+				"successes": 21,
+				"n": 79,
+				"inputM": 8.51,
+				"requests": 93.5
+			},
+			"medium": {
+				"successes": 22,
+				"n": 79,
+				"inputM": 8.65,
+				"requests": 94.5
+			},
+			"high": {
+				"successes": 23,
+				"n": 79,
+				"inputM": 9.25,
+				"requests": 102.3
+			},
+			"pooled": {
+				"successes": 66,
+				"n": 237,
+				"inputM": 8.8,
+				"requests": 96.8
+			}
+		},
+		"claude-code": {
+			"low": {
+				"successes": 21,
+				"n": 79,
+				"inputM": 5.55,
+				"requests": 64.2
+			},
+			"medium": {
+				"successes": 20,
+				"n": 79,
+				"inputM": 6.65,
+				"requests": 70.2
+			},
+			"high": {
+				"successes": 18,
+				"n": 79,
+				"inputM": 5.98,
+				"requests": 69.0
+			},
+			"pooled": {
+				"successes": 59,
+				"n": 237,
+				"inputM": 6.06,
+				"requests": 67.8
+			}
+		}
+	},
+	"twin": [
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"n": 100,
+			"pipSim": 36
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"n": 100,
+			"pipSim": 52
+		},
+		{
+			"model": "opus",
+			"harness": "pi",
+			"n": 100,
+			"pipSim": 62
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"n": 100,
+			"pipSim": 99
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"n": 100,
+			"pipSim": 99
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"n": 100,
+			"pipSim": 98
+		},
+		{
+			"model": "gemini",
+			"harness": "claude-code",
+			"n": 60,
+			"pipSim": 9
+		},
+		{
+			"model": "gemini",
+			"harness": "codex",
+			"n": 60,
+			"pipSim": 4
+		},
+		{
+			"model": "gemini",
+			"harness": "pi",
+			"n": 60,
+			"pipSim": 9
+		}
+	],
+	"latency": [
+		{
+			"label": "< 15 s",
+			"n": 968,
+			"successes": 368
+		},
+		{
+			"label": "15\u201335 s",
+			"n": 1326,
+			"successes": 512
+		},
+		{
+			"label": "35\u201360 s",
+			"n": 111,
+			"successes": 31
+		},
+		{
+			"label": "> 60 s",
+			"n": 95,
+			"successes": 6
+		}
+	],
+	"ack": [
+		{
+			"model": "opus",
+			"harness": "claude-code",
+			"n": 155,
+			"notAcknowledged": 0.013
+		},
+		{
+			"model": "opus",
+			"harness": "codex",
+			"n": 154,
+			"notAcknowledged": 0.0
+		},
+		{
+			"model": "opus",
+			"harness": "pi",
+			"n": 157,
+			"notAcknowledged": 0.0
+		},
+		{
+			"model": "sol",
+			"harness": "claude-code",
+			"n": 140,
+			"notAcknowledged": 0.007
+		},
+		{
+			"model": "sol",
+			"harness": "codex",
+			"n": 148,
+			"notAcknowledged": 0.061
+		},
+		{
+			"model": "sol",
+			"harness": "pi",
+			"n": 140,
+			"notAcknowledged": 0.036
+		},
+		{
+			"model": "gemini",
+			"harness": "claude-code",
+			"n": 51,
+			"notAcknowledged": 0.392
+		},
+		{
+			"model": "gemini",
+			"harness": "codex",
+			"n": 55,
+			"notAcknowledged": 0.655
+		},
+		{
+			"model": "gemini",
+			"harness": "pi",
+			"n": 56,
+			"notAcknowledged": 0.661
+		}
+	],
+	"budget": {
+		"limit": 100,
+		"medianSuccess": 51.0,
+		"medianFail": 98,
+		"nSuccess": 194,
+		"nFail": 391,
+		"histSuccess": [
+			0,
+			11,
+			16,
+			21,
+			41,
+			38,
+			29,
+			18,
+			12,
+			8
+		],
+		"histFail": [
+			0,
+			4,
+			6,
+			17,
+			18,
+			20,
+			21,
+			13,
+			15,
+			277
+		]
+	},
+	"skillGroups": {
+		"alignment-placement": [
+			{
+				"name": "target-the-held-feature",
+				"num": 10
+			},
+			{
+				"name": "seat-and-unjam",
+				"num": 11
+			},
+			{
+				"name": "turn-about-an-axis",
+				"num": 12
+			},
+			{
+				"name": "transfer-to-support",
+				"num": 13
+			},
+			{
+				"name": "pack-and-nest",
+				"num": 14
+			},
+			{
+				"name": "push-and-exchange",
+				"num": 15
+			}
+		],
+		"articulated-controls": [
+			{
+				"name": "latch-hinge-and-clear",
+				"num": 16
+			},
+			{
+				"name": "slide-on-a-rail",
+				"num": 17
+			},
+			{
+				"name": "press-release-and-count",
+				"num": 18
+			},
+			{
+				"name": "verify-a-setting",
+				"num": 19
+			}
+		],
+		"dynamic-sequences": [
+			{
+				"name": "intercept-in-time",
+				"num": 25
+			},
+			{
+				"name": "fold-and-relocate",
+				"num": 26
+			},
+			{
+				"name": "follow-an-event-sequence",
+				"num": 27
+			}
+		],
+		"grasp-transport": [
+			{
+				"name": "choose-a-useful-grasp",
+				"num": 5
+			},
+			{
+				"name": "verify-the-lift",
+				"num": 6
+			},
+			{
+				"name": "handover",
+				"num": 7
+			},
+			{
+				"name": "share-the-load",
+				"num": 8
+			},
+			{
+				"name": "carry-through-clearance",
+				"num": 9
+			}
+		],
+		"navigation-support": [
+			{
+				"name": "approach-and-detour",
+				"num": 28
+			},
+			{
+				"name": "seat-and-settle",
+				"num": 29
+			},
+			{
+				"name": "recover-standing-support",
+				"num": 30
+			}
+		],
+		"perception-localization": [
+			{
+				"name": "search-and-reacquire",
+				"num": 1
+			},
+			{
+				"name": "instance-assignment",
+				"num": 2
+			},
+			{
+				"name": "measure-a-feature",
+				"num": 3
+			},
+			{
+				"name": "update-the-frame",
+				"num": 4
+			}
+		],
+		"tool-material-use": [
+			{
+				"name": "pivot-about-the-outlet",
+				"num": 20
+			},
+			{
+				"name": "track-a-working-end",
+				"num": 21
+			},
+			{
+				"name": "sweep-wipe-or-brush",
+				"num": 22
+			},
+			{
+				"name": "stir-inside-a-vessel",
+				"num": 23
+			},
+			{
+				"name": "sequence-an-appliance",
+				"num": 24
+			}
+		],
+		"whole-body-realtime": [
+			{
+				"name": "adjust-the-step",
+				"num": 31
+			},
+			{
+				"name": "clear-and-land",
+				"num": 32
+			},
+			{
+				"name": "lift-with-support",
+				"num": 33
+			},
+			{
+				"name": "repair-a-late-plan",
+				"num": 34
+			},
+			{
+				"name": "correct-in-hand-orientation",
+				"num": 35
+			}
+		]
+	}
+}

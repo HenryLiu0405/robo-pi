@@ -1,0 +1,121 @@
+---
+
+interface Card {
+	value: string;
+	unit?: string;
+	label: string;
+	tone?: "accent" | "other" | "model" | "ink";
+	href?: string;
+}
+
+interface Props {
+	cards: Card[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="cards" role="list">
+	{
+		cards.map((c) => (
+			<li class:list={["card", c.tone ?? "ink"]}>
+				{c.href ? (
+					<a href={c.href} class="card-link">
+						<span class="value tabular">
+							{c.value}
+							{c.unit && <span class="unit">{(c.unit.startsWith("%") ? "" : " ") + c.unit}</span>}
+						</span>{" "}
+						<span class="label">{c.label}</span>
+					</a>
+				) : (
+					<div class="card-link">
+						<span class="value tabular">
+							{c.value}
+							{c.unit && <span class="unit">{(c.unit.startsWith("%") ? "" : " ") + c.unit}</span>}
+						</span>{" "}
+						<span class="label">
+							{c.label}
+						</span>
+					</div>
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.cards {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--space-5);
+	}
+
+	@media (max-width: 52rem) {
+		.cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.card {
+		margin: 0;
+		padding: 0;
+		border-top: 2px solid var(--chrome-rule);
+	}
+
+	.card-link {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		align-items: center;
+		height: 100%;
+		padding: var(--space-4) 0 0;
+		text-align: center;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.card-link[href]:hover .value {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.12em;
+	}
+
+	.value {
+		font-family: var(--font-sans);
+		font-size: clamp(1.9rem, 3.2vw, 2.4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.accent .value {
+		color: var(--h-sky-ink);
+	}
+
+	.other .value {
+		color: var(--other-ink);
+	}
+
+	.model .value {
+		color: var(--model-ink);
+	}
+
+	.unit {
+		font-size: 0.5em;
+		font-weight: 650;
+		letter-spacing: 0;
+		color: var(--ink-2);
+	}
+
+	.label {
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+</style>
