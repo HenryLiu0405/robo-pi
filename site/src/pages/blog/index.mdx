@@ -8,13 +8,12 @@ toc: true
 import HeroHead from "../../components/HeroHead.astro";
 import TowerReplay from "../../components/hero/TowerReplay.astro";
 import SlipFork from "../../components/hero/SlipFork.astro";
-import ReleaseCheck from "../../components/hero/ReleaseCheck.astro";
+import ReleaseLoop from "../../components/hero/ReleaseLoop.astro";
 import FoosballMatch from "../../components/hero/FoosballMatch.astro";
 import Figure from "../../components/Figure.astro";
 import AstraCalls from "../../components/charts/AstraCalls.astro";
 import NoAction from "../../components/charts/NoAction.astro";
 import MotionError from "../../components/charts/MotionError.astro";
-import TaskDeltas from "../../components/charts/TaskDeltas.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import TLDR from "../../components/TLDR.astro";
 import Replay from "../../components/Replay.astro";
@@ -93,7 +92,7 @@ Now suppose the arm can hold the board steady over the pillars. The model can ta
 
 Down 1–4 at foosball, Sol could still revise its defense because **the previous controller kept playing**. A Python thread tracked the ball and moved the rods while Sol checked the score and rewrote the code. By the end of the match, Sol had gone from `Controller8` to `Controller13` and won 5–4.
 
-<Figure n={3} id="fig-foosball" caption="The whole match at six times speed, with the score and the controller version Sol had running at each moment. The rods never stop between versions: Sol replaced the controller twelve times while the thread kept playing. Click the clip to pause.">
+<Figure n={3} id="fig-foosball" caption="The match at six times speed. The grey card shows what Sol wrote at that moment of play; the gold bar below shows the controller version that was driving the rods. Sol replaced the controller twelve times, and the rods never stopped: each rewrite happened while the previous version kept playing. Click the clip to pause.">
 	<FoosballMatch />
 </Figure>
 
@@ -207,8 +206,8 @@ We would compare a model-written controller, a model calling a learned policy an
 
 Imagine giving Gemini another chance at the tower. While the controller holds the board steady, the model could use a calibrated depth image to measure how much of each end rests on a pillar. If one end barely touches its support, the model could ask for a small shift before the gripper opens.
 
-<Figure n={10} id="fig-support" caption="The check we would add, drawn on a frame from the Pi run in Figure 1. While the arm holds the board over the pillars, the model measures how much of each end rests on its support and asks for a shift before the gripper opens. In this run, Gemini released without measuring, and a later board missed its pillar by 2.2 cm.">
-	<ReleaseCheck />
+<Figure n={10} id="fig-support" caption="The release, from the Robo-Pi run in Figure 1: both arms lower the top board onto its pillars, hold it, and let go. While the board is still held, the harness could measure how much of each end rests on its pillar and ask for a shift before the grippers open. In the Pi run, a board released without that check missed its pillar by 2.2 cm.">
+	<ReleaseLoop />
 </Figure>
 
 Two choices remain open in this example. The model might write the code that steadies the board or call a learned policy. It also needs a way to decide how much overlap counts as safe for this particular board. Whatever the answers, the harness has to keep the arm under control and make the evidence available before release.
@@ -227,11 +226,6 @@ To separate time spent on failures from time to completion, we compared Sol in R
 
 Even the bill can move in the opposite direction. On the same 79 tasks, Gemini used about half as many input tokens in Robo-Pi, yet its estimated cost per trial rose from $3.82 to $5.76. The harnesses routed requests differently. Cached tokens accounted for 86.7% of its input in Codex and 43.0% in Robo-Pi.
 
-### Motion errors by task
-
-<Figure n="S1" id="fig-task-deltas" caption="Sol at medium and extra-high reasoning effort on 44 RoboDojo tasks with matching starts and motion logs. Each row is one task; the bar shows the change in the share of submissions with a waypoint miss above 1 cm.">
-	<TaskDeltas />
-</Figure>
 
 </section>
 
@@ -246,7 +240,7 @@ Even the bill can move in the opposite direction. On the same 79 tasks, Gemini u
 	.roadmap a:hover { text-decoration: underline; }
 	.roadmap .rm-t { grid-column: 3; grid-row: 1; font-size: 0.82rem; color: var(--ink-3); white-space: nowrap; padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
 	.lp-model { color: var(--other-ink); font-weight: 700; }
-	.lp-fast { color: var(--h-sky-ink); font-weight: 700; }
+	.lp-fast { color: var(--accent-ink); font-weight: 700; }
 	main.prose.prose > table.rule2x2 { margin: var(--flow-block) auto; }
 	table.rule2x2 { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; }
 	table.rule2x2 th, table.rule2x2 td { padding: 0.7rem 0.8rem 0.7rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }

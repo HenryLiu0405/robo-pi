@@ -16,13 +16,13 @@ const H = DY + 40;
 				<text class="lbl" x={0} y={y + BAR - 5}>{b.label}</text>
 				<rect class="bar" x={LAB} y={y} width={w} height={BAR} rx={4} style={`fill:${b.col}`} data-tip={`${b.v}% of ${b.n.toLocaleString()} submissions|${b.label}|either arm missed a waypoint by more than 1 cm`} />
 				<rect x={LAB} y={y} width={4} height={BAR} style={`fill:${b.col}`} pointer-events="none" />
-				<text class="pct" x={LAB + w + 8} y={y + BAR - 5} style={i ? "fill:var(--h-sky-ink)" : "fill:var(--ink-2)"}>{b.v}%</text>
+				<text class="pct" x={LAB + w + 8} y={y + BAR - 5} style={i ? "fill:var(--accent-ink)" : "fill:var(--ink-2)"}>{b.v}%</text>
 			</g>); })}
 		<line class="axis" x1={LAB} x2={LAB} y1={TOP} y2={TOP + bars.length * ROW + 2} />
 		<text class="ttl" x={0} y={DY}>Tasks failed at both settings</text>
 		<g data-tip={`${improved} of ${failedBoth} tasks|fewer large misses at extra-high effort`}>
 			{Array.from({ length: failedBoth }, (_, i) => <circle cx={LAB + i * D + R} cy={DY + 16} r={R} style={`fill:${i < improved ? "var(--hue-fast)" : "var(--rule-strong)"}`} />)}
-			<text class="pct" x={LAB + failedBoth * D + 10} y={DY + 21} style="fill:var(--h-sky-ink)">{improved} <tspan class="of">of {failedBoth} saw fewer large misses</tspan></text>
+			<text class="pct" x={LAB + failedBoth * D + 10} y={DY + 21} style="fill:var(--accent-ink)">{improved} <tspan class="of">of {failedBoth} saw fewer large misses</tspan></text>
 		</g>
 	</svg>
 	<ul class="hc-legend">

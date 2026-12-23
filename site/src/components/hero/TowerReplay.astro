@@ -231,7 +231,7 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 			const cs = getComputedStyle(document.documentElement);
 			const tok = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
 			const ink = tok("--ink", "#26272b"), ink3 = tok("--ink-3", "#8a8a93"), rule = tok("--rule", "#e4e4e7"), surf = tok("--surface", "#fff");
-			const sky = tok("--hue-gate", "#b49614"), green = tok("--hue-fast", "#25a3e4"), coral = tok("--h-coral", "#e17174"), model = tok("--hue-model", "#818fee");
+			const sky = tok("--hue-gate", "#52525b"), green = tok("--hue-fast", "#c9a227"), coral = tok("--h-coral", "#e17174"), model = tok("--hue-model", "#818fee");
 			const robot = c.dataset.kind === "robot";
 			const dpr = Math.min(2, window.devicePixelRatio || 1), S = 220;
 			if (c.width !== S * dpr) { c.width = S * dpr; c.height = S * dpr; }
@@ -381,7 +381,7 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 	.pane-head { display: block; }
 	.kind { margin: 0; font-size: var(--text-h3); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
 	.pane.other .kind { color: var(--other-ink); }
-	.pane.accent .kind { color: var(--h-sky-ink); }
+	.pane.accent .kind { color: var(--accent-ink); }
 	.sub { margin: 0.15rem 0 0.45rem; font-size: var(--text-sm); color: var(--ink-2); }
 	.who { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: var(--text-xs); color: var(--ink-3); }
 	.who .harness { font-weight: 600; color: var(--ink-2); }
@@ -422,8 +422,8 @@ const pct = (t: number) => `${(t / span) * 100}%`;
 
 	.accent {
 		--tone: var(--hue-robopi);
-		--tone-ink: var(--h-sky-ink);
-		--tone-wash: var(--h-sky-wash);
+		--tone-ink: var(--accent-ink);
+		--tone-wash: var(--accent-wash);
 	}
 
 	.other {

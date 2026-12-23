@@ -1,0 +1,60 @@
+---
+// The release, from the Robo-Pi run in Figure 1: both arms lower the top board onto its pillars and
+// let go. The frames are the camera frames the harness saved for this submit. The overlay shows the
+// check we would add while the board is still held: measure how much of each end rests on its pillar.
+const N = 12;                                      // rl-00 … rl-11
+const frames = Array.from({ length: N }, (_, i) => `/img/tower/release/rl-${String(i).padStart(2, "0")}.jpg`);
+const HOLD = [4, 5, 6];                            // frames where the board hovers on the pillars
+const W = 960, H = 540;
+const ends = [{ x: 372, w: 44, label: "left end" }, { x: 612, w: 44, label: "right end" }];
+---
+<div class="rl" data-n={N} data-hold={JSON.stringify(HOLD)}>
+	<div class="stage">
+		{frames.map((f, i) => <img src={f} alt="" class:list={["fr", { on: i === 0 }]} loading={i === 0 ? "eager" : "lazy"} decoding="async" />)}
+		<svg class="ov" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+			{ends.map((e) => (
+				<g>
+					<line x1={e.x} x2={e.x + e.w} y1="100" y2="100" style="stroke:var(--accent);stroke-width:6;stroke-linecap:round" />
+					<path d={`M${e.x} 92v16M${e.x + e.w} 92v16`} style="stroke:var(--accent);stroke-width:3;stroke-linecap:round" />
+					<line x1={e.x + e.w / 2} x2={e.x + e.w / 2} y1="58" y2="94" style="stroke:var(--accent);stroke-width:2;stroke-dasharray:4 4" />
+					<rect x={e.x + e.w / 2 - 84} y="24" width="168" height="32" rx="8" style="fill:var(--accent-ink)" />
+					<text x={e.x + e.w / 2} y="46" text-anchor="middle" class="tag">overlap at {e.label}</text>
+				</g>
+			))}
+			<rect x="24" y={H - 60} width="430" height="36" rx="8" style="fill:rgba(12,12,11,0.74)" />
+			<text x="40" y={H - 36} class="hd">Board held over the pillars: measure before opening</text>
+		</svg>
+		<span class="badge">Robo-Pi run · camera frames</span>
+		<span class="src">Robo-Pi run, Figure 1 · a board, submit 4 of 7</span>
+	</div>
+	<p class="legend" role="img" aria-label="Twelve camera frames from the Robo-Pi tower run: both arms lower the top board onto its pillars, hold it, open the grippers and withdraw. While the board hovers, two brackets mark where each end meets its pillar."><span class="dot"></span>Overlay shown while the board hovers. Click to pause.</p>
+</div>
+<script>
+	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	for (const root of document.querySelectorAll<HTMLElement>(".rl")) {
+		const imgs = [...root.querySelectorAll<HTMLImageElement>(".fr")], hold: number[] = JSON.parse(root.dataset.hold!);
+		let i = 0, timer = 0, playing = false;
+		const show = (k: number) => { imgs.forEach((im, j) => im.classList.toggle("on", j === k)); root.classList.toggle("hold", hold.includes(k)); };
+		const step = () => { i = (i + 1) % imgs.length; show(i); timer = window.setTimeout(step, hold.includes(i) ? 900 : i === imgs.length - 1 ? 1400 : 420); };
+		const play = () => { if (playing || still) return; playing = true; timer = window.setTimeout(step, 420); };
+		const pause = () => { playing = false; clearTimeout(timer); };
+		if (still) { i = hold[1]; show(i); continue; }
+		show(0);
+		new IntersectionObserver(([e]) => (e.isIntersecting ? play() : pause()), { threshold: 0.3 }).observe(root);
+		root.querySelector(".stage")!.addEventListener("click", () => (playing ? pause() : play()));
+	}
+</script>
+<style>
+	.rl { font-family: var(--font-sans); }
+	.stage { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule); background: var(--sunk); cursor: pointer; }
+	.fr { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+	.fr.on { opacity: 1; }
+	.ov { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.25s; }
+	.rl.hold .ov { opacity: 1; }
+	.tag { font: 700 16px var(--font-sans); fill: #fff; }
+	.hd { font: 700 18px var(--font-sans); fill: #fff; }
+	.badge { position: absolute; top: 0.5rem; right: 0.5rem; font: 600 11px var(--font-mono); padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(12, 12, 11, 0.62); color: #fff; }
+	.src { position: absolute; left: 0.6rem; top: 0.5rem; font-size: 11px; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(12, 12, 11, 0.62); color: #fff; }
+	.legend { margin: var(--flow-cap-sm) 0 0; font-size: var(--text-sm); color: var(--ink-2); display: flex; align-items: center; gap: 0.4rem; }
+	.legend .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); }
+</style>
