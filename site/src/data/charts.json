@@ -1,0 +1,757 @@
+{
+ "tax": {
+  "n": 237,
+  "harnesses": [
+   "Robo-Pi",
+   "Codex",
+   "Claude Code",
+   "Generic Pi"
+  ],
+  "items": [
+   {
+    "label": "Writes its own control script",
+    "values": [
+     0.0,
+     78.5,
+     84.0,
+     71.7
+    ]
+   },
+   {
+    "label": "Reads the robot client source",
+    "values": [
+     29.5,
+     87.8,
+     92.8,
+     92.0
+    ]
+   },
+   {
+    "label": "Sleep-polls a running process",
+    "values": [
+     8.0,
+     15.6,
+     17.3,
+     16.5
+    ]
+   }
+  ]
+ },
+ "twin": {
+  "harnesses": [
+   "Codex",
+   "Claude Code",
+   "Generic Pi"
+  ],
+  "models": [
+   {
+    "label": "Opus 5.5",
+    "values": [
+     52.0,
+     36.0,
+     62.0
+    ],
+    "n": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "label": "Sol",
+    "values": [
+     99.0,
+     99.0,
+     98.0
+    ],
+    "n": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "label": "Gemini",
+    "values": [
+     6.7,
+     15.0,
+     15.0
+    ],
+    "n": [
+     60,
+     60,
+     60
+    ]
+   }
+  ]
+ },
+ "astra": {
+  "n_tasks": 35,
+  "rows": [
+   {
+    "label": "Codex (native)",
+    "before": 519,
+    "after": 684,
+    "sequences": 454,
+    "observations": 246
+   },
+   {
+    "label": "Codex (20 images)",
+    "before": 498,
+    "after": 691,
+    "sequences": 424,
+    "observations": 286
+   },
+   {
+    "label": "Robo-Pi",
+    "before": 361,
+    "after": 753,
+    "sequences": 636,
+    "observations": 413
+   }
+  ]
+ },
+ "sol": {
+  "thresholds_mm": [
+   1.0,
+   1.08,
+   1.166,
+   1.259,
+   1.359,
+   1.468,
+   1.585,
+   1.711,
+   1.848,
+   1.995,
+   2.154,
+   2.326,
+   2.512,
+   2.712,
+   2.929,
+   3.162,
+   3.415,
+   3.687,
+   3.981,
+   4.299,
+   4.642,
+   5.012,
+   5.412,
+   5.843,
+   6.31,
+   6.813,
+   7.356,
+   7.943,
+   8.577,
+   9.261,
+   10.0,
+   10.798,
+   11.659,
+   12.589,
+   13.594,
+   14.678,
+   15.849,
+   17.113,
+   18.478,
+   19.953,
+   21.544,
+   23.263,
+   25.119,
+   27.123,
+   29.286,
+   31.623,
+   34.145,
+   36.869,
+   39.811,
+   42.987,
+   46.416,
+   50.119,
+   54.117,
+   58.434,
+   63.096,
+   68.129,
+   73.564,
+   79.433,
+   85.77,
+   92.612,
+   100.0
+  ],
+  "curves": {
+   "medium": [
+    82.75,
+    82.75,
+    80.48,
+    75.72,
+    70.42,
+    64.41,
+    58.46,
+    49.54,
+    47.92,
+    46.3,
+    44.73,
+    43.59,
+    43.05,
+    41.54,
+    40.89,
+    40.4,
+    40.13,
+    39.91,
+    39.59,
+    39.53,
+    39.05,
+    38.94,
+    38.62,
+    38.29,
+    37.91,
+    37.53,
+    37.26,
+    36.18,
+    35.21,
+    34.78,
+    34.45,
+    34.34,
+    33.8,
+    33.53,
+    32.34,
+    31.53,
+    30.61,
+    29.8,
+    28.93,
+    27.8,
+    26.88,
+    26.45,
+    24.93,
+    24.18,
+    23.42,
+    22.07,
+    21.04,
+    20.28,
+    19.74,
+    18.55,
+    17.69,
+    16.77,
+    15.85,
+    14.66,
+    13.57,
+    11.9,
+    11.14,
+    10.33,
+    9.46,
+    8.6,
+    8.17
+   ],
+   "xhigh": [
+    79.27,
+    79.27,
+    76.26,
+    68.83,
+    61.01,
+    52.23,
+    45.81,
+    37.6,
+    35.08,
+    33.63,
+    31.56,
+    30.45,
+    29.72,
+    28.44,
+    27.77,
+    27.09,
+    26.54,
+    26.2,
+    25.92,
+    25.75,
+    25.25,
+    24.86,
+    24.13,
+    23.13,
+    22.51,
+    21.9,
+    21.73,
+    21.28,
+    20.67,
+    20.17,
+    19.72,
+    19.39,
+    18.27,
+    18.1,
+    17.88,
+    17.26,
+    16.42,
+    15.59,
+    14.97,
+    14.58,
+    13.97,
+    13.46,
+    12.96,
+    12.23,
+    12.01,
+    11.73,
+    11.06,
+    10.06,
+    9.61,
+    8.99,
+    8.55,
+    7.71,
+    6.76,
+    5.87,
+    5.42,
+    5.03,
+    4.69,
+    4.47,
+    4.19,
+    4.08,
+    3.52
+   ]
+  },
+  "n_submissions": {
+   "medium": 1849,
+   "xhigh": 1790
+  },
+  "above_1cm": {
+   "medium": 34.5,
+   "xhigh": 19.7
+  },
+  "tasks": [
+   {
+    "task": "robodojo-solve-equation-i00-standard",
+    "medium": 75.0,
+    "xhigh": 0.0,
+    "n_medium": 24,
+    "n_xhigh": 12,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -75.0
+   },
+   {
+    "task": "robodojo-stack-bowls-i00-standard",
+    "medium": 68.4,
+    "xhigh": 0.0,
+    "n_medium": 19,
+    "n_xhigh": 27,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": -68.4
+   },
+   {
+    "task": "robodojo-fill-pen-holder-i00-standard",
+    "medium": 100.0,
+    "xhigh": 34.3,
+    "n_medium": 13,
+    "n_xhigh": 35,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -65.7
+   },
+   {
+    "task": "robodojo-deposit-coin-i00-standard",
+    "medium": 70.6,
+    "xhigh": 6.5,
+    "n_medium": 17,
+    "n_xhigh": 31,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -64.1
+   },
+   {
+    "task": "robodojo-pour-balls-into-vase-i00-standard",
+    "medium": 73.3,
+    "xhigh": 15.4,
+    "n_medium": 15,
+    "n_xhigh": 26,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -57.9
+   },
+   {
+    "task": "robodojo-play-xylophone-i00-standard",
+    "medium": 66.7,
+    "xhigh": 12.5,
+    "n_medium": 3,
+    "n_xhigh": 8,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -54.2
+   },
+   {
+    "task": "robodojo-match-and-pick-from-conveyor-i00-standard",
+    "medium": 82.4,
+    "xhigh": 40.0,
+    "n_medium": 17,
+    "n_xhigh": 5,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": -42.4
+   },
+   {
+    "task": "robodojo-stack-bowls-random-i00-standard",
+    "medium": 36.1,
+    "xhigh": 0.0,
+    "n_medium": 36,
+    "n_xhigh": 32,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": -36.1
+   },
+   {
+    "task": "robodojo-organize-table-i00-standard",
+    "medium": 56.5,
+    "xhigh": 20.7,
+    "n_medium": 62,
+    "n_xhigh": 58,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -35.8
+   },
+   {
+    "task": "robodojo-insert-tubes-i00-standard",
+    "medium": 39.4,
+    "xhigh": 6.7,
+    "n_medium": 33,
+    "n_xhigh": 30,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -32.7
+   },
+   {
+    "task": "robodojo-store-laptop-and-headphones-random-i00-standard",
+    "medium": 60.4,
+    "xhigh": 29.4,
+    "n_medium": 53,
+    "n_xhigh": 34,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -31.0
+   },
+   {
+    "task": "robodojo-hang-mugs-i00-standard",
+    "medium": 62.5,
+    "xhigh": 31.7,
+    "n_medium": 8,
+    "n_xhigh": 41,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -30.8
+   },
+   {
+    "task": "robodojo-swap-blocks-i00-standard",
+    "medium": 31.7,
+    "xhigh": 3.2,
+    "n_medium": 41,
+    "n_xhigh": 63,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -28.5
+   },
+   {
+    "task": "robodojo-store-tools-in-toolbox-i00-standard",
+    "medium": 60.0,
+    "xhigh": 31.6,
+    "n_medium": 5,
+    "n_xhigh": 38,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -28.4
+   },
+   {
+    "task": "robodojo-sweep-blocks-random-i00-standard",
+    "medium": 53.4,
+    "xhigh": 27.3,
+    "n_medium": 73,
+    "n_xhigh": 66,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -26.1
+   },
+   {
+    "task": "robodojo-sort-nesting-dolls-by-size-i00-standard",
+    "medium": 54.1,
+    "xhigh": 28.1,
+    "n_medium": 85,
+    "n_xhigh": 32,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -26.0
+   },
+   {
+    "task": "robodojo-arrange-largest-number-random-i00-standard",
+    "medium": 61.9,
+    "xhigh": 38.6,
+    "n_medium": 21,
+    "n_xhigh": 57,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -23.3
+   },
+   {
+    "task": "robodojo-insert-key-i00-standard",
+    "medium": 31.6,
+    "xhigh": 8.3,
+    "n_medium": 19,
+    "n_xhigh": 12,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -23.3
+   },
+   {
+    "task": "robodojo-plug-in-charger-i00-standard",
+    "medium": 23.1,
+    "xhigh": 0.0,
+    "n_medium": 13,
+    "n_xhigh": 17,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -23.1
+   },
+   {
+    "task": "robodojo-make-kong-i00-standard",
+    "medium": 37.0,
+    "xhigh": 15.6,
+    "n_medium": 27,
+    "n_xhigh": 32,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -21.4
+   },
+   {
+    "task": "robodojo-sweep-blocks-i00-standard",
+    "medium": 42.6,
+    "xhigh": 21.2,
+    "n_medium": 54,
+    "n_xhigh": 118,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -21.4
+   },
+   {
+    "task": "robodojo-fill-egg-holder-i00-standard",
+    "medium": 66.7,
+    "xhigh": 46.2,
+    "n_medium": 3,
+    "n_xhigh": 26,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -20.5
+   },
+   {
+    "task": "robodojo-sort-nesting-dolls-by-size-random-i00-standard",
+    "medium": 21.2,
+    "xhigh": 3.1,
+    "n_medium": 66,
+    "n_xhigh": 65,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -18.1
+   },
+   {
+    "task": "robodojo-stack-blocks-by-language-i00-standard",
+    "medium": 17.6,
+    "xhigh": 0.0,
+    "n_medium": 17,
+    "n_xhigh": 18,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": -17.6
+   },
+   {
+    "task": "robodojo-play-tic-tac-toe-i00-standard",
+    "medium": 16.7,
+    "xhigh": 0.0,
+    "n_medium": 36,
+    "n_xhigh": 47,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -16.7
+   },
+   {
+    "task": "robodojo-fasten-screws-i00-standard",
+    "medium": 27.7,
+    "xhigh": 11.5,
+    "n_medium": 47,
+    "n_xhigh": 61,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": -16.2
+   },
+   {
+    "task": "robodojo-cover-blocks-i00-standard",
+    "medium": 15.4,
+    "xhigh": 0.0,
+    "n_medium": 65,
+    "n_xhigh": 49,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -15.4
+   },
+   {
+    "task": "robodojo-classify-objects-by-language-i00-standard",
+    "medium": 43.8,
+    "xhigh": 28.6,
+    "n_medium": 80,
+    "n_xhigh": 49,
+    "solved_medium": true,
+    "solved_xhigh": false,
+    "delta": -15.2
+   },
+   {
+    "task": "robodojo-make-toast-random-i00-standard",
+    "medium": 54.5,
+    "xhigh": 39.8,
+    "n_medium": 11,
+    "n_xhigh": 83,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -14.7
+   },
+   {
+    "task": "robodojo-pack-objects-into-box-i00-standard",
+    "medium": 40.7,
+    "xhigh": 27.6,
+    "n_medium": 81,
+    "n_xhigh": 29,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -13.1
+   },
+   {
+    "task": "robodojo-imitate-sorting-sequence-i00-standard",
+    "medium": 30.3,
+    "xhigh": 17.8,
+    "n_medium": 76,
+    "n_xhigh": 45,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -12.5
+   },
+   {
+    "task": "robodojo-fold-clothes-random-i00-standard",
+    "medium": 30.8,
+    "xhigh": 20.0,
+    "n_medium": 39,
+    "n_xhigh": 35,
+    "solved_medium": true,
+    "solved_xhigh": false,
+    "delta": -10.8
+   },
+   {
+    "task": "robodojo-make-toast-i00-standard",
+    "medium": 48.2,
+    "xhigh": 38.0,
+    "n_medium": 83,
+    "n_xhigh": 92,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -10.2
+   },
+   {
+    "task": "robodojo-arrange-largest-number-i00-standard",
+    "medium": 16.0,
+    "xhigh": 8.7,
+    "n_medium": 75,
+    "n_xhigh": 69,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -7.3
+   },
+   {
+    "task": "robodojo-stack-blocks-random-i00-standard",
+    "medium": 7.4,
+    "xhigh": 3.1,
+    "n_medium": 27,
+    "n_xhigh": 32,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": -4.3
+   },
+   {
+    "task": "robodojo-fold-clothes-i00-standard",
+    "medium": 26.1,
+    "xhigh": 23.3,
+    "n_medium": 23,
+    "n_xhigh": 30,
+    "solved_medium": true,
+    "solved_xhigh": false,
+    "delta": -2.8
+   },
+   {
+    "task": "robodojo-push-t-i00-standard",
+    "medium": 2.6,
+    "xhigh": 0.0,
+    "n_medium": 38,
+    "n_xhigh": 11,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": -2.6
+   },
+   {
+    "task": "robodojo-store-laptop-and-headphones-i00-standard",
+    "medium": 34.0,
+    "xhigh": 31.4,
+    "n_medium": 53,
+    "n_xhigh": 35,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": -2.6
+   },
+   {
+    "task": "robodojo-stack-blocks-i00-standard",
+    "medium": 0.0,
+    "xhigh": 0.0,
+    "n_medium": 17,
+    "n_xhigh": 29,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": 0.0
+   },
+   {
+    "task": "robodojo-build-tower-i00-standard",
+    "medium": 11.6,
+    "xhigh": 11.7,
+    "n_medium": 69,
+    "n_xhigh": 60,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": 0.1
+   },
+   {
+    "task": "robodojo-push-t-random-i00-standard",
+    "medium": 0.7,
+    "xhigh": 2.0,
+    "n_medium": 143,
+    "n_xhigh": 50,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": 1.3
+   },
+   {
+    "task": "robodojo-pack-objects-into-box-random-i00-standard",
+    "medium": 44.4,
+    "xhigh": 52.6,
+    "n_medium": 81,
+    "n_xhigh": 19,
+    "solved_medium": false,
+    "solved_xhigh": true,
+    "delta": 8.2
+   },
+   {
+    "task": "robodojo-hang-mugs-random-i00-standard",
+    "medium": 35.8,
+    "xhigh": 46.7,
+    "n_medium": 53,
+    "n_xhigh": 45,
+    "solved_medium": false,
+    "solved_xhigh": false,
+    "delta": 10.9
+   },
+   {
+    "task": "robodojo-press-by-number-i00-standard",
+    "medium": 0.0,
+    "xhigh": 29.7,
+    "n_medium": 28,
+    "n_xhigh": 37,
+    "solved_medium": true,
+    "solved_xhigh": true,
+    "delta": 29.7
+   }
+  ]
+ }
+}
