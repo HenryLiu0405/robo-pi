@@ -1,0 +1,33 @@
+---
+// Opening loop: the model wires the robot itself every episode; then the wires sink into a harness ring.
+---
+
+<div class="wires-cover">
+	<canvas data-director="wires" width="1280" height="960" role="img" tabindex="0" aria-label="A robot's head-camera view of two bowls. A terminal in the corner strings grey wires to the camera, the arm joints, the grippers, a clock and a stop button, and one black wire to the bowls. The wires are pulled out and thrown again. Then the grey wires sink into a blue ring around the robot, leaving sockets, and only the black wire remains, crossing the ring at a gate."></canvas>
+	<button type="button" class="motion-toggle" aria-pressed="false"><span class="lbl-pause">Pause</span><span class="lbl-play">Play</span></button>
+</div>
+<script is:inline src="/js/wires.js?v=2"></script>
+
+<style>
+	.wires-cover { position: relative; max-width: 880px; margin-inline: auto; }
+	.wires-cover canvas {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		background: var(--surface);
+		cursor: pointer;
+	}
+	.wires-cover canvas:focus-visible,
+	.motion-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.motion-toggle {
+		position: absolute; top: 10px; right: 10px;
+		font: 500 12.5px var(--font-sans); padding: 3px 11px; border-radius: 999px;
+		border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink-2); cursor: pointer;
+	}
+	.motion-toggle .lbl-play { display: none; }
+	.motion-toggle[aria-pressed="true"] .lbl-pause { display: none; }
+	.motion-toggle[aria-pressed="true"] .lbl-play { display: inline; }
+</style>
