@@ -9,6 +9,7 @@ npm run build     # static site in dist/, deployable to here.now as before
 ```
 
 - `src/styles/tokens.css`: colors, type scale, spacing, motion tokens (light and dark).
+- `src/styles/brand.css`: the brand palette. A page that renders `class="brand-theme"` takes these colors instead of the token colors.
 - `src/components/`: post building blocks (SectionHead, TLDR, Summary, Figure, Term, Ev, NumberCards).
 - `src/components/hero/FishReplay.astro`: the hero replay. Frames come from `src/data/fish-trial.ts`; add `{ t, src, alt }` entries there when per-frame trial data is available.
 - `src/components/placement/PlacementMap.astro`: the timescale x reversibility figure with the ablation drill-down. Numbers live in `src/data/ablations.ts`.

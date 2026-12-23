@@ -9,19 +9,19 @@ const sizes = [16, 22, 32, 48, 96];
 ---
 
 <Post title="Brand sheet · Robo-Pi" description="Mark, wordmark and palette candidates for Robo-Pi.">
-	<section class="wide intro">
+	<section class="wide intro brand-theme">
 		<p class="eyebrow">Brand sheet</p>
 		<h1>One mark, one yellow.</h1>
-		<p class="lede">The favicon is the only place the site shows its own colour today: an olive π with a gripper on a cream tile. The header mark is sky blue, the accent is ochre, and the replays call Robo-Pi sky. This sheet puts the mark first and asks the palette to follow it.</p>
+		<p class="lede">The mark is an ink π with a gripper on a yellow tile, in the header and in the favicon. Yellow means Robo-Pi and nothing else; the rest of the page is ink and slate. This sheet puts the mark first and asks the palette to follow it.</p>
 	</section>
 
 	<section class="wide">
 		<h2>The mark</h2>
 		<p>π for Pi, the right leg bending into a gripper: the model holds the robot. It is one stroke weight, reads at 16 px, and needs no text beside it.</p>
 		<div class="marks">
-			<figure class="tile cream"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>Favicon tile · cream and olive</figcaption></figure>
-			<figure class="tile paper"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>On the page · brand ink</figcaption></figure>
-			<figure class="tile ink"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>Reversed · cream on olive</figcaption></figure>
+			<figure class="tile cream"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>Favicon tile · yellow and ink</figcaption></figure>
+			<figure class="tile paper"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>On the page · deep yellow</figcaption></figure>
+			<figure class="tile ink"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>Reversed · yellow on ink</figcaption></figure>
 			<figure class="tile mono"><svg viewBox="0 0 120 120" set:html={mark} /><figcaption>Mono · text colour</figcaption></figure>
 		</div>
 		<div class="sizes">
@@ -35,19 +35,19 @@ const sizes = [16, 22, 32, 48, 96];
 		<div class="lockups">
 			<div class="lock row"><svg viewBox="0 0 120 120" set:html={mark} /><span class="word">Robo-Pi</span></div>
 			<div class="lock stack"><svg viewBox="0 0 120 120" set:html={mark} /><span class="word">Robo-Pi</span><span class="tag">The minimal harness for robots.</span></div>
-			<div class="lock bar"><svg viewBox="0 0 120 120" width="22" height="22" set:html={mark} /><span class="barword">Robo-Pi</span><span class="barnav">Blog · Skills · Moments · Methods · Dev</span></div>
+			<div class="lock nav"><svg viewBox="0 0 120 120" width="22" height="22" set:html={mark} /><span class="barword">Robo-Pi</span><span class="barnav">Blog · Skills · Moments · Methods · Dev</span></div>
 		</div>
 	</section>
 
 	<section class="wide">
 		<h2>The yellow</h2>
-		<p>The favicon's two colours already sit on the ochre hue the tokens define, so the brand costs nothing new: cream for tiles and washes, olive for ink, the mid ochre for rules and markers.</p>
+		<p>One bright yellow carries the brand: logo tile, buttons, bars and markers. On the light page it is too pale for text or thin lines, so text stays ink and yellow bars take a deeper edge.</p>
 		<div class="swatches">
-			<div class="sw" style="--c: #f4efd9; --t: #6f6114"><b>Cream</b><code>#f4efd9</code><small>tile, wash</small></div>
-			<div class="sw" style="--c: var(--h-ochre); --t: #26272b"><b>Ochre</b><code>--h-ochre</code><small>rules, markers, play head</small></div>
-			<div class="sw" style="--c: #6f6114; --t: #f4efd9"><b>Olive</b><code>#6f6114</code><small>mark, eyebrows, links</small></div>
+			<div class="sw" style="--c: var(--brand-yellow); --t: var(--brand-on-yellow)"><b>Yellow</b><code>#ffc83d</code><small>Robo-Pi only</small></div>
 			<div class="sw" style="--c: var(--ink); --t: var(--bg)"><b>Ink</b><code>--ink</code><small>text</small></div>
-			<div class="sw" style="--c: var(--other); --t: var(--bg)"><b>Slate</b><code>--other</code><small>the other harness</small></div>
+			<div class="sw" style="--c: var(--other); --t: var(--brand-on-yellow)"><b>Slate</b><code>--other</code><small>the other harness</small></div>
+			<div class="sw" style="--c: var(--brand-ok); --t: var(--bg)"><b>Green</b><code>--brand-ok</code><small>pass, done</small></div>
+			<div class="sw" style="--c: var(--surface); --t: var(--ink)"><b>Surface</b><code>--surface</code><small>cards</small></div>
 		</div>
 	</section>
 
@@ -56,7 +56,7 @@ const sizes = [16, 22, 32, 48, 96];
 		<p>Same hero, same chips, same button. Only the roles change.</p>
 		<div class="mocks">
 			<article class="mock a">
-				<header><b>A · Yellow is Robo-Pi</b><span>One brand colour does every job. Robo-Pi is yellow in the replays and charts too; the other harness is slate. Teal stays for receipts, green for pass marks.</span></header>
+				<header><b>A · Yellow is Robo-Pi</b><span>One brand colour does every job. Robo-Pi is yellow in the replays and charts too; the other harness is slate. Receipts are ink, green is for pass marks.</span></header>
 				<div class="hero">
 					<div class="hero-l">
 						<p class="eb">Developers</p>
@@ -93,18 +93,18 @@ const sizes = [16, 22, 32, 48, 96];
 	<section class="wide">
 		<h2>What changes on the site</h2>
 		<ul class="todo">
-			<li>Header mark: sky ink → brand olive, so the tab icon and the page agree.</li>
-			<li>Accent tokens: already ochre; the dev page v11 moved them to sky and would move back.</li>
+			<li>Header mark: the favicon tile, yellow with an ink π, so the tab icon and the page agree.</li>
+			<li>Accent tokens: the brand yellow; light pages keep link text ink over a yellow underline.</li>
 			<li>Replays and hero chips: A recolours Robo-Pi to yellow and the other harness to slate; B keeps sky and only retires orange.</li>
 			<li>Blog charts call Robo-Pi coral today. Either way they should take the same Robo-Pi colour as the replays.</li>
-			<li>Social card and README badge: mark on the cream tile, nothing else.</li>
+			<li>Social card and README badge: mark on the yellow tile, nothing else.</li>
 		</ul>
 	</section>
 </Post>
 
 <style>
 	.intro h1 { margin: 0.5rem 0 1rem; font-size: var(--text-h1); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; }
-	.eyebrow { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brand-ink); }
+	.eyebrow { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
 	.lede { max-width: 42rem; font-size: var(--text-lede); line-height: 1.45; color: var(--ink-2); }
 	h2 { font-size: var(--text-h2); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 0.6rem; }
 	section.wide > p { max-width: 42rem; color: var(--ink-2); }
@@ -114,32 +114,32 @@ const sizes = [16, 22, 32, 48, 96];
 	.tile { margin: 0; display: grid; justify-items: center; gap: 0.6rem; }
 	.tile svg { width: 100%; max-width: 9rem; aspect-ratio: 1; border-radius: 24%; padding: 10%; box-sizing: border-box; }
 	.tile figcaption { font-size: 0.85rem; color: var(--ink-3); text-align: center; }
-	.tile.cream svg { --tile: var(--brand-cream); background: var(--brand-cream); color: var(--brand-olive); }
-	.tile.paper svg { --tile: var(--surface); background: var(--surface); color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--rule); }
-	.tile.ink svg { --tile: var(--brand-olive); background: var(--brand-olive); color: var(--brand-cream); }
+	.tile.cream svg { --tile: var(--brand-yellow); background: var(--brand-yellow); color: var(--brand-on-yellow); }
+	.tile.paper svg { --tile: var(--surface); background: var(--surface); color: var(--brand-yellow-edge); box-shadow: inset 0 0 0 1px var(--rule); }
+	.tile.ink svg { --tile: var(--brand-on-yellow); background: var(--brand-on-yellow); color: var(--brand-yellow); }
 	.tile.mono svg { --tile: var(--surface); background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
 
-	.sizes { display: flex; align-items: flex-end; gap: 1.75rem; margin-top: 1.75rem; color: var(--brand-ink); }
+	.sizes { display: flex; align-items: flex-end; gap: 1.75rem; margin-top: 1.75rem; color: var(--ink); }
 	.sz { display: grid; justify-items: center; gap: 0.4rem; }
 	.sz small { font-size: 0.8rem; color: var(--ink-3); }
 
 	.lockups { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
-	.lock { display: flex; align-items: center; gap: 0.6rem; padding: 1.5rem; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); color: var(--brand-ink); }
-	.lock svg { width: 2.6rem; height: 2.6rem; }
+	.lock { display: flex; align-items: center; gap: 0.6rem; padding: 1.5rem; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+	.lock svg { --tile: var(--brand-yellow); width: 2.6rem; height: 2.6rem; box-sizing: border-box; padding: 0.25rem; border-radius: 24%; background: var(--brand-yellow); color: var(--brand-on-yellow); }
 	.word { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.05em; color: var(--ink); line-height: 1; }
 	.lock.stack { flex-direction: column; align-items: center; gap: 0.5rem; padding: 2.5rem; }
 	.lock.stack svg { width: 4.5rem; height: 4.5rem; }
 	.lock.stack .word { font-size: 3.4rem; }
 	.tag { font-size: 1rem; color: var(--ink-2); font-weight: 600; }
-	.lock.bar { gap: 0.55rem; padding: 0.8rem 1.2rem; border-radius: 10px; }
-	.barword { font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+	.lock.nav { gap: 0.55rem; padding: 0.8rem 1.2rem; border-radius: 10px; }
+	.barword { flex: none; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
 	.barnav { margin-left: auto; font-size: 0.9rem; color: var(--ink-2); }
 
 	.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.8rem; margin-top: 1.5rem; }
 	.sw { display: grid; gap: 0.15rem; align-content: end; min-height: 8rem; padding: 0.9rem; border-radius: 14px; background: var(--c); color: var(--t); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); }
 	.sw b { font-size: 1.05rem; }
-	.sw code { font-size: 0.8rem; opacity: 0.85; }
-	.sw small { font-size: 0.8rem; opacity: 0.85; }
+	.sw code { justify-self: start; padding: 0; border: 0; background: none; font-size: 0.8rem; color: inherit; }
+	.sw small { font-size: 0.8rem; }
 
 	.mocks { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
 	.mock { border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
@@ -147,12 +147,12 @@ const sizes = [16, 22, 32, 48, 96];
 	.mock header b { font-size: 1rem; }
 	.mock header span { font-size: 0.9rem; color: var(--ink-2); }
 	.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; padding: 2rem 1.4rem 2.2rem; align-items: center; }
-	.eb { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc-ink); }
+	.eb { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
 	.h1 { margin: 0; font-size: 3.6rem; font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
 	.tg { margin: 0.5rem 0 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-2); }
 	.ctas { display: flex; gap: 0.5rem; margin: 1.4rem 0 0; }
 	.cta { padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--rule-strong); font-weight: 700; font-size: 0.95rem; }
-	.cta.primary { background: var(--acc-wash); border-color: color-mix(in srgb, var(--acc) 55%, var(--rule)); color: var(--acc-ink); }
+	.cta.primary { background: var(--brand-yellow); border-color: var(--brand-yellow); color: var(--brand-on-yellow); }
 	.chips { display: flex; gap: 0.5rem; }
 	.chip { padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; }
 	.chip.cc { background: var(--cc-wash); color: var(--cc-ink); }
@@ -160,27 +160,20 @@ const sizes = [16, 22, 32, 48, 96];
 	.bars { display: grid; gap: 0.5rem; margin: 1rem 0 0.8rem; }
 	.bar { display: block; height: 10px; width: var(--w); border-radius: 999px; }
 	.bar.cc { background: var(--cc); }
-	.bar.rp { background: var(--rp); }
+	.bar.rp { background: var(--rp); box-shadow: inset 0 0 0 1px var(--rp-edge); }
 	.legend { margin: 0; font-size: 0.85rem; color: var(--ink-2); }
 	.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 2px; }
-	.dot.rp { background: var(--rp); }
-	.dot.fast { background: var(--h-teal); }
-	.dot.ok { background: var(--h-green); }
+	.dot.rp { background: var(--rp); box-shadow: inset 0 0 0 1px var(--rp-edge); }
+	.dot.fast { background: var(--ink-2); }
+	.dot.ok { background: var(--brand-ok); }
 
-	.mock.a { --acc: var(--h-ochre); --acc-ink: var(--brand-ink); --acc-wash: var(--h-ochre-wash);
-		--rp: var(--h-ochre); --rp-ink: var(--brand-ink); --rp-wash: var(--h-ochre-wash);
+	.mock.a { --rp: var(--brand-yellow); --rp-edge: var(--brand-yellow-edge); --rp-ink: var(--brand-on-yellow); --rp-wash: var(--brand-yellow);
 		--cc: var(--other); --cc-ink: var(--other-ink); --cc-wash: var(--other-wash); }
-	.mock.b { --acc: var(--h-ochre); --acc-ink: var(--brand-ink); --acc-wash: var(--h-ochre-wash);
-		--rp: var(--h-sky); --rp-ink: var(--h-sky-ink); --rp-wash: var(--h-sky-wash);
+	.mock.b { --rp: var(--h-sky); --rp-edge: transparent; --rp-ink: var(--h-sky-ink); --rp-wash: var(--h-sky-wash);
 		--cc: var(--other); --cc-ink: var(--other-ink); --cc-wash: var(--other-wash); }
 
 	.todo { max-width: 42rem; padding-left: 1.2rem; color: var(--ink-2); }
 	.todo li { margin: 0.4rem 0; }
 
 	@media (max-width: 52rem) { .hero { grid-template-columns: 1fr; } .h1 { font-size: 2.8rem; } }
-</style>
-
-<style is:global>
-	:root { --brand-cream: #f4efd9; --brand-olive: #6f6114; --brand-ink: var(--brand-olive); }
-	:root[data-theme="dark"] { --brand-ink: oklch(0.84 0.09 93.7); }
 </style>

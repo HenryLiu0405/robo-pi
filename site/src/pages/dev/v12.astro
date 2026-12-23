@@ -12,7 +12,7 @@ import { copy } from "../../data/copy";
 ---
 
 <Post title="Developers · Robo-Pi (v12)" description={`${copy.home.lede} One Python session drives the robot. Every action returns a receipt. Your model plugs in as one function or one profile.`}>
-	<section class="home-hero wide">
+	<section class="home-hero wide brand-theme">
 		<div class="hero-text">
 			<h1 class="wordmark">Robo-Pi</h1>
 			<p class="tagline">{copy.home.tagline}</p>
@@ -97,7 +97,7 @@ import { copy } from "../../data/copy";
 
 	.home-hero .eyebrow {
 		margin: 0 0 1.25rem;
-		color: var(--accent-ink);
+		color: var(--ink-3);
 	}
 
 	.lede {
@@ -133,13 +133,13 @@ import { copy } from "../../data/copy";
 	}
 
 	.cta.primary {
-		background: var(--h-ochre-wash);
-		border-color: color-mix(in srgb, var(--h-ochre) 55%, var(--rule));
-		color: var(--brand-ink);
+		background: var(--brand-yellow);
+		border-color: var(--brand-yellow);
+		color: var(--brand-on-yellow);
 	}
 
 	.cta.primary:hover {
-		background: color-mix(in srgb, var(--h-ochre) 30%, var(--h-ochre-wash));
+		background: color-mix(in srgb, var(--brand-yellow) 80%, #fff);
 	}
 
 	.cta.quiet {
@@ -213,10 +213,8 @@ import { copy } from "../../data/copy";
 
 	.how-head .eyebrow {
 		margin: 0 0 0.9rem;
-		color: var(--eyebrow, var(--accent-ink));
+		color: var(--eyebrow, var(--ink-3));
 	}
-
-	/* v11: one accent for every eyebrow (sky = Robo-Pi). */
 
 	.how-head h2 {
 		margin: 0;
@@ -253,7 +251,7 @@ import { copy } from "../../data/copy";
 		font-size: clamp(1.35rem, 2.6vw, 1.9rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
-		color: var(--h-sky-ink);
+		color: var(--ink-2);
 	}
 
 	.lede strong {
@@ -569,62 +567,92 @@ import { copy } from "../../data/copy";
 </style>
 
 <style is:global>
-	/* v12 palette: the favicon yellow is the brand chrome (mark, eyebrows, buttons, tabs); inside the hero the tagline and the Robo-Pi replay stay sky; the other harness is slate;
-	   teal = the fast loop and its receipts; green = pass marks only; everything else neutral. */
-	:root {
-		--brand-olive: #6f6114;
-		--brand-ink: var(--brand-olive);
-	}
-	:root[data-theme="dark"] {
-		--brand-ink: var(--h-ochre-ink);
-	}
-	:root,
-	:root[data-theme="dark"] {
-		--accent: var(--h-ochre);
-		--accent-ink: var(--brand-ink);
-		--accent-wash: var(--h-ochre-wash);
-		--hue-robopi: var(--h-sky);
-		--hue-cc: var(--other);
-		--chrome-rule: color-mix(in srgb, var(--h-ochre) 55%, var(--rule));
-		--chrome-fill: color-mix(in srgb, var(--h-ochre-wash) 70%, transparent);
+	/* v12 colours come from styles/brand.css. Yellow means Robo-Pi only (mark, primary button, its bar, the action
+	   gate, link underlines, function names); the other harness is slate, green is a pass, the rest is ink. */
+	.home-hero .replay .accent { --tone-ink: var(--brand-link); --tone-wash: var(--brand-yellow); }
+	.home-hero .replay .other { --tone-ink: var(--brand-slate-ink); --tone-wash: var(--brand-sunk); }
+	.home-hero .replay .accent .badge { color: var(--brand-on-yellow); }
+	.home-hero .replay .accent .dot { border: 1px solid var(--brand-yellow-edge); }
+	.home-hero .replay .lane.accent .fill { box-shadow: inset 0 0 0 1px var(--brand-yellow-edge); }
+	.home-hero .replay .lane.accent .end-mark { border-color: var(--brand-yellow-edge); }
+	.home-hero .replay .playhead { border-left-color: var(--ink); }
+	.home-hero .replay .knob { background: var(--ink); }
+
+	/* Light pages keep links ink and mark them with yellow; dark pages can set the text itself in yellow. */
+	#tui .how-head a,
+	#plug-in .plug2 .go {
+		color: var(--brand-link);
+		text-decoration: underline;
+		text-decoration-color: var(--brand-yellow);
+		text-decoration-thickness: 3px;
+		text-underline-offset: 0.25em;
 	}
 
-	/* Header mark and replay tones follow the brand. */
-	/* Header mark = the favicon tile: olive π on cream, same in both themes. */
-	.site-bar .brand svg {
-		--bg: #f4efd9;
-		box-sizing: content-box;
-		padding: 3px;
-		border-radius: 24%;
-		background: #f4efd9;
-		color: var(--brand-olive) !important;
+	/* Two loops: an ink wireframe in which only the action gate takes the brand colour. */
+	#how .tl {
+		--slow: var(--brand-ink-2);
+		--slow-ink: var(--brand-ink);
+		--slow-wash: var(--brand-sunk);
+		--fast: var(--brand-ink-2);
+		--fast-ink: var(--brand-ink);
+		--fast-wash: var(--brand-sunk);
+		--c-green: var(--brand-ok);
+		--c-green-ink: var(--brand-ok);
 	}
-	.home-hero .replay .accent { --tone-ink: var(--h-sky-ink); --tone-wash: var(--h-sky-wash); }
-	.home-hero .replay .other { --tone-ink: var(--other-ink); --tone-wash: var(--other-wash); }
+	#how .tl .track { stroke: var(--brand-slate); }
+	#how .tl .wire { background-image: linear-gradient(var(--brand-slate), var(--brand-slate)); }
+	#how .tl .gate-box { background: var(--brand-yellow); box-shadow: none; }
+	#how .tl .gate-k,
+	#how .tl .gate-v { color: var(--brand-on-yellow); }
+	#how .tl .pulse.act { background: var(--brand-yellow); box-shadow: 0 0 0 1px var(--brand-yellow-edge); }
+	#how .tl .wire-l .to { color: var(--brand-ink-2); }
 
-	/* Two loops keeps its original colours (violet slow loop, sky fast loop, amber gate, green receipt): the user preferred them. */
-
-	/* Cell → receipt: the cell is sky, the receipt teal, running badge neutral, done stays green. */
-	#cell .cr .cell { --tone: var(--brand-ink); }
-	#cell .cr .badge.run { background: var(--sunk); color: var(--ink-2); }
-	#cell .cr .g-dot.down { background: var(--h-ochre); }
-
-	/* TUI tabs follow the accent. */
+	/* TUI tabs: the selected tab is ink, so yellow stays Robo-Pi. */
 	#tui .tui {
-		--accent: var(--h-ochre);
-		--accent-ink: var(--brand-ink);
-		--accent-wash: var(--h-ochre-wash);
-		--chrome-rule: color-mix(in srgb, var(--h-ochre) 55%, var(--rule));
+		--accent: var(--brand-ink);
+		--accent-ink: var(--brand-page);
+		--accent-wash: var(--brand-ink);
 	}
 
-	/* Plug-in cards: two plain surfaces with a rule, no coloured washes. */
+	/* Code is dark in both themes: the panes re-point the site inks at the code inks. */
+	#cell .cr .cell,
+	#plug-in .plug2 .pane {
+		--ink: var(--brand-code-ink);
+		--ink-3: var(--brand-code-ink-3);
+		--rule: var(--brand-code-rule);
+		--sunk: var(--brand-code-head);
+		--accent-ink: var(--brand-yellow);
+		background: var(--brand-code-bg);
+		box-shadow: none;
+		color: var(--ink);
+	}
+	#cell .cr .cell figcaption,
+	#plug-in .plug2 .pane figcaption { background: var(--brand-code-head); }
+	#cell .cr .cell pre,
+	#plug-in .plug2 .pane pre { background: none; border: 0; border-radius: 0; }
+
+	/* Cell → receipt. */
+	#cell .cr .cell { --tone: var(--brand-code-ink); }
+	#cell .cr .badge.run { background: var(--brand-code-head); color: var(--brand-code-ink-3); }
+	#cell .cr .badge.done {
+		background: color-mix(in srgb, var(--brand-code-ok) 16%, transparent);
+		color: var(--brand-code-ok);
+	}
+	#cell .cr .receipt { --tone: var(--brand-ink); --c-green-ink: var(--brand-ok); background: var(--surface); }
+	#cell .cr .g-line { background: var(--brand-slate); }
+	#cell .cr .g-label.mid { background: var(--brand-yellow); color: var(--brand-on-yellow); }
+	#cell .cr .g-dot.down { background: var(--brand-yellow); box-shadow: 0 0 0 1px var(--brand-yellow-edge); }
+	#cell .cr .g-dot.up { background: var(--brand-ok); }
+
+	/* Plug-in cards: two plain surfaces with a rule; no coloured washes. */
 	#plug-in .plug2 article,
 	#plug-in .plug2 article[data-hue="violet"] {
-		--hue-ink: var(--brand-ink);
+		--hue-ink: var(--brand-ink-3);
 		--hue-wash: var(--surface);
 		box-shadow: inset 0 0 0 1px var(--rule);
 	}
-	#plug-in .plug2 .k { color: var(--ink); }
-	#plug-in .plug2 .f { color: var(--brand-ink); }
-	#plug-in .plug2 .s { color: var(--h-teal-ink); }
+	#plug-in .plug2 .file,
+	#plug-in .plug2 .k { color: var(--brand-code-ink); }
+	#plug-in .plug2 .f { color: var(--brand-yellow); }
+	#plug-in .plug2 .s { color: var(--brand-code-string); }
 </style>

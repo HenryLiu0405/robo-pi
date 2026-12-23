@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/brand.css";
 import "../styles/hovercard.css";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Toc from "../components/Toc.astro";
@@ -120,8 +121,14 @@ const links = [
 		text-decoration: none;
 	}
 
+	/* The header mark is the favicon tile, the same in both themes. The gripper joint is filled with --bg. */
 	.brand svg {
-		color: var(--h-sky-ink);
+		--bg: var(--brand-yellow);
+		box-sizing: content-box;
+		padding: 3px;
+		border-radius: 24%;
+		background: var(--brand-yellow);
+		color: var(--brand-on-yellow);
 	}
 
 	.site-nav {

@@ -606,6 +606,15 @@ const ticks = [0, 10, 20, 30, 40, 50, 60];
 		font-weight: 600;
 	}
 
+	/* This lane's end label sits left of its mark, under the last event label: lift that label clear of it. */
+	.lane[data-run="generic-pi"] {
+		margin-top: 0.4rem;
+	}
+
+	.lane[data-run="generic-pi"] .event-text {
+		top: -1.45rem;
+	}
+
 	.lane[data-run="generic-pi"] .end-text {
 		left: auto;
 		right: calc(100% + 0.6rem);

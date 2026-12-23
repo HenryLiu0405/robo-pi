@@ -1,6 +1,7 @@
 ---
 // Copy of home/TuiTeaser.astro showing the RoboDojo tower trial (fixtures/trials/robodojo-build-tower) instead of the fish trial.
 // The screenshots are rendered from `--print` frames by site/scripts/ansi2png.py (see .frames/tower/shots.sh).
+// Terminals are dark in both page themes, so only the dark shots are shown.
 const fixture = "integrations/embodied/tui/fixtures/trials/robodojo-build-tower";
 const screens = [
 	{ key: "home", title: "Home and library", cmd: `ROBO_PI_DEMO_TRIAL=fixtures/trials/robodojo-build-tower bin/robo-pi`, h: 1002, alt: "Robo-Pi TUI home: start-here actions, skills, tools, models and recent runs, with a replay preview of the bundled tower trial: the first and last head-camera frames of the RoboDojo build-tower run." },
@@ -18,8 +19,7 @@ const screens = [
 	{
 		screens.map((s, i) => (
 			<figure class="tui-shot" role="tabpanel" id={`tui-${s.key}`} aria-labelledby={`tui-tab-${s.key}`} hidden={i !== 0}>
-				<img class="on-dark" src={`/img/tui-tower/${s.key}-dark.png`} alt={s.alt} width="1600" height={s.h} loading="lazy" decoding="async" />
-				<img class="on-light" src={`/img/tui-tower/${s.key}-light.png`} alt="" width="1600" height={s.h} loading="lazy" decoding="async" />
+				<img src={`/img/tui-tower/${s.key}-dark.png`} alt={s.alt} width="1600" height={s.h} loading="lazy" decoding="async" />
 				<figcaption>{s.title} · <code>{s.cmd}</code></figcaption>
 			</figure>
 		))
@@ -95,10 +95,6 @@ const screens = [
 		border-radius: 12px;
 		box-shadow: var(--shadow-pop);
 	}
-
-	.on-light { display: none; }
-	:global(:root[data-theme="light"]) .on-light { display: block; }
-	:global(:root[data-theme="light"]) .on-dark { display: none; }
 
 	figcaption {
 		margin-top: var(--flow-cap-sm);
