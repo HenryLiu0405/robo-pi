@@ -133,7 +133,17 @@ In the [EFE quickstart](integrations/embodied/GUIDE.md#run-an-external-skill-and
 
 ## Contributing
 
-Open a PR against `main`. Include the smallest Python call that exercises your change and a measured receipt if the Tool moves the robot. A Tool can stand alone. [Pair it with a Skill](integrations/embodied/GUIDE.md#helping-robo-pi-use-your-tool) if the model needs help deciding when to call it or how to use its output.
+We welcome contributions from the robotics and AI research communities.
+
+- **Skills & Tools** — Share new robot capabilities and reusable strategies.
+- **Harness design** — Explore better ways for models to interact with robots.
+- **Evaluation** — Add benchmarks, environments and analysis methods.
+- **Research** — Share experimental findings, failure cases and insights into robot agent behavior.
+
+### How to contribute
+
+- **Have an implementation?** Fork the repository, push your changes to a branch and [open a pull request](https://github.com/HenryLiu0405/robo-pi/compare) against `main`. First-time contributors can submit directly without opening an issue or seeking prior approval.
+- **Have an idea, a research finding or a bug to report?** [Open an issue](https://github.com/HenryLiu0405/robo-pi/issues/new/choose). Choose **Contribution Proposal** to suggest a change or share findings, or **Bug Report** to report a problem.
 
 [Contribution guide](CONTRIBUTING.md) · [Local checks](integrations/embodied/GUIDE.md#local-verification) · [Coding agent instructions](AGENTS.md)
 
