@@ -49,7 +49,7 @@ robo-pi
 
 **Run your model on an EFE task.** Start Docker with Compose v2 and Buildx, or Podman with Compose. Then follow these steps in the [terminal UI](integrations/embodied/tui/README.md#first-live-task).
 
-1. **Models** → enter your provider, model ID, base URL and API key → **Save and use**. Typed keys are saved locally in plaintext with owner-only permissions (`0600`). The optional **Test connection** sends a request that may cost money.
+1. **Models** → **Use existing Pi login** or **Sign in with ChatGPT**. You can also run `robo-pi login` before opening the UI. To use an API key, enter the provider, model ID, base URL and key, then select **Save and use**. Typed keys are saved locally in plaintext with owner-only permissions (`0600`). The optional **Test connection** sends a request that may cost money.
 2. **Environments** → **Prepare environment**. Robo-Pi sets up Python, installs Harbor, downloads the pinned EFE tasks and builds the agent image.
 3. **Choose an EFE task** → search for `metaworldplus-reach-i00-standard` → press **Enter** to select it. Review the command, then press **Enter** to run or **p** to prepare without calling the model.
 

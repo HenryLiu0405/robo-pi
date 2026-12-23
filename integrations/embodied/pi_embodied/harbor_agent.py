@@ -1,5 +1,6 @@
 """Harbor 0.23 installed agent that launches the prepared native Pi trial."""
 
+from functools import partial
 import json
 from pathlib import Path
 import shlex
@@ -7,7 +8,9 @@ import time
 
 from harbor.agents.installed.base import BaseInstalledAgent
 
+from .gateway import LOGIN_ENDPOINTS
 from .snapshot import BASELINE, TRIAL_KINDS
+from .subscription import run_subscription
 
 
 class PiEmbodiedAgent(BaseInstalledAgent):
@@ -70,7 +73,12 @@ class PiEmbodiedAgent(BaseInstalledAgent):
             if self.profile["key_env"] not in env:
                 raise ValueError(f"Missing provider credential {self.profile['key_env']}")
         command = shlex.join(["python", "-m", "pi_embodied", "run", "--source", "/opt/pi", "--settings", remote])
-        await self.exec_as_agent(environment, command=command, env=env)
+        if self.trial_kind == "evaluation" and self.profile["key_env"] in LOGIN_ENDPOINTS:
+            name = env.pop(self.profile["key_env"])
+            await run_subscription(partial(self.exec_as_agent, environment), command, env, self.profile, name,
+                                   self.cutoff_seconds)
+        else:
+            await self.exec_as_agent(environment, command=command, env=env)
 
     def populate_context_post_run(self, context):
         if self.trial_kind == "regression":

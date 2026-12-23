@@ -63,7 +63,7 @@ export function startRun(steps: readonly CommandStep[], options: RunOptions, han
 	// Only Harbor (or batch, which starts Harbor) needs a saved key. Never expand it into arguments.
 	const publicEnv = { ...env };
 	for (const name of Object.keys(publicEnv)) {
-		if (name.startsWith("ROBO_PI_MODEL_KEY_")) delete publicEnv[name];
+		if (name.startsWith("ROBO_PI_MODEL_KEY_") || name.startsWith("ROBO_PI_LOGIN_")) delete publicEnv[name];
 	}
 	const grace = options.graceMs ?? 5000;
 	let child: ChildProcess | undefined;

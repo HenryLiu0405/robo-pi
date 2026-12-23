@@ -399,7 +399,8 @@ export function formProfiles(
 					role === "key" &&
 					file === workspace.profilesPath &&
 					workspace.configuredKeys?.includes(variable);
-				return variable ? [{ name: variable, role, set: Boolean(probe.env[variable] || stored) }] : [];
+				const supplied = variable && !variable.startsWith("ROBO_PI_LOGIN_") && probe.env[variable];
+				return variable ? [{ name: variable, role, set: Boolean(supplied || stored) }] : [];
 			});
 			const missing = env.filter((v) => !v.set).map((v) => v.name);
 			items.push({
@@ -518,7 +519,9 @@ export function checkForm(form: RunForm, workspace: Workspace, probe: Probe = wo
 			const keys = unset.filter((variable) => variable.role !== "url").map((variable) => variable.name);
 			const exports = (names: string[]) => names.map((name) => `export ${name}=...`);
 			if (urls.length) block("profile:url", `${urls.join(" + ")} unset`, exports(urls));
-			if (keys.length) block("profile:key", `${keys.join(" + ")} unset`, exports(keys), true);
+			if (keys.some((key) => key.startsWith("ROBO_PI_LOGIN_")))
+				block("profile:key", "ChatGPT login unavailable", ["Reconnect in Models or run robo-pi login"], true);
+			else if (keys.length) block("profile:key", `${keys.join(" + ")} unset`, exports(keys), true);
 		}
 		if (inventory && form.skillReading === "required_before_first_action") {
 			if (readableSkills(form, inventory)) passed.push("reading has a readable entry");

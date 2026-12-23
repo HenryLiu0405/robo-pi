@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { hasLogin, type LoginAccount, resolveLogin } from "./pi-auth.ts";
 
 /** Only the masked editor writes key. Saved secrets never go back into a draft. */
 export interface ModelDraft {
@@ -11,6 +12,7 @@ export interface ModelDraft {
 	url: string;
 	key: string;
 	saved: boolean;
+	login?: LoginAccount;
 	contextWindow: string;
 	maxOutputTokens: string;
 	maxImages: string;
@@ -105,12 +107,60 @@ function keyName(name: string, auth: ModelDraft["auth"], url: string): string {
 	return `ROBO_PI_MODEL_KEY_${digest.toUpperCase()}`;
 }
 
+// The Python profile stays a normal Responses profile. Its reserved key name identifies
+// the credential source, and only the managed profile store may enable that source.
+const SUBSCRIPTIONS = {
+	openai: { key: "ROBO_PI_LOGIN_OPENAI_TOKEN", url: "https://api.openai.com/v1", model: "gpt-5.5" },
+	"openai-codex": {
+		key: "ROBO_PI_LOGIN_CODEX_TOKEN",
+		url: "https://chatgpt.com/backend-api/codex",
+		model: "gpt-6.1-sol",
+	},
+};
+
+function boundLogin(profile: Profile): LoginAccount | undefined {
+	if (profile.auth !== "bearer" || profile.api !== "openai-responses" || profile.url_env || profile.fallbacks?.length)
+		return undefined;
+	return (["openai", "openai-codex"] as const).find((provider) => {
+		const { key, url } = SUBSCRIPTIONS[provider];
+		return profile.key_env === key && profile.url === url;
+	});
+}
+
+/** Choose an existing subscription profile on reconnect without overwriting a user-defined API profile. */
+export function connectLogin(account: LoginAccount, model?: string) {
+	const info = SUBSCRIPTIONS[account];
+	const items = listModels();
+	const existing = items.find((p) => p.login === account);
+	const base = "pi-chatgpt";
+	let name = base;
+	for (let n = 2; items.some((p) => p.name === name); n++) name = `${base}-${n}`;
+	const draft = existing ?? { ...newModel(), name, login: account, model: info.model, url: info.url };
+	const path = saveModel({ ...draft, model: model ?? draft.model });
+	return { path, name: draft.name, model: model ?? draft.model };
+}
+
+/** Resolve on the host at trial start and renewal. Never pass a refresh token to Harbor. */
+export async function trialLogin(name: string, key: string, model: string) {
+	const profile = profiles()[name];
+	const account = profile && boundLogin(profile);
+	if (!account || profile?.key_env !== key || profile.model !== model)
+		throw new Error("The selected subscription profile changed. Reopen Models.");
+	return resolveLogin(account);
+}
+
 /** Only give a job the chosen credential. No saved secret is injected for an external --profiles file. */
 export function applyModelCredentials(env: NodeJS.ProcessEnv, profilesPath = modelProfilesPath(), name?: string): void {
 	if (!profilesPath || resolve(profilesPath) !== files().profiles) return;
 	const { keys } = credentials();
 	for (const [id, profile] of Object.entries(profiles())) {
 		if ((name !== undefined && id !== name) || !profile.url) continue;
+		const login = boundLogin(profile);
+		if (login && hasLogin(login)) {
+			// Harbor receives the profile name as a reference. No token is expanded into job.json or the command.
+			env[profile.key_env] = id;
+			continue;
+		}
 		const key = keyName(id, profile.auth, profile.url);
 		if (profile.fallbacks?.some((route) => route.key_env === key)) continue;
 		if (key === profile.key_env && keys[key]) env[key] = keys[key];
@@ -172,13 +222,15 @@ export function listModels(): ModelDraft[] {
 	const store = credentials();
 	return Object.entries(profiles()).map(([name, p]) => {
 		const url = profileUrl(p);
+		const login = boundLogin(p);
 		return {
 			name,
 			auth: p.auth,
 			model: p.model,
 			url,
 			key: "",
-			saved: Boolean(existingKey(name, p, url, store)),
+			...(login ? { login } : {}),
+			saved: login ? hasLogin(login) : Boolean(existingKey(name, p, url, store)),
 			contextWindow: String(p.context_window),
 			maxOutputTokens: String(p.max_output_tokens),
 			maxImages: String(p.max_images),
@@ -212,11 +264,14 @@ function prepare(draft: ModelDraft) {
 	const all = profiles();
 	const store = credentials();
 	const old = Object.hasOwn(all, name) ? all[name] : undefined;
-	const previous = old && old.auth === auth ? existingKey(name, old, url, store) : undefined;
+	const login = draft.login && SUBSCRIPTIONS[draft.login];
+	if (draft.login && (auth !== "bearer" || url !== login?.url || draft.key || !hasLogin(draft.login)))
+		throw new Error("Reconnect your ChatGPT subscription in Models. Its provider and endpoint are fixed.");
+	const previous = !login && old && old.auth === auth ? existingKey(name, old, url, store) : undefined;
 	const key = draft.key.trim() || previous;
-	if (!key) throw new Error("Enter an API key for this profile and endpoint.");
-	if (!/^[!-~]+$/.test(key)) throw new Error("The API key contains spaces or invalid characters.");
-	const keyEnv = draft.key.trim() || !old ? keyName(name, auth, url) : old.key_env;
+	if (!login && !key) throw new Error("Enter an API key for this profile and endpoint.");
+	if (key && !/^[!-~]+$/.test(key)) throw new Error("The API key contains spaces or invalid characters.");
+	const keyEnv = login?.key ?? (draft.key.trim() || !old ? keyName(name, auth, url) : old.key_env);
 	const profile: Profile = {
 		model,
 		auth,
@@ -245,7 +300,7 @@ export function saveModel(draft: ModelDraft): string {
 	mkdirSync(dirname(path.profiles), { recursive: true, mode: 0o700 });
 	const old = all[name];
 	if (old?.url && old.key_env === keyName(name, old.auth, old.url)) delete store.keys[old.key_env];
-	if (profile.key_env === keyName(name, profile.auth, url)) store.keys[profile.key_env] = key;
+	if (key && profile.key_env === keyName(name, profile.auth, url)) store.keys[profile.key_env] = key;
 	store.selected = name;
 	writePrivate(path.profiles, { ...all, [name]: profile });
 	writePrivate(path.credentials, store);
@@ -254,14 +309,24 @@ export function saveModel(draft: ModelDraft): string {
 
 /** An explicit, potentially billable test using the same path and auth headers as pi_embodied.gateway. */
 export async function testModel(draft: ModelDraft, signal?: AbortSignal): Promise<string> {
-	const { profile, key, url } = prepare(draft);
+	const { profile, key: apiKey, url } = prepare(draft);
+	const login = draft.login && (await resolveLogin(draft.login, signal));
+	const key = login?.access ?? apiKey;
 	const google = profile.auth === "google";
 	const route = google ? `/models/${encodeURIComponent(profile.model)}:streamGenerateContent?alt=sse` : "/responses";
 	const header = { bearer: "Authorization", azure: "api-key", google: "x-goog-api-key" }[profile.auth];
 	const text = "Reply OK.";
 	const body = google
 		? { contents: [{ role: "user", parts: [{ text }] }], generationConfig: { maxOutputTokens: 16 } }
-		: { model: profile.model, input: text, stream: true, store: false, max_output_tokens: 16 };
+		: login
+			? {
+					model: profile.model,
+					input: [{ role: "user", content: text }],
+					stream: true,
+					store: false,
+					...(login.accountId ? { instructions: "Reply briefly." } : {}),
+				}
+			: { model: profile.model, input: text, stream: true, store: false, max_output_tokens: 16 };
 	const timeout = AbortSignal.timeout(30_000);
 	let response: Response;
 	let payload = "";
@@ -273,7 +338,10 @@ export async function testModel(draft: ModelDraft, signal?: AbortSignal): Promis
 			headers: {
 				"Content-Type": "application/json",
 				Accept: "text/event-stream",
-				[header]: profile.auth === "bearer" ? `Bearer ${key}` : key,
+				[header]: profile.auth === "bearer" ? `Bearer ${key}` : key!,
+				...(login?.accountId
+					? { "chatgpt-account-id": login.accountId, originator: "pi", "OpenAI-Beta": "responses=experimental" }
+					: {}),
 			},
 			body: JSON.stringify(body),
 		});
@@ -300,7 +368,11 @@ export async function testModel(draft: ModelDraft, signal?: AbortSignal): Promis
 			const event = JSON.parse(line.slice(5));
 			if (event.error || event.response?.error || ["response.failed", "error"].includes(event.type))
 				throw new Error();
-			if (google ? event.candidates?.length : ["response.completed", "response.incomplete"].includes(event.type))
+			if (
+				google
+					? event.candidates?.length
+					: ["response.completed", "response.incomplete", "response.done"].includes(event.type)
+			)
 				accepted = true;
 		} catch {
 			throw new Error("The model returned a streaming error. Check the deployment and API.");

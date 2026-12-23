@@ -42,6 +42,7 @@ export const USAGE = [
 	"",
 	"Usage:",
 	"  robo-pi                       Home: ways in, the library at a glance, recent runs",
+	"  robo-pi login [--use-pi]      Sign in with ChatGPT or reuse an existing Pi login (optional --model ID)",
 	"  robo-pi models                Connect a model, test it and choose it for new runs",
 	"  robo-pi environments          Prepare Python, EFE and a container image",
 	"  robo-pi skills|tools|runs",

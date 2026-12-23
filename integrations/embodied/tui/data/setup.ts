@@ -34,5 +34,11 @@ export function runEnvironment(workspace: Workspace, form: RunForm, prepareOnly:
 		const path = formPath(form.profiles, workspace.location, probe);
 		if (path && path === workspace.profilesPath) applyModelCredentials(secrets, path, form.profile);
 	}
-	return { env: { ...probe.env, ...secrets }, redact: Object.values(secrets).filter((key): key is string => !!key) };
+	// A subscription reference is the profile name, never a secret or a shell-provided override.
+	const env = { ...probe.env };
+	for (const key of Object.keys(env)) if (key.startsWith("ROBO_PI_LOGIN_")) delete env[key];
+	const redact = Object.entries(secrets).flatMap(([key, value]) =>
+		key.startsWith("ROBO_PI_LOGIN_") || !value ? [] : [value],
+	);
+	return { env: { ...env, ...secrets }, redact };
 }

@@ -12,6 +12,7 @@ After [installing the CLI](../../../README.md#get-started), run `robo-pi` from a
 
 ```sh
 robo-pi                            # Home
+robo-pi login                      # Reuse Pi's ChatGPT login or sign in with a browser
 robo-pi models                     # Configure and select a model
 robo-pi environments               # Prepare the local environment
 robo-pi run                        # New run (also run batch and run local)
@@ -28,7 +29,17 @@ Press `?` for keys and `g` for the glossary.
 
 ## First live task
 
-**1. Connect a model.** From Home, press `m` for **Models**. Use `← →` to pick a template or **+ New profile**.
+**1. Connect a model.** From Home, press `m` for **Models**.
+
+**ChatGPT subscription.** Choose **Use existing Pi login** or **Sign in with ChatGPT**. From the terminal,
+`robo-pi login` selects the existing login and opens Pi’s browser sign-in only if needed. Add `--use-pi` to
+skip browser sign-in entirely or `--model ID` to select a model available to your account.
+
+Pi manages the shared login in `~/.pi/agent/auth.json` or the directory set by `PI_CODING_AGENT_DIR`.
+Robo-Pi saves a reference in the model profile. Only short-lived access goes to the EFE task.
+If your image predates subscription support, rebuild it with **Prepare environment**.
+
+**API key.** Use `← →` to pick a template or **+ New profile**.
 Choose OpenAI Responses, Azure Responses or Gemini. Enter a profile name, deployment or model ID, base URL
 and API key. Press `Enter` to edit a field and again to keep it. Use `Ctrl+U` to clear it or `Esc` to cancel.
 **Test connection** sends a small request that may incur provider charges. **Save and use** sets the default

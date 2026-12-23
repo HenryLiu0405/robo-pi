@@ -7,6 +7,7 @@ import {
 } from "@earendil-works/pi-tui";
 import { placeImages, RoboApp, renderApp } from "./app.ts";
 import { isGraphics } from "./components/camera.ts";
+import { loginCommand } from "./data/login.ts";
 import { createKeybindings } from "./keybindings.ts";
 import { type LaunchOptions, openScreen, parseArgs, resolveImageMode } from "./launch.ts";
 import { appearanceFromColorFgBg, detectAppearance } from "./theme/detect.ts";
@@ -91,6 +92,7 @@ async function interactive(options: LaunchOptions): Promise<void> {
 }
 
 async function main(): Promise<void> {
+	if (process.argv[2] === "login") return loginCommand(process.argv.slice(3));
 	let options: LaunchOptions;
 	try {
 		options = parseArgs(process.argv.slice(2));

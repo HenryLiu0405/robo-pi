@@ -15,6 +15,7 @@ import tomllib
 from urllib.parse import urlsplit
 
 from .external_skills import SKILL_MOUNT, stage_skills
+from .gateway import LOGIN_ENDPOINTS
 from .registry import TOOL_MOUNT, stage_tools
 from .repl_methods import REQUIRED, select_methods, skill_inventory
 from .resources import encode
@@ -65,6 +66,8 @@ def image_context(output, tag, source=ROOT):
     package = target / "integrations/embodied/pi_embodied"
     if (package / "registry.py").is_file():
         manifest["features"] = ["external_skills", "skill_selection", "tool_registry"]
+        if (package / "subscription.py").is_file():
+            manifest["features"].append("subscription_login")
     elif (package / "external_skills.py").is_file():
         manifest["features"] = ["external_skills"]
     (output / "agent-image.json").write_bytes(encode(manifest))
@@ -199,6 +202,8 @@ def prepare(efe_root, task_id, output, image_manifest, profile, *, environment="
     snapshot = Snapshot.read(snapshot_manifest) if snapshot_manifest is not None else None
     if not snapshot and profile is None:
         raise ValueError("Evaluation requires a model profile")
+    if evaluation and profile.get("key_env") in LOGIN_ENDPOINTS and "subscription_login" not in image_manifest["features"]:
+        raise ValueError("This image predates subscription login. In Environments, clear Image manifest and choose Prepare environment.")
     efe_root = efe_root.resolve()
     revision = git(efe_root, "rev-parse", "HEAD").decode().strip()
     if not evaluation and revision != EFE_COMMIT:

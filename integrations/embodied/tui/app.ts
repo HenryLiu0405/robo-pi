@@ -14,8 +14,10 @@ import type { DoctorReport } from "./data/doctor.ts";
 import { setupEnvironment } from "./data/environment-setup.ts";
 import { pngBase64, readImageFile } from "./data/image.ts";
 import type { LiveFeed, LiveView } from "./data/live.ts";
-import { saveModel, testModel } from "./data/model-setup.ts";
+import { browserLogin } from "./data/login.ts";
+import { connectLogin, saveModel, testModel } from "./data/model-setup.ts";
 import { initialForm, type RunKind } from "./data/newrun.ts";
+import { existingPiLogin } from "./data/pi-auth.ts";
 import { appendOutput, type RunHandle, startRun } from "./data/process.ts";
 import { runEnvironment } from "./data/setup.ts";
 import { loadTrial, type Trial } from "./data/trial.ts";
@@ -171,6 +173,8 @@ export type Effect =
 	| "stop"
 	| "editCode"
 	| "save"
+	| "login"
+	| "reuse"
 	| "test"
 	| "prepare"
 	| "cancel";
@@ -476,6 +480,7 @@ export class RoboApp implements Component {
 	private changed = false;
 	private polledAt = 0;
 	private setupJob?: AbortController;
+	private loginPaste?: (text: string) => void;
 	private generation = 0;
 
 	constructor(options: RoboAppOptions) {
@@ -520,6 +525,13 @@ export class RoboApp implements Component {
 
 	handleInput(data: string): void {
 		const route = this.model.route;
+		if (route.screen === "setup" && route.state.busy === "login" && this.loginPaste) {
+			const text = data.startsWith("\x1b[200~") && data.endsWith("\x1b[201~") ? data.slice(6, -6) : data;
+			if (text.trim().startsWith("http://127.0.0.1:")) {
+				this.loginPaste(text.trim());
+				return;
+			}
+		}
 		if (route.screen === "newrun" && route.state.editingCode && !this.model.overlay) {
 			this.editCode(route.state, data);
 			return;
@@ -537,7 +549,8 @@ export class RoboApp implements Component {
 		if (effect === "stop") this.run?.stop();
 		if (effect === "editCode") this.openEditor();
 		if (effect === "cancel") this.setupJob?.abort();
-		if (effect === "save" || effect === "test" || effect === "prepare") void this.configure(effect);
+		if (effect === "save" || effect === "test" || effect === "prepare" || effect === "login" || effect === "reuse")
+			void this.configure(effect);
 		if (effect !== "none") this.options.requestRender();
 	}
 
@@ -551,7 +564,7 @@ export class RoboApp implements Component {
 		this.load(loaded.loaders);
 	}
 
-	private async configure(action: "test" | "prepare" | "save"): Promise<void> {
+	private async configure(action: "test" | "prepare" | "save" | "login" | "reuse"): Promise<void> {
 		const { route, workspace } = this.model;
 		if (route.screen !== "setup" || !workspace || this.setupJob) return;
 		const controller = new AbortController();
@@ -565,15 +578,28 @@ export class RoboApp implements Component {
 		};
 		const state = route.state;
 		try {
-			if (action === "save") {
-				const path = saveModel(state.draft);
-				this.refreshWorkspace(path, state.draft.name);
+			if (action === "save" || action === "login" || action === "reuse") {
+				let saved: { name: string; path: string };
+				if (action === "save") saved = { name: state.draft.name, path: saveModel(state.draft) };
+				else if (action === "reuse") saved = connectLogin(existingPiLogin());
+				else {
+					patch({ busy: "login", error: false, message: undefined });
+					const account = await browserLogin(signal, {
+						showUrl: (loginUrl) => patch({ loginUrl }),
+						onPaste: (accept) => {
+							this.loginPaste = accept;
+						},
+					});
+					signal.throwIfAborted();
+					saved = connectLogin(account);
+				}
+				this.refreshWorkspace(saved.path, saved.name);
 				const fresh = this.model.workspace ?? workspace;
 				patch({
 					...initialSetup(fresh, "models"),
 					selected: fresh.environment?.ROBO_PI_AGENT_IMAGE ? "run" : "next",
 					error: false,
-					message: `Saved · ${state.draft.name} is selected for new runs.`,
+					message: `Saved · ${saved.name} is selected for new runs.`,
 				});
 				return;
 			}
@@ -609,7 +635,7 @@ export class RoboApp implements Component {
 					: "Setup failed.";
 			patch({ error: true, message });
 		} finally {
-			patch({ busy: undefined });
+			patch({ busy: undefined, loginUrl: undefined });
 			this.setupJob = undefined;
 		}
 	}

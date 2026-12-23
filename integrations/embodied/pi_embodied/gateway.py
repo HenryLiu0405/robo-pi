@@ -16,9 +16,56 @@ from uuid import uuid4
 from .image_budget import limit_images
 from .resources import clean, encode, sha
 from .servers import Handler
+from .subscription import renewal_receiver
 
 
 MAX_EMPTY_ATTEMPTS = 3
+CODEX_LOGIN = "ROBO_PI_LOGIN_CODEX_TOKEN"
+LOGIN_ENDPOINTS = {
+    "ROBO_PI_LOGIN_OPENAI_TOKEN": "https://api.openai.com/v1",
+    CODEX_LOGIN: "https://chatgpt.com/backend-api/codex",
+}
+
+
+def login_parts(credential, codex):
+    access, account = credential, None
+    if codex:
+        try:
+            data = json.loads(credential)
+            access, account = data["access"], data["accountId"]
+        except (ValueError, KeyError, TypeError):
+            raise ValueError("Invalid Pi Codex login. Run robo-pi login again.") from None
+    for value in ((access, account) if codex else (access,)):
+        if not isinstance(value, str) or not value or not value.isascii() or not value.isprintable() or " " in value:
+            raise ValueError("Invalid subscription credential. Run robo-pi login again.")
+    return access, account
+
+
+def login_payload(payload, codex, effort):
+    """Match the ChatGPT request formats in Pi's openai[-codex]-responses providers."""
+    body = {**payload, "store": False, "stream": True}
+    for field in ("temperature", "max_output_tokens", "prompt_cache_retention", "prompt_cache_options"):
+        body.pop(field, None)
+    items = body.get("input")
+    if isinstance(items, list):
+        items = body["input"] = [item for item in items if item.get("type") != "configuration_update"]
+        if effort:
+            body["reasoning"] = {**(body.get("reasoning") or {}), "effort": effort}
+    if codex:
+        if isinstance(items, list) and items and items[0].get("role") in {"system", "developer"}:
+            content = items.pop(0)["content"]
+            if isinstance(content, list):
+                content = "\n".join(part["text"] for part in content)
+            body["instructions"] = content
+        body.setdefault("instructions", "You are a helpful assistant.")
+        body.setdefault("text", {"verbosity": "low"})
+        body.setdefault("tool_choice", "auto")
+        body.setdefault("parallel_tool_calls", True)
+        body.setdefault("include", ["reasoning.encrypted_content"])
+        if "tools" in body:
+            body["tools"] = [{**tool, "strict": None} if tool.get("strict") is False else tool
+                             for tool in body["tools"]]
+    return body
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -121,9 +168,19 @@ def responses_errors(stream):
 class Relay:
     def __init__(self, profile, deadline, directory, *, environ=None, methods=None):
         env = os.environ if environ is None else environ
+        endpoint = LOGIN_ENDPOINTS.get(profile["key_env"])
+        self.subscription = endpoint is not None
+        self.codex = profile["key_env"] == CODEX_LOGIN
+        if self.subscription and (profile["url"] != endpoint or profile["api"] != "openai-responses"
+                                  or profile["auth"] != "bearer" or profile["fallbacks"]):
+            raise ValueError("A subscription must use its original OpenAI endpoint without fallbacks")
+        if any(item["key_env"] in LOGIN_ENDPOINTS for item in profile["fallbacks"]):
+            raise ValueError("Cannot use a subscription as a fallback credential")
         primary = env.get(profile["key_env"])
         if not primary:
             raise ValueError(f"Missing model credential {profile['key_env']}")
+        channel = env.get("ROBO_PI_RENEWAL") if self.subscription else None
+        self.renewals = renewal_receiver(b"\0" + channel.encode()) if channel else None
         self.routes = [Route(profile["url"], primary)]
         self.routes.extend(Route(item["url"], env[item["key_env"]])
                            for item in profile["fallbacks"] if env.get(item["key_env"]))
@@ -190,7 +247,22 @@ class Relay:
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         auth = self.profile["auth"]
         name = {"azure": "api-key", "bearer": "Authorization", "google": "x-goog-api-key"}[auth]
-        headers[name] = f"Bearer {route.credential}" if auth == "bearer" else route.credential
+        if self.renewals is not None:
+            with self.lock:
+                while True:
+                    try:
+                        route.credential = self.renewals.recv(65536).decode()
+                    except BlockingIOError:
+                        break
+        credential = route.credential
+        if self.subscription:
+            credential, account = login_parts(credential, self.codex)
+            if self.codex:
+                headers.update({"chatgpt-account-id": account, "originator": "pi", "OpenAI-Beta": "responses=experimental"})
+                session = payload.get("prompt_cache_key")
+                if isinstance(session, str) and session.isascii() and session.isprintable():
+                    headers.update({"session-id": session, "x-client-request-id": session})
+        headers[name] = f"Bearer {credential}" if auth == "bearer" else credential
         request = Request(route.url + self.path, data=encode(payload), method="POST", headers=headers)
         return build_opener(NoRedirect()).open(request, timeout=self.deadline.remaining(self.profile["request_timeout_seconds"]))
 
@@ -222,6 +294,11 @@ class Relay:
                 if not self.google:
                     stream = responses_errors(stream)
                 for event in stream:
+                    if self.codex and event.get("type") == "response.done":
+                        event["type"] = "response.completed"
+                    if self.subscription and (event.get("error") or (event.get("response") or {}).get("error")
+                                              or event.get("type") in {"error", "response.failed"}):
+                        event = json.loads(self.redact(encode(event).decode(), route))
                     response = event.get("response") or {}
                     usage = (event.get("usageMetadata") if self.google else response.get("usage")) or usage
                     current = self.event_failure(event)
@@ -268,7 +345,7 @@ class Relay:
                                               "message": "Upstream stream ended before a terminal response event"},
                                         retry=not sent_content)
         except HTTPError as error:
-            raw = error.read().decode(errors="replace").replace(route.credential, "[redacted]")
+            raw = self.redact(error.read().decode(errors="replace"), route)
             try:
                 detail = json.loads(raw).get("error")
             except (ValueError, AttributeError):
@@ -285,6 +362,13 @@ class Relay:
         if failure is not None:
             record["error"] = failure.detail
         return failure is None
+
+    def redact(self, text, route):
+        text = text.replace(route.credential, "[redacted]")
+        if self.codex:
+            for value in login_parts(route.credential, True):
+                text = text.replace(value, "[redacted]")
+        return text
 
     def handle(self, handler, payload):
         if not self.google and payload.get("model") != self.profile["model"]:
@@ -304,6 +388,8 @@ class Relay:
             for item in payload.get("input", []):
                 if isinstance(item, dict) and item.get("type") == "configuration_update":
                     effort = (item.get("reasoning") or {}).get("effort", effort)
+            if self.subscription:
+                payload = login_payload(payload, self.codex, effort)
         exchange = uuid4().hex
         attempt, repaired = 0, False
         empty_attempts = 0

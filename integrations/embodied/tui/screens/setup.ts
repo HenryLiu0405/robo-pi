@@ -1,4 +1,4 @@
-import type { KeybindingsManager } from "@earendil-works/pi-tui";
+import { hyperlink, type KeybindingsManager } from "@earendil-works/pi-tui";
 import { footer, header, type KeyHint } from "../components/chrome.ts";
 import { label, panel, selectRow } from "../components/panel.ts";
 import { columns, fit, frameRows, wrap } from "../components/text.ts";
@@ -19,7 +19,7 @@ type Input =
 	| "maxImages"
 	| "efeRoot"
 	| "agentImage";
-type Action = "save" | "test" | "prepare" | "next" | "run";
+type Action = "save" | "test" | "prepare" | "next" | "run" | "login" | "reuse";
 type Choice = "profile" | "auth" | "thinking" | "engine" | "advanced";
 type Row = { id: Input | Action | Choice; title: string; value?: string; hint?: string; choice?: boolean };
 
@@ -32,7 +32,8 @@ export interface SetupState {
 	selected: Row["id"];
 	edit?: { field: Input; value: string };
 	advanced: boolean;
-	busy?: "test" | "prepare";
+	busy?: "test" | "prepare" | "login";
+	loginUrl?: string;
 	message?: string;
 	error?: boolean;
 	log: string[];
@@ -81,23 +82,32 @@ function fields(state: SetupState): Row[] {
 		];
 	const rows: Row[] = [
 		{ id: "profile", title: "Profile", value: state.models[state.index]?.name ?? "+ New profile", choice: true },
-		{ id: "auth", title: "Provider", value: providers[draft.auth], choice: true },
+		draft.login
+			? {
+					id: "auth",
+					title: "ChatGPT login",
+					value: `Pi · ${draft.saved ? "Connected" : "Sign in again"}`,
+				}
+			: { id: "auth", title: "Provider", value: providers[draft.auth], choice: true },
 		{ id: "name", title: "Profile name", value: draft.name, hint: "e.g. lab" },
 		{ id: "model", title: "Model ID", value: draft.model, hint: "Model or deployment ID" },
-		{ id: "url", title: "Base URL", value: draft.url, hint: "https://…" },
-		{
-			id: "key",
-			title: "API key",
-			value: draft.key ? "••••••••" : draft.saved ? "Configured" : "",
-			hint: "Enter a key",
-		},
-		{
-			id: "advanced",
-			title: state.advanced ? "▾ Advanced" : "▸ Advanced",
-			value: state.advanced ? "" : "Limits & reasoning",
-			choice: true,
-		},
 	];
+	if (!draft.login)
+		rows.push(
+			{ id: "url", title: "Base URL", value: draft.url, hint: "https://…" },
+			{
+				id: "key",
+				title: "API key",
+				value: draft.key ? "••••••••" : draft.saved ? "Configured" : "",
+				hint: "Enter a key",
+			},
+		);
+	rows.push({
+		id: "advanced",
+		title: state.advanced ? "▾ Advanced" : "▸ Advanced",
+		value: state.advanced ? "" : "Limits & reasoning",
+		choice: true,
+	});
 	if (state.advanced)
 		rows.push(
 			{ id: "contextWindow", title: "Context window", value: draft.contextWindow },
@@ -108,6 +118,8 @@ function fields(state: SetupState): Row[] {
 	rows.push(
 		{ id: "test", title: "Test connection" },
 		{ id: "save", title: "Save and use" },
+		{ id: "login", title: "Sign in with ChatGPT" },
+		{ id: "reuse", title: "Use existing Pi login" },
 		{ id: "next", title: "Environments" },
 		{ id: "run", title: "Choose an EFE task" },
 	);
@@ -116,11 +128,18 @@ function fields(state: SetupState): Row[] {
 
 function instructions(state: SetupState, workspace: Workspace): string[] {
 	if (state.page === "models") {
+		const { login } = state.draft;
 		const tips: Partial<Record<Row["id"], string>> = {
 			profile: "Use ← → for saved profiles and built-in templates. Select + New profile to add a deployment.",
-			auth: "Choose the API your deployment serves. Changing provider clears the endpoint and typed key.",
+			auth: login
+				? "Your subscription uses a fixed OpenAI endpoint. Select + New profile for a custom endpoint."
+				: "Choose the API your deployment serves. Changing provider clears the endpoint and typed key.",
+			login: "Sign in with ChatGPT using Pi. This updates the OpenAI login shared with Pi.",
+			reuse: "Connect the ChatGPT subscription you already use in Pi. Pi keeps the saved credentials.",
 			name: "Use a short name to identify this deployment in New run.",
-			model: "Enter the exact model or deployment ID your provider expects.",
+			model: login
+				? "Enter a model ID available to your subscription."
+				: "Enter the exact model or deployment ID your provider expects.",
 			url:
 				state.draft.auth === "google"
 					? "Use the Gemini API base URL, including the version."
@@ -133,7 +152,9 @@ function instructions(state: SetupState, workspace: Workspace): string[] {
 		};
 		return [
 			tips[state.selected] ?? "Use limits and reasoning settings supported by your model.",
-			"Typed keys are stored locally in a separate, owner-only file under ~/.robo-pi. They are not encrypted.",
+			login || state.selected === "login" || state.selected === "reuse"
+				? "Choose a model your ChatGPT account can use. Subscription usage limits apply."
+				: "Typed keys are stored locally in a separate, owner-only file under ~/.robo-pi. They are not encrypted.",
 			"Only Test connection and live trials contact the model.",
 		];
 	}
@@ -155,6 +176,27 @@ function instructions(state: SetupState, workspace: Workspace): string[] {
 
 export function renderSetup(workspace: Workspace, state: SetupState, context: ScreenContext): ScreenFrame {
 	const { theme, width, height, keys } = context;
+	if (state.busy === "login") {
+		const url = state.loginUrl;
+		const rows = [header(theme, ["Models", "ChatGPT"], "Signing in", width), ""];
+		if (url) {
+			rows.push(
+				theme.fg("accent", hyperlink("Open ChatGPT sign-in", url)),
+				...wrap(
+					"Complete sign-in in your browser. If the page cannot connect, paste the final redirect URL here.",
+					width,
+				),
+				"",
+			);
+			// Keep the full address free of borders and indentation for manual copying.
+			const address = wrap(url, width);
+			if (rows.length + address.length < height) rows.push(...address);
+			else rows.push(...wrap("Enlarge the terminal to see the full address.", width));
+		} else rows.push("Waiting for ChatGPT…");
+		const lines = frameRows(rows, width, height - 1);
+		lines.push(footer(theme, keys, [{ keys: "robo.interrupt", action: "cancel" }], "", width));
+		return { lines, images: [] };
+	}
 	const title = state.page === "models" ? "Models" : "Environments";
 	const wide = width >= 92;
 	const left = wide ? Math.min(72, Math.floor(width * 0.54)) : width;
@@ -231,7 +273,7 @@ export function renderSetup(workspace: Workspace, state: SetupState, context: Sc
 	return { lines: screen, images: [] };
 }
 
-export type SetupAction = "save" | "test" | "prepare" | "cancel" | "run" | "next" | "back";
+export type SetupAction = Action | "cancel" | "back";
 type Change = { state: SetupState; action?: SetupAction };
 
 function cycle<T>(values: readonly T[], current: T, delta: number): T {
@@ -255,7 +297,7 @@ export function updateSetup(state: SetupState, data: string, keys: KeybindingsMa
 			if (field === "efeRoot" || field === "agentImage")
 				return change({ edit: undefined, config: { ...config, [field]: value }, log: [] });
 			const next = { ...draft, [field]: value };
-			if ((field === "url" || field === "name") && value !== draft[field]) {
+			if (!draft.login && (field === "url" || field === "name") && value !== draft[field]) {
 				next.saved = false;
 				next.key = "";
 			}
@@ -282,6 +324,7 @@ export function updateSetup(state: SetupState, data: string, keys: KeybindingsMa
 			return change({ index: i, draft: state.models[i] ?? newModel() });
 		}
 		case "auth": {
+			if (draft.login) return { state };
 			const auth = cycle(["bearer", "azure", "google"] as const, draft.auth, delta);
 			return change({
 				draft: { ...draft, auth, url: newModel(auth).url, key: "", saved: false, thinking: "medium" },
@@ -303,6 +346,8 @@ export function updateSetup(state: SetupState, data: string, keys: KeybindingsMa
 		case "advanced":
 			return change({ advanced: !state.advanced });
 		case "test":
+		case "login":
+		case "reuse":
 		case "save":
 		case "prepare":
 		case "run":
