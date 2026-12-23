@@ -60,7 +60,7 @@
   function render(ctx, t) {
     var cs = getComputedStyle(document.documentElement);
     var C = { paper: tok(cs, '--surface') || tok(cs, '--paper') || '#fff', ink: tok(cs, '--ink'), ink3: tok(cs, '--ink-3'), rule: tok(cs, '--rule'),
-              accent: tok(cs, '--hue-gate') || tok(cs, '--accent'), env: tok(cs, '--h-green') || tok(cs, '--ch-standard-1'), mod: tok(cs, '--hue-model') || tok(cs, '--ch-standard-2') };
+              accent: tok(cs, '--hue-gate') || tok(cs, '--accent'), env: tok(cs, '--hue-fast') || tok(cs, '--h-green'), mod: tok(cs, '--hue-model') || tok(cs, '--ch-standard-2') };
     var TAU = Math.PI * 2, f = t / T;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     var k = ctx.canvas.width / W; ctx.setTransform(k, 0, 0, k, 0, 0);

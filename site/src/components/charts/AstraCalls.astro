@@ -11,7 +11,7 @@ const maxSeq = Math.max(...rows.map((r) => r.sequences));
 const maxObs = Math.max(...rows.map((r) => r.observations));
 const H = TOP + rows.length * ROW + 10;
 const sx = (v: number, max: number, w: number) => (v / max) * w;
-const C = { before: "var(--h-peri-ink)", after: "var(--h-peri)", seq: "var(--h-teal)", obs: "var(--h-ochre)" };
+const C = { before: "var(--ink-3)", after: "var(--hue-robopi)", seq: "var(--hue-robopi)", obs: "var(--hue-robopi)" };
 const heads = [`Model calls (${astra.n_tasks} shared successes)`, "Action sequences", "Observations"];
 ---
 <div class="hchart astra">
@@ -43,8 +43,6 @@ const heads = [`Model calls (${astra.n_tasks} shared successes)`, "Action sequen
 	<ul class="hc-legend">
 		<li><span class="sw" style={`--c:${C.before}`}></span>Model calls before the first action</li>
 		<li><span class="sw" style={`--c:${C.after}`}></span>Model calls after the first action</li>
-		<li><span class="sw" style={`--c:${C.seq}`}></span>Action sequences</li>
-		<li><span class="sw" style={`--c:${C.obs}`}></span>Observations</li>
 	</ul>
 	<details class="hc-table">
 		<summary>Table view</summary>

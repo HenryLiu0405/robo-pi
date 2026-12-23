@@ -61,6 +61,8 @@ General-purpose models are already controlling robots. Much of what makes them e
 
 <SectionHead n="1" id="coding" short="A coding harness on a robot">How does a coding harness get a robot task done?</SectionHead>
 
+<TLDR>Left alone, a capable model reads the robot client's source, writes its own control script and polls its own process, and it does so again in every episode. The rebuild works. It also decides when a move gets checked, and a check that runs only after the model replies comes too late for a falling tower.</TLDR>
+
 A coding harness gives a model a place to work. The model can read a file, write a program, run it and decide what to change from the output. Give it a Python client for a robot, and the same sequence of steps can end with a stack of bowls.
 
 Here are three entries from one such run with GPT-6.1 Sol in Claude Code.
@@ -98,6 +100,8 @@ The runs left us with a question about timing. Which checks would still be usefu
 
 <SectionHead n="2" id="assumptions" short="Assumptions that break">Which coding assumptions break in the physical world?</SectionHead>
 
+<TLDR>Coding harnesses assume the environment waits, mistakes can be undone and a retry costs only time. On a robot the world keeps moving while the model thinks, a fallen tower cannot be rerun from the original inputs, and the same plan can end either way depending on when it was checked.</TLDR>
+
 A coding agent can often run a test again with the original inputs. Rerunning the placement code after the tower falls gives the robot an entirely different problem. The blocks are on the table, and the clock still reads minute 35.
 
 That is a problem of **reversibility**. Even when recovery is possible, it may take the rest of the trial. A second problem is **timescale**. In a game of foosball, the ball can cross the table while the model is deciding how to return it.
@@ -122,6 +126,8 @@ How much of the difference between success and failure could we trace to the cho
 That leaves considerable room for two programs to differ. Both can compute the same grasp, yet only one checks the path of the object before lifting. Both can detect a slip, yet only one can respond before the object falls. We wanted the model to remain free to choose a method and write the checks it needed. The harness would have to make those checks possible at the right time.
 
 <SectionHead n="3" id="core" short="What a harness should provide">What should a robot harness provide?</SectionHead>
+
+<TLDR>Two questions decide what the harness must own: must the work run faster than the model can reason, and can a mistake be undone? Fast or irreversible work goes to the core, which runs controllers at the robot's rate and gates every action. Slow, reversible work stays with the model's own code. Tools and skills live outside the core.</TLDR>
 
 Consider the foosball match. Down 1–4 against a scripted opponent, Sol was still rewriting its controller. It could afford to do so because the previous version was still playing.
 
@@ -175,6 +181,8 @@ We had given the agent a precise test of its posture and a sentence of advice ab
 
 <SectionHead n="4" id="findings" short="What makes a good harness">What makes a good harness for robot-use agents?</SectionHead>
 
+<TLDR>Providing the robot infrastructure once changes how the model spends its turns: fewer calls before the first move and more interaction after it, shorter runs, and far fewer input tokens for Sol at level success. Some of the gains, such as fewer large motion errors, never show up in the success rate.</TLDR>
+
 In the bowl-stacking example, the first thing Sol did was read a file. By the end it was inspecting a lift. If we could spare the agent one of those steps, we would choose the first.
 
 That distinction shaped how we read the results from the Embodied First Exam, a suite of simulated robot tasks. We counted what agents did before their first move, what they did afterward and what they accomplished by the end of the trial.
@@ -226,6 +234,8 @@ Of the 17 tasks Sol failed at both settings, 16 saw fewer large errors as a shar
 When the robot reaches the requested position but the task may still be incomplete, who should have the last word?
 
 <SectionHead n="5" id="open" short="What is still open">What is still open?</SectionHead>
+
+<TLDR>Who has the last word on "done", when a learned policy should take over the fast loop, and how much of a check survives a change of robot. Each is a question the harness can now be used to test.</TLDR>
 
 ### Who decides when the task is done?
 
