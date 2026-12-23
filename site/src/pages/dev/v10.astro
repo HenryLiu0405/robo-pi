@@ -1,0 +1,575 @@
+---
+import Post from "../../layouts/Post.astro";
+import TwoLoop from "../../components/TwoLoop.astro";
+import PlugTwo from "../../components/dev3/PlugTwo.astro";
+import TuiTeaserTower from "../../components/dev3/TuiTeaserTower.astro";
+import CellReceiptTower from "../../components/dev3/CellReceiptTower.astro";
+import { towerTrial } from "../../data/tower-trial";
+import TowerReplay from "../../components/dev3/TowerReplay.astro";
+import { copy } from "../../data/copy";
+
+
+---
+
+<Post title="Developers · Robo-Pi (v10)" description={`${copy.home.lede} One Python session drives the robot. Every action returns a receipt. Your model plugs in as one function or one profile.`}>
+	<section class="home-hero wide">
+		<div class="hero-text">
+			<h1 class="wordmark">Robo-Pi</h1>
+			<p class="tagline">{copy.home.tagline}</p>
+			<p class="lede"><strong>{copy.home.lede}</strong> One Python session drives the robot. Every action returns a receipt. Your model plugs in as one function or one profile.</p>
+			<p class="ctas">
+				<a class="cta primary" href="https://github.com/henryliu0405/robo-pi#get-started">Quickstart</a>
+				<a class="cta" href="/blog/">Read the research</a>
+				<a class="cta quiet" href="https://github.com/henryliu0405/robo-pi">GitHub</a>
+			</p>
+		</div>
+
+		<div class="fish tower" role="group" aria-labelledby="fish-title">
+			<p class="fish-kicker" id="fish-title">{towerTrial.task}</p>
+			<p class="fish-same"><span>Same prompt</span><span>Same model: {towerTrial.model}</span><span>Same medium reasoning effort</span></p>
+			<TowerReplay />
+		</div>
+	</section>
+
+	<section class="block wide" id="tui" aria-labelledby="tui-h">
+		<div class="how-head">
+			<p class="eyebrow">Terminal UI</p>
+			<h2 id="tui-h">Replay the same trial in your terminal.</h2>
+			<p>A terminal interface built on Pi's own TUI: start a run, follow the model's cells, Tool calls and receipts live, and step back through any finished trial. Every screen below shows the tower trial from the top of this page, bundled as the fixture <code>robodojo-build-tower</code>. It ships on <code>main</code>: run <code>bin/robo-pi</code> from a checkout. <a href="https://github.com/HenryLiu0405/robo-pi/blob/main/integrations/embodied/tui/README.md">Terminal UI docs</a></p>
+		</div>
+		<TuiTeaserTower />
+	</section>
+
+	<section class="how wide" id="how">
+		<div class="how-head">
+			<p class="eyebrow">How it works</p>
+			<h2>Two loops, two clocks.</h2>
+			<p>The model works in the <strong>slow loop</strong>: it writes Python into a cell that keeps its state, reads skills and calls tools. The robot lives in the <strong>fast loop</strong>: code runs at the robot's rate inside a cell, and in realtime tasks a background controller keeps acting between the model's turns. Every action sent through the robot interface passes the <strong>action gate</strong> and comes back as a <strong>receipt</strong>, which the model reads when its cell ends.</p>
+		</div>
+		<TwoLoop />
+	</section>
+
+	<section class="block wide" id="cell" aria-labelledby="cell-h">
+		<div class="how-head">
+			<p class="eyebrow">What you write</p>
+			<h2 id="cell-h">One cell in, one receipt back.</h2>
+			<p>Cell 26 of the Robo-Pi tower run above, verbatim: the first cell whose code sent a trajectory to the robot. Nothing here was written by a person.</p>
+		</div>
+		<CellReceiptTower stdout={false} />
+	</section>
+
+	<section class="block wide" id="plug-in" aria-labelledby="plug-h">
+		<div class="how-head">
+			<p class="eyebrow">Plug your model in</p>
+			<h2 id="plug-h">Your model is one function.</h2>
+			<p>A VLA, world-action model, VLN model or RL policy registers as a Tool. The language model decides when to call it from inside its own cell. A language model of your own plugs in the other way: one profile, and it drives the robot through the same Python session.</p>
+		</div>
+		<PlugTwo />
+	</section>
+
+	<section class="why wide" id="why-pi">
+		<div class="how-head">
+			<p class="eyebrow">Built on Pi</p>
+			<h2>Why Robo-Pi?</h2>
+			<p>Pi keeps its core minimal on purpose, and that is the thesis here too. Everything beyond the core is a place to build, and every part can be switched off, so the same harness is also the instrument for asking what a robot harness needs.</p>
+		</div>
+	</section>
+</Post>
+
+
+<style>
+	.home-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (min-width: 64rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			min-height: calc(100svh - 4rem);
+			padding-top: 2rem;
+		}
+	}
+
+	.home-hero .eyebrow {
+		margin: 0 0 1.25rem;
+		color: var(--accent-ink);
+	}
+
+	.lede {
+		max-width: 36rem;
+		margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+		font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.ctas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.7rem 1.15rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule-strong);
+		color: var(--ink);
+		font-weight: 700;
+		font-size: 0.98rem;
+		text-decoration: none;
+		transition: background-color var(--dur-1), border-color var(--dur-1);
+	}
+
+	.cta:hover {
+		border-color: var(--chrome-rule);
+	}
+
+	.cta.primary {
+		background: var(--h-green-wash);
+		border-color: color-mix(in srgb, var(--h-green) 55%, var(--rule));
+		color: var(--h-green-ink);
+	}
+
+	.cta.primary:hover {
+		background: color-mix(in srgb, var(--h-green) 30%, var(--h-green-wash));
+	}
+
+	.cta.quiet {
+		border-color: transparent;
+		color: var(--ink-2);
+	}
+
+	.fish {
+		font-family: var(--font-sans);
+	}
+
+	.fish-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(0.75rem, 2vw, 1.5rem);
+	}
+
+	.fish-run {
+		position: relative;
+		margin: 0;
+	}
+
+	.frame {
+		overflow: hidden;
+		border-radius: 12px;
+		aspect-ratio: 4 / 3;
+	}
+
+	.fish-run img,
+	.fish-run video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transform: scale(1.3);
+		transform-origin: 45% 62%;
+	}
+
+	.fish-run[data-tone="other"] img {
+		filter: saturate(0.4);
+	}
+
+
+	#tui .how-head { max-width: none; }
+	#tui .how-head h2 { white-space: nowrap; text-wrap: nowrap; }
+	#tui .how-head p:last-child { max-width: 40rem; }
+	@media (max-width: 64rem) { #tui .how-head h2 { white-space: normal; text-wrap: balance; } }
+
+	.tower :global(.replay) { margin-top: 0.25rem; }
+
+	.fish-more {
+		margin: 1rem 0 0;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.numbers {
+		margin-top: clamp(4rem, 10vw, 7rem);
+		font-family: var(--font-sans);
+	}
+
+	.how {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+	}
+
+	.how-head {
+		max-width: 40rem;
+		margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
+		font-family: var(--font-sans);
+	}
+
+	.how-head .eyebrow {
+		margin: 0 0 0.9rem;
+		color: var(--eyebrow, var(--accent-ink));
+	}
+
+	#start { --eyebrow: var(--h-green-ink); }
+	#how { --eyebrow: var(--h-ochre-ink); }
+	#repl { --eyebrow: var(--h-orange-ink); }
+	#plug-in { --eyebrow: var(--h-violet-ink); }
+	#cell { --eyebrow: var(--h-rose-ink); }
+	#tui { --eyebrow: var(--h-teal-ink); }
+	#why-pi { --eyebrow: var(--h-peri-ink); }
+
+	.how-head h2 {
+		margin: 0;
+		font-size: clamp(1.9rem, 4vw, 2.8rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.how-head p:last-child {
+		margin: 1.1rem 0 0;
+		color: var(--ink-2);
+		line-height: 1.6;
+	}
+
+	@media (max-width: 34rem) {
+		.cta.quiet {
+			display: none;
+		}
+
+	}
+
+	.wordmark {
+		margin: 0;
+		font-size: clamp(3.6rem, 10vw, 7rem);
+		font-weight: 800;
+		line-height: 0.9;
+		letter-spacing: -0.05em;
+	}
+
+	.tagline {
+		margin: 0.6rem 0 0;
+		font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--h-sky-ink);
+	}
+
+	.lede strong {
+		color: var(--ink);
+	}
+
+	.fish-run[data-tone="other"] .who {
+		color: var(--c-orange-ink);
+	}
+
+	.fish-kicker {
+		margin: 0 0 0.6rem;
+		font-size: var(--text-sm);
+		font-weight: 700;
+		color: var(--ink);
+	}
+
+	.fish-same {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0 0 1rem;
+	}
+
+	.fish-same span {
+		padding: 3px 10px;
+		border-radius: 999px;
+		background: var(--sunk);
+		font-size: 12.5px;
+		font-weight: 650;
+		color: var(--ink-2);
+	}
+
+	.fish-run .who {
+		margin-top: 0.7rem;
+		font-weight: 800;
+		font-size: 1.05rem;
+	}
+
+	.fish-run[data-tone="accent"] .who {
+		color: var(--h-sky-ink);
+	}
+
+	.fish-metrics {
+		display: grid;
+		margin: 1rem 0 0;
+	}
+
+	.fm-row {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: clamp(0.75rem, 2vw, 1.5rem);
+		padding: 0.55rem 0;
+		border-top: 1px solid var(--rule);
+	}
+
+	.fm-row dt {
+		grid-column: 1 / -1;
+		margin-bottom: 0.2rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.fm-row dd {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: var(--text-sm);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fm-cc { color: var(--c-orange-ink); --bar: var(--hue-cc); }
+	.fm-rp { color: var(--h-sky-ink); --bar: var(--hue-robopi); }
+
+	.fm-bar {
+		flex: 0 1 auto;
+		width: calc(var(--w) * 60%);
+		min-width: 3px;
+		height: 8px;
+		border-radius: 4px;
+		background: var(--bar);
+		transform-origin: left;
+		animation: grow 1.4s var(--ease-out) both;
+	}
+
+	.fish-why {
+		margin: 0.9rem 0 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.fish-why strong {
+		color: var(--ink);
+	}
+
+	.fish-why q {
+		font-style: italic;
+		color: var(--ink);
+	}
+
+	@keyframes grow {
+		from { transform: scaleX(0); }
+	}
+
+	.numbers {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem);
+	}
+
+	.chart-card, .bare {
+		--hue: var(--chrome-rule);
+		--hue-ink: var(--ink);
+		--hue-wash: var(--accent-wash);
+		display: grid;
+		align-content: start;
+		gap: 0.9rem;
+		padding-top: 1rem;
+		border-top: 2px solid var(--hue);
+	}
+
+	[data-hue="blue"] { --hue: var(--h-sky); --hue-ink: var(--h-sky-ink); --hue-wash: var(--h-sky-wash); }
+	[data-hue="coral"] { --hue: var(--c-coral); --hue-ink: var(--c-coral-ink); --hue-wash: var(--c-coral-wash); }
+	[data-hue="violet"] { --hue: var(--c-violet); --hue-ink: var(--c-violet-ink); --hue-wash: var(--c-violet-wash); }
+	[data-hue="teal"] { --hue: var(--c-teal); --hue-ink: var(--c-teal-ink); --hue-wash: var(--c-teal-wash); }
+	[data-hue="orange"] { --hue: var(--c-orange); --hue-ink: var(--c-orange-ink); --hue-wash: var(--c-orange-wash); }
+	[data-hue="peri"] { --hue: var(--c-peri); --hue-ink: var(--c-peri-ink); --hue-wash: var(--c-peri-wash); }
+
+	.chart-card h3 {
+		margin: 0;
+		font-size: 1.1rem;
+		font-weight: 700;
+		line-height: 1.35;
+		text-wrap: balance;
+	}
+
+	.wide-card {
+		grid-column: 1 / -1;
+	}
+
+	.wide-card .hbars {
+		max-width: 44rem;
+	}
+
+	.cc-lede {
+		margin: 0;
+		max-width: 40rem;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.chart-card .big {
+		display: block;
+		margin-bottom: 0.2rem;
+		font-size: clamp(2.2rem, 4vw, 3rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: var(--hue-ink);
+	}
+
+	.hbars {
+		display: grid;
+		gap: 8px;
+	}
+
+	.hb-row {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3.2rem auto;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: 13px;
+	}
+
+	.hb-l {
+		font-weight: 700;
+	}
+
+	.hb-row:not([data-hue="blue"]) .hb-l {
+		font-weight: 600;
+		color: var(--ink-2);
+	}
+
+	.hb-track {
+		height: 12px;
+		border-radius: 6px;
+		background: var(--sunk);
+		overflow: hidden;
+	}
+
+	.hb-fill {
+		display: block;
+		width: calc(var(--w) * 100%);
+		min-width: 3px;
+		height: 100%;
+		border-radius: 6px;
+		background: var(--hue);
+		transform-origin: left;
+		transform: scaleX(0);
+		transition: transform 1.1s var(--ease-out);
+	}
+
+	.numbers:global(.in) .hb-fill {
+		transform: none;
+	}
+
+	.hb-v {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 600;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hb-s {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--ink-3);
+	}
+
+	.cc-note {
+		margin: 0;
+		font-size: 12.5px;
+		line-height: 1.45;
+		color: var(--ink-3);
+	}
+
+	.b-v {
+		font-size: clamp(2.6rem, 5vw, 3.6rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: var(--hue-ink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.b-u {
+		font-size: 0.4em;
+		font-weight: 650;
+		letter-spacing: 0;
+		color: var(--ink-2);
+	}
+
+	.b-l {
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.pc-wrap {
+		display: grid;
+		row-gap: var(--flow-block);
+		width: fit-content;
+		max-width: 100%;
+	}
+
+	.n-src {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.bare.side {
+		grid-template-columns: auto minmax(0, 34rem);
+		justify-content: start;
+		align-items: end;
+		column-gap: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	@media (max-width: 40rem) {
+		.bare.side {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.pc-src {
+		contain: inline-size;
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.block {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+		font-family: var(--font-sans);
+	}
+
+	.why {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fm-bar { animation: none; }
+		.hb-fill { transform: none; transition: none; }
+	}
+
+	@media (max-width: 52rem) {
+		.numbers {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

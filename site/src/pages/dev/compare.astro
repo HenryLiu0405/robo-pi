@@ -1,0 +1,76 @@
+---
+// Any two versions of the developer page side by side. Pick each side from the menu; the URL keeps the choice.
+const versions = [
+	{ key: "v1", label: "v1 · landing page (old dev)", src: "/" },
+	{ key: "dev", label: "v2 · developer workbench (new dev)", src: "/dev/" },
+	{ key: "v3", label: "v3 · six blocks", src: "/dev/v3/" },
+	{ key: "v4", label: "v4 · with the ledger", src: "/dev/v4/" },
+	{ key: "v5", label: "v5 · four blocks", src: "/dev/v5/" },
+	{ key: "v6", label: "v6 · four blocks, two ways in", src: "/dev/v6/" },
+	{ key: "v7", label: "v7 · v6 opening + new-version body", src: "/dev/v7/" },
+	{ key: "v8", label: "v8 · v1 minus Skills, plus the cell", src: "/dev/v8/" },
+	{ key: "v9", label: "v9 · five blocks", src: "/dev/v9/" },
+	{ key: "v10", label: "v10 · everything follows the tower", src: "/dev/v10/" },
+	{ key: "v11", label: "v11 · v10 with one palette", src: "/dev/v11/" },
+	{ key: "v12", label: "v12 · v11 in the brand yellow", src: "/dev/v12/" },
+	{ key: "shelved", label: "shelved · blocks taken off the dev page", src: "/dev/shelved/" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Dev page · compare versions</title>
+		<style>
+			html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #f4f4f5; color: #222; }
+			body { display: grid; grid-template-rows: auto 1fr; }
+			header { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #ddd; }
+			header div { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; background: #fff; font-size: 15px; }
+			select { font: inherit; font-size: 15px; padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid #ccc; background: #fff; max-width: 100%; }
+			header a { color: #1a6fb0; margin-left: auto; white-space: nowrap; }
+			main { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #ddd; min-height: 0; }
+			iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+			@media (max-width: 56rem) { header, main { grid-template-columns: 1fr; } main { grid-template-rows: 1fr 1fr; } }
+		</style>
+	</head>
+	<body>
+		<header>
+			<div>
+				<select data-side="l" aria-label="Left page">{versions.map((v) => <option value={v.key} selected={v.key === "v1"}>{v.label}</option>)}</select>
+				<a data-open="l" href="/">open</a>
+			</div>
+			<div>
+				<select data-side="r" aria-label="Right page">{versions.map((v) => <option value={v.key} selected={v.key === "v12"}>{v.label}</option>)}</select>
+				<a data-open="r" href="/dev/v12/">open</a>
+			</div>
+		</header>
+		<main>
+			<iframe data-frame="l" src="/" title="Left page"></iframe>
+			<iframe data-frame="r" src="/dev/v12/" title="Right page"></iframe>
+		</main>
+		<script define:vars={{ versions }}>
+			const src = Object.fromEntries(versions.map((v) => [v.key, v.src]));
+			const params = new URLSearchParams(location.search);
+			for (const side of ["l", "r"]) {
+				const sel = document.querySelector(`select[data-side="${side}"]`);
+				const frame = document.querySelector(`iframe[data-frame="${side}"]`);
+				const open = document.querySelector(`a[data-open="${side}"]`);
+				const apply = (key, push) => {
+					if (!src[key]) return;
+					sel.value = key;
+					frame.src = src[key];
+					open.href = src[key];
+					if (push) {
+						const p = new URLSearchParams(location.search);
+						p.set(side, key);
+						history.replaceState(null, "", `?${p}`);
+					}
+				};
+				if (params.get(side)) apply(params.get(side), false);
+				sel.addEventListener("change", () => apply(sel.value, true));
+			}
+		</script>
+	</body>
+</html>

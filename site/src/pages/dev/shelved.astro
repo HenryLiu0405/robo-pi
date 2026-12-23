@@ -1,0 +1,600 @@
+---
+import Post from "../../layouts/Post.astro";
+import PiCompare from "../../components/PiCompare.astro";
+import Paths from "../../components/home/Paths.astro";
+import ReplWhy from "../../components/home/ReplWhy.astro";
+import { fishTrial } from "../../data/fish-trial";
+import replay from "../../data/fish-replay.json";
+import post from "../../data/post.json";
+import { copy } from "../../data/copy";
+
+const [cc, rp] = fishTrial.runs;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const metrics = [
+	{ k: "Outcome", cc: "Fish still in the fridge", rp: "Fish on the board, verifier passed" },
+	{ k: "Robot actions sent", cc: String(replay.claudeCode.actions), rp: String(replay.roboPi.actionCalls), ccW: replay.claudeCode.actions / replay.roboPi.actionCalls, rpW: 1 },
+	{ k: "Time until the run ended", cc: clock(cc.end), rp: clock(rp.end), ccW: cc.end / rp.end, rpW: 1 },
+];
+
+const HARNESS = [
+	["robo-pi", "Robo-Pi", "blue"],
+	["codex", "Codex", "teal"],
+	["claude-code", "Claude Code", "orange"],
+	["pi", "generic Pi", "peri"],
+] as const;
+const m = post.matched;
+const tokMax = Math.max(...HARNESS.map(([h]) => m[h].pooled.inputM));
+const ratios = (["codex", "claude-code", "pi"] as const).map((h) => Math.round((100 * m["robo-pi"].pooled.inputM) / m[h].pooled.inputM));
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+---
+
+<Post title="Shelved from the dev page · Robo-Pi" description={`${copy.home.lede} One Python session drives the robot. Every action returns a receipt. Your model plugs in as one function or one profile.`}>
+
+	<section class="block wide shelf-intro" aria-labelledby="shelf-h">
+		<div class="how-head">
+			<p class="eyebrow">Shelved · 2026-12-22</p>
+			<h2 id="shelf-h">Four blocks taken off the developer page.</h2>
+			<p>Kept here, unchanged, as material for the handbook: the headline token numbers, the two entry paths, why one persistent REPL is enough, and the relation to Pi. The developer page (v9) keeps the hero, the two loops, one cell and its receipt, the plug-in block and the terminal UI.</p>
+		</div>
+	</section>
+
+	<section class="numbers wide" aria-label="Headline results" data-reveal>
+		<article class="chart-card wide-card">
+			<h3><span class="big">{ratios[0]}%</span> of Codex's input tokens per attempt with Gemini 4 Argon, at the same success rate</h3>
+			<p class="cc-lede">Coding harnesses rebuild a robot client in every episode: they read the client source and write their own control script. Robo-Pi ships that runtime once. Against Claude Code and generic Pi, which solved fewer tasks, it uses {Math.min(...ratios.slice(1))}–{Math.max(...ratios.slice(1))}% of their input tokens.</p>
+			<div class="hbars" role="img" aria-label={HARNESS.map(([h, l]) => `${l}: ${m[h].pooled.inputM}M tokens, ${m[h].pooled.successes} of ${m[h].pooled.n} solved`).join("; ")}>
+				{
+					HARNESS.map(([h, l, hue]) => (
+						<div class="hb-row" data-hue={hue}>
+							<span class="hb-l">{l}</span>
+							<span class="hb-track"><span class="hb-fill" style={`--w: ${m[h].pooled.inputM / tokMax}`} /></span>
+							<span class="hb-v">{m[h].pooled.inputM}M</span>
+							<span class="hb-s">{m[h].pooled.successes}/{m[h].pooled.n}</span>
+						</div>
+					))
+				}
+			</div>
+			<p class="cc-note">Mean input tokens per attempt and tasks solved of 237. Gemini 4 Argon on the same 79 tasks at low, medium and high effort.</p>
+		</article>
+
+		<article class="bare wide-card side">
+			<span class="b-v">1<span class="b-u">{" "}tool</span></span>{" "}
+			<span class="b-l">for the model: a Python REPL that stays connected to the robot and keeps its state between calls.</span>
+		</article>
+		<p class="n-src">Every number is from the <a href="/methods/">published tables</a>.</p>
+	</section>
+
+	<section class="block wide" id="start" aria-labelledby="start-h">
+		<div class="how-head">
+			<p class="eyebrow">Start here</p>
+			<h2 id="start-h">Two ways in.</h2>
+		</div>
+		<Paths />
+	</section>
+
+
+
+	<section class="block wide" id="repl" aria-labelledby="repl-h">
+		<div class="how-head">
+			<p class="eyebrow">Why one Python REPL</p>
+			<h2 id="repl-h">The episode builds on itself.</h2>
+			<p>The model's one tool is a Python session that stays open, and stays connected to the robot, for the whole episode. Whatever a cell computes is still there for the next one.</p>
+		</div>
+		<ReplWhy />
+	</section>
+
+
+
+
+	<section class="why wide" id="why-pi">
+		<div class="how-head">
+			<p class="eyebrow">Built on Pi</p>
+			<h2>{copy.whyPi.title}</h2>
+			<p>{copy.whyPi.lede}</p>
+		</div>
+		<div class="pc-wrap">
+			<PiCompare />
+			<p class="pc-src">Checked against the Robo-Pi repository: the embodied integration adds the runtime, and Pi's own packages are unchanged from upstream.</p>
+		</div>
+	</section>
+</Post>
+
+<script>
+	const loop = document.querySelector<HTMLVideoElement>(".fish-loop");
+	if (loop && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		new IntersectionObserver(([e]) => (e.isIntersecting ? loop.play().catch(() => {}) : loop.pause())).observe(loop);
+	}
+</script>
+
+<style>
+	.shelf-intro { margin-top: clamp(3rem, 7vw, 5rem); }
+	.shelf-intro .eyebrow { color: var(--h-rose-ink); }
+
+	.home-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (min-width: 64rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			min-height: calc(100svh - 4rem);
+			padding-top: 2rem;
+		}
+	}
+
+	.home-hero .eyebrow {
+		margin: 0 0 1.25rem;
+		color: var(--accent-ink);
+	}
+
+	.lede {
+		max-width: 36rem;
+		margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+		font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.ctas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.7rem 1.15rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule-strong);
+		color: var(--ink);
+		font-weight: 700;
+		font-size: 0.98rem;
+		text-decoration: none;
+		transition: background-color var(--dur-1), border-color var(--dur-1);
+	}
+
+	.cta:hover {
+		border-color: var(--chrome-rule);
+	}
+
+	.cta.primary {
+		background: var(--h-green-wash);
+		border-color: color-mix(in srgb, var(--h-green) 55%, var(--rule));
+		color: var(--h-green-ink);
+	}
+
+	.cta.primary:hover {
+		background: color-mix(in srgb, var(--h-green) 30%, var(--h-green-wash));
+	}
+
+	.cta.quiet {
+		border-color: transparent;
+		color: var(--ink-2);
+	}
+
+	.fish {
+		font-family: var(--font-sans);
+	}
+
+	.fish-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(0.75rem, 2vw, 1.5rem);
+	}
+
+	.fish-run {
+		position: relative;
+		margin: 0;
+	}
+
+	.frame {
+		overflow: hidden;
+		border-radius: 12px;
+		aspect-ratio: 4 / 3;
+	}
+
+	.fish-run img,
+	.fish-run video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transform: scale(1.3);
+		transform-origin: 45% 62%;
+	}
+
+	.fish-run[data-tone="other"] img {
+		filter: saturate(0.4);
+	}
+
+	.fish-more {
+		margin: 1rem 0 0;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+
+	.numbers {
+		margin-top: clamp(4rem, 10vw, 7rem);
+		font-family: var(--font-sans);
+	}
+
+	.how {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+	}
+
+	.how-head {
+		max-width: 40rem;
+		margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
+		font-family: var(--font-sans);
+	}
+
+	.how-head .eyebrow {
+		margin: 0 0 0.9rem;
+		color: var(--eyebrow, var(--accent-ink));
+	}
+
+	#start { --eyebrow: var(--h-green-ink); }
+	#how { --eyebrow: var(--h-ochre-ink); }
+	#repl { --eyebrow: var(--h-orange-ink); }
+	#plug-in { --eyebrow: var(--h-violet-ink); }
+	#cell { --eyebrow: var(--h-rose-ink); }
+	#tui { --eyebrow: var(--h-teal-ink); }
+	#why-pi { --eyebrow: var(--h-peri-ink); }
+
+	.how-head h2 {
+		margin: 0;
+		font-size: clamp(1.9rem, 4vw, 2.8rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.how-head p:last-child {
+		margin: 1.1rem 0 0;
+		color: var(--ink-2);
+		line-height: 1.6;
+	}
+
+
+	@media (max-width: 34rem) {
+		.cta.quiet {
+			display: none;
+		}
+
+	}
+
+	.wordmark {
+		margin: 0;
+		font-size: clamp(3.6rem, 10vw, 7rem);
+		font-weight: 800;
+		line-height: 0.9;
+		letter-spacing: -0.05em;
+	}
+
+	.tagline {
+		margin: 0.6rem 0 0;
+		font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--h-sky-ink);
+	}
+
+	.lede strong {
+		color: var(--ink);
+	}
+
+	.fish-run[data-tone="other"] .who {
+		color: var(--c-orange-ink);
+	}
+
+	.fish-kicker {
+		margin: 0 0 0.6rem;
+		font-size: var(--text-sm);
+		font-weight: 700;
+		color: var(--ink);
+	}
+
+	.fish-same {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0 0 1rem;
+	}
+
+	.fish-same span {
+		padding: 3px 10px;
+		border-radius: 999px;
+		background: var(--sunk);
+		font-size: 12.5px;
+		font-weight: 650;
+		color: var(--ink-2);
+	}
+
+	.fish-run .who {
+		margin-top: 0.7rem;
+		font-weight: 800;
+		font-size: 1.05rem;
+	}
+
+	.fish-run[data-tone="accent"] .who {
+		color: var(--h-sky-ink);
+	}
+
+	.fish-metrics {
+		display: grid;
+		margin: 1rem 0 0;
+	}
+
+	.fm-row {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: clamp(0.75rem, 2vw, 1.5rem);
+		padding: 0.55rem 0;
+		border-top: 1px solid var(--rule);
+	}
+
+	.fm-row dt {
+		grid-column: 1 / -1;
+		margin-bottom: 0.2rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.fm-row dd {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: var(--text-sm);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fm-cc { color: var(--c-orange-ink); --bar: var(--hue-cc); }
+	.fm-rp { color: var(--h-sky-ink); --bar: var(--hue-robopi); }
+
+	.fm-bar {
+		flex: 0 1 auto;
+		width: calc(var(--w) * 60%);
+		min-width: 3px;
+		height: 8px;
+		border-radius: 4px;
+		background: var(--bar);
+		transform-origin: left;
+		animation: grow 1.4s var(--ease-out) both;
+	}
+
+	.fish-why {
+		margin: 0.9rem 0 0;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.fish-why strong {
+		color: var(--ink);
+	}
+
+	.fish-why q {
+		font-style: italic;
+		color: var(--ink);
+	}
+
+	@keyframes grow {
+		from { transform: scaleX(0); }
+	}
+
+	.numbers {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem);
+	}
+
+	.chart-card, .bare {
+		--hue: var(--chrome-rule);
+		--hue-ink: var(--ink);
+		--hue-wash: var(--accent-wash);
+		display: grid;
+		align-content: start;
+		gap: 0.9rem;
+		padding-top: 1rem;
+		border-top: 2px solid var(--hue);
+	}
+
+	[data-hue="blue"] { --hue: var(--h-sky); --hue-ink: var(--h-sky-ink); --hue-wash: var(--h-sky-wash); }
+	[data-hue="coral"] { --hue: var(--c-coral); --hue-ink: var(--c-coral-ink); --hue-wash: var(--c-coral-wash); }
+	[data-hue="violet"] { --hue: var(--c-violet); --hue-ink: var(--c-violet-ink); --hue-wash: var(--c-violet-wash); }
+	[data-hue="teal"] { --hue: var(--c-teal); --hue-ink: var(--c-teal-ink); --hue-wash: var(--c-teal-wash); }
+	[data-hue="orange"] { --hue: var(--c-orange); --hue-ink: var(--c-orange-ink); --hue-wash: var(--c-orange-wash); }
+	[data-hue="peri"] { --hue: var(--c-peri); --hue-ink: var(--c-peri-ink); --hue-wash: var(--c-peri-wash); }
+
+	.chart-card h3 {
+		margin: 0;
+		font-size: 1.1rem;
+		font-weight: 700;
+		line-height: 1.35;
+		text-wrap: balance;
+	}
+
+	.wide-card {
+		grid-column: 1 / -1;
+	}
+
+	.wide-card .hbars {
+		max-width: 44rem;
+	}
+
+	.cc-lede {
+		margin: 0;
+		max-width: 40rem;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.chart-card .big {
+		display: block;
+		margin-bottom: 0.2rem;
+		font-size: clamp(2.2rem, 4vw, 3rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: var(--hue-ink);
+	}
+
+	.hbars {
+		display: grid;
+		gap: 8px;
+	}
+
+	.hb-row {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3.2rem auto;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: 13px;
+	}
+
+	.hb-l {
+		font-weight: 700;
+	}
+
+	.hb-row:not([data-hue="blue"]) .hb-l {
+		font-weight: 600;
+		color: var(--ink-2);
+	}
+
+	.hb-track {
+		height: 12px;
+		border-radius: 6px;
+		background: var(--sunk);
+		overflow: hidden;
+	}
+
+	.hb-fill {
+		display: block;
+		width: calc(var(--w) * 100%);
+		min-width: 3px;
+		height: 100%;
+		border-radius: 6px;
+		background: var(--hue);
+		transform-origin: left;
+		transform: scaleX(0);
+		transition: transform 1.1s var(--ease-out);
+	}
+
+	.numbers:global(.in) .hb-fill {
+		transform: none;
+	}
+
+	.hb-v {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 600;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hb-s {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--ink-3);
+	}
+
+	.cc-note {
+		margin: 0;
+		font-size: 12.5px;
+		line-height: 1.45;
+		color: var(--ink-3);
+	}
+
+	.b-v {
+		font-size: clamp(2.6rem, 5vw, 3.6rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: var(--hue-ink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.b-u {
+		font-size: 0.4em;
+		font-weight: 650;
+		letter-spacing: 0;
+		color: var(--ink-2);
+	}
+
+	.b-l {
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	.pc-wrap {
+		display: grid;
+		row-gap: var(--flow-block);
+		width: fit-content;
+		max-width: 100%;
+	}
+
+	.n-src {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.bare.side {
+		grid-template-columns: auto minmax(0, 34rem);
+		justify-content: start;
+		align-items: end;
+		column-gap: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	@media (max-width: 40rem) {
+		.bare.side {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.pc-src {
+		contain: inline-size;
+		margin: 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--ink-3);
+	}
+
+	.block {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+		font-family: var(--font-sans);
+	}
+
+	.why {
+		margin-top: clamp(4.5rem, 11vw, 8rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fm-bar { animation: none; }
+		.hb-fill { transform: none; transition: none; }
+	}
+
+	@media (max-width: 52rem) {
+		.numbers {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

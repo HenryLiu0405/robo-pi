@@ -1,0 +1,614 @@
+---
+// v7 = v6's first screen + the body of the new developer page (workbench, install & run, flags), minus the capability catalog.
+import Post from "../../layouts/Post.astro";
+import FishStory from "../../components/dev3/FishStory.astro";
+import CellReceipt from "../../components/dev3/CellReceipt.astro";
+import Workbench from "../../components/dev3/Workbench.astro";
+import RuntimePlate from "../../components/dev3/RuntimePlate.astro";
+import { copy } from "../../data/copy";
+
+const repo = "https://github.com/HenryLiu0405/robo-pi";
+
+const cmdReplay = `npm ci --ignore-scripts
+bin/robo-pi replay demo
+bin/robo-pi analyze demo`;
+
+const cmdLocalTool = `python -m pip install -e ./integrations/embodied
+export EXAMPLES=integrations/embodied/examples
+export RUN_ROOT="$(mktemp -d "\${ROBO_PI_RUNS:-\$HOME/.robo-pi/runs}/run-XXXXXXXX")"
+cp -R "$EXAMPLES/policies" "$RUN_ROOT/my-policies"
+
+python -m pi_embodied local --tool "$RUN_ROOT/my-policies" \\
+  --observation "$EXAMPLES/observation.json" \\
+  --output "$RUN_ROOT/recorded" \\
+  --code 'import json
+from pathlib import Path
+obs = json.loads(Path("observation.json").read_text())
+res = robot.call("demo_rl", {"position": obs["position"], "goal": obs["goal"]})
+print(res["value"])'`;
+
+const cmdEfe = `python -m pip install -e './integrations/embodied[efe]'
+npm ci --ignore-scripts && npm run hydrate:model-data
+export RUN_ROOT="$(mktemp -d "\${ROBO_PI_RUNS:-\$HOME/.robo-pi/runs}/run-XXXXXXXX")"
+export EFE_ROOT="\${EFE_ROOT:-\$RUN_ROOT/embodied-first-exam}"
+
+if [ ! -d "$EFE_ROOT/.git" ]; then
+  git init -q "$EFE_ROOT"
+  git -C "$EFE_ROOT" remote add origin https://github.com/mll-lab-nu/embodied-first-exam.git
+  git -C "$EFE_ROOT" fetch --depth 1 --filter=blob:none origin 1d2b88129a18da4eae5e9867113d02f7462410b0
+  git -C "$EFE_ROOT" sparse-checkout set scripts tasks/metaworldplus docs images/monitor ci_checks/benchmarks
+  git -C "$EFE_ROOT" checkout -q --detach FETCH_HEAD
+fi
+
+python -m pi_embodied doctor --profiles my-models.json --task metaworldplus-reach-i00-standard
+python -m pi_embodied image-context --tag pi-embodied:extensions --output "$RUN_ROOT/image"
+docker build --tag pi-embodied:extensions --file "$RUN_ROOT/image/Containerfile" "$RUN_ROOT/image"
+python -m pi_embodied prepare --environment docker --efe-root "$EFE_ROOT" \\
+  --task metaworldplus-reach-i00-standard --profiles my-models.json --profile my-model \\
+  --agent-image "$RUN_ROOT/image/agent-image.json" --output "$RUN_ROOT/reach"
+harbor run --yes --config "$RUN_ROOT/reach/job.json"`;
+
+const cmdCheck = `bin/robo-pi compare path/to/baseline path/to/experiment --json
+python -m pytest -q integrations/embodied/tests
+node --experimental-strip-types --test integrations/embodied/tests/image-history.test.ts
+npm run test:robo && npm run check`;
+
+// Verbatim from README.md ("You build agents or language models: point a model profile at Robo-Pi").
+const profileJson = `{
+  "my-model": {
+    "model": "my-deployed-model-id",
+    "api": "openai-responses",
+    "auth": "bearer",
+    "url_env": "MY_MODEL_BASE_URL",
+    "key_env": "MY_MODEL_API_KEY",
+    "context_window": 131072,
+    "max_output_tokens": 16384,
+    "max_images": 20
+  }
+}`;
+---
+
+<Post title="Developers · Robo-Pi (v7)" description="Plug any model into a robot: one Python cell in, one receipt back. Wrap a policy as a Tool, read the five receipt files, replay a trial in your terminal, then run Embodied First Exam tasks.">
+	<section class="home-hero wide" aria-labelledby="dev-title">
+		<div class="hero-text">
+			<h1 class="wordmark" id="dev-title">Robo-Pi</h1>
+			<p class="tagline">{copy.home.tagline}</p>
+			<p class="lede"><strong>{copy.home.lede}</strong> One Python session drives the robot. Every action returns a receipt. Your model plugs in as one function or one profile.</p>
+			<div class="actions">
+				<a class="btn-primary" href="#install">
+					Quickstart commands
+					<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3v13m-5.5-5.5L10 16l5.5-5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+				</a>
+				<a class="btn-text" href="#workbench">Plug your model in</a>
+				<a class="btn-text quiet" href={repo}>GitHub <span aria-hidden="true">↗</span></a>
+			</div>
+			<dl class="hero-stats">
+				<div><dt>35 + 22</dt><dd>Modular Skills &amp; robot Tools</dd></div>
+				<div><dt>4 verdicts</dt><dd>ERROR isolated from FAILED</dd></div>
+			</dl>
+		</div>
+		<FishStory howItWorks />
+	</section>
+
+	<section class="block wide" id="runtime" aria-labelledby="runtime-h">
+		<div class="how-head">
+			<p class="eyebrow">How it runs</p>
+			<h2 id="runtime-h">One gate between two clocks.</h2>
+			<p>A slow Python loop proposes, one gate checks, a fast control loop executes and reports back.</p>
+		</div>
+		<RuntimePlate />
+	</section>
+
+	<section class="block wide" id="cell" aria-labelledby="cell-h">
+		<div class="how-head">
+			<p class="eyebrow">What you write</p>
+			<h2 id="cell-h">One cell in, one receipt back.</h2>
+			<p>Cell 28 of the Robo-Pi run above, verbatim. Nothing here was written by a person.</p>
+		</div>
+		<CellReceipt stdout={false} />
+	</section>
+
+	<div class="dev-hub full">
+		<div class="dev-inner">
+			<Workbench />
+
+			<section id="install" class="dev-install" aria-labelledby="inst-heading">
+				<div class="inst-left">
+					<span class="dev-kicker">Get started</span>
+					<h2 id="inst-heading">Install &amp; run</h2>
+					<p>Start with the bundled recording or a local policy cell on any laptop, then move to full container trials on Linux when you are ready to score on EFE.</p>
+
+					<div class="env-cards">
+						<div class="env-card">
+							<strong>Local replay &amp; policy check</strong>
+							<span>macOS or Linux · Node 22.19+ / Python 3.12+ · no GPU, simulator, or API key</span>
+						</div>
+						<div class="env-card">
+							<strong>Live EFE benchmark</strong>
+							<span>Linux x86-64 · Docker Compose v2 + Buildx (or Podman) · EFE commit <code>1d2b88129</code></span>
+						</div>
+					</div>
+
+					<div class="inst-links">
+						<a class="btn-text" href="https://github.com/HenryLiu0405/robo-pi/blob/main/integrations/embodied/GUIDE.md">Full developer guide (GUIDE.md) <span aria-hidden="true">↗</span></a>
+						<a class="btn-text" href="https://github.com/HenryLiu0405/robo-pi/blob/main/CONTRIBUTING.md">Contribution &amp; PR checklist <span aria-hidden="true">↗</span></a>
+					</div>
+				</div>
+
+				<div class="inst-setup">
+					<h3>1 · Replay and audit a recorded trial (30 seconds)</h3>
+					<div class="copybox">
+						<pre><code>{cmdReplay}</code></pre>
+						<button type="button" class="copy-btn" data-copy={cmdReplay}>Copy</button>
+					</div>
+
+					<h3>2 · Test a custom policy Tool on a recorded observation</h3>
+					<div class="copybox">
+						<pre><code>{cmdLocalTool}</code></pre>
+						<button type="button" class="copy-btn" data-copy={cmdLocalTool}>Copy</button>
+					</div>
+
+					<details class="inst-more">
+						<summary>3 · Stage and run a live Embodied First Exam task (Docker + Harbor)</summary>
+						<p>Fetches a sparse checkout of EFE v0.5 (<code>1d2b88129</code>), verifies your model variables with <code>doctor</code>, builds the reusable agent container once, and runs MetaWorld+ reach on CPU.</p>
+						<div class="copybox">
+							<pre><code>{cmdEfe}</code></pre>
+							<button type="button" class="copy-btn" data-copy={cmdEfe}>Copy</button>
+						</div>
+					</details>
+
+					<details class="inst-more">
+						<summary>4 · Compare batches offline and run contributor preflight checks</summary>
+						<p>Pairs runs by task ID, seed, and task digest (keeping <code>ERROR</code> and <code>UNSCORED</code> out of pass rates), then runs the integration, TUI snapshot, and TypeScript gates.</p>
+						<div class="copybox">
+							<pre><code>{cmdCheck}</code></pre>
+							<button type="button" class="copy-btn" data-copy={cmdCheck}>Copy</button>
+						</div>
+					</details>
+				</div>
+			</section>
+
+			<section id="reference" class="dev-ref" aria-labelledby="ref-heading">
+				<div class="ref-intro">
+					<span class="dev-kicker">Reference</span>
+					<h2 id="ref-heading">Flags &amp; model profiles</h2>
+				</div>
+				<div class="ref-matrix">
+					<div class="ref-box">
+						<div class="ref-head">
+							<span class="ref-tag">CLI &amp; TUI SELECTION FLAGS</span>
+							<h3>Toggle Skills, Tools &amp; reading gate</h3>
+						</div>
+						<table class="ref-table">
+							<thead>
+								<tr>
+									<th>Intent</th>
+									<th>Skills (35 in 8 groups)</th>
+									<th>Tools (22 official)</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th>Base set</th>
+									<td><code>--general-skills on|off</code></td>
+									<td><code>--official-tools on|off</code></td>
+								</tr>
+								<tr>
+									<th>Pick one</th>
+									<td><code>--include-skill NAME</code></td>
+									<td><code>--include-tool NAME</code></td>
+								</tr>
+								<tr>
+									<th>Add local</th>
+									<td><code>--skill DIR</code> (<code>SKILL.md</code>)</td>
+									<td><code>--tool DIR</code> (<code>tools.py</code>)</td>
+								</tr>
+								<tr>
+									<th>Override</th>
+									<td><code>--replace-skill DIR</code></td>
+									<td><code>--replace-tool NAME</code></td>
+								</tr>
+								<tr>
+									<th>Remove</th>
+									<td><code>--exclude-skill NAME</code></td>
+									<td><code>--exclude-tool NAME</code></td>
+								</tr>
+								<tr>
+									<th>Gate mode</th>
+									<td colspan="2"><code>--skill-reading required_before_first_action</code> (default) | <code>on_demand</code> | <code>off</code></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<div class="ref-box">
+						<div class="ref-head">
+							<span class="ref-tag">MODEL PROFILES</span>
+							<h3>Point any model at Robo-Pi</h3>
+						</div>
+						<p class="ref-lead">Any model behind an OpenAI Responses or Gemini API can drive the robot. Add a profile to a JSON file, with credentials named by environment variable:</p>
+						<div class="copybox">
+							<pre><code>{profileJson}</code></pre>
+							<button type="button" class="copy-btn" data-copy={profileJson}>Copy</button>
+						</div>
+						<p class="ref-foot">Pass <code>--profiles my-models.json --profile my-model</code> to <code>doctor</code> and <code>prepare</code> (step 3 above). The built-in profiles live in <code>integrations/embodied/models.json</code>.</p>
+					</div>
+				</div>
+			</section>
+		</div>
+	</div>
+</Post>
+
+<script>
+	for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy]:not(.tl-copy)")) {
+		btn.addEventListener("click", async () => {
+			const text = btn.dataset.copy ?? "";
+			try {
+				await navigator.clipboard.writeText(text);
+				const prev = btn.textContent;
+				btn.textContent = "Copied";
+				setTimeout(() => {
+					btn.textContent = prev;
+				}, 1400);
+			} catch {
+				btn.textContent = "Select text";
+			}
+		});
+	}
+</script>
+
+<style>
+	/* ---- first screen: identical to v6 ---- */
+	.home-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 4rem);
+		align-items: center;
+		padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
+		font-family: var(--font-sans);
+	}
+
+	@media (min-width: 64rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+			min-height: calc(100svh - 4rem);
+			padding-top: 2rem;
+		}
+	}
+
+	.wordmark { margin: 0; font-size: clamp(3.6rem, 10vw, 7rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; }
+	.tagline { margin: 0.6rem 0 0; font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; color: var(--h-sky-ink); }
+	.lede { max-width: 36rem; margin: clamp(1.25rem, 3vw, 2rem) 0 0; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; color: var(--ink-2); }
+	.lede strong { color: var(--ink); }
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.85rem 1.5rem;
+		margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+		white-space: nowrap;
+	}
+
+	.btn-primary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.72rem 1.25rem;
+		border-radius: 999px;
+		background: var(--h-sky-ink);
+		color: #fff;
+		font-weight: 750;
+		font-size: 0.98rem;
+		text-decoration: none;
+	}
+
+	.btn-primary:hover { background: var(--ink); }
+
+	.btn-text {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--ink);
+		font-weight: 700;
+		font-size: 0.98rem;
+		text-decoration: none;
+	}
+
+	.btn-text:hover { color: var(--h-sky-ink); text-decoration: underline; }
+	.btn-text.quiet { color: var(--ink-2); }
+
+	.hero-stats {
+		margin: 1.75rem 0 0;
+		padding-top: 1.1rem;
+		border-top: 1px solid var(--rule);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		max-width: 28rem;
+	}
+
+	.hero-stats dt { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 750; color: var(--ink); }
+	.hero-stats dd { margin: 0.2rem 0 0; font-size: var(--text-sm); line-height: 1.35; color: var(--ink-2); }
+
+	.block { margin-top: clamp(4.5rem, 11vw, 8rem); font-family: var(--font-sans); }
+	.how-head { max-width: 40rem; margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem); }
+	.how-head .eyebrow { margin: 0 0 0.9rem; color: var(--eyebrow, var(--accent-ink)); }
+	#runtime { --eyebrow: var(--h-sky-ink); }
+	#cell { --eyebrow: var(--h-violet-ink); }
+	.how-head h2 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+	.how-head p:last-child { margin: 1.1rem 0 0; color: var(--ink-2); line-height: 1.6; }
+
+	@media (max-width: 48rem) { .btn-text.quiet { display: none; } .hero-stats { grid-template-columns: minmax(0, 1fr); } }
+
+	/* ---- body: ported from the new developer page ---- */
+	.dev-hub {
+		grid-column: full !important;
+		margin-top: clamp(4.5rem, 11vw, 8rem) !important;
+		font-family: var(--font-sans);
+	}
+
+	.dev-hub :global([hidden]) {
+		display: none !important;
+	}
+
+	.dev-inner {
+		width: min(1240px, calc(100% - 2 * var(--gutter)));
+		margin-inline: auto;
+	}
+
+	.dev-kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--h-sky-ink);
+	}
+
+	.dev-kicker::before {
+		content: "";
+		width: 32px;
+		height: 1px;
+		background: currentColor;
+	}
+
+	.dev-install {
+		padding: clamp(3rem, 5vw, 4.75rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+		display: grid;
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr);
+		gap: clamp(1.75rem, 4.5vw, 4rem);
+		align-items: start;
+	}
+
+	.inst-left h2 {
+		margin: 0.45rem 0 0.8rem;
+		font-size: clamp(2rem, 3.5vw, 2.9rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.03em;
+	}
+
+	.inst-left p {
+		margin: 0;
+		font-size: 0.97rem;
+		line-height: 1.56;
+		color: var(--ink-2);
+	}
+
+	.env-cards {
+		margin: 1.25rem 0;
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	.env-card {
+		padding: 0.75rem 0.9rem;
+		border-radius: 10px;
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		display: grid;
+		gap: 0.2rem;
+	}
+
+	.env-card strong {
+		font-size: 0.9rem;
+		color: var(--ink);
+	}
+
+	.env-card span {
+		font-size: 0.85rem;
+		color: var(--ink-2);
+		line-height: 1.45;
+	}
+
+	.env-card code,
+	.inst-more code,
+	.ref-table code,
+	.ref-foot code {
+		font-family: var(--font-mono);
+		font-size: 0.86em;
+		background: var(--sunk);
+		border: 1px solid var(--rule);
+		padding: 0.05em 0.3em;
+		border-radius: 4px;
+	}
+
+	.inst-links {
+		display: grid;
+		gap: 0.45rem;
+		justify-items: start;
+	}
+
+	.inst-links .btn-text { font-size: 0.92rem; }
+
+	.inst-setup h3 {
+		margin: 0 0 0.45rem;
+		font-size: 0.98rem;
+		font-weight: 750;
+		color: var(--ink);
+	}
+
+	.inst-setup h3:not(:first-child) {
+		margin-top: 1.15rem;
+	}
+
+	.copybox {
+		position: relative;
+		border-radius: 10px;
+		background: #171923;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		overflow: hidden;
+	}
+
+	.copybox pre {
+		margin: 0;
+		padding: 0.85rem 4.4rem 0.85rem 1rem;
+		background: transparent !important;
+		border: 0 !important;
+		color: #eef1f8;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		line-height: 1.52;
+		overflow-x: auto;
+	}
+
+	.copy-btn {
+		position: absolute;
+		top: 0.55rem;
+		right: 0.6rem;
+		appearance: none;
+		border: 1px solid rgba(255, 255, 255, 0.22);
+		background: rgba(255, 255, 255, 0.08);
+		color: #ffffff;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
+		padding: 0.24rem 0.62rem;
+		border-radius: 6px;
+		cursor: pointer;
+	}
+
+	.copy-btn:hover {
+		background: rgba(255, 255, 255, 0.18);
+	}
+
+	.inst-more {
+		margin-top: 0.85rem;
+		padding: 0.8rem 0.95rem;
+		border-radius: 10px;
+		background: var(--surface);
+		border: 1px solid var(--rule);
+	}
+
+	.inst-more summary {
+		cursor: pointer;
+		font-weight: 750;
+		font-size: 0.95rem;
+		color: var(--ink);
+	}
+
+	.inst-more p {
+		margin: 0.55rem 0 0.65rem !important;
+		font-size: 0.88rem;
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	/* reference boxes (flags table from the new page; profiles box rewritten around the README example) */
+	.dev-ref {
+		padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(2rem, 4vw, 3rem);
+		border-top: 1px solid var(--rule);
+	}
+
+	.ref-intro h2 {
+		margin: 0.45rem 0 0;
+		font-size: clamp(1.7rem, 3vw, 2.4rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+	}
+
+	.ref-matrix {
+		margin-top: 1.75rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.1rem;
+	}
+
+	.ref-box {
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: 12px;
+		padding: 1.15rem 1.25rem;
+		min-width: 0;
+		overflow-x: auto;
+	}
+
+	.ref-tag {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--h-teal-ink);
+	}
+
+	.ref-head h3 {
+		margin: 0.25rem 0 0.85rem;
+		font-size: 1.15rem;
+		font-weight: 800;
+		letter-spacing: -0.015em;
+	}
+
+	.ref-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.86rem;
+	}
+
+	.ref-table th,
+	.ref-table td {
+		padding: 0.46rem 0.5rem;
+		text-align: left;
+		border-bottom: 1px solid var(--rule);
+		vertical-align: top;
+	}
+
+	.ref-table thead th {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ink-3);
+		background: var(--sunk);
+	}
+
+	.ref-table tbody tr:last-child th,
+	.ref-table tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.ref-lead {
+		margin: 0 0 0.85rem;
+		font-size: 0.92rem;
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+
+	.ref-foot {
+		margin: 0.85rem 0 0;
+		font-size: 0.86rem;
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 62rem) {
+		.dev-install,
+		.ref-matrix {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

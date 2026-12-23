@@ -1,0 +1,224 @@
+---
+// "Plug your model in" as a spotlight panel in the style of the developer workbench: a dark band, a short intro on
+// the left, and on the right one white panel with a two-way switch. Code and commands are verbatim from the README.
+const guide = "https://github.com/HenryLiu0405/robo-pi/blob/main/integrations/embodied/GUIDE.md";
+const readme = "https://github.com/HenryLiu0405/robo-pi#";
+
+const toolCode = `import numpy as np
+from pi_embodied.registry import Tool
+from pi_embodied.schemas import obj
+
+XYZ = {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+
+def policy(ctx, args):
+    delta = np.clip((np.asarray(args["goal"]) - args["position"]) * 8, -1, 1)
+    return {"action_type": "ee_delta", "actions": [[*delta, 0.0]]}
+
+def register(add):
+    add(Tool("demo_rl", "Propose one normalized ee_delta row from measured position and goal.",
+             obj({"position": XYZ, "goal": XYZ}, "position", "goal"), policy))`;
+
+const toolCell = `obs = json.loads(Path("observation.json").read_text())
+proposal = robot.call("demo_rl", {"position": obs["position"], "goal": obs["goal"]})
+print(proposal["value"])
+
+# one ee_delta row, about
+[0.662, 1.0, -0.796, 0.0]`;
+
+const toolRun = `python -m pip install -e ./integrations/embodied
+export EXAMPLES=integrations/embodied/examples
+export RUN_ROOT="$(mktemp -d)"
+cp -R "$EXAMPLES/policies" "$RUN_ROOT/my-policies"
+python -m pi_embodied local --tool "$RUN_ROOT/my-policies" \\
+  --observation "$EXAMPLES/observation.json" --output "$RUN_ROOT/recorded" \\
+  --code 'import json
+from pathlib import Path
+obs = json.loads(Path("observation.json").read_text())
+proposal = robot.call("demo_rl", {"position": obs["position"], "goal": obs["goal"]})
+print(proposal["value"])'`;
+
+const profile = `{
+  "my-model": {
+    "model": "my-deployed-model-id",
+    "api": "openai-responses",
+    "auth": "bearer",
+    "url_env": "MY_MODEL_BASE_URL",
+    "key_env": "MY_MODEL_API_KEY",
+    "context_window": 131072,
+    "max_output_tokens": 16384,
+    "max_images": 20
+  }
+}`;
+
+const profileCheck = `python -m pi_embodied doctor --profiles my-models.json \\
+  --task metaworldplus-reach-i00-standard`;
+
+const profileRun = `python -m pi_embodied prepare --environment docker \\
+  --efe-root "$EFE_ROOT" --task metaworldplus-reach-i00-standard \\
+  --profiles my-models.json --profile my-model \\
+  --agent-image "$RUN_ROOT/image/agent-image.json" --output "$RUN_ROOT/reach"
+harbor run --yes --config "$RUN_ROOT/reach/job.json"`;
+---
+
+<div class="spot" data-plug>
+	<div class="intro">
+		<p class="eyebrow">Two ways in</p>
+		<h2 id="plug-h">Plug your model in.</h2>
+		<p>A robot model becomes a Tool: one Python function with a name and a schema. A language model becomes a profile: one JSON entry with the endpoint and the credential's variable name. Either way, what it sends passes the same action gate and comes back as the same receipt.</p>
+		<dl class="facts">
+			<div><dt>1 function</dt><dd>register(add) in a tools.py</dd></div>
+			<div><dt>1 profile</dt><dd>one entry in my-models.json</dd></div>
+			<div><dt>0 keys</dt><dd>to try a Tool on the recording</dd></div>
+		</dl>
+	</div>
+
+	<div class="panel">
+		<div class="switch" role="tablist" aria-label="Who you are">
+			<button type="button" role="tab" id="pt-tool" aria-controls="pp-tool" aria-selected="true">You build robot models</button>
+			<button type="button" role="tab" id="pt-model" aria-controls="pp-model" aria-selected="false">You build agents or language models</button>
+		</div>
+
+		<div class="view" role="tabpanel" id="pp-tool" aria-labelledby="pt-tool">
+			<p class="lead">Wrap a VLA, world-action model, VLN model or RL policy as a Tool. The language model decides when to call it from inside its own cell.</p>
+			<div class="grid">
+				<div class="card">
+					<div class="head"><span>my-policies/tools.py · you write</span><button type="button" class="copy" data-copy={toolCode}>Copy</button></div>
+					<pre><code>{toolCode}</code></pre>
+				</div>
+				<div class="card alt">
+					<div class="head"><span>python(code) · the model writes</span><button type="button" class="copy" data-copy={toolCell}>Copy</button></div>
+					<pre><code>{toolCell}</code></pre>
+				</div>
+			</div>
+			<div class="card run">
+				<div class="head"><span>Run it on the recorded observation · no simulator, credential or weights</span><button type="button" class="copy" data-copy={toolRun}>Copy</button></div>
+				<pre><code>{toolRun}</code></pre>
+			</div>
+			<p class="links"><a href={`${guide}#run-a-custom-tool-on-a-recorded-observation`}>Full walkthrough ↗</a><a href={`${guide}#helping-robo-pi-use-your-tool`}>Helping Robo-Pi use your Tool ↗</a></p>
+		</div>
+
+		<div class="view" role="tabpanel" id="pp-model" aria-labelledby="pt-model" hidden>
+			<p class="lead">Any model behind an OpenAI Responses or Gemini API can drive the robot. Add a profile to a JSON file, with credentials named by environment variable.</p>
+			<div class="grid">
+				<div class="card">
+					<div class="head"><span>my-models.json · you write</span><button type="button" class="copy" data-copy={profile}>Copy</button></div>
+					<pre><code>{profile}</code></pre>
+				</div>
+				<div class="card alt">
+					<div class="head"><span>Check that Robo-Pi can reach it</span><button type="button" class="copy" data-copy={profileCheck}>Copy</button></div>
+					<pre><code>{profileCheck}</code></pre>
+				</div>
+			</div>
+			<div class="card run">
+				<div class="head"><span>Stage and run a live EFE task · Docker and an EFE checkout</span><button type="button" class="copy" data-copy={profileRun}>Copy</button></div>
+				<pre><code>{profileRun}</code></pre>
+			</div>
+			<p class="links"><a href={`${readme}run-an-external-skill-and-tool-on-an-efe-task`}>Full quick start ↗</a><a href={`${guide}#model-profiles`}>Model profiles ↗</a></p>
+		</div>
+	</div>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-plug]")) {
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const select = (btn: HTMLButtonElement) => {
+			for (const t of tabs) {
+				const on = t === btn;
+				t.setAttribute("aria-selected", String(on));
+				t.tabIndex = on ? 0 : -1;
+				const panel = root.querySelector<HTMLElement>(`#${t.getAttribute("aria-controls")}`);
+				if (panel) panel.hidden = !on;
+			}
+		};
+		tabs.forEach((t, i) => {
+			t.tabIndex = i ? -1 : 0;
+			t.addEventListener("click", () => select(t));
+			t.addEventListener("keydown", (e) => {
+				const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+				if (!d) return;
+				const n = tabs[(i + d + tabs.length) % tabs.length];
+				select(n);
+				n.focus();
+			});
+		});
+		for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+			btn.addEventListener("click", async () => {
+				try {
+					await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+					const prev = btn.textContent;
+					btn.textContent = "Copied";
+					setTimeout(() => (btn.textContent = prev), 1400);
+				} catch {
+					btn.textContent = "Select text";
+				}
+			});
+		}
+	}
+</script>
+
+<style>
+	.spot {
+		padding: clamp(3rem, 5vw, 5rem) 0;
+		background: #171923;
+		box-shadow: 0 0 0 100vmax #171923;
+		clip-path: inset(0 -100vmax);
+		display: grid;
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+		gap: clamp(1.75rem, 4vw, 3.5rem);
+		align-items: start;
+		color: #f4f5f8;
+		font-family: var(--font-sans);
+	}
+
+	:global(:root[data-theme="dark"]) .spot { background: #11131a; box-shadow: 0 0 0 100vmax #11131a; }
+
+	.intro .eyebrow { margin: 0 0 0.9rem; color: #9ec5ff; }
+	.intro h2 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; color: #fff; }
+	.intro > p:not(.eyebrow) { margin: 1.1rem 0 0; line-height: 1.6; color: #c9cdd6; }
+
+	.facts { margin: 1.6rem 0 0; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.14); display: grid; gap: 0.8rem; }
+	.facts dt { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 750; color: #fff; }
+	.facts dd { margin: 0.1rem 0 0; font-size: var(--text-sm); color: #aeb4c0; }
+
+	.panel {
+		min-width: 0;
+		background: var(--surface);
+		color: var(--ink);
+		border: 1px solid var(--rule);
+		border-radius: 14px;
+		padding: 0.95rem 1.1rem 1.1rem;
+		box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+	}
+
+	.switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--sunk); border: 1px solid var(--rule); border-radius: 9px; width: fit-content; max-width: 100%; }
+	.switch button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font-family: var(--font-sans); font-size: 0.9rem; font-weight: 700; padding: 0.45rem 0.85rem; border-radius: 6px; cursor: pointer; }
+	.switch button[aria-selected="true"] { background: var(--h-sky-ink); color: #fff; }
+
+	.view { display: grid; gap: 0.75rem; margin-top: 0.9rem; }
+	.view[hidden] { display: none; }
+	.lead { margin: 0 0 0.2rem; font-size: var(--text-sm); line-height: 1.55; color: var(--ink-2); }
+
+	.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0.75rem; }
+
+	.card { min-width: 0; border-radius: 10px; background: var(--sunk); border: 1px solid var(--rule); overflow: hidden; }
+	.head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: var(--h-sky-ink); }
+	.card.alt .head { color: var(--c-violet-ink); }
+	.card.run { background: #171923; border-color: rgba(255, 255, 255, 0.08); }
+	.card.run .head { color: #9ec5ff; border-color: rgba(255, 255, 255, 0.1); }
+	.card.run pre { color: #eef1f8; }
+	.card.run .copy { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); color: #fff; }
+
+	.copy { appearance: none; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink-2); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 5px; cursor: pointer; }
+	.copy:hover { border-color: var(--h-sky); color: var(--ink); }
+
+	.card pre { margin: 0; padding: 0.8rem 0.9rem; color: var(--ink); font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.5; overflow-x: auto; }
+
+	.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.2rem 0 0; font-size: var(--text-sm); font-weight: 700; }
+	.links a { color: var(--h-sky-ink); text-decoration: none; }
+	.links a:hover { text-decoration: underline; }
+
+	@media (max-width: 62rem) {
+		.spot { grid-template-columns: minmax(0, 1fr); }
+		.grid { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>
