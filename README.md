@@ -120,15 +120,14 @@ In the [EFE quickstart](integrations/embodied/GUIDE.md#run-an-external-skill-and
 
 ## Research
 
-**[How much harness does a robot need?](https://henryliu0405.github.io/robo-pi/blog/)** We tested Gemini 4 Argon across four EFE benchmarks in simulation.
+**Key findings**
 
-| Question | What we found |
-| :--- | :--- |
-| How many input tokens did it use? | Robo-Pi succeeded in **67 of 237** attempts and Codex in **66 of 237**. Robo-Pi averaged [43% of Codex’s input tokens per attempt](https://henryliu0405.github.io/robo-pi/blog/#fig-rebuild). |
-| Can the model handle execution on its own? | Without [action execution helpers](https://henryliu0405.github.io/robo-pi/blog/#core), the model solved **15 fewer tasks** across 144 valid pairs. |
-| Do Skills help? | Without [the 35 Skills](https://henryliu0405.github.io/robo-pi/blog/#skills), the model solved **15 fewer tasks** across 166 valid pairs. |
+1. Robo-Pi used fewer input tokens on most tasks. A few failed trials accounted for most of the time saved.
+2. A robot harness can support more physical interactions with fewer model calls.
+3. A tool’s value depends on how well the model can replace it with its own code.
+4. Success rates alone cannot tell us whether more reasoning improves robot control.
 
-The first comparison covers 79 tasks at three reasoning levels. The other two each compare a modified version with full Robo-Pi on a 180-task suite. [Methods, exclusions and data](https://henryliu0405.github.io/robo-pi/methods/#noise)
+[Research blog](https://henryliu0405.github.io/robo-pi/blog/) · [Methods and data](https://henryliu0405.github.io/robo-pi/methods/)
 
 <a name="local-verification"></a>
 
