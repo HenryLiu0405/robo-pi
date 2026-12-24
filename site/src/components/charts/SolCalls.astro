@@ -1,0 +1,44 @@
+---
+// Model calls per task, with and without the spatial tools, on the 18 RoboDojo tasks Sol solved both ways.
+import ev from "../../data/evidence.json";
+const { rows, sumWith, sumWithout } = ev.solCalls as { rows: [string, number, number][]; sumWith: number; sumWithout: number };
+const W = 760, XL = 190, XR = 400, TOP = 40, BOT = 300, R = 4.5;
+const vals = rows.flatMap((r) => [r[1], r[2]]);
+const lo = Math.min(...vals) - 3, hi = Math.max(...vals) + 3;
+const y = (v: number) => BOT - ((v - lo) / (hi - lo)) * (BOT - TOP);
+const up = rows.filter((r) => r[2] > r[1]).length, down = rows.filter((r) => r[2] < r[1]).length, tie = rows.length - up - down;
+const H = BOT + 36;
+---
+<div class="hchart solc">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Slope chart: model calls per task with and without spatial tools for 18 tasks Sol solved both ways">
+		<text class="ttl" x={XL} y={16} text-anchor="middle">With spatial tools</text>
+		<text class="ttl" x={XR} y={16} text-anchor="middle">Without</text>
+		<line class="axis" x1={XL} x2={XL} y1={TOP - 6} y2={BOT + 6} />
+		<line class="axis" x1={XR} x2={XR} y1={TOP - 6} y2={BOT + 6} />
+		{rows.map(([t, a, b]) => {
+			const c = b > a ? "var(--other)" : b < a ? "var(--ink-3)" : "var(--rule-strong)";
+			return (
+				<g data-tip={`${t}|${a} calls with the tools, ${b} without (${b - a > 0 ? "+" : ""}${b - a})`}>
+					<line x1={XL} x2={XR} y1={y(a)} y2={y(b)} style={`stroke:${c};stroke-width:${b === a ? 1.2 : 1.8};opacity:0.85`} />
+					<circle class="mk" cx={XL} cy={y(a)} r={R} style={`fill:${c}`} />
+					<circle class="mk" cx={XR} cy={y(b)} r={R} style={`fill:${c}`} />
+				</g>
+			);
+		})}
+		{[lo + 3, hi - 3].map((v) => <text class="ax" x={XL - 12} y={y(v) + 4} text-anchor="end">{v}</text>)}
+		<text class="val" x={XL - 12} y={(TOP + BOT) / 2} text-anchor="end" style="fill:var(--ink-3)">model calls per task</text>
+		<text class="lbl" x={XR + 30} y={TOP + 10} style="fill:var(--other-ink)">more calls without the tools: {up} of {rows.length} tasks</text>
+		<text class="lbl" x={XR + 30} y={TOP + 30} style="fill:var(--ink-3)">fewer: {down} · same: {tie}</text>
+		<text class="lbl" x={XR + 30} y={TOP + 60}>Sum over the {rows.length} tasks</text>
+		<text class="val" x={XR + 30} y={TOP + 80}>{sumWith} with the tools → {sumWithout} without ({"+" + Math.round(((sumWithout - sumWith) / sumWith) * 1000) / 10}%)</text>
+		<text class="ax" x={XL} y={BOT + 26} text-anchor="middle">one line per task</text>
+	</svg>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Task</th><th class="num">With tools</th><th class="num">Without</th><th class="num">Change</th></tr></thead>
+			<tbody>{rows.map(([t, a, b]) => <tr><td>{t}</td><td class="num">{a}</td><td class="num">{b}</td><td class="num">{b - a > 0 ? "+" : ""}{b - a}</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<script>import "../../scripts/hchart.ts";</script>

@@ -1,0 +1,57 @@
+---
+// The two questions as crossed axes. Horizontal: Reversibility, easy on the left, costly on the right.
+// Vertical: Timescale, can wait above, time-critical below. One example from the runs in each quadrant.
+const W = 860, H = 440, CX = 430, CY = 215, L = 60, R = 800, T = 50, B = 390;
+const quads = [
+	{ x: 245, y: 130, who: "wait", ex: "Recompute a 3D point", rule: "redo it next turn" },
+	{ x: 615, y: 130, who: "wait", ex: "Release a board", rule: "check before the gripper opens" },
+	{ x: 245, y: 300, who: "fast", ex: "Update the ball's position", rule: "a controller handles it" },
+	{ x: 615, y: 300, who: "fast", ex: "Catch a slipping block", rule: "a controller reacts, the model checks after" },
+];
+---
+<div class="xy">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Two crossed axes. Horizontal: reversibility, from easy to reverse on the left to costly to reverse on the right. Vertical: timescale, from can wait at the top to time-critical at the bottom. Examples: recompute a 3D point (can wait, easy); release a board (can wait, costly); update the ball's position (time-critical, easy); catch a slipping block (time-critical, costly).">
+		<defs>
+			<marker id="xy-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--ink-2)" /></marker>
+		</defs>
+		{/* quadrant tints: top = the model can decide, bottom = a controller must act */}
+		<rect x={L} y={T} width={R - L} height={CY - T} rx="10" class="q-wait" />
+		<rect x={L} y={CY} width={R - L} height={B - CY} rx="10" class="q-fast" />
+		{/* axes */}
+		<line x1={L - 20} x2={R + 20} y1={CY} y2={CY} class="axis" marker-end="url(#xy-ar)" marker-start="url(#xy-ar)" />
+		<line x1={CX} x2={CX} y1={B + 20} y2={T - 20} class="axis" marker-end="url(#xy-ar)" marker-start="url(#xy-ar)" />
+		{/* axis names at the ends */}
+		<text x={R + 28} y={CY - 10} class="ax-name" text-anchor="end">Reversibility</text>
+		<text x={R + 28} y={CY + 24} class="ax-end" text-anchor="end">costly to reverse</text>
+		<text x={L - 28} y={CY + 24} class="ax-end" text-anchor="start">easy to reverse</text>
+		<text x={CX + 12} y={T - 30} class="ax-name" text-anchor="start">Timescale</text>
+		<text x={CX + 12} y={T - 8} class="ax-end wait" text-anchor="start">can wait for the next turn</text>
+		<text x={CX + 12} y={B + 34} class="ax-end fast" text-anchor="start">time-critical</text>
+		{/* one example per quadrant */}
+		{quads.map((q) => (
+			<g transform={`translate(${q.x} ${q.y})`}>
+				<circle r="7" class:list={["dot", q.who]} />
+				<text y="-22" text-anchor="middle" class="ex">{q.ex}</text>
+				<text y="36" text-anchor="middle" class="rule">{q.rule}</text>
+			</g>
+		))}
+	</svg>
+	<p class="foot">The vertical axis decides <b>who</b> responds: the model on its next turn, or a controller now. The horizontal axis decides <b>when</b> to verify: afterward, or before acting.</p>
+</div>
+<style>
+	.xy { font-family: var(--font-sans); }
+	.xy svg { display: block; width: 100%; height: auto; overflow: visible; }
+	.q-wait { fill: var(--other-wash); }
+	.q-fast { fill: var(--accent-wash); }
+	.axis { stroke: var(--ink-2); stroke-width: 2; }
+	.ax-name { font: 800 13px var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink); }
+	.ax-end { font: 600 13px var(--font-sans); fill: var(--ink-2); }
+	.ax-end.wait { fill: var(--other-ink); }
+	.ax-end.fast { fill: var(--accent-ink); }
+	.dot.wait { fill: var(--other); }
+	.dot.fast { fill: var(--accent); }
+	.ex { font: 700 17px var(--font-sans); fill: var(--ink); }
+	.rule { font: 500 13px var(--font-sans); fill: var(--ink-2); }
+	.foot { margin: var(--flow-cap-sm) 0 0; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.5; }
+	.foot b { color: var(--ink); }
+</style>

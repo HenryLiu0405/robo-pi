@@ -1,0 +1,47 @@
+---
+// Did the robot move? One dot per trial on 50 manipulation tasks with matching starts.
+// Trials without a robot action are drawn in the alarm colour; acted trials stay recessive.
+const groups = [
+	{ model: "Gemini 4 Argon", rows: [ { label: "With spatial tools", none: 4 }, { label: "Without spatial tools", none: 21 } ] },
+	{ model: "GPT-6.1 Sol", rows: [ { label: "With spatial tools", none: 0 }, { label: "Without spatial tools", none: 0 } ] },
+];
+const N = 50, PER = 25, D = 13, R = 5, LAB = 170, TOP = 8, ROW = 40, GROUP = 30, NUMX = LAB + PER * D + 28;
+const W = NUMX + 70;
+let y = TOP; const placed: any[] = [];
+for (const g of groups) { placed.push({ head: g.model, y }); y += 22; for (const r of g.rows) { placed.push({ ...r, y }); y += ROW; } y += GROUP - 14; }
+const H = y;
+const C = { acted: "var(--rule-strong)", none: "var(--h-coral)" };
+---
+<div class="hchart noact">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Trials with no robot action out of 50, for Gemini and Sol, with and without spatial tools">
+		{placed.map((p) => p.head ? (
+			<text class="ttl" x={0} y={p.y + 14}>{p.head}</text>
+		) : (
+			<g data-tip={`${p.none} of ${N} trials with no robot action|${p.head ?? ""}${p.label}`}>
+				<text class="lbl" x={0} y={p.y + 20}>{p.label}</text>
+				{Array.from({ length: N }, (_, i) => (
+					<circle cx={LAB + (i % PER) * D + R} cy={p.y + 6 + Math.floor(i / PER) * D + R} r={R} style={`fill:${i < p.none ? C.none : C.acted}`} />
+				))}
+				<text class="num" x={NUMX} y={p.y + 21} style={p.none ? "fill:var(--h-coral-ink)" : "fill:var(--ink-3)"}>{p.none} <tspan class="of">of {N}</tspan></text>
+			</g>
+		))}
+	</svg>
+	<ul class="hc-legend">
+		<li><span class="sw dot" style={`--c:${C.none}`}></span>No robot action in the trial</li>
+		<li><span class="sw dot" style={`--c:${C.acted}`}></span>The robot moved</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Model</th><th>Setting</th><th class="num">No action</th><th class="num">Trials</th></tr></thead>
+			<tbody>{groups.flatMap((g) => g.rows.map((r) => <tr><td>{g.model}</td><td>{r.label}</td><td class="num">{r.none}</td><td class="num">{N}</td></tr>))}</tbody>
+		</table>
+	</details>
+</div>
+<style>
+	.noact .num { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+	.noact .num .of { font-size: 11.5px; font-weight: 500; fill: var(--ink-3); }
+	.noact g[data-tip]:hover circle, .noact g[data-tip].is-hot circle { filter: brightness(0.92); }
+	@media (max-width: 34rem) { .noact .lbl { font-size: 11px; } }
+</style>
+<script>import "../../scripts/hchart.ts";</script>

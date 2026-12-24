@@ -1,15 +1,18 @@
 ---
 interface Props {
-	eyebrow: string;
+	eyebrow?: string;
+	wide?: boolean;
+	flat?: boolean;
 }
 
-const { eyebrow } = Astro.props;
+const { eyebrow, wide = false, flat = false } = Astro.props;
 ---
 
-<header class="hero-head wide">
-	<p class="eyebrow hero-eyebrow">{eyebrow}</p>
+<header class:list={["hero-head", "wide", { "one-line": wide, flat }]}>
+	{eyebrow && <p class="eyebrow hero-eyebrow">{eyebrow}</p>}
 	<h1><slot name="title" /></h1>
-	<p class="dek"><slot name="dek" /></p>
+	{Astro.slots.has("meta") && <p class="meta"><slot name="meta" /></p>}
+	{Astro.slots.has("dek") && <p class="dek"><slot name="dek" /></p>}
 </header>
 
 <style>
@@ -22,12 +25,13 @@ const { eyebrow } = Astro.props;
 
 	.hero-eyebrow {
 		margin: 0 0 1.1rem;
-		color: var(--h-sky-ink);
+		color: var(--accent-ink);
 	}
 
 	h1 {
 		margin: 0;
 		max-width: 16ch;
+		font-family: var(--font-sans);
 		font-size: var(--text-h1);
 		font-weight: 450;
 		line-height: 1.02;
@@ -45,8 +49,85 @@ const { eyebrow } = Astro.props;
 		text-wrap: pretty;
 	}
 
+	.one-line {
+		width: min(var(--measure), 100%);
+		margin-inline: auto;
+		padding-bottom: clamp(1rem, 2vw, 1.5rem);
+	}
+
+	.one-line h1 {
+		max-width: none;
+		font-size: clamp(2.2rem, 5vw, 4rem);
+		font-weight: 800;
+		line-height: 1.06;
+		letter-spacing: -0.022em;
+		text-wrap: pretty;
+	}
+
+	/* Title: the old harness struck through, the new one steps down a line. */
+	.one-line h1 :global(.title-old) {
+		color: var(--ink-3);
+		font-weight: 700;
+		text-decoration: line-through;
+		text-decoration-color: var(--other);
+		text-decoration-thickness: 0.06em;
+	}
+
+	.one-line h1 :global(.title-to) {
+		display: block;
+		padding-left: 2.4em;
+	}
+
+	@media (max-width: 40rem) {
+		.one-line h1 :global(.title-to) {
+			padding-left: 1.2em;
+		}
+	}
+
+	/* Flat variant: the whole title on one line. */
+	.one-line.flat h1 {
+		font-size: clamp(1.7rem, 3.05vw, 2.75rem);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.one-line.flat h1 :global(.title-to) {
+		display: inline;
+		padding-left: 0;
+		color: var(--ink);
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.4rem;
+		margin: 1.3rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.95rem;
+		color: var(--ink-3);
+	}
+
+	.meta :global(b) {
+		color: var(--ink-2);
+		font-weight: 600;
+	}
+
+	.meta :global(a) {
+		color: var(--accent-ink);
+		text-decoration: none;
+		border-bottom: 1px solid currentColor;
+	}
+
+	.one-line .dek {
+		max-width: none;
+		text-wrap: pretty;
+		margin-top: 1.25rem;
+		font-size: var(--text-lede);
+		line-height: 1.55;
+	}
+
 	@media (min-width: 64rem) {
-		.hero-head {
+		.hero-head:not(.one-line) {
 			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 			align-items: end;
 		}

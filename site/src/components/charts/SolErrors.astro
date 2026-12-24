@@ -1,0 +1,102 @@
+---
+import charts from "../../data/charts.json";
+import { fmt1 } from "./chartlib";
+const { sol } = charts as any;
+const th: number[] = sol.thresholds_mm;
+const cm = sol.curves.medium as number[], cx_ = sol.curves.xhigh as number[];
+const C = { medium: "var(--ink-3)", xhigh: "var(--hue-fast)", only: "var(--h-coral)" };
+/* left: step survival curves on log x (1–100 mm shown as 0.1–10 cm) */
+const W = 420, H = 300, L = 40, R = 14, T = 24, B = 34;
+const PW = W - L - R, PH = H - T - B;
+const lx = (mm: number) => L + (Math.log10(mm) / 2) * PW;
+const ly = (p: number) => T + PH - (p / 100) * PH;
+function step(vals: number[]) {
+	let d = "";
+	for (let i = 0; i < th.length; i++) {
+		const x0 = lx(th[i]), x1 = i + 1 < th.length ? lx(th[i + 1]) : L + PW, y = ly(vals[i]);
+		d += (i === 0 ? `M${x0.toFixed(1)},${y.toFixed(1)}` : `V${y.toFixed(1)}`) + `H${x1.toFixed(1)}`;
+	}
+	return d;
+}
+const xs = th.map(lx);
+const tips = th.map((t, i) => `${fmt1(cm[i])}% medium · ${fmt1(cx_[i])}% xhigh|error above ${fmt1(t / 10)} cm|share of submissions`);
+const i1 = th.findIndex((t) => Math.abs(t - 10) < 0.2);
+/* right: lollipop of per-task change in the share above 1 cm */
+const tasks = sol.tasks as any[];
+const W2 = 420, L2 = 150, R2 = 16, T2 = 24, ROWH = 9, B2 = 30;
+const H2 = T2 + tasks.length * ROWH + B2;
+const PW2 = W2 - L2 - R2;
+const dmin = Math.min(...tasks.map((t) => t.delta)), dmax = Math.max(...tasks.map((t) => t.delta));
+const span = Math.max(Math.abs(dmin), Math.abs(dmax), 10);
+const dx = (d: number) => L2 + ((d + span) / (2 * span)) * PW2;
+const short = (id: string) => id.replace(/^robodojo-/, "").replace(/-i\d+-standard$/, "").replace(/-/g, " ");
+const nOnly = tasks.filter((t) => t.solved_xhigh && !t.solved_medium).length;
+---
+<div class="hchart sol">
+	<div class="panels">
+		<div class="panel">
+			<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Share of submissions whose position error exceeds a threshold, at medium and extra-high effort">
+				<text class="ttl" x={L} y={12}>Submissions above an error threshold</text>
+				{[0, 25, 50, 75, 100].map((p) => <g><line class="grid" x1={L} x2={L + PW} y1={ly(p)} y2={ly(p)} /><text class="ax" x={L - 6} y={ly(p) + 4} text-anchor="end">{p}%</text></g>)}
+				{[0.1, 0.3, 1, 3, 10].map((c) => <text class="ax" x={lx(c * 10)} y={H - 16} text-anchor="middle">{c} cm</text>)}
+				<text class="sub" x={L + PW / 2} y={H - 3} text-anchor="middle">largest waypoint miss in a submission, either arm, log scale</text>
+				<line class="axis" x1={L} x2={L + PW} y1={ly(0)} y2={ly(0)} />
+				<path d={step(cm)} fill="none" stroke={C.medium} stroke-width="2" stroke-linejoin="round" />
+				<path d={step(cx_)} fill="none" stroke={C.xhigh} stroke-width="2" stroke-linejoin="round" />
+				<line x1={lx(10)} x2={lx(10)} y1={T} y2={ly(0)} stroke="var(--ink-3)" stroke-dasharray="3 3" />
+				<circle cx={lx(10)} cy={ly(cm[i1])} r="4.5" fill={C.medium} stroke="var(--surface)" stroke-width="2" />
+				<circle cx={lx(10)} cy={ly(cx_[i1])} r="4.5" fill={C.xhigh} stroke="var(--surface)" stroke-width="2" />
+				<text class="val" x={lx(10) + 8} y={ly(cm[i1]) + 4}>{fmt1(cm[i1])}% medium</text>
+				<text class="val" x={lx(10) + 8} y={ly(cx_[i1]) + 4}>{fmt1(cx_[i1])}% xhigh</text>
+				<line class="hc-hair" x1={L} x2={L} y1={T} y2={ly(0)} />
+				<rect x={L} y={T} width={PW} height={PH} fill="transparent" data-xs={JSON.stringify(xs.map((v) => Math.round(v * 10) / 10))} data-tips={JSON.stringify(tips)} data-tip="" />
+			</svg>
+		</div>
+		<div class="panel">
+			<svg viewBox={`0 0 ${W2} ${H2}`} role="img" aria-label="Per-task change in the share of submissions above 1 cm, medium to extra-high effort">
+				<text class="ttl" x={0} y={12}>Change in the share above 1 cm, per task</text>
+				<line class="axis" x1={dx(0)} x2={dx(0)} y1={T2 - 4} y2={H2 - B2 + 4} />
+				{[-span, -span / 2, span / 2, span].map((d) => <g><line class="grid" x1={dx(d)} x2={dx(d)} y1={T2 - 4} y2={H2 - B2 + 4} /><text class="ax" x={dx(d)} y={H2 - B2 + 16} text-anchor="middle">{d > 0 ? "+" : ""}{Math.round(d)}</text></g>)}
+				<text class="ax" x={dx(0)} y={H2 - B2 + 16} text-anchor="middle">0</text>
+				<text class="sub" x={dx(0)} y={H2 - 3} text-anchor="middle">percentage points, xhigh minus medium</text>
+				{tasks.map((t, i) => {
+					const y = T2 + i * ROWH + ROWH / 2;
+					const only = t.solved_xhigh && !t.solved_medium;
+					const col = only ? C.only : C.xhigh;
+					const tip = `${t.delta > 0 ? "+" : ""}${fmt1(t.delta)} pp|${t.task}|medium ${fmt1(t.medium)}% of ${t.n_medium} · xhigh ${fmt1(t.xhigh)}% of ${t.n_xhigh}|${only ? "solved only at xhigh" : t.solved_xhigh && t.solved_medium ? "solved at both" : t.solved_medium ? "solved only at medium" : "failed at both"}`;
+					return (
+						<g>
+							<rect x={0} y={y - ROWH / 2} width={W2} height={ROWH} fill="transparent" data-tip={tip} />
+							<line x1={dx(0)} x2={dx(t.delta)} y1={y} y2={y} stroke={col} stroke-width="2" pointer-events="none" />
+							{only ? (
+								<rect class="mk" x={dx(t.delta) - 4} y={y - 4} width={8} height={8} transform={`rotate(45 ${dx(t.delta)} ${y})`} fill={col} stroke="var(--surface)" stroke-width="1.5" pointer-events="none" />
+							) : (
+								<circle class="mk" cx={dx(t.delta)} cy={y} r="4" fill={col} stroke="var(--surface)" stroke-width="1.5" pointer-events="none" />
+							)}
+						</g>
+					);
+				})}
+				<text class="lbl" x={L2 - 6} y={T2 + 8} text-anchor="end">{short(tasks[0].task)}</text>
+				<text class="lbl" x={L2 - 6} y={T2 + (tasks.length - 1) * ROWH + 8} text-anchor="end">{short(tasks[tasks.length - 1].task)}</text>
+			</svg>
+		</div>
+	</div>
+	<ul class="hc-legend">
+		<li><span class="sw line" style={`--c:${C.medium}`}></span>Medium effort ({sol.n_submissions.medium} submissions)</li>
+		<li><span class="sw line" style={`--c:${C.xhigh}`}></span>Extra-high effort ({sol.n_submissions.xhigh} submissions)</li>
+		<li><span class="sw dia" style={`--c:${C.only}`}></span>Solved only at extra-high effort ({nOnly} tasks)</li>
+		<li><span class="sw dot" style={`--c:${C.xhigh}`}></span>Other tasks</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view ({tasks.length} tasks)</summary>
+		<table>
+			<thead><tr><th>Task</th><th class="num">Medium, % above 1 cm</th><th class="num">n</th><th class="num">Xhigh, % above 1 cm</th><th class="num">n</th><th class="num">Change (pp)</th><th>Solved</th></tr></thead>
+			<tbody>{tasks.map((t) => <tr><td>{t.task}</td><td class="num">{fmt1(t.medium)}</td><td class="num">{t.n_medium}</td><td class="num">{fmt1(t.xhigh)}</td><td class="num">{t.n_xhigh}</td><td class="num">{t.delta > 0 ? "+" : ""}{fmt1(t.delta)}</td><td>{t.solved_medium && t.solved_xhigh ? "both" : t.solved_xhigh ? "xhigh only" : t.solved_medium ? "medium only" : "neither"}</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<script>import "../../scripts/hchart.ts";</script>
+<style>
+	.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+	@media (max-width: 720px) { .panels { grid-template-columns: 1fr; } }
+</style>

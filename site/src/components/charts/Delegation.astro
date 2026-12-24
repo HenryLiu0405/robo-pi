@@ -1,0 +1,47 @@
+---
+// How much of the task went to code: attempts -> wrote a script -> the script ran a feedback loop.
+import ev from "../../data/evidence.json";
+const { n, rows } = ev.delegation as { n: number; rows: { harness: string; script: number; loop: number }[] };
+const W = 760, LAB = 112, BARW = 400, TOP = 34, ROW = 54, BAR = 26;
+const H = TOP + rows.length * ROW + 4;
+const sx = (v: number) => (v / n) * BARW;
+const C = { all: "var(--rule)", script: "var(--other)", loop: "var(--accent)" };
+const pct = (v: number, d: number) => Math.round((v / d) * 100);
+---
+<div class="hchart deleg">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Of 237 Gemini attempts per coding harness, how many wrote a script and how many of those scripts ran a feedback loop">
+		<text class="ttl" x={LAB} y={14}>Gemini 4 Argon, {n} attempts per harness (79 tasks × 3 effort levels)</text>
+		{rows.map((r, i) => {
+			const y = TOP + i * ROW;
+			return (
+				<g>
+					<text class="lbl" x={0} y={y + BAR - 7}>{r.harness}</text>
+					<rect x={LAB} y={y} width={BARW} height={BAR} rx={4} style={`fill:${C.all}`} data-tip={`${n} attempts|${r.harness}`} />
+					<rect class="bar" x={LAB} y={y} width={sx(r.script)} height={BAR} rx={4} style={`fill:${C.script}`} data-tip={`${r.script} of ${n} attempts wrote a control script (${pct(r.script, n)}%)|${r.harness}`} />
+					<rect class="bar" x={LAB} y={y} width={sx(r.loop)} height={BAR} rx={4} style={`fill:${C.loop}`} data-tip={`${r.loop} of ${r.script} scripts ran a feedback loop (${pct(r.loop, r.script)}%)|${r.harness}|a loop that sends an action, reads feedback and branches on it`} />
+					<text class="val" x={LAB + sx(r.loop) / 2} y={y + BAR - 8} text-anchor="middle" style="fill:var(--surface);font-weight:700">{r.loop}</text>
+					<text class="val" x={LAB + sx(r.loop) + (sx(r.script) - sx(r.loop)) / 2} y={y + BAR - 8} text-anchor="middle" style="fill:var(--surface);font-weight:700">{r.script - r.loop}</text>
+					<text class="val" x={LAB + sx(r.script) + (BARW - sx(r.script)) / 2} y={y + BAR - 8} text-anchor="middle">{n - r.script}</text>
+					<text class="val" x={LAB + BARW + 10} y={y + BAR - 8}>{pct(r.script, n)}% wrote a script · {pct(r.loop, r.script)}% of them looped</text>
+				</g>
+			);
+		})}
+	</svg>
+	<ul class="hc-legend">
+		<li><span class="sw" style={`--c:${C.loop}`}></span>Script with a feedback loop: sends an action, reads feedback, branches</li>
+		<li><span class="sw" style={`--c:${C.script}`}></span>Script with a fixed sequence of moves</li>
+		<li><span class="sw" style={`--c:${C.all}`}></span>No script</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Harness</th><th class="num">Attempts</th><th class="num">Wrote a script</th><th class="num">Script with a feedback loop</th></tr></thead>
+			<tbody>{rows.map((r) => <tr><td>{r.harness}</td><td class="num">{n}</td><td class="num">{r.script} ({pct(r.script, n)}%)</td><td class="num">{r.loop} ({pct(r.loop, r.script)}% of scripts)</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<style>
+	.deleg .val { font-size: 11.5px; }
+	@media (max-width: 34rem) { .deleg .ttl { font-size: 12px; } }
+</style>
+<script>import "../../scripts/hchart.ts";</script>

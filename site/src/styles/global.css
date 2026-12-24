@@ -1,8 +1,10 @@
 @import "@fontsource-variable/nunito/index.css";
+@import "@fontsource-variable/public-sans/index.css";
 @import "@fontsource-variable/red-hat-mono/index.css";
 @import "./tokens.css";
 @import "./theme.css";
 @import "./chart-tip.css";
+@import "./hchart.css";
 
 *,
 *::before,
@@ -22,8 +24,8 @@ body {
 	color: var(--ink);
 	font-family: var(--font-serif);
 	font-size: var(--text-body);
-	font-weight: 430;
-	line-height: 1.66;
+	font-weight: 400;
+	line-height: 1.7;
 	font-kerning: normal;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
@@ -66,6 +68,13 @@ svg {
 
 .flow > .wide {
 	grid-column: wide;
+}
+
+/* With the fixed table of contents on the left, keep wide figures clear of its rail. */
+@media (min-width: 64rem) {
+	.has-toc > .flow {
+		--wide: min(68rem, calc(100% - 11rem));
+	}
 }
 
 .flow > .full {
@@ -233,4 +242,11 @@ main.prose.prose > :is(h2, h3, h4, .section-head) + * {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/* Tables sit on the text column like every other figure. */
+main.prose.prose > table {
+	width: auto;
+	max-width: 100%;
+	justify-self: start;
 }

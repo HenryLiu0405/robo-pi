@@ -1,0 +1,455 @@
+{
+ "source": "P15: pi-embodied-v0.5 (robodojo-build-tower-i00-standar__YPxrmZC, verifier live.mp4, 181 frames) vs native-pi (\u2026__N38Yjck, images read by the model from its session log); both Gemini 4 Argon medium, seed 0, initial state d362e158a85a88b0 Robo-Pi frame times: each submit's steps are shown from the submit time, spread over at most 40 s (the simulator executes a submit at once; see tower-clocks.json for the event times).",
+ "genericPi": {
+  "end": 3602.4,
+  "turns": 70,
+  "submits": 14,
+  "controlSteps": 929,
+  "success": 0,
+  "frames": [
+   {
+    "t": 0.0,
+    "src": "/img/tower/gp-01.jpg",
+    "file": "cam_head.png"
+   },
+   {
+    "t": 564.8,
+    "src": "/img/tower/gp-04.jpg",
+    "file": "s1_grab.png"
+   },
+   {
+    "t": 646.6,
+    "src": "/img/tower/gp-05.jpg",
+    "file": "s2_base_pillars.png"
+   },
+   {
+    "t": 813.6,
+    "src": "/img/tower/gp-06.jpg",
+    "file": "s2_home_head.png"
+   },
+   {
+    "t": 1001.5,
+    "src": "/img/tower/gp-07.jpg",
+    "file": "s3_long_board_placed.png"
+   },
+   {
+    "t": 1589.3,
+    "src": "/img/tower/gp-12.jpg",
+    "file": "s4_middle_done.png"
+   },
+   {
+    "t": 1759.8,
+    "src": "/img/tower/gp-13.jpg",
+    "file": "s4_home_head.png"
+   },
+   {
+    "t": 2168.8,
+    "src": "/img/tower/gp-14.jpg",
+    "file": "s5_short_board_done.png"
+   },
+   {
+    "t": 2460.9,
+    "src": "/img/tower/gp-15.jpg",
+    "file": "s6_after_p1.png"
+   },
+   {
+    "t": 2590.9,
+    "src": "/img/tower/gp-16.jpg",
+    "file": "s6b_home.png"
+   },
+   {
+    "t": 2913.4,
+    "src": "/img/tower/gp-17.jpg",
+    "file": "s7_base_rebuilt.png"
+   },
+   {
+    "t": 3253.3,
+    "src": "/img/tower/gp-18.jpg",
+    "file": "s8_middle_done.png"
+   },
+   {
+    "t": 3379.9,
+    "src": "/img/tower/gp-19.jpg",
+    "file": "s8_home.png"
+   },
+   {
+    "t": 3550.1,
+    "src": "/img/tower/gp-20.jpg",
+    "file": "s9_lifted.png"
+   }
+  ]
+ },
+ "roboPi": {
+  "end": 1780.6,
+  "turns": 49,
+  "submits": 7,
+  "controlSteps": 898,
+  "success": 1,
+  "frames": [
+   {
+    "t": 0.0,
+    "src": "/img/tower/rp-0000.jpg"
+   },
+   {
+    "t": 782.9,
+    "src": "/img/tower/rp-0002.jpg"
+   },
+   {
+    "t": 785.5,
+    "src": "/img/tower/rp-0004.jpg"
+   },
+   {
+    "t": 788.2,
+    "src": "/img/tower/rp-0006.jpg"
+   },
+   {
+    "t": 790.9,
+    "src": "/img/tower/rp-0008.jpg"
+   },
+   {
+    "t": 793.5,
+    "src": "/img/tower/rp-0010.jpg"
+   },
+   {
+    "t": 796.2,
+    "src": "/img/tower/rp-0012.jpg"
+   },
+   {
+    "t": 798.9,
+    "src": "/img/tower/rp-0014.jpg"
+   },
+   {
+    "t": 801.5,
+    "src": "/img/tower/rp-0016.jpg"
+   },
+   {
+    "t": 804.2,
+    "src": "/img/tower/rp-0018.jpg"
+   },
+   {
+    "t": 806.9,
+    "src": "/img/tower/rp-0020.jpg"
+   },
+   {
+    "t": 809.5,
+    "src": "/img/tower/rp-0022.jpg"
+   },
+   {
+    "t": 812.2,
+    "src": "/img/tower/rp-0024.jpg"
+   },
+   {
+    "t": 814.9,
+    "src": "/img/tower/rp-0026.jpg"
+   },
+   {
+    "t": 817.5,
+    "src": "/img/tower/rp-0028.jpg"
+   },
+   {
+    "t": 820.2,
+    "src": "/img/tower/rp-0030.jpg"
+   },
+   {
+    "t": 854.6,
+    "src": "/img/tower/rp-0032.jpg"
+   },
+   {
+    "t": 857.4,
+    "src": "/img/tower/rp-0034.jpg"
+   },
+   {
+    "t": 860.3,
+    "src": "/img/tower/rp-0036.jpg"
+   },
+   {
+    "t": 863.1,
+    "src": "/img/tower/rp-0038.jpg"
+   },
+   {
+    "t": 866.0,
+    "src": "/img/tower/rp-0040.jpg"
+   },
+   {
+    "t": 868.8,
+    "src": "/img/tower/rp-0042.jpg"
+   },
+   {
+    "t": 871.7,
+    "src": "/img/tower/rp-0044.jpg"
+   },
+   {
+    "t": 874.3,
+    "src": "/img/tower/rp-0046.jpg"
+   },
+   {
+    "t": 877.1,
+    "src": "/img/tower/rp-0048.jpg"
+   },
+   {
+    "t": 880.0,
+    "src": "/img/tower/rp-0050.jpg"
+   },
+   {
+    "t": 882.8,
+    "src": "/img/tower/rp-0052.jpg"
+   },
+   {
+    "t": 885.7,
+    "src": "/img/tower/rp-0054.jpg"
+   },
+   {
+    "t": 888.6,
+    "src": "/img/tower/rp-0056.jpg"
+   },
+   {
+    "t": 891.4,
+    "src": "/img/tower/rp-0058.jpg"
+   },
+   {
+    "t": 928.0,
+    "src": "/img/tower/rp-0060.jpg"
+   },
+   {
+    "t": 930.9,
+    "src": "/img/tower/rp-0062.jpg"
+   },
+   {
+    "t": 933.7,
+    "src": "/img/tower/rp-0064.jpg"
+   },
+   {
+    "t": 936.5,
+    "src": "/img/tower/rp-0066.jpg"
+   },
+   {
+    "t": 939.3,
+    "src": "/img/tower/rp-0068.jpg"
+   },
+   {
+    "t": 942.1,
+    "src": "/img/tower/rp-0070.jpg"
+   },
+   {
+    "t": 944.9,
+    "src": "/img/tower/rp-0072.jpg"
+   },
+   {
+    "t": 947.8,
+    "src": "/img/tower/rp-0074.jpg"
+   },
+   {
+    "t": 950.6,
+    "src": "/img/tower/rp-0076.jpg"
+   },
+   {
+    "t": 953.4,
+    "src": "/img/tower/rp-0078.jpg"
+   },
+   {
+    "t": 956.2,
+    "src": "/img/tower/rp-0080.jpg"
+   },
+   {
+    "t": 959.0,
+    "src": "/img/tower/rp-0082.jpg"
+   },
+   {
+    "t": 961.8,
+    "src": "/img/tower/rp-0084.jpg"
+   },
+   {
+    "t": 964.7,
+    "src": "/img/tower/rp-0086.jpg"
+   },
+   {
+    "t": 1035.1,
+    "src": "/img/tower/rp-0088.jpg"
+   },
+   {
+    "t": 1038.0,
+    "src": "/img/tower/rp-0090.jpg"
+   },
+   {
+    "t": 1040.8,
+    "src": "/img/tower/rp-0092.jpg"
+   },
+   {
+    "t": 1043.7,
+    "src": "/img/tower/rp-0094.jpg"
+   },
+   {
+    "t": 1046.5,
+    "src": "/img/tower/rp-0096.jpg"
+   },
+   {
+    "t": 1049.4,
+    "src": "/img/tower/rp-0098.jpg"
+   },
+   {
+    "t": 1052.2,
+    "src": "/img/tower/rp-0100.jpg"
+   },
+   {
+    "t": 1055.1,
+    "src": "/img/tower/rp-0102.jpg"
+   },
+   {
+    "t": 1058.0,
+    "src": "/img/tower/rp-0104.jpg"
+   },
+   {
+    "t": 1060.8,
+    "src": "/img/tower/rp-0106.jpg"
+   },
+   {
+    "t": 1063.7,
+    "src": "/img/tower/rp-0108.jpg"
+   },
+   {
+    "t": 1066.5,
+    "src": "/img/tower/rp-0110.jpg"
+   },
+   {
+    "t": 1069.4,
+    "src": "/img/tower/rp-0112.jpg"
+   },
+   {
+    "t": 1072.2,
+    "src": "/img/tower/rp-0114.jpg"
+   },
+   {
+    "t": 1258.6,
+    "src": "/img/tower/rp-0116.jpg"
+   },
+   {
+    "t": 1261.2,
+    "src": "/img/tower/rp-0118.jpg"
+   },
+   {
+    "t": 1263.7,
+    "src": "/img/tower/rp-0120.jpg"
+   },
+   {
+    "t": 1266.3,
+    "src": "/img/tower/rp-0122.jpg"
+   },
+   {
+    "t": 1268.9,
+    "src": "/img/tower/rp-0124.jpg"
+   },
+   {
+    "t": 1271.4,
+    "src": "/img/tower/rp-0126.jpg"
+   },
+   {
+    "t": 1274.0,
+    "src": "/img/tower/rp-0128.jpg"
+   },
+   {
+    "t": 1276.5,
+    "src": "/img/tower/rp-0130.jpg"
+   },
+   {
+    "t": 1279.1,
+    "src": "/img/tower/rp-0132.jpg"
+   },
+   {
+    "t": 1281.7,
+    "src": "/img/tower/rp-0134.jpg"
+   },
+   {
+    "t": 1284.0,
+    "src": "/img/tower/rp-0136.jpg"
+   },
+   {
+    "t": 1286.5,
+    "src": "/img/tower/rp-0138.jpg"
+   },
+   {
+    "t": 1289.1,
+    "src": "/img/tower/rp-0140.jpg"
+   },
+   {
+    "t": 1291.7,
+    "src": "/img/tower/rp-0142.jpg"
+   },
+   {
+    "t": 1294.2,
+    "src": "/img/tower/rp-0144.jpg"
+   },
+   {
+    "t": 1296.8,
+    "src": "/img/tower/rp-0146.jpg"
+   },
+   {
+    "t": 1387.3,
+    "src": "/img/tower/rp-0148.jpg"
+   },
+   {
+    "t": 1389.8,
+    "src": "/img/tower/rp-0150.jpg"
+   },
+   {
+    "t": 1392.3,
+    "src": "/img/tower/rp-0152.jpg"
+   },
+   {
+    "t": 1394.8,
+    "src": "/img/tower/rp-0154.jpg"
+   },
+   {
+    "t": 1397.3,
+    "src": "/img/tower/rp-0156.jpg"
+   },
+   {
+    "t": 1399.8,
+    "src": "/img/tower/rp-0158.jpg"
+   },
+   {
+    "t": 1402.3,
+    "src": "/img/tower/rp-0160.jpg"
+   },
+   {
+    "t": 1404.8,
+    "src": "/img/tower/rp-0162.jpg"
+   },
+   {
+    "t": 1407.3,
+    "src": "/img/tower/rp-0164.jpg"
+   },
+   {
+    "t": 1409.8,
+    "src": "/img/tower/rp-0166.jpg"
+   },
+   {
+    "t": 1412.3,
+    "src": "/img/tower/rp-0168.jpg"
+   },
+   {
+    "t": 1414.8,
+    "src": "/img/tower/rp-0170.jpg"
+   },
+   {
+    "t": 1417.3,
+    "src": "/img/tower/rp-0172.jpg"
+   },
+   {
+    "t": 1419.8,
+    "src": "/img/tower/rp-0174.jpg"
+   },
+   {
+    "t": 1422.3,
+    "src": "/img/tower/rp-0176.jpg"
+   },
+   {
+    "t": 1424.8,
+    "src": "/img/tower/rp-0178.jpg"
+   },
+   {
+    "t": 1524.1,
+    "src": "/img/tower/rp-0180.jpg"
+   }
+  ]
+ }
+}

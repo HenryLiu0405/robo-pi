@@ -1,0 +1,36 @@
+---
+// Success rate by the attempt's median model latency: the world keeps moving while the model thinks.
+import post from "../../data/post.json";
+const lat = (post as any).latency.map((b: any) => ({ ...b, rate: b.successes / b.n })) as { label: string; n: number; successes: number; rate: number }[];
+const W = 760, H = 250, PAD = { l: 60, r: 40, t: 34, b: 44 }, yMax = 0.5;
+const xs = lat.map((_, i) => PAD.l + (i * (W - PAD.l - PAD.r)) / (lat.length - 1));
+const ys = lat.map((b) => PAD.t + (1 - b.rate / yMax) * (H - PAD.t - PAD.b));
+const line = xs.map((x, i) => `${i ? "L" : "M"}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(" ");
+const area = `${line} L${xs.at(-1)!.toFixed(1)} ${H - PAD.b} L${xs[0].toFixed(1)} ${H - PAD.b} Z`;
+const pct = (v: number) => Math.round(v * 100);
+const total = lat.reduce((a, b) => a + b.n, 0);
+---
+<div class="hchart lat">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={"Success rate by median model latency: " + lat.map((b) => `${b.label} ${pct(b.rate)}%`).join(", ")}>
+		<text class="ttl" x={PAD.l} y={14}>Success rate by the attempt's median wait per model request</text>
+		{[0, 0.25, 0.5].map((v) => { const y = PAD.t + (1 - v / yMax) * (H - PAD.t - PAD.b); return <g><line class="grid" x1={PAD.l - 6} x2={W - PAD.r} y1={y} y2={y} /><text class="ax" x={PAD.l - 12} y={y + 4} text-anchor="end">{pct(v)}%</text></g>; })}
+		<path d={area} style="fill:var(--other-wash)" />
+		<path d={line} style="fill:none;stroke:var(--other);stroke-width:3;stroke-linejoin:round" />
+		{lat.map((b, i) => (
+			<g data-tip={`${b.successes} of ${b.n.toLocaleString("en-US")} attempts succeeded (${pct(b.rate)}%)|median wait per model request ${b.label}`}>
+				<circle class="mk" cx={xs[i]} cy={ys[i]} r={6} style="fill:var(--other)" />
+				<text class="val" x={xs[i]} y={ys[i] - 14} text-anchor="middle" style="font-size:16px;font-weight:800;fill:var(--ink)">{pct(b.rate)}%</text>
+				<text class="lbl" x={xs[i]} y={H - PAD.b + 20} text-anchor="middle">{b.label}</text>
+				<text class="ax" x={xs[i]} y={H - PAD.b + 36} text-anchor="middle">n = {b.n.toLocaleString("en-US")}</text>
+			</g>
+		))}
+	</svg>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Median wait per request</th><th class="num">Attempts</th><th class="num">Succeeded</th><th class="num">Rate</th></tr></thead>
+			<tbody>{lat.map((b) => <tr><td>{b.label}</td><td class="num">{b.n}</td><td class="num">{b.successes}</td><td class="num">{pct(b.rate)}%</td></tr>)}<tr><td>All</td><td class="num">{total}</td><td class="num">{lat.reduce((a, b) => a + b.successes, 0)}</td><td class="num">{pct(lat.reduce((a, b) => a + b.successes, 0) / total)}%</td></tr></tbody>
+		</table>
+	</details>
+</div>
+<script>import "../../scripts/hchart.ts";</script>

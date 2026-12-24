@@ -1,7 +1,7 @@
 ---
 interface Props {
 	n: number | string;
-	claim: string;
+	claim?: string;
 	caption?: string;
 	width?: "text" | "wide" | "full";
 	id?: string;
@@ -14,7 +14,7 @@ const { n, claim, caption, width = "text", id } = Astro.props;
 	<div class="fig-body"><slot /></div>
 	<figcaption>
 		<span class="fig-n">Figure {n}</span>
-		<span class="fig-claim">{claim}</span>
+		{claim && <span class="fig-claim">{claim}</span>}
 		{caption && <span class="fig-text"> {caption}</span>}
 	</figcaption>
 </figure>

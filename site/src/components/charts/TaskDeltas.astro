@@ -1,0 +1,55 @@
+---
+import charts from "../../data/charts.json";
+import { fmt1 } from "./chartlib";
+const { sol } = charts as any;
+const tasks = sol.tasks as any[];
+const C = { xhigh: "var(--hue-fast)", only: "var(--h-coral)" };
+const W = 760, L = 200, R = 24, T = 26, ROWH = 14, B = 34;
+const H = T + tasks.length * ROWH + B;
+const PW = W - L - R;
+const dmin = Math.min(...tasks.map((t) => t.delta)), dmax = Math.max(...tasks.map((t) => t.delta));
+const span = Math.max(Math.abs(dmin), Math.abs(dmax), 10);
+const dx = (d: number) => L + ((d + span) / (2 * span)) * PW;
+const short = (id: string) => id.replace(/^robodojo-/, "").replace(/-i\d+-standard$/, "").replace(/-/g, " ");
+const nOnly = tasks.filter((t) => t.solved_xhigh && !t.solved_medium).length;
+---
+<div class="hchart tdelta">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Per-task change in the share of submissions with a waypoint miss above 1 cm, extra-high minus medium effort">
+		<text class="ttl" x={0} y={12}>Change in the share of submissions above 1 cm, per task</text>
+		<line class="axis" x1={dx(0)} x2={dx(0)} y1={T - 4} y2={H - B + 4} />
+		{[-span, -span / 2, span / 2, span].map((d) => <g><line class="grid" x1={dx(d)} x2={dx(d)} y1={T - 4} y2={H - B + 4} /><text class="ax" x={dx(d)} y={H - B + 16} text-anchor="middle">{d > 0 ? "+" : ""}{Math.round(d)}</text></g>)}
+		<text class="ax" x={dx(0)} y={H - B + 16} text-anchor="middle">0</text>
+		<text class="sub" x={dx(0)} y={H - 4} text-anchor="middle">percentage points, extra-high minus medium</text>
+		{tasks.map((t, i) => {
+			const y = T + i * ROWH + ROWH / 2;
+			const only = t.solved_xhigh && !t.solved_medium;
+			const col = only ? C.only : C.xhigh;
+			const tip = `${t.delta > 0 ? "+" : ""}${fmt1(t.delta)} pp|${t.task}|medium ${fmt1(t.medium)}% of ${t.n_medium} · xhigh ${fmt1(t.xhigh)}% of ${t.n_xhigh}|${only ? "solved only at extra-high" : t.solved_xhigh && t.solved_medium ? "solved at both" : t.solved_medium ? "solved only at medium" : "failed at both"}`;
+			return (
+				<g>
+					<rect x={0} y={y - ROWH / 2} width={W} height={ROWH} fill="transparent" data-tip={tip} />
+					<text class="ax" x={L - 8} y={y + 4} text-anchor="end">{short(t.task)}</text>
+					<line x1={dx(0)} x2={dx(t.delta)} y1={y} y2={y} stroke={col} stroke-width="2" pointer-events="none" />
+					{only ? (
+						<rect class="mk" x={dx(t.delta) - 4} y={y - 4} width={8} height={8} transform={`rotate(45 ${dx(t.delta)} ${y})`} fill={col} stroke="var(--surface)" stroke-width="1.5" pointer-events="none" />
+					) : (
+						<circle class="mk" cx={dx(t.delta)} cy={y} r="4" fill={col} stroke="var(--surface)" stroke-width="1.5" pointer-events="none" />
+					)}
+				</g>
+			);
+		})}
+	</svg>
+	<ul class="hc-legend">
+		<li><span class="sw dot" style={`--c:${C.xhigh}`}></span>Share fell or rose at extra-high effort</li>
+		<li><span class="sw dia" style={`--c:${C.only}`}></span>Solved only at extra-high effort ({nOnly} tasks)</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view ({tasks.length} tasks)</summary>
+		<table>
+			<thead><tr><th>Task</th><th class="num">Medium, % above 1 cm</th><th class="num">n</th><th class="num">Xhigh, % above 1 cm</th><th class="num">n</th><th class="num">Change (pp)</th><th>Solved</th></tr></thead>
+			<tbody>{tasks.map((t) => <tr><td>{t.task}</td><td class="num">{fmt1(t.medium)}</td><td class="num">{t.n_medium}</td><td class="num">{fmt1(t.xhigh)}</td><td class="num">{t.n_xhigh}</td><td class="num">{t.delta > 0 ? "+" : ""}{fmt1(t.delta)}</td><td>{t.solved_medium && t.solved_xhigh ? "both" : t.solved_xhigh ? "xhigh only" : t.solved_medium ? "medium only" : "neither"}</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<style>.tdelta .ax { font-size: 10.5px; }</style>
+<script>import "../../scripts/hchart.ts";</script>

@@ -1,0 +1,79 @@
+---
+import charts from "../../data/charts.json";
+import { HUE, fmt1 } from "./chartlib";
+const { tax, twin } = charts as any;
+const BAR = 14, GAP = 2, GROUP_PAD = 18, LEFT = 10, TOP = 56, RIGHT = 44, W = 560;
+const PW = W - LEFT - RIGHT;
+const x = (v: number) => LEFT + (v / 100) * PW;
+type Panel = { title: string; sub: string; groups: { label: string; bars: { name: string; v: number; n?: number }[] }[]; series: string[] };
+const left: Panel = {
+	title: "Coding harnesses, 79 tasks",
+	sub: `Share of ${tax.n} attempts`,
+	series: tax.harnesses,
+	groups: tax.items.map((it: any) => ({ label: it.label, bars: tax.harnesses.map((h: string, i: number) => ({ name: h, v: it.values[i] })) })),
+};
+const right: Panel = {
+	title: "Sol pip-installs the simulator",
+	sub: "Share of RoboCasa365 attempts, by model",
+	series: twin.harnesses,
+	groups: twin.models.map((row: any) => ({ label: row.label, bars: twin.harnesses.map((h: string, i: number) => ({ name: h, v: row.values[i], n: row.n[i] })) })),
+};
+function layout(p: Panel) {
+	let y = TOP;
+	const rows: any[] = [];
+	for (const g of p.groups) {
+		const y0 = y;
+		g.bars.forEach((b, i) => { rows.push({ ...b, y: y0 + i * (BAR + GAP), group: g.label }); });
+		y = y0 + g.bars.length * (BAR + GAP) - GAP;
+		rows.push({ label: g.label, ly: y0 - 6 });
+		y += GROUP_PAD + 14;
+	}
+	return { rows, H: y - GROUP_PAD + 4 };
+}
+const L = layout(left), R = layout(right);
+---
+<div class="hchart tax">
+	<div class="panels">
+		{[{ p: left, l: L }, { p: right, l: R }].map(({ p, l }) => (
+			<div class="panel">
+				<svg viewBox={`0 0 ${W} ${l.H}`} role="img" aria-label={`${p.title}: ${p.sub}`}>
+					<text class="ttl" x={LEFT} y={12}>{p.title}</text>
+					<text class="sub" x={LEFT} y={27}>{p.sub}</text>
+					{[25, 50, 75, 100].map((t) => <line class="grid" x1={x(t)} x2={x(t)} y1={TOP - 4} y2={l.H - 14} />)}
+					{[0, 50, 100].map((t) => <text class="ax" x={x(t)} y={l.H - 2} text-anchor={t === 0 ? "start" : t === 100 ? "end" : "middle"}>{t}%</text>)}
+					<line class="axis" x1={x(0)} x2={x(0)} y1={TOP - 4} y2={l.H - 14} />
+					{l.rows.map((r: any) => r.label !== undefined ? (
+						<text class="lbl" x={LEFT} y={r.ly}>{r.label}</text>
+					) : (
+						<g>
+							<rect class="bar" x={x(0)} y={r.y} width={Math.max(0, x(r.v) - x(0))} height={BAR} rx={r.v > 0 ? 4 : 0} style={`fill:${HUE[r.name]}`}
+								data-tip={`${fmt1(r.v)}%|${r.name}|${r.group}${r.n ? ` · n=${r.n}` : ""}`} />
+							{r.v > 0 && <rect x={x(0)} y={r.y} width={Math.min(4, x(r.v) - x(0))} height={BAR} style={`fill:${HUE[r.name]}`} pointer-events="none" />}
+							<text class="val" x={x(r.v) + 5} y={r.y + BAR - 3}>{fmt1(r.v)}%</text>
+						</g>
+					))}
+				</svg>
+			</div>
+		))}
+	</div>
+	<ul class="hc-legend">
+		{tax.harnesses.map((h: string) => <li><span class="sw" style={`--c:${HUE[h]}`}></span>{h}</li>)}
+	</ul>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Behaviour</th>{tax.harnesses.map((h: string) => <th class="num">{h}</th>)}</tr></thead>
+			<tbody>{tax.items.map((it: any) => <tr><td>{it.label}</td>{it.values.map((v: number) => <td class="num">{fmt1(v)}%</td>)}</tr>)}</tbody>
+		</table>
+		<table>
+			<thead><tr><th>Sol pip-installs the simulator</th>{twin.harnesses.map((h: string) => <th class="num">{h}</th>)}<th class="num">n</th></tr></thead>
+			<tbody>{twin.models.map((row: any) => <tr><td>{row.label}</td>{row.values.map((v: number) => <td class="num">{fmt1(v)}%</td>)}<td class="num">{row.n[0]}</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<script>import "../../scripts/hchart.ts";</script>
+<style>
+	.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+	@media (max-width: 720px) { .panels { grid-template-columns: 1fr; } }
+	.panel { position: relative; }
+</style>
