@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="film.css"><style>
+body{margin:0;background:#1b160e}#s{position:relative;width:2000px;height:1200px;background:#1b160e;overflow:hidden;font:500 104px/1 "RP Mono";color:#f4efe2;white-space:pre}
+#b{position:absolute;left:0;right:0;top:0;height:132px;background:#3a3122}#b i{position:absolute;top:48px;width:36px;height:36px;border-radius:50%;background:#9c8d6e}
+.l{position:absolute;left:110px}.d{color:#c3b698}.g{color:#80c271}.c{display:inline-block;width:56px;height:112px;margin:-14px 0 -22px 8px;background:#f4efe2}
+</style><div id="s"><div id="b"><i style="left:60px"></i><i style="left:120px"></i><i style="left:180px"></i></div></div><script>
+/* what a coding harness is for, in five lines: a request, three uses of the computer, a result. The three tools are Pi's own names; the request and the file are an example. The cursor block is away while a line types: the renderer averages a few moments of each frame, which would show it twice. */
+var LINES = [[0, "> ", "fix the failing test"], [1.875, "read ", "app.py"], [2.5, "edit ", "app.py"], [3.125, "bash ", "pytest"], [3.75, "\u2713 ", "tests pass"]], s = document.getElementById("s"), els = LINES.map(function (q, i) { var e = document.createElement("div"); e.className = "l"; e.style.top = 226 + i * 184 + "px"; s.appendChild(e); return e; });
+function seek(t) { var last = 0; LINES.forEach(function (q, i) { if (t >= q[0] - 1e-6) last = i; });
+  LINES.forEach(function (q, i) { var full = q[1] + q[2], n = i === 0 ? full.length : i === 4 ? (t >= q[0] - 1e-6 ? full.length : 0) : Math.floor(full.length * Math.min(1, Math.max(0, (t - q[0]) / .42))), a = q[1].slice(0, n), b = full.slice(q[1].length, Math.max(q[1].length, n)), cur = i === last && i < 4 && (i === 0 || n === 0 || n === full.length);
+    els[i].innerHTML = '<span class="' + (i === 0 ? "d" : i === 4 ? "g" : "") + '">' + a.replace(">", "&gt;") + '</span><span class="' + (i === 0 || i === 4 ? "" : "d") + '">' + b + "</span>" + (cur ? '<i class="c"></i>' : ""); }); }
+</script>

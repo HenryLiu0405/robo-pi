@@ -1,0 +1,12 @@
+# downloaded by setup.sh and sound/make.sh
+/node_modules
+/scene/assets
+/sound/vsco
+# made by the scripts
+/build
+/scene/frames
+/scene/opening.json
+/scene/cam_*.json
+__pycache__
+# recordings, which are not published
+/footage
