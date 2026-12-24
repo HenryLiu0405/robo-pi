@@ -1,0 +1,43 @@
+---
+// Who drove the robot on the 66 realtime attempts: the controller service, a self-started process, or a loop inside a cell.
+import ev from "../../data/evidence.json";
+const { n, rows } = ev.realtime as { n: number; rows: { model: string; bg: number; both: number; loop: number; neither: number }[] };
+const W = 760, LAB = 138, CELL = 34, GAP = 3, TOP = 30, ROW = 36, BAR = 22;
+const SVC = LAB + n * (CELL + GAP) + 30;
+const H = TOP + rows.length * ROW + 6;
+const C = { bg: "var(--accent)", both: "var(--accent-ink)", loop: "var(--other)", neither: "var(--rule-strong)", svc: "var(--h-coral)" };
+const tot = rows.reduce((a, r) => ({ bg: a.bg + r.bg, both: a.both + r.both, loop: a.loop + r.loop, neither: a.neither + r.neither }), { bg: 0, both: 0, loop: 0, neither: 0 });
+---
+<div class="hchart rtc">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="For each model, how its 11 realtime attempts drove the robot; none used the controller service">
+		<text class="ttl" x={LAB} y={14}>{n} realtime attempts per model</text>
+		<text class="ttl" x={SVC} y={14} style="fill:var(--h-coral-ink)">Used the service</text>
+		{rows.map((r, i) => {
+			const y = TOP + i * ROW;
+			const cells = [...Array(r.bg).fill("bg"), ...Array(r.both).fill("both"), ...Array(r.loop).fill("loop"), ...Array(r.neither).fill("neither")];
+			const tip = { bg: "own background process only", both: "own background process and an in-cell loop", loop: "loop inside a cell only", neither: "neither (scripts run in the foreground)" } as any;
+			return (
+				<g>
+					<text class="lbl" x={0} y={y + BAR - 6}>{r.model}</text>
+					{cells.map((k, j) => <rect class="bar" x={LAB + j * (CELL + GAP)} y={y} width={CELL} height={BAR} rx={3} style={`fill:${(C as any)[k]}`} data-tip={`${tip[k]}|${r.model} · attempt ${j + 1} of ${n}`} />)}
+					<text class="val" x={SVC + 18} y={y + BAR - 6} text-anchor="middle" style="fill:var(--h-coral-ink);font-weight:800;font-size:14px">0</text>
+					<text class="val" x={SVC + 34} y={y + BAR - 6} style="fill:var(--ink-3)">of {n}</text>
+				</g>
+			);
+		})}
+	</svg>
+	<ul class="hc-legend">
+		<li><span class="sw" style={`--c:${C.bg}`}></span>Started its own background process ({tot.bg})</li>
+		<li><span class="sw" style={`--c:${C.both}`}></span>Background process and an in-cell loop ({tot.both})</li>
+		<li><span class="sw" style={`--c:${C.loop}`}></span>Loop inside a cell only ({tot.loop})</li>
+		<li><span class="sw" style={`--c:${C.neither}`}></span>Neither ({tot.neither})</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Model</th><th class="num">Service</th><th class="num">Own process only</th><th class="num">Process + loop</th><th class="num">Loop only</th><th class="num">Neither</th></tr></thead>
+			<tbody>{rows.map((r) => <tr><td>{r.model}</td><td class="num">0</td><td class="num">{r.bg}</td><td class="num">{r.both}</td><td class="num">{r.loop}</td><td class="num">{r.neither}</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<script>import "../../scripts/hchart.ts";</script>

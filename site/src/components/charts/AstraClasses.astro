@@ -1,0 +1,54 @@
+---
+// Model calls per trial before and after the first action, by outcome class, on the 50 matched RoboDojo tasks.
+import ev from "../../data/evidence.json";
+import { fmt1 } from "./chartlib";
+const { rows } = ev.astraClasses as { rows: { label: string; n: number; codex: [number, number]; robopi: [number, number]; fewerBefore: number; moreAfter: number }[] };
+const W = 770, LAB = 150, GAP = 36, TOP = 44, ROW = 48, COLW = 260;
+const cx = [LAB, LAB + COLW + GAP];
+const per = (r: any, h: "codex" | "robopi", i: 0 | 1) => r[h][i] / r.n;
+const max = Math.max(...rows.flatMap((r) => [per(r, "codex", 0), per(r, "robopi", 0), per(r, "codex", 1), per(r, "robopi", 1)])) * 1.08;
+const sx = (v: number) => (v / max) * COLW;
+const H = TOP + rows.length * ROW;
+const C = { codex: "var(--other)", robopi: "var(--accent)" };
+---
+<div class="hchart astc">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Model calls per trial before and after the first action, native Codex versus Robo-Pi, split by whether each task was solved in both, one or neither harness">
+		<text class="ttl" x={cx[0]} y={14}>Calls before the first action</text>
+		<text class="ttl" x={cx[1]} y={14}>Calls after the first action</text>
+		<text class="sub" x={cx[0]} y={30}>mean per trial · GPT-6.3 Astra · 50 RoboDojo tasks with matching starts</text>
+		{rows.map((r, i) => {
+			const y = TOP + i * ROW + 14;
+			return (
+				<g>
+					<text class="lbl" x={0} y={y + 4}>{r.label}</text>
+					<text class="ax" x={0} y={y + 20}>n = {r.n}</text>
+					{([0, 1] as const).map((k) => {
+						const a = per(r, "codex", k), b = per(r, "robopi", k);
+						const x0 = cx[k], note = k === 0 ? `Robo-Pi fewer on ${r.fewerBefore} of ${r.n} tasks` : `Robo-Pi more on ${r.moreAfter} of ${r.n} tasks`;
+						return (
+							<g data-tip={`${r.label} (${r.n} tasks)|Codex ${fmt1(a)} vs Robo-Pi ${fmt1(b)} calls per trial ${k === 0 ? "before" : "after"} the first action|${note}`}>
+								<line x1={x0 + sx(Math.min(a, b))} x2={x0 + sx(Math.max(a, b))} y1={y} y2={y} style="stroke:var(--rule-strong);stroke-width:2" />
+								<circle class="mk" cx={x0 + sx(a)} cy={y} r={6} style={`fill:${C.codex}`} />
+								<circle class="mk" cx={x0 + sx(b)} cy={y} r={6} style={`fill:${C.robopi}`} />
+								<text class="val" x={x0 + sx(Math.max(a, b)) + 10} y={y + 4}>{fmt1(a)} → {fmt1(b)}</text>
+							</g>
+						);
+					})}
+				</g>
+			);
+		})}
+		{[0, 1].map((k) => <line class="axis" x1={cx[k]} x2={cx[k]} y1={TOP} y2={H - 4} />)}
+	</svg>
+	<ul class="hc-legend">
+		<li><span class="sw dot" style={`--c:${C.codex}`}></span>Native Codex</li>
+		<li><span class="sw dot" style={`--c:${C.robopi}`}></span>Robo-Pi</li>
+	</ul>
+	<details class="hc-table">
+		<summary>Table view</summary>
+		<table>
+			<thead><tr><th>Outcome</th><th class="num">Tasks</th><th class="num">Codex before / after (sum)</th><th class="num">Robo-Pi before / after (sum)</th><th class="num">Robo-Pi fewer before</th><th class="num">Robo-Pi more after</th></tr></thead>
+			<tbody>{rows.map((r) => <tr><td>{r.label}</td><td class="num">{r.n}</td><td class="num">{r.codex[0]} / {r.codex[1]}</td><td class="num">{r.robopi[0]} / {r.robopi[1]}</td><td class="num">{r.fewerBefore}</td><td class="num">{r.moreAfter}</td></tr>)}</tbody>
+		</table>
+	</details>
+</div>
+<script>import "../../scripts/hchart.ts";</script>

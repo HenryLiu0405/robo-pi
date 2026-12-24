@@ -19,6 +19,20 @@ import SectionHead from "../../components/SectionHead.astro";
 import TLDR from "../../components/TLDR.astro";
 import Replay from "../../components/Replay.astro";
 import TwoLoop from "../../components/TwoLoop.astro";
+import Delegation from "../../components/charts/Delegation.astro";
+import RealtimeControl from "../../components/charts/RealtimeControl.astro";
+import DeadController from "../../components/charts/DeadController.astro";
+import SolCalls from "../../components/charts/SolCalls.astro";
+import AstraClasses from "../../components/charts/AstraClasses.astro";
+import Latency from "../../components/charts/Latency.astro";
+import Rebuild from "../../components/figures/Rebuild.astro";
+import PlugIn from "../../components/figures/PlugIn.astro";
+import Shots from "../../components/Shots.astro";
+import Shot from "../../components/Shot.astro";
+import HdLoop from "../../components/HdLoop.astro";
+import WrongCouch from "../../components/WrongCouch.astro";
+import cs from "../../data/cutting-station.json";
+export const mins = (sec) => (sec / 60).toFixed(1);
 
 <HeroHead wide flat>
 	<Fragment slot="title">From <span class="title-old">coding harness</span> <span class="title-to">to robot-use harness</span></Fragment>
@@ -45,33 +59,71 @@ In this post, we explore what we should keep, what we should change, and what we
 
 <SectionHead n="1" id="coding" short="A coding harness on a robot">How does a coding harness get a robot task done?</SectionHead>
 
+<TLDR lead="A coding harness lets the model decide how much of a task to delegate to code.">The model can inspect the result of each move itself. It can also write a program that uses the result to choose the next move. When can the robot afford to wait for the model?</TLDR>
+
 One reason a coding harness is so general is how little it needs to know about the task in advance. The model writes a program, the harness runs it, and the model uses the result to decide what to write or change next. We call this the <span class="lp-model">model loop</span>. The model gets to choose both the action and the test of whether it worked.
 
 A robot-use agent can follow the same loop. When stacking bowls in Claude Code, an agent using GPT-6.1 Sol checked a camera image after lifting. A successful call to the robot client could have left the gripper holding nothing. The image let the model decide whether to proceed or try another grasp.
 
+```text
+2.2 s  sed -n '1,240p' /opt/tools/rcb_client.py
+7:39   python /app/output/gen.py left left_close -0.291 -0.103 .953 .70710678 0 .70710678 0 0
+7:45   Read /app/output/left_lift/last/cam_head.jpg
+```
+
 Across 79 simulated tasks, Gemini 4 Argon wrote control scripts in 72–84% of attempts, depending on the coding harness. What matters for control is what those scripts do. A script can move the arm and return an image. It can also specify **how to respond to observations the model has yet to see**.
 
-<TLDR lead="A coding harness lets the model decide how much of a task to delegate to code.">The model can inspect the result of each move itself. It can also write a program that uses the result to choose the next move. When can the robot afford to wait for the model?</TLDR>
+<Figure n={2} id="fig-delegation" caption="How much of the task went to code. Of 237 Gemini attempts per harness, most wrote a control script, and roughly three in ten of those scripts contained a feedback loop: code that sends an action, reads the robot's state and branches on it. The rest were fixed sequences of moves, with every correction left to the next model turn.">
+	<Delegation />
+</Figure>
+
+<Figure n={3} id="fig-rebuild" caption="Same success, a smaller bill. Each row is one harness running Gemini 4 Argon on the same 79 tasks at low, medium and high effort, 237 attempts each. Longer bars mean more input tokens (mean) or more turns (median) per attempt. Success is level within the rerun noise.">
+	<Rebuild />
+</Figure>
 
 <SectionHead n="2" id="assumptions" short="Assumptions that break">Which coding assumptions break in the physical world?</SectionHead>
+
+<TLDR lead="Timescale tells us who needs to respond. Reversibility tells us when to check.">Either loop can verify a move. The controller can check for a slip as it happens, while the model can examine the supports before releasing the board. The cost of recovery determines which checks are worth making in advance.</TLDR>
 
 In Figure 1, the tower fell at minute 35 in Pi and passed verification in under 27 minutes in Robo-Pi. Did the agent find a different plan?
 
 We compared Gemini 4 Argon in Robo-Pi and three coding harnesses across 79 tasks and three reasoning settings. Of 132 pairs with opposite outcomes, six reviewers examined a stratified sample of 60. In **53 of 60**, both runs used the same broad approach. How could similar plans play out so differently?
 
+<Figure n={4} id="fig-laptop" caption="Same plan, different execution. Storing a laptop in a rack, Gemini at high effort. The back-projection formulas are almost word for word the same. Claude Code was faster through the first two stages, but on its first grasp the laptop slid off the front edge of the stand, and the model kept replanning until it timed out. Robo-Pi checked whether the laptop's four corners would collide before the grasp and finished.">
+	<Shots>
+		<Shot hd="ready" src="/img/cases/c0_edges_v05_end_f0.jpg" alt="Robo-Pi checks the corners, lifts the laptop and slides it into the rack." label="Robo-Pi (success): def get_world_points(obs, cam): depth = obs.last_depth[cam] … x_c = (u[valid] - K[0, 2]) * z / K[0, 0]" />
+		<Shot hd="ready" src="/img/cases/c0_edges_cc_f1.jpg" alt="Claude Code grasps first; the laptop slides off the stand onto the table." label="Claude Code (failure, timeout): fx, fy = K[0, 0], K[1, 1]; cx, cy = K[0, 2], K[1, 2] … x_cam = (u - cx) * z_cam / fx" />
+	</Shots>
+</Figure>
+
 ### <span class="kw">Timescale</span>
 
 The model loop works well when the next decision can wait for a reply. What if a block starts slipping in the meantime? The model can write a program that reads the sensors, adjusts the grip and reads the sensors again to see whether the adjustment worked. This second feedback loop, the <span class="lp-fast">controller loop</span>, can repeat many times within a single model turn.
 
-<Figure n={2} id="fig-feedback" caption="Two responses to the same slip. In this illustration, the block falls before the model replies.">
+<Figure n={5} id="fig-feedback" caption="Two responses to the same slip. In this illustration, the block falls before the model replies.">
 	<SlipFork />
 </Figure>
 
 Our simulator pauses between calls in Standard mode. In Realtime, a 50 Hz controller can take **100 control steps during a two-second model turn**.
 
+<Figure n={6} id="fig-latency" caption="The world runs on its own clock. 2,500 Robo-Pi attempts by Gemini 4 Argon across the ablation arms, grouped by the attempt's median wait per model request. Same harness, same tasks: when replies took over a minute, 6% succeeded. Latency was not assigned at random, so this is an association, not a controlled comparison.">
+	<Latency />
+</Figure>
+
+<Figure n={7} id="fig-sit" caption="A controller loop the model wrote. Gemini's only Realtime success: it spent 26 cells deriving the humanoid's kinematics, wrote a 50 Hz controller and started it once in the background. The clip shows the controller lowering the Unitree H1 onto the chair about 12 minutes in, the last 8 seconds at real time. Successful Realtime attempts have a median of 1 action cell, failed ones 6.">
+	<HdLoop src="/img/cases/c3_2b-sit-loop.mp4" poster="/img/cases/c3_2b-sit-end.jpg" label="The background controller lowers the H1 onto the chair. Last 8 seconds, real time." alt="A Unitree H1 humanoid lowers itself onto a wooden chair while its background controller runs, in real time." />
+</Figure>
+
 ### <span class="kw">Reversibility</span>
 
 Would a sufficiently fast model solve the problem? When debugging software, we can often change the program and run it again on the original inputs. On a robot, executing the program can change those very inputs.
+
+<Figure n={8} id="fig-fridge" caption="An action that cannot be undone. Claude Opus 5.5, reversing with its arm stretched out, hit the fridge door and pushed it shut, then wrote “my mistake”. The model recognised the error afterwards, and the world stayed as it was.">
+	<Shots>
+		<Shot hd="ready" src="/img/cases/e17_fridge_start.jpg" alt="The mobile robot beside the open fridge door at the start of the episode." label="Before: the fridge door is open" />
+		<Shot hd="ready" src="/img/cases/e17_fridge_end.jpg" alt="The arm against the fridge, whose door is now shut." label="After: the arm has pushed it shut" />
+	</Shots>
+</Figure>
 
 In the Pi run, the agent read warnings after sending the arm its targets. A 2.2 cm miss left a board on the edge of a pillar. Once the tower fell, the agent spent the rest of the hour rebuilding it. In Robo-Pi, the agent checked reachability before moving and measured each layer.
 
@@ -79,15 +131,15 @@ The tower illustrates why the two constraints are independent. Even an instant w
 
 <RuleGrid />
 
-<TLDR lead="Timescale tells us who needs to respond. Reversibility tells us when to check.">Either loop can verify a move. The controller can check for a slip as it happens, while the model can examine the supports before releasing the board. The cost of recovery determines which checks are worth making in advance.</TLDR>
-
 <SectionHead n="3" id="core" short="What a harness should provide">What should a robot harness provide?</SectionHead>
+
+<TLDR lead="A coding agent can already run both loops. A robot-use harness should keep them coordinated as the code changes.">The model should be free to revise its strategy while the harness manages control of the robot, preserves observations and makes failures visible. Those responsibilities persist across controller versions and tasks.</TLDR>
 
 The two loops can work on the same task at the same time. While the controller responds to individual observations, the model can look at how well the strategy is working over many moves. And because the strategy is a program, **one feedback loop can rewrite the other**.
 
 We saw this in a foosball match with GPT-6.1 Sol. A background thread tracked the ball and moved the rods while the model checked the score and revised its defense. The agent replaced its controller several times, from `Controller8` through `Controller13`, and came back from 1–4 to win 5–4.
 
-<Figure n={3} id="fig-foosball" caption="Two passages of the match at real speed: Sol trailing 1–4 and rewriting its controller, then the last rally. The blue card shows what Sol wrote at that moment of play; the gold bar below shows the controller version that was driving the rods, with the two passages shaded. Sol replaced the controller twelve times over the match, and the rods never stopped: each rewrite happened while the previous version kept playing. Click the clip to pause.">
+<Figure n={9} id="fig-foosball" caption="Two passages of the match at real speed: Sol trailing 1–4 and rewriting its controller, then the last rally. The blue card shows what Sol wrote at that moment of play; the gold bar below shows the controller version that was driving the rods, with the two passages shaded. Sol replaced the controller twelve times over the match, and the rods never stopped: each rewrite happened while the previous version kept playing. Click the clip to pause.">
 	<FoosballMatch />
 </Figure>
 
@@ -99,7 +151,7 @@ The model can change its defense between rallies. What should it be able to coun
 
 In Robo-Pi, we call the part of the harness that runs programs and governs access to the robot the *core*. It keeps a Python session alive across model turns. A controller can run entirely within one cell, or, on supported robots, keep running in the background while the model inspects the results and prepares a revision.
 
-<Figure n={4} id="fig-loop" caption="The action gate gives one controller at a time access to the robot. A controller can run inside a Python cell or, on supported robots, in the background.">
+<Figure n={10} id="fig-loop" caption="The action gate gives one controller at a time access to the robot. A controller can run inside a Python cell or, on supported robots, in the background.">
 	<TwoLoop />
 </Figure>
 
@@ -109,13 +161,21 @@ In Robo-Pi, we call the part of the harness that runs programs and governs acces
 
 ### Where our design fell short
 
-We built a service to manage controllers. In an earlier sweep of six models, **none of 1,080 medium-effort attempts used it**. Agents that started their own threads had to detect failures themselves. On a window-opening task, Sonnet's controller crashed on startup and its foreground program waited 52 minutes for a line in the log.
+We built a service to manage controllers. In an earlier sweep of six models, **none of 1,080 medium-effort attempts used it**. Agents that started their own threads had to detect failures themselves. On a window-wiping task, Sonnet's controller crashed on startup and its foreground program waited 52 minutes for a line in the log.
+
+<Figure n={11} id="fig-realtime" caption="Who drove the robot on the 66 realtime attempts, where the simulator clock does not wait for the model. Every GPT model started its own background process in 10 or 11 of its 11 attempts, Gemini ran its scripts in the foreground, and no attempt used the controller service.">
+	<RealtimeControl />
+</Figure>
+
+<Figure n={12} id="fig-dead" caption="A controller with no supervisor. In the first eight minutes Sonnet's own background script ran 21 episodes, each ending with the robot falling. The rewritten script crashed on its first line, and the cell that launched it polled the log for 3,136 seconds until the trial deadline. Among 72 attempts with a self-managed controller we can verify five crashes; this is the one the agent never noticed.">
+	<DeadController />
+</Figure>
 
 The programming freedom that let the foosball agent keep playing also lets an agent bypass the service. A controller can be running, or have crashed, without the harness knowing which. This leaves a gap between the guarantees we want and what a service that agents must opt into can provide.
 
-<TLDR lead="A coding agent can already run both loops. A robot-use harness should keep them coordinated as the code changes.">The model should be free to revise its strategy while the harness manages control of the robot, preserves observations and makes failures visible. Those responsibilities persist across controller versions and tasks.</TLDR>
-
 <SectionHead n="4" id="findings" short="What makes a good harness">What makes a good harness for robot-use agents?</SectionHead>
+
+<TLDR lead="The value of saving a model turn depends on what the agent would have done with it.">We would happily spare the agent the work of rebuilding a projection tool. We would want it to spend a turn checking which sofa it sat on. To evaluate a harness, ask what work disappeared and which checks the agent still made.</TLDR>
 
 A coding agent can adapt to the harness we give it. Remove a tool and the agent may write a replacement, change its plan or spend the trial trying to get started. A final score captures the combined effect of all these changes. To understand them, we followed agents through their trials on the Embodied First Exam, a suite of simulated robot tasks.
 
@@ -125,21 +185,46 @@ Converting a pixel in a camera image into a point in 3D can wait for the model. 
 
 Gemini and Sol each wrote projection code on all 54 RoboDojo tasks. Yet without the tools, **Gemini solved 12 fewer tasks and Sol solved four fewer**.
 
-<Figure n={5} id="fig-no-action" caption="Each dot represents one of 50 tasks with matching starts. Red marks trials where Gemini never moved the robot.">
+<Figure n={13} id="fig-no-action" caption="Each dot represents one of 50 tasks with matching starts. Red marks trials where Gemini never moved the robot.">
 	<NoAction />
 </Figure>
 
-On 50 tasks with matching starts, Gemini never moved the robot in 22 trials without spatial tools and four with them. Sol acted in all 50 in both settings but used 12.2% more model calls without the tools on the 18 tasks it solved both ways.
+On 50 tasks with matching starts, Gemini never moved the robot in 21 trials without spatial tools and four with them. Sol acted in all 50 in both settings but used 12.2% more model calls without the tools on the 18 tasks it solved both ways.
+
+<Figure n={14} id="fig-sol-calls" caption="Rebuilding the tool costs turns on most tasks. One line per task Sol solved with and without the spatial tools: 13 of 18 needed more model calls without them, 4 needed fewer and 1 the same (sign test p = 0.049). Summed over the 18 tasks, 616 calls became 691.">
+	<SolCalls />
+</Figure>
 
 A calculation can be cheap to repeat once the code works and expensive to get right the first time. For optional tools, a third consideration matters. **How reliably can the agent replace the tool within the available budget?**
 
 ### Where does the agent spend its turns?
 
-On 50 manipulation tasks with matching starts, GPT-6.3 Astra needed a median of ten tool calls to see the first camera image in native Codex and two in Robo-Pi. A single model turn can request several tools, so we also counted model calls before and after the first action.
+On 50 manipulation tasks with matching starts, GPT-6.3 Astra needed a median of ten tool calls to see the first camera image in native Codex and two in Robo-Pi. Over the four benchmarks where the comparison is possible, the medians are:
+
+| Benchmark | Tasks | Robo-Pi | Codex (native) |
+| --- | ---: | ---: | ---: |
+| RoboDojo | 50 | 2 | 10 |
+| RoboCasa365 | 51 | 3 | 4 |
+| HumanCLAW | 55 | 1 | 2 |
+| HumanoidBench | 18 | 2 | 2 |
+| All four | 174 | 2 | 3 |
+
+What the extra calls bought, counted once per trajectory over the same 50 RoboDojo tasks:
+
+| Before the first image came back | Robo-Pi | Codex (native) |
+| --- | ---: | ---: |
+| wrote code that saves image files | 0/50 | 50/50 |
+| called `view_image` | 0/50 | 50/50 |
+| read or named `rcb_client.py` | 0/50 | 50/50 |
+| hit a missing-`cv2` error | 1/50 | 50/50 |
+| attempted `pip install` | 0/50 | 40/50 |
+| used `write_stdin` to hold a process open | 0/50 | 50/50 |
+
+A single model turn can request several tools, so we also counted model calls before and after the first action.
 
 On the 35 RoboDojo tasks Astra solved in native Codex, Codex with 20 images and Robo-Pi, it made **7.4% fewer model calls and sent 40.1% more action sequences** in Robo-Pi than in native Codex. Those sequences averaged 37 control steps each, down from 49.
 
-<Figure n={6} id="fig-astra-interaction" caption="Across the 35 shared successes, Astra made 158 fewer model calls before its first action and 69 more afterward in Robo-Pi than in native Codex.">
+<Figure n={15} id="fig-astra-interaction" caption="Across the 35 shared successes, Astra made 158 fewer model calls before its first action and 69 more afterward in Robo-Pi than in native Codex.">
 	<AstraCalls />
 </Figure>
 
@@ -147,7 +232,22 @@ On the 35 RoboDojo tasks Astra solved in native Codex, Codex with 20 images and 
 
 Across all 180 tasks, Astra made slightly more model calls per trial in Robo-Pi. The 35 shared successes explain why it is useful to split the trial at the first action. Astra spent fewer turns getting started and more turns interacting after it moved. The counts alone cannot establish how often a controller corrected a motion on its own.
 
+<Figure n={16} id="fig-astra-classes" caption="The shift is not an artifact of picking successes. On all 50 RoboDojo tasks with matching starts, split by outcome, Astra made fewer model calls before its first action in Robo-Pi in every class (40 of the 42 tasks solved in both harnesses, and all 8 others). The extra calls after the first action appear only where both harnesses solved the task.">
+	<AstraClasses />
+</Figure>
+
 The same issue arises with elapsed time. At medium effort, Sol solved 26 of 79 tasks in Codex and 26 in Robo-Pi, with 17 successes in common. Robo-Pi trials were 17.0% shorter on average. On those 17 tasks, Sol finished just 1.7% sooner. **Time until a trial ends and time to complete a task answer different questions.** The <a href="#supplement">supplement</a> follows the tokens and the bill.
+
+<Figure n={17} id="fig-profile" caption="Behaviour profiles of four harnesses (Gemini, 79 tasks × 3 efforts, medians over 237 attempts per harness). Robo-Pi takes its first action latest (minute 9.5 against 3.5 to 4.9), yet uses the fewest turns and finishes sooner than Generic Pi and Codex.">
+	<div class="chart"><img src="/img/charts/fig4_profile.png" alt="Behaviour profile bars for four harnesses: first action minute, turns, agent minutes and related medians." loading="lazy" decoding="async" /></div>
+</Figure>
+
+<Figure n={18} id="fig-cutting" caption={`Acting later, finishing sooner. One cutting-station task, Gemini at the same effort and the same start. Robo-Pi takes its first action at minute ${mins(cs.roboPi.firstAction)}, ${Math.round((cs.roboPi.firstAction - cs.pi.firstAction) / 60)} minutes after Generic Pi, and has the knife and the drumstick on the board by minute ${mins(cs.roboPi.lastAction)}. Generic Pi is still working when its hour runs out, with the board empty.`}>
+	<Shots>
+		<HdLoop src="/img/cases/c2_3a-roboPi-loop.mp4" poster="/img/cases/c2_3a-roboPi-end.jpg" label={`Robo-Pi: first action at minute ${mins(cs.roboPi.firstAction)}, done by minute ${mins(cs.roboPi.lastAction)}. Last 8 seconds, real time.`} alt="The last seconds of Robo-Pi's run: the knife and the drumstick lie on the cutting board on the kitchen island." />
+		<Shot hd="ready" src="/img/cases/c2_3a-pi-end.jpg" alt="Generic Pi's last frame: the cutting board is empty and the drumstick is still on its plate." label={`Generic Pi: first action at minute ${mins(cs.pi.firstAction)}; at minute ${Math.floor(cs.pi.end / 60)} the board is still empty.`} />
+	</Shots>
+</Figure>
 
 ### What did the robot accomplish?
 
@@ -155,7 +255,7 @@ The controller and the model also need different kinds of feedback. We can check
 
 In a separate comparison, we varied Sol's reasoning effort on 44 RoboDojo tasks with matching starts and motion logs. The share of submissions in which either arm missed a waypoint by over 1 cm fell from 34.5% at medium effort to 19.7% at extra-high effort.
 
-<Figure n={7} id="fig-motion-error" caption="Motion accuracy at two reasoning settings. Lower is better. Below, one dot per task Sol failed at both settings.">
+<Figure n={19} id="fig-motion-error" caption="Motion accuracy at two reasoning settings. Lower is better. Below, one dot per task Sol failed at both settings.">
 	<MotionError />
 </Figure>
 
@@ -163,16 +263,17 @@ On **16 of the 17 tasks Sol failed at both settings**, large errors accounted fo
 
 Our sitting skill recommends checking pelvis height as the robot lowers itself. One agent followed that advice exactly and ended up sitting **6.98 meters from the requested sofa**.
 
-<Figure n={8} id="fig-sofa" caption="The agent sat on the blue bedroom sofa (left). The requested sofa was in the living room (right, from a separate run).">
+<Figure n={20} id="fig-sofa" caption="The agent sat on the blue bedroom sofa (left). The requested sofa was in the living room (right, from a separate run). Below: what the skill said, and what the run measured.">
 	<div class="v5pair">
 		<figure><img src="/img/cases/c1_2b_actoff_f1.jpg" alt="The humanoid seated on a blue sofa in a bedroom, the wrong seat." loading="lazy" decoding="async" /><figcaption>Seated on the blue bedroom sofa</figcaption></figure>
 		<figure><img src="/img/cases/c1_2b_ctrl_f0.jpg" alt="The control run: the humanoid seated on the white corner sofa in the living room." loading="lazy" decoding="async" /><figcaption>The requested seat: the white corner sofa</figcaption></figure>
 	</div>
+	<WrongCouch slots="P1-06 P1-07" />
 </Figure>
 
-<TLDR lead="The value of saving a model turn depends on what the agent would have done with it.">We would happily spare the agent the work of rebuilding a projection tool. We would want it to spend a turn checking which sofa it sat on. To evaluate a harness, ask what work disappeared and which checks the agent still made.</TLDR>
-
 <SectionHead n="5" id="open" short="What is still open">What is still open?</SectionHead>
+
+<TLDR lead="A robot-use harness should preserve what makes a coding harness general.">Let the agent write its own programs and devise its own tests. Give it a reliable way to keep a controller running, inspect what happened and intervene while the outcome can still change. The next agent should be able to start with the geometry of the tower instead of the source code of the robot client.</TLDR>
 
 Timescale and reversibility help us decide when to delegate control and when to ask for evidence. They leave two questions unresolved. How should the agent decide that the evidence is sufficient? And what should run inside the controller loop when the model cannot write a good enough response?
 
@@ -182,7 +283,7 @@ A tempting rule is to wait for the environment to confirm success. On a buzz-wir
 
 On Swap T, the same rule would have left Sol waiting indefinitely. All 32 action receipts said `done = false` because the task supplied no success signal. Sol used depth images to verify that two pieces had exchanged positions and stopped. The verifier agreed.
 
-<Figure n={9} id="fig-stop" caption="Two stopping decisions. Left: the buzz-wire run, the ring travels the whole wire; Sol's first plausible finish came at control step 10,200 and the environment confirmed at step 13,751. Right: Sol's swap-T run, the arms exchange the two pieces, Sol measures both and stops. Click a clip to pause.">
+<Figure n={21} id="fig-stop" caption="Two stopping decisions. Left: the buzz-wire run, the ring travels the whole wire; Sol's first plausible finish came at control step 10,200 and the environment confirmed at step 13,751. Right: Sol's swap-T run, the arms exchange the two pieces, Sol measures both and stops. Click a clip to pause.">
 	<div class="v5pair">
 		<Replay src="/img/cases/c04-buzzwire-replay.mp4" poster="/img/cases/c04-buzzwire-replay.jpg" speed="replay · 20×" label="Buzz wire: Sol waited for confirmation" alt="A Franka arm guides a ring along a bent wire across a small wooden table until the ring reaches the far post." />
 		<Replay src="/img/cases/r7-swapt-live.mp4" poster="/img/cases/r7-swapt-live.jpg" speed="1.5×" label="Swap T: Sol measured, then stopped" alt="Top view of two arms over a wooden table swapping a blue and a red T-shaped piece, then opening their grippers." />
@@ -197,15 +298,17 @@ A model can write code that runs at the required frequency. Whether it can write
 
 To find out where a learned policy helps, we would compare model-written code, a model calling a learned policy and the policy acting alone from identical starting states. Varying the delay before each correction would help separate a slow response from an ineffective one.
 
+<Figure n={22} id="fig-plug" caption="One call from plan to policy. A learned policy registers as a Tool in a small Python bundle, and the language model calls it with robot.call from its Python cell. Any action the policy sends, or returns for the model to send, passes the same gate and comes back as a receipt, so the three comparisons above run on the same tasks with the same verifier.">
+	<PlugIn />
+</Figure>
+
 ### Back to the tower
 
 What would we want to carry over if we gave Gemini the same tower and a different arm? The code that steadies the board might have to change. The test for whether both ends rest on the pillars should still be useful. To run that test, the agent needs a calibrated view of the placement while the controller holds the board steady.
 
-<Figure n={10} id="fig-support" caption="The release, from the Robo-Pi run in Figure 1: both arms lower the top board onto its pillars, hold it, and let go. While the board is still held, the harness could measure how much of each end rests on its pillar and ask for a shift before the grippers open. In the Pi run, a board released without that check missed its pillar by 2.2 cm.">
+<Figure n={23} id="fig-support" caption="The release, from the Robo-Pi run in Figure 1: both arms lower the top board onto its pillars, hold it, and let go. While the board is still held, the harness could measure how much of each end rests on its pillar and ask for a shift before the grippers open. In the Pi run, a board released without that check missed its pillar by 2.2 cm.">
 	<ReleaseLoop />
 </Figure>
-
-<TLDR lead="A robot-use harness should preserve what makes a coding harness general.">Let the agent write its own programs and devise its own tests. Give it a reliable way to keep a controller running, inspect what happened and intervene while the outcome can still change. The next agent should be able to start with the geometry of the tower instead of the source code of the robot client.</TLDR>
 
 <p class="next-reads">Read next: the <a href="/skills/">Skill Atlas</a>, 21 <a href="/moments/">Moments</a> from the runs, and <a href="/methods/">Methods & Data</a>.</p>
 
@@ -218,7 +321,6 @@ What would we want to carry over if we gave Gemini the same tower and a differen
 To separate time spent on failures from time to completion, we compared Sol in Robo-Pi and Codex at medium reasoning effort. Sol solved 26 of 79 tasks in each harness, with 17 successes in common. Trials were 17.0% shorter on average in Robo-Pi. On those 17 shared successes, Sol used 70.6% fewer input tokens but finished only 1.7% sooner.
 
 Even the bill can move in the opposite direction. On the same 79 tasks, Gemini used about half as many input tokens in Robo-Pi, yet its estimated cost per trial rose from $3.82 to $5.76. The harnesses routed requests differently. Cached tokens accounted for 86.7% of its input in Codex and 43.0% in Robo-Pi.
-
 
 </section>
 
@@ -238,6 +340,7 @@ Even the bill can move in the opposite direction. On the same 79 tasks, Gemini u
 	.lp-fast { color: var(--accent-ink); font-weight: 700; }
 	.v5pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 	.v5pair figure { margin: 0; min-width: 0; }
+	.chart img { display: block; width: 100%; height: auto; border-radius: 8px; }
 	.v5pair img, .v5pair video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--rule); }
 	.v5pair figcaption { margin-top: var(--flow-cap-sm); font-family: var(--font-sans); font-size: var(--text-sm); line-height: 1.4; color: var(--ink-2); }
 	@media (max-width: 34rem) { .v5pair { grid-template-columns: minmax(0, 1fr); } }

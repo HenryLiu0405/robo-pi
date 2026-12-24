@@ -1,0 +1,41 @@
+{
+  "source": "~/work/yiming_dev/evidence/E1..E5.md (2026-12-23)",
+  "delegation": {
+    "n": 237,
+    "rows": [
+      { "harness": "Generic Pi", "script": 170, "loop": 51 },
+      { "harness": "Codex", "script": 186, "loop": 56 },
+      { "harness": "Claude Code", "script": 199, "loop": 44 }
+    ]
+  },
+  "realtime": {
+    "n": 11,
+    "rows": [
+      { "model": "GPT-6.1 Sol", "bg": 5, "both": 6, "loop": 0, "neither": 0 },
+      { "model": "GPT-6.3 Astra", "bg": 5, "both": 5, "loop": 0, "neither": 1 },
+      { "model": "GPT-6.2 Terra", "bg": 9, "both": 2, "loop": 0, "neither": 0 },
+      { "model": "Claude Opus 5.5", "bg": 2, "both": 6, "loop": 3, "neither": 0 },
+      { "model": "Claude Sonnet 5.5", "bg": 1, "both": 3, "loop": 6, "neither": 1 },
+      { "model": "Gemini 4 Argon", "bg": 2, "both": 0, "loop": 4, "neither": 5 }
+    ]
+  },
+  "deadController": { "trialMin": 60, "launchMin": 7.67, "endMin": 59.93, "episodesBefore": 21, "waitS": 3136 },
+  "solCalls": {
+    "sumWith": 616, "sumWithout": 691,
+    "rows": [
+      ["align-blocks", 43, 38], ["cover-blocks", 26, 39], ["fasten-screws", 54, 75], ["general-pickup", 21, 24],
+      ["insert-tubes", 57, 43], ["match-and-pick-from-conveyor", 24, 25], ["play-tic-tac-toe", 32, 43], ["play-xylophone", 27, 39],
+      ["press-by-number", 25, 26], ["push-t", 39, 57], ["push-t-random", 35, 35], ["solve-equation", 26, 33],
+      ["sort-nesting-dolls-by-size-random", 39, 42], ["stack-blocks-by-language", 31, 33], ["stack-blocks", 29, 25], ["stack-blocks-random", 28, 34],
+      ["stack-bowls-random", 47, 41], ["swap-t", 33, 39]
+    ]
+  },
+  "astraClasses": {
+    "rows": [
+      { "label": "Solved in both", "n": 42, "codex": [632, 942], "robopi": [445, 1052], "fewerBefore": 40, "moreAfter": 22 },
+      { "label": "Solved only in Robo-Pi", "n": 3, "codex": [45, 189], "robopi": [37, 122], "fewerBefore": 3, "moreAfter": 1 },
+      { "label": "Solved only in Codex", "n": 2, "codex": [39, 39], "robopi": [19, 56], "fewerBefore": 2, "moreAfter": 2 },
+      { "label": "Failed in both", "n": 3, "codex": [43, 119], "robopi": [28, 110], "fewerBefore": 3, "moreAfter": 0 }
+    ]
+  }
+}

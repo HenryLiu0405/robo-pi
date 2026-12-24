@@ -1,23 +1,31 @@
 ---
-// A section's takeaway: a blue rule on the left, "Takeaway." inline, a bold claim and its support.
+// A section's takeaway, in the key-points box style: gold rule on top, cream wash, an eyebrow, a bold claim and its support.
 interface Props { lead?: string }
 const { lead } = Astro.props;
 ---
 
-<p class="tldr"><b>Takeaway.</b> {lead && <strong>{lead}</strong>} <slot /></p>
+<aside class="tldr" aria-label="Takeaway">
+	<p class="eyebrow">Takeaway</p>
+	<p class="tldr-body">{lead && <strong>{lead}</strong>} <slot /></p>
+</aside>
 
 <style>
 	.tldr {
 		margin: var(--space-5) 0 0;
-		padding: 0.15rem 0 0.15rem 1rem;
-		border-left: 3px solid var(--other);
+		padding: var(--space-4) var(--space-5) var(--space-4);
+		border-top: 2px solid var(--chrome-rule);
+		background: color-mix(in srgb, var(--chrome-fill) 45%, transparent);
+		border-radius: 0 0 var(--radius) var(--radius);
+	}
+	.tldr .eyebrow { margin: 0 0 var(--space-2); color: var(--accent-ink); }
+	.tldr-body {
+		margin: 0;
 		font-family: var(--font-sans);
 		font-size: var(--text-lede);
 		line-height: 1.5;
-		color: var(--ink);
+		color: var(--ink-2);
 		font-weight: 450;
 		text-wrap: pretty;
 	}
-	.tldr b { color: var(--other-ink); font-weight: 800; }
-	.tldr strong { font-weight: 700; color: var(--ink); }
+	.tldr-body strong { font-weight: 700; color: var(--ink); }
 </style>
