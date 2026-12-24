@@ -8,6 +8,7 @@
 <p align="center">
   <a href="https://henryliu0405.github.io/robo-pi/"><img src="docs/assets/nav/website.svg" height="28" alt="Website"></a>
   <a href="https://henryliu0405.github.io/robo-pi/blog/"><img src="docs/assets/nav/blog.svg" height="28" alt="Blog"></a>
+  <a href="https://arxiv.org/abs/2612.38661"><img src="docs/assets/nav/arxiv.svg" height="28" alt="arXiv 2612.38661"></a>
   <a href="#get-started"><img src="docs/assets/nav/get-started.svg" height="28" alt="Get started"></a>
   <a href="integrations/embodied/GUIDE.md"><img src="docs/assets/nav/docs.svg" height="28" alt="Docs"></a>
   <a href="#contributing"><img src="docs/assets/nav/contribute.svg" height="28" alt="Contribute"></a>
