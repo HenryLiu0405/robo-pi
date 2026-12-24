@@ -1,0 +1,21 @@
+@font-face{font-family:"RP Nunito";src:url(../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2);font-weight:200 1000}
+@font-face{font-family:"RP Mono";src:url(../node_modules/@fontsource-variable/red-hat-mono/files/red-hat-mono-latin-wght-normal.woff2);font-weight:300 700}
+html,body{margin:0;background:#000}
+#f{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000;color:#eef0ea;font-family:"RP Nunito",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;--ours:#dc9a2a;--other:#c9c3b4;--dim:#aaa596}
+#f *{box-sizing:border-box;margin:0;padding:0}
+#f .a{position:absolute}
+#f .full{position:absolute;inset:0;width:1920px;height:1080px}
+#f .clip{position:absolute;overflow:hidden;background:#000}
+#f .clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#f .h{font-weight:800;letter-spacing:-.026em;line-height:1.04;white-space:nowrap}
+#f .h b{font-weight:inherit;color:var(--ours)}
+#f .h .slot{display:inline-block;position:relative;white-space:pre}
+#f .h .slot i{position:absolute;left:0;top:0;font-style:normal;white-space:pre}
+#f .h .slot::before{content:"\200b"}
+#f .h span.w{display:inline-block;white-space:pre}
+#f .m{font-family:"RP Mono",monospace;font-weight:450;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:pre}
+#f .n{font-variant-numeric:tabular-nums}
+#f .tag{position:absolute;right:44px;top:28px;padding:11px 20px 12px;border-radius:14px;background:rgba(9,8,10,.62);font-size:38px;font-weight:700;line-height:1;color:#eef0ea;text-align:right;white-space:nowrap}
+#f .code{position:absolute;left:112px;top:932px;font-size:40px;line-height:1}
+#f .code .d{color:#75705f}#f .code .r{color:var(--ours)}
+#f .cur{display:inline-block;width:24px;height:46px;margin:-6px 0 -10px 3px;background:var(--ours);vertical-align:baseline}
